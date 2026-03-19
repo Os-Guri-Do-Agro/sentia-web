@@ -13,7 +13,6 @@ export default function NovoQuestionario() {
 
     return (
         <div className="w-full h-screen overflow-hidden flex flex-col" style={{ backgroundColor: colors.white }}>
-            {/* Top bar */}
             <header className="h-16 flex items-center justify-end px-6 gap-6">
                 <button
                     className="text-sm font-medium px-4 py-1.5 rounded-md border"
@@ -29,7 +28,6 @@ export default function NovoQuestionario() {
                 </button>
             </header>
 
-            {/* Content */}
             <div className="flex-1 flex items-center justify-center">
                 <div className="flex flex-col items-center max-w-[600px] w-full">
                     <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
