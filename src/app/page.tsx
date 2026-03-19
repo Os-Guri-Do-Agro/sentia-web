@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { Button, Avatar } from '@heroui/react'
+import { Avatar } from '@heroui/react'
 import Link from "next/link";
 import { colors } from '@/app/colors'
+import Button from '@/app/components/ui/appButton'
 
 export default function Beta() {
   return (
@@ -27,8 +28,8 @@ export default function Beta() {
         <p className="text-2xl mt-2" style={{ color: colors.gray }}>Se adeque à normativa de modo simples e prático colhendo insights valiosos dos seus colaboradores, tenha acesso imediato a dados estruturados com assessment de risco e tome as devidas ações.</p>
 
         <div className="w-full mt-5">
-        <Link href={'/dashboard'}>
-          <Button className="rounded-[8px] p-7 font-bold" style={{ backgroundColor: colors.black }}>Entrar na minha conta</Button>
+        <Link href={'/home'}>
+          <Button text="Entrar na minha conta" />
           </Link>
         </div>
       </div>

@@ -10,6 +10,7 @@ export const colors = {
   grayLight: '#e5e7eb',
   grayText: '#4b5563',
   grayMuted: '#9ca3af',
+  grayPlaceholder: '#d1d5db',
 } as const;
 
 export type ColorKey = keyof typeof colors;

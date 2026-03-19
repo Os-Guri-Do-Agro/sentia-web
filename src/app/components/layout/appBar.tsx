@@ -1,7 +1,7 @@
 'use client'
 
 import {Avatar, Dropdown, Label} from "@heroui/react";
-import { ArrowRight, Settings, LayoutDashboard, User, Users, ChevronRight, ChevronDown } from 'lucide-react'
+import { ArrowRight, Settings, Home, User, Users, ChevronRight, ChevronDown } from 'lucide-react'
 import { useState } from 'react'
 import { colors } from '@/app/colors'
 
@@ -42,9 +42,9 @@ export default function Appbar() {
           </div>
         </div>
         <Dropdown.Menu>
-          <Dropdown.Item id="dashboard" textValue="Dashboard" className="flex justify-between">
-            <Label style={{ color: colors.black }}>Dashboard</Label>
-            <LayoutDashboard className="size-3.5 text-muted" />
+          <Dropdown.Item id="home" textValue="Home" className="flex justify-between">
+            <Label style={{ color: colors.black }}>Home</Label>
+            <Home className="size-3.5 text-muted" />
           </Dropdown.Item>
           <Dropdown.Item id="profile" textValue="Profile" className="flex justify-between">
             <Label style={{ color: colors.black }}>Profile</Label>

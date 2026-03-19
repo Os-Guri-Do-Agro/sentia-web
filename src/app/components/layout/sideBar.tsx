@@ -6,10 +6,10 @@ import { Home, BarChart3, Settings, LifeBuoy } from 'lucide-react'
 import { colors } from '@/app/colors'
 
 const menu = [
-  { name: 'Home', href: '/dashboard', icon: Home },
+  { name: 'Home', href: '/home', icon: Home },
   { name: 'Relatórios', href: '/relatorios', icon: BarChart3 },
   { name: 'Configurações', href: '/settings', icon: Settings },
-  { name: 'Suporte', href: '/suporte', icon: LifeBuoy },
+  { name: 'Suporte', href: '/support', icon: LifeBuoy },
 ]
 
 export default function Sidebar() {
