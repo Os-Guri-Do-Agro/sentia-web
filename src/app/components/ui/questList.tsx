@@ -1,0 +1,112 @@
+'use client'
+
+import { colors } from '@/app/colors'
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy } from "lucide-react"
+import { Dropdown, Label } from "@heroui/react"
+import { useState } from "react"
+import AppConfirmModal from "./appConfirmModal"
+
+export type Questionario = {
+    title: string
+    data: string
+    respostas: string
+    dataFim: string
+}
+
+interface QuestListProps {
+    quests: Questionario[]
+    onVerRelatorio?: (q: Questionario) => void
+    onApagarRelatorio?: (q: Questionario) => void
+    onFinalizar?: (q: Questionario) => void
+    onCopiarLink?: (q: Questionario) => void
+}
+
+export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, onFinalizar, onCopiarLink }: QuestListProps) {
+    const [confirmTarget, setConfirmTarget] = useState<Questionario | null>(null)
+
+    return (
+        <>
+            <p className="text-sm font-medium mb-2" style={{ color: colors.black }}>
+                Últimos questionários lançados:
+            </p>
+            <div className="flex flex-col gap-1">
+                {quests.map((q, i) => (
+                    <div
+                        key={i}
+                        className="flex items-center justify-between px-4 py-7 rounded-lg"
+                        style={{ backgroundColor: '#f0f4ff' }}
+                    >
+                        <span className="font-semibold text-md w-45 truncate" style={{ color: colors.black }}>
+                            &ldquo;{q.title}&rdquo;
+                        </span>
+                        <span className="text-sm" style={{ color: colors.grayText }}>{q.data}</span>
+                        <span className="text-sm" style={{ color: colors.grayText }}>{q.respostas}</span>
+                        <span className="text-sm" style={{ color: colors.grayText }}>{q.dataFim}</span>
+
+                        <Dropdown>
+                            <Dropdown.Trigger className="rounded-full">
+                                <div className="p-1 rounded hover:bg-black/10 cursor-pointer">
+                                    <MoreVertical size={16} color={colors.gray} />
+                                </div>
+                            </Dropdown.Trigger>
+                            <Dropdown.Popover>
+                                <Dropdown.Menu>
+                                    <Dropdown.Item id="ver" textValue="Ver relatório">
+                                        <div className="flex items-center gap-2" onClick={() => onVerRelatorio?.(q)}>
+                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                               <Eye className="size-4 shrink-0" />
+                                            </div>
+                                            <Label className='font-medium' style={{ color: colors.black }}>Ver relatório</Label>
+                                        </div>
+                                    </Dropdown.Item>
+                                    <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                                        <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
+                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                <Trash2 className="size-4 shrink-0" />
+                                            </div>
+                                            <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
+                                        </div>
+                                    </Dropdown.Item>
+                                    <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
+                                        <div className="flex items-start gap-2" onClick={() => onFinalizar?.(q)}>
+                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                                            </div>
+                                            <div className="flex flex-col">
+                                                <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
+                                                <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
+                                                    *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </Dropdown.Item>
+                                    <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
+                                        <div className="flex items-center gap-2" onClick={() => onCopiarLink?.(q)}>
+                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                <Copy className="size-4 shrink-0" />
+                                            </div>
+                                            <Label className='font-medium' style={{ color: colors.black }}>Copiar link do questionário</Label>
+                                        </div>
+                                    </Dropdown.Item>
+                                </Dropdown.Menu>
+                            </Dropdown.Popover>
+                        </Dropdown>
+                    </div>
+                ))}
+            </div>
+
+            <AppConfirmModal
+                isOpen={!!confirmTarget}
+                onOpenChange={(open) => { if (!open) setConfirmTarget(null) }}
+                icon={Trash2}
+                title="Deletar relatório!"
+                description={<>Atenção! Deletar um relatório é uma ação permanente, isso resulta que todos os dados associados serão excluídos.</>}
+                confirmText="Deletar relatório"
+                onConfirm={() => {
+                    if (confirmTarget) onApagarRelatorio?.(confirmTarget)
+                    setConfirmTarget(null)
+                }}
+            />
+        </>
+    )
+}

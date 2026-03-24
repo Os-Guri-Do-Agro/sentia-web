@@ -23,5 +23,98 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-inter), sans-serif;
+}
+
+/* Toast – black background */
+[data-slot="toast"] {
+  background-color: #000000 !important;
+  border-color: #000000 !important;
+}
+
+[data-slot="title"],
+[data-slot="description"] {
+  color: #ffffff !important;
+}
+
+[data-slot="close"] {
+  color: #ffffff !important;
+}
+
+/* =============================================
+   DualCalendar – HeroUI v3
+   colors.ts: black #000000 | grayLight #e5e7eb | white #ffffff | gray #666666
+   ============================================= */
+
+/* Variáveis do HeroUI */
+.dual-calendar {
+  --heroui-primary-50: 220 14% 96%;
+  --heroui-primary-100: 220 14% 90%;
+  --heroui-primary-200: 220 14% 83%;
+  --heroui-primary-300: 220 9% 70%;
+  --heroui-primary-400: 220 9% 46%;
+  --heroui-primary-500: 0 0% 0%;
+  --heroui-primary-600: 0 0% 0%;
+  --heroui-primary-700: 0 0% 0%;
+  --heroui-primary-foreground: 0 0% 100%;
+  --heroui-focus: 0 0% 0%;
+}
+
+/* Datas fora do mês visível: sumam */
+.dual-calendar [data-outside-visible-range] span {
+  color: transparent !important;
+  background-color: transparent !important;
+  pointer-events: none;
+}
+
+/* Datas desabilitadas (passadas): levemente apagadas mas legíveis */
+.dual-calendar [data-disabled] span,
+.dual-calendar [data-unavailable] span {
+  color: #9ca3af !important;
+  font-weight: 400 !important;
+}
+
+/* Remove anel de foco azul */
+.dual-calendar [data-focused] span,
+.dual-calendar [data-focus-visible] span {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Fundo do range entre as datas */
+.dual-calendar td[data-selected],
+.dual-calendar [data-selected] {
+  background-color: #e5e7eb !important;
+}
+
+.dual-calendar td[data-selected]::before,
+.dual-calendar td[data-selected]::after {
+  background-color: #e5e7eb !important;
+}
+
+/* Números dentro do range: preto forte */
+.dual-calendar td[data-selected] span,
+.dual-calendar [data-selected] span {
+  background-color: transparent !important;
+  color: #000000 !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* Início e fim: círculo preto, texto branco */
+.dual-calendar td[data-selection-start] span,
+.dual-calendar td[data-selection-end] span,
+.dual-calendar [data-selection-start] span,
+.dual-calendar [data-selection-end] span {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+/* Hover */
+.dual-calendar td:not([data-disabled]):not([data-outside-visible-range]):not([data-selected]):hover span {
+  background-color: #e5e7eb !important;
+  border-radius: 9999px !important;
 }

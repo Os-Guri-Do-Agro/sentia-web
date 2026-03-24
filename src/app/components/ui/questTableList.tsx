@@ -1,0 +1,149 @@
+'use client'
+
+import { colors } from '@/app/colors'
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy, ArrowUpDown } from 'lucide-react'
+import { Dropdown, Label } from '@heroui/react'
+import { useState } from 'react'
+import AppConfirmModal from './appConfirmModal'
+
+export type Questionario = {
+  id: number
+  nome: string
+  lancamento: string
+  respostas: string
+  status: string
+}
+
+interface QuestTableListProps {
+  quests: Questionario[]
+  onVerRelatorio?: (q: Questionario) => void
+  onApagarRelatorio?: (q: Questionario) => void
+  onFinalizar?: (q: Questionario) => void
+  onCopiarLink?: (q: Questionario) => void
+}
+
+export default function QuestTableList({
+  quests,
+  onVerRelatorio,
+  onApagarRelatorio,
+  onFinalizar,
+  onCopiarLink,
+}: QuestTableListProps) {
+  const [confirmTarget, setConfirmTarget] = useState<Questionario | null>(null)
+
+  return (
+    <>
+      {/* Header */}
+      <div
+        className="grid items-center px-4 py-3 mb-1"
+        style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr auto', color: colors.grayMuted }}
+      >
+        <span className="text-xs font-medium uppercase tracking-wide">Nome Relatório</span>
+        <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
+        <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
+        <div className="flex items-center gap-1">
+          <span className="text-xs font-medium uppercase tracking-wide">Status</span>
+        </div>
+        <span className="w-6" />
+      </div>
+
+      {/* Rows */}
+      <div className="flex flex-col">
+        {quests.map((q, i) => (
+          <div
+            key={q.id}
+            className="grid items-center px-4 py-5"
+            style={{
+              gridTemplateColumns: '2fr 1fr 1fr 1fr auto',
+              borderTop: `1px solid ${colors.grayLight}`,
+              borderBottom: i === quests.length - 1 ? `1px solid ${colors.grayLight}` : undefined,
+            }}
+          >
+            <span className="font-bold text-sm" style={{ color: colors.black }}>
+              {q.nome}
+            </span>
+
+            <span className="text-sm" style={{ color: colors.grayText }}>
+              {q.lancamento}
+            </span>
+
+            <span className="text-sm" style={{ color: colors.grayText }}>
+              {q.respostas}
+            </span>
+
+            <span>
+              <span
+                className="text-xs font-medium px-3 py-1.5 rounded-md"
+                style={{ backgroundColor: '#e0e7ff', color: colors.grayText }}
+              >
+                {q.status}
+              </span>
+            </span>
+
+            <Dropdown>
+              <Dropdown.Trigger className="rounded-full">
+                <div className="p-1 rounded-full hover:bg-black/10 cursor-pointer" style={{backgroundColor: colors.grayLight}}>
+                  <MoreVertical size={16} color={colors.gray} />
+                </div>
+              </Dropdown.Trigger>
+              <Dropdown.Popover>
+                <Dropdown.Menu>
+                  <Dropdown.Item id="ver" textValue="Ver relatório">
+                    <div className="flex items-center gap-2" onClick={() => onVerRelatorio?.(q)}>
+                      <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                        <Eye className="size-4 shrink-0" />
+                      </div>
+                      <Label className="font-medium" style={{ color: colors.black }}>Ver relatório</Label>
+                    </div>
+                  </Dropdown.Item>
+                  <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                    <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
+                      <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                        <Trash2 className="size-4 shrink-0" />
+                      </div>
+                      <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
+                    </div>
+                  </Dropdown.Item>
+                  <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
+                    <div className="flex items-start gap-2" onClick={() => onFinalizar?.(q)}>
+                      <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                        <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                      </div>
+                      <div className="flex flex-col">
+                        <Label className="font-medium" style={{ color: colors.black }}>Finalizar questionário</Label>
+                        <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
+                          *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
+                        </span>
+                      </div>
+                    </div>
+                  </Dropdown.Item>
+                  <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
+                    <div className="flex items-center gap-2" onClick={() => onCopiarLink?.(q)}>
+                      <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                        <Copy className="size-4 shrink-0" />
+                      </div>
+                      <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
+                    </div>
+                  </Dropdown.Item>
+                </Dropdown.Menu>
+              </Dropdown.Popover>
+            </Dropdown>
+          </div>
+        ))}
+      </div>
+
+      <AppConfirmModal
+        isOpen={!!confirmTarget}
+        onOpenChange={(open) => { if (!open) setConfirmTarget(null) }}
+        icon={Trash2}
+        title="Deletar relatório!"
+        description={<>Atenção! Deletar um relatório é uma ação permanente, isso resulta que todos os dados associados serão excluídos.</>}
+        confirmText="Deletar relatório"
+        onConfirm={() => {
+          if (confirmTarget) onApagarRelatorio?.(confirmTarget)
+          setConfirmTarget(null)
+        }}
+      />
+    </>
+  )
+}

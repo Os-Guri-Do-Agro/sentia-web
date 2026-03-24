@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep -r \"profileActive\\\\|Dropdown\" /c/Users/darkb/Documents/projetos/sentia/src --include=*.tsx --include=*.ts)"
+    ]
+  }
+}

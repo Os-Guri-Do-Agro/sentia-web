@@ -7,7 +7,7 @@ import { colors } from '@/app/colors'
 
 const menu = [
   { name: 'Home', href: '/home', icon: Home },
-  { name: 'Relatórios', href: '/relatorios', icon: BarChart3 },
+  { name: 'Relatórios', href: '/questionnaire/list', icon: BarChart3 },
   { name: 'Configurações', href: '/settings', icon: Settings },
   { name: 'Suporte', href: '/support', icon: LifeBuoy },
 ]
