@@ -1,0 +1,27 @@
+import type { Empresa } from "./empresa";
+import type { CentroCusto } from "./centro-custo";
+import type { Pergunta } from "./pergunta";
+import type { Secao } from "./secao";
+import type { Envio } from "./envio";
+
+export interface Questionario {
+  id: string;
+  titulo: string;
+  descricao: string;
+  empresaId: string | null;
+  centroCustoId: string | null;
+  dataInicio: Date | null;
+  dataFim: Date | null;
+  status: string;
+  ativo: boolean;
+  createdAt: Date;
+  updatedAt: Date | null;
+  createdBy: string | null;
+  updatedBy: string | null;
+
+  empresa?: Empresa | null;
+  centroCusto?: CentroCusto | null;
+  perguntas?: Pergunta[];
+  secaos?: Secao[];
+  envios?: Envio[];
+}
