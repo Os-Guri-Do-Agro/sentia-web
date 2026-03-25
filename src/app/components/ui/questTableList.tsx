@@ -35,14 +35,11 @@ export default function QuestTableList({
       {/* Header */}
       <div
         className="grid items-center px-4 py-3 mb-1"
-        style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr auto', color: colors.grayMuted }}
+        style={{ gridTemplateColumns: '2fr 1fr 1fr auto', color: colors.grayMuted }}
       >
         <span className="text-xs font-medium uppercase tracking-wide">Nome Relatório</span>
         <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
-        <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
-        <div className="flex items-center gap-1">
-          <span className="text-xs font-medium uppercase tracking-wide">Status</span>
-        </div>
+        <span className="text-xs font-medium uppercase tracking-wide">Status</span>
         <span className="w-6" />
       </div>
 
@@ -53,7 +50,7 @@ export default function QuestTableList({
             key={q.id}
             className="grid items-center px-4 py-5"
             style={{
-              gridTemplateColumns: '2fr 1fr 1fr 1fr auto',
+              gridTemplateColumns: '2fr 1fr 1fr auto',
               borderTop: `1px solid ${colors.grayLight}`,
               borderBottom: i === quests.length - 1 ? `1px solid ${colors.grayLight}` : undefined,
             }}
