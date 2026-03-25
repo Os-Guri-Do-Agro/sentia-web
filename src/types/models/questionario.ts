@@ -10,10 +10,11 @@ export interface Questionario {
   descricao: string;
   empresaId: string | null;
   centroCustoId: string | null;
-  dataInicio: Date | null;
-  dataFim: Date | null;
+  dataInicio: Date | string | null;
+  dataFim: Date | string | null;
   status: string;
   ativo: boolean;
+  totalEnvios: number;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

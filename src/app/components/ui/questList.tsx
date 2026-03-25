@@ -6,23 +6,24 @@ import { Dropdown, Label } from "@heroui/react"
 import { useState } from "react"
 import AppConfirmModal from "./appConfirmModal"
 
-export type Questionario = {
+export type QuestListItem = {
+    id: string
     title: string
     data: string
-    respostas: string
+    totalEnvios: string
     dataFim: string
 }
 
 interface QuestListProps {
-    quests: Questionario[]
-    onVerRelatorio?: (q: Questionario) => void
-    onApagarRelatorio?: (q: Questionario) => void
-    onFinalizar?: (q: Questionario) => void
-    onCopiarLink?: (q: Questionario) => void
+    quests: QuestListItem[]
+    onVerRelatorio?: (q: QuestListItem) => void
+    onApagarRelatorio?: (q: QuestListItem) => void
+    onFinalizar?: (q: QuestListItem) => void
+    onCopiarLink?: (q: QuestListItem) => void
 }
 
 export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, onFinalizar, onCopiarLink }: QuestListProps) {
-    const [confirmTarget, setConfirmTarget] = useState<Questionario | null>(null)
+    const [confirmTarget, setConfirmTarget] = useState<QuestListItem | null>(null)
 
     return (
         <>
@@ -30,9 +31,9 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                 Últimos questionários lançados:
             </p>
             <div className="flex flex-col gap-1">
-                {quests.map((q, i) => (
+                {quests.map((q) => (
                     <div
-                        key={i}
+                        key={q.id}
                         className="flex items-center justify-between px-4 py-7 rounded-lg"
                         style={{ backgroundColor: '#f0f4ff' }}
                     >
@@ -40,7 +41,7 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                             &ldquo;{q.title}&rdquo;
                         </span>
                         <span className="text-sm" style={{ color: colors.grayText }}>{q.data}</span>
-                        <span className="text-sm" style={{ color: colors.grayText }}>{q.respostas}</span>
+                        <span className="text-sm" style={{ color: colors.grayText }}>{q.totalEnvios} respostas</span>
                         <span className="text-sm" style={{ color: colors.grayText }}>{q.dataFim}</span>
 
                         <Dropdown>

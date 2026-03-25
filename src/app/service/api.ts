@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 
-const BASE_URL = process.env.API_URL
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL
 
 export async function api(path: string, options: RequestInit = {}) {
   const cookieStore = await cookies()
@@ -14,8 +14,7 @@ export async function api(path: string, options: RequestInit = {}) {
       ...options.headers,
     },
 
-    // 🔥 importante no Next
-    cache: 'no-store', // ou use revalidate depois
+    cache: 'no-store',
   })
 
   if (!res.ok) {

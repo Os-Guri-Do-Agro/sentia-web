@@ -6,25 +6,60 @@ import { Plus } from "lucide-react"
 import { Card as HeroCard } from '@heroui/react'
 import Button from "@/app/components/ui/appButton"
 import { useRouter } from 'next/navigation'
-import { useState } from "react"
-import QuestList, { type Questionario } from "@/app/components/ui/questList"
+import { useEffect, useState } from "react"
+import QuestList, { type QuestListItem } from "@/app/components/ui/questList"
+import { nextClient } from "@/app/service/nextClient"
+import type { PaginatedResponse } from "@/app/service/quest-service"
+import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
+
+const HOME_LIST_SIZE = 10
+
+function formatDateShort(iso: string | null): string {
+    if (!iso) return '—'
+    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
+}
+
+function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestListItem {
+    const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
+    const dataFimIso = item.dataFim != null ? String(item.dataFim) : null
+    return {
+        id: item.id,
+        title: item.titulo,
+        data: formatDateShort(dataInicio),
+        totalEnvios: item.totalEnvios.toString(),
+        dataFim: dataFimIso
+            ? `Até ${new Date(dataFimIso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
+            : item.status,
+    }
+}
 
 export default function Home() {
     const router = useRouter()
-    const [quests] = useState<Questionario[]>([
-        {
-            title: 'Time Enfermagem',
-            data: '17 SET 2025',
-            respostas: '2 respostas',
-            dataFim: 'Até 12/09/25',
-        },
-        {
-            title: 'Bloco pós operatório',
-            data: '15 AGO 2025',
-            respostas: '47 respostas',
-            dataFim: 'Finalizado',
-        },
-    ])
+    const [quests, setQuests] = useState<QuestListItem[]>([])
+    const [loading, setLoading] = useState(true)
+    const [fetchError, setFetchError] = useState<string | null>(null)
+
+    useEffect(() => {
+        let cancelled = false
+        setLoading(true)
+        setFetchError(null)
+        nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=1&size=${HOME_LIST_SIZE}`)
+            .then((data) => {
+                if (!cancelled) {
+                    setQuests(data.data.itens.map(mapApiToQuestListItem))
+                }
+            })
+            .catch((e) => {
+                if (!cancelled) {
+                    setFetchError(e instanceof Error ? e.message : 'Não foi possível carregar os questionários')
+                    setQuests([])
+                }
+            })
+            .finally(() => {
+                if (!cancelled) setLoading(false)
+            })
+        return () => { cancelled = true }
+    }, [])
 
     return (
         <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
@@ -36,7 +71,13 @@ export default function Home() {
                         <img className='w-[64px] h-[64px]' src="/betaProfile.png" />
                     </div>
 
-                    {quests.length === 0 ? (
+                    {fetchError && (
+                        <p className="text-center text-sm font-medium mb-4" style={{ color: '#b91c1c' }}>{fetchError}</p>
+                    )}
+
+                    {loading ? (
+                        <p className="text-center text-sm font-medium" style={{ color: colors.grayText }}>Carregando…</p>
+                    ) : quests.length === 0 ? (
                         <>
                             <div className="flex flex-col items-center">
                                 <h3 className='text-black font-bold text-2xl'>Nenhum Questionário lançado</h3>
@@ -55,7 +96,7 @@ export default function Home() {
                                     text="Novo questionário"
                                     className="mt-4"
                                     onPress={() => router.push('/questionnaire/new')}
-                                style={{ backgroundColor: colors.blue}}
+                                    style={{ backgroundColor: colors.blue }}
                                 />
                             </div>
 

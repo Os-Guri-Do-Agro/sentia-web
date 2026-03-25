@@ -1,25 +1,10 @@
 import { api } from './api'
+import { Questionario } from '@/types/models/questionario'
 
-export type QuestionarioItem = {
-  id: string
-  titulo: string
-  descricao: string
-  empresaId: string | null
-  centroCustoId: string | null
-  dataInicio: string | null
-  dataFim: string | null
-  status: string
-  ativo: boolean
-  createdAt: string
-  updatedAt: string
-  createdBy: string | null
-  updatedBy: string | null
-}
-
-export type PaginatedResponse = {
+export type PaginatedResponse<T> = {
   success: boolean
   data: {
-    itens: QuestionarioItem[]
+    itens: T[]
     total: number
     page: number
     pageSize: number
@@ -27,24 +12,13 @@ export type PaginatedResponse = {
   }
 }
 
-export type PostQuestionarioPayload = {
-  titulo: string
-  descricao: string
-  dataInicio: string
-  dataFim: string
-  status: string
-  ativo: boolean
-  empresaId: string
-  centroCustoId: string
-}
-
-export async function getQuestionariosPagined(page: number, size: number): Promise<PaginatedResponse> {
+export async function getQuestionariosPagined(page: number, size: number): Promise<PaginatedResponse<Questionario>> {
   return api(`questionario/paginado?page=${page}&size=${size}`, {
     method: 'GET',
   })
 }
 
-export async function postQuestionario(data: PostQuestionarioPayload) {
+export async function postQuestionario(data: Questionario) {
   return api('/questionario', {
     method: 'POST',
     body: JSON.stringify(data),
