@@ -44,7 +44,7 @@ export default function ListQuestionsClient() {
     setLoading(true)
     setError(null)
     try {
-      const res = await nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=${page}&size=${PAGE_SIZE}`)
+      const res = await nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=${page}&pageSize=${PAGE_SIZE}`)
       setQuests(res.data.itens.map(mapItem))
       setTotalPages(res.data.totalPages)
     } catch (e) {

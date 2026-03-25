@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(grep -r \"profileActive\\\\|Dropdown\" /c/Users/darkb/Documents/projetos/sentia/src --include=*.tsx --include=*.ts)"
+      "Bash(grep -r \"profileActive\\\\|Dropdown\" /c/Users/darkb/Documents/projetos/sentia/src --include=*.tsx --include=*.ts)",
+      "Bash(node -e \"const h = require\\(''@heroui/react''\\); console.log\\(Object.keys\\(h\\).filter\\(k => k.toLowerCase\\(\\).includes\\(''toast''\\)\\)\\)\")"
     ]
   }
 }

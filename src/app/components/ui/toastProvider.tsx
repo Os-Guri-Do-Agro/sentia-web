@@ -3,5 +3,5 @@
 import { ToastProvider } from '@heroui/react'
 
 export default function AppToastProvider() {
-    return <ToastProvider className="[&_[data-type=toast]]:bg-black [&_[data-type=toast]]:text-white" />
+    return <ToastProvider className="**:data-[type=toast]:bg-black **:data-[type=toast]:text-white" />
 }

@@ -1,10 +1,10 @@
 import { cookies } from 'next/headers'
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL
+const BASE_URL = process.env.API_URL
 
 export async function api(path: string, options: RequestInit = {}) {
   const cookieStore = await cookies()
-  const token = cookieStore.get('token')?.value ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbW41YWM0ZWYwMDAwMXhud2VnbjllMjMyIiwidXNlcklkIjoiY21uNWFjNGVmMDAwMDF4bndlZ245ZTIzMiIsInJvbGUiOiJ1c2VyIiwidXNlciI6eyJpZCI6ImNtbjVhYzRlZjAwMDAxeG53ZWduOWUyMzIiLCJub21lIjoiTHXDrXMgR3VzdGF2byIsImVtYWlsIjoiYWRtaW4ifSwiaWF0IjoxNzc0Mzk3Mjk2fQ.tzx4Av9CCjmpl-Lie9df_IbB6EieeGfAaMmT3msEmy4'
+  const token = cookieStore.get('token')?.value ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJjbW42YzJ2enowMDAwMXhwOGZ4aWZoNG5uIiwidXNlcklkIjoiY21uNmMydnp6MDAwMDF4cDhmeGlmaDRubiIsInJvbGUiOiJhZG1pbiIsInVzZXIiOnsiaWQiOiJjbW42YzJ2enowMDAwMXhwOGZ4aWZoNG5uIiwibm9tZSI6Ikx1w61zIiwiZW1haWwiOiJhZG1pbiJ9LCJpYXQiOjE3NzQ0NjA2OTF9.qKA04CJmLZAmfuOk5mFeYoH-9UCL4vMBHGlzQBZGM3U'
 
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,

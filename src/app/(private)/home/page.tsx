@@ -12,7 +12,7 @@ import { nextClient } from "@/app/service/nextClient"
 import type { PaginatedResponse } from "@/app/service/quest-service"
 import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
 
-const HOME_LIST_SIZE = 10
+const HOME_LIST_SIZE = 4
 
 function formatDateShort(iso: string | null): string {
     if (!iso) return '—'
@@ -44,7 +44,7 @@ export default function Home() {
         let cancelled = false
         setLoading(true)
         setFetchError(null)
-        nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=1&size=${HOME_LIST_SIZE}`)
+        nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=1&pageSize=${HOME_LIST_SIZE}`)
             .then((data) => {
                 if (!cancelled) {
                     setQuests(data.data.itens.map(mapApiToQuestListItem))

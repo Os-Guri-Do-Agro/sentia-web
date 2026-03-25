@@ -5,20 +5,51 @@ import { useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
-import { Copy } from 'lucide-react'
+import { Copy, Loader } from 'lucide-react'
 import { toast } from '@heroui/react'
+import { nextClient } from '@/app/service/nextClient'
 
 export default function NovoQuestionario() {
     const [titulo, setTitulo] = useState('')
     const [duracao, setDuracao] = useState('')
+    const [dataInicio, setDataInicio] = useState<string | null>(null)
+    const [dataFim, setDataFim] = useState<string | null>(null)
     const [calendarOpen, setCalendarOpen] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [created, setCreated] = useState(false)
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
-        const fmt = (d: DateValue) => d.toDate(getLocalTimeZone()).toLocaleDateString('pt-BR')
+        const tz = getLocalTimeZone()
+        const fmt = (d: DateValue) => d.toDate(tz).toLocaleDateString('pt-BR')
         setDuracao(`${fmt(start)} - ${fmt(end)}`)
+        setDataInicio(start.toDate(tz).toISOString())
+        setDataFim(end.toDate(tz).toISOString())
         setCalendarOpen(false)
     }
     const isFilled = titulo && duracao
+
+    const handleCreateQuest = async () => {
+        setLoading(true)
+        try {
+            await nextClient('/api/questionario/create', {
+                method: 'POST',
+                body: JSON.stringify({
+                    titulo,
+                    descricao: '',
+                    dataInicio,
+                    dataFim,
+                    status: 'rascunho',
+                    ativo: true
+                }),
+            })
+            setCreated(true)
+            toast.success('Questionário criado!')
+        } catch (e) {
+            toast.danger(e instanceof Error ? e.message : 'Erro ao criar questionário')
+        } finally {
+            setLoading(false)
+        }
+    }
 
     return (
         <div className="w-full h-screen overflow-hidden flex flex-col" style={{ backgroundColor: colors.white }}>
@@ -65,15 +96,15 @@ export default function NovoQuestionario() {
                     </div>
 
                     <Button
-                        text={isFilled ? 'Copiar link' : 'Criar novo'}
-                        icon={isFilled ? Copy : undefined}
+                        text={loading ? 'Criando...' : created ? 'Copiar link' : 'Criar novo'}
+                        icon={loading ? Loader : created ? Copy : undefined}
                         className="mt-6"
-                        isDisabled={!isFilled}
-                        onPress={() => {
-                            navigator.clipboard.writeText(window.location.href)
-                            toast('Link copiado!')
-                        }}
-                        style={{ backgroundColor: isFilled ? colors.blue : colors.grayMuted }}
+                        isDisabled={!isFilled || loading}
+                        onPress={created
+                            ? () => { navigator.clipboard.writeText(window.location.href); toast.success('Link copiado!') }
+                            : handleCreateQuest
+                        }
+                        style={{ backgroundColor: loading || created ? colors.blue : isFilled ? colors.black : colors.grayMuted }}
                     />
                 </div>
             </div>
