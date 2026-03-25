@@ -6,13 +6,13 @@ import { Plus } from "lucide-react"
 import { Card as HeroCard } from '@heroui/react'
 import Button from "@/app/components/ui/appButton"
 import { useRouter } from 'next/navigation'
-import { useEffect, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import QuestList, { type QuestListItem } from "@/app/components/ui/questList"
 import { nextClient } from "@/app/service/nextClient"
 import type { PaginatedResponse } from "@/app/service/quest-service"
 import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
 
-const HOME_LIST_SIZE = 4
+const HOME_LIST_SIZE = 5
 
 function formatDateShort(iso: string | null): string {
     if (!iso) return '—'
@@ -40,27 +40,28 @@ export default function Home() {
     const [loading, setLoading] = useState(true)
     const [fetchError, setFetchError] = useState<string | null>(null)
 
-    useEffect(() => {
+    const load = useCallback(() => {
         let cancelled = false
         setLoading(true)
         setFetchError(null)
         nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=1&pageSize=${HOME_LIST_SIZE}`)
-            .then((data) => {
-                if (!cancelled) {
-                    setQuests(data.data.itens.map(mapApiToQuestListItem))
-                }
-            })
+            .then((data) => { if (!cancelled) setQuests(data.data.itens.map(mapApiToQuestListItem)) })
             .catch((e) => {
                 if (!cancelled) {
                     setFetchError(e instanceof Error ? e.message : 'Não foi possível carregar os questionários')
                     setQuests([])
                 }
             })
-            .finally(() => {
-                if (!cancelled) setLoading(false)
-            })
+            .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
     }, [])
+
+    useEffect(() => load(), [load])
+
+    async function handleDelete(q: QuestListItem) {
+        await nextClient<{ ok: boolean }>(`/api/questionario/${q.id}`, { method: 'DELETE' })
+        load()
+    }
     
     return (
         <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
@@ -81,7 +82,7 @@ export default function Home() {
                     ) : quests.length === 0 ? (
                         <>
                             <div className="flex flex-col items-center">
-                                <h3 className='text-black font-bold text-2xl'>Nenhum Questionário lançado</h3>
+                                <h3 className='text-black font-bold text-3xl'>Nenhum Questionário lançado</h3>
                                 <p className='text-[#888888] text-sm font-medium'>Bora criar um e lançar? É super simples 😌</p>
                             </div>
                             <div className='mt-3 flex justify-center'>
@@ -91,7 +92,7 @@ export default function Home() {
                     ) : (
                         <>
                             <div className="flex flex-col items-center mb-6">
-                                <h3 className='text-black font-bold text-2xl text-center'>Acompanhe<br />seus questionários</h3>
+                                <h3 className='text-black font-bold text-3xl text-center'>Acompanhe<br />seus questionários</h3>
                                 <p className='text-[#888888] text-sm font-medium mt-1'>Ou crie um novo questionário abaixo</p>
                                 <Button
                                     text="Novo questionário"
@@ -101,7 +102,7 @@ export default function Home() {
                                 />
                             </div>
 
-                            <QuestList quests={quests} />
+                            <QuestList quests={quests} onApagarRelatorio={handleDelete} />
                         </>
                     )}
 

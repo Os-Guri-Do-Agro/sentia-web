@@ -11,6 +11,7 @@ import type { PaginatedResponse } from '../../../service/quest-service'
 import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
 
+
 const PAGE_SIZE = 10
 
 function formatDate(iso: string | null): string {
@@ -38,6 +39,7 @@ export default function ListQuestionsClient() {
   const [quests, setQuests] = useState<QuestTableRow[]>([])
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -61,12 +63,12 @@ export default function ListQuestionsClient() {
   }, [load])
 
   async function handleDelete(q: QuestTableRow) {
-    setError(null)
+    setDeleting(true)
     try {
       await nextClient<{ ok: boolean }>(`/api/questionario/${q.id}`, { method: 'DELETE' })
       await load()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Falha ao excluir relatório')
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -74,7 +76,7 @@ export default function ListQuestionsClient() {
     <div className="min-h-screen flex flex-col items-center p-15" style={{ backgroundColor: colors.white }}>
       <div className="flex justify-between items-start gap-2 w-full max-w-6xl mb-8">
         <div>
-          <h2 className="text-2xl font-bold" style={{ color: colors.black }}>Seus Relatórios</h2>
+          <h2 className="text-3xl font-bold" style={{ color: colors.black }}>Seus Relatórios</h2>
           <span style={{ color: colors.gray }}>Lista completa dos seus relatórios 😌</span>
         </div>
         <Link href="/questionnaire/new">

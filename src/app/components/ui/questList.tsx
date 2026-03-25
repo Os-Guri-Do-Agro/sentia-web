@@ -2,7 +2,7 @@
 
 import { colors } from '@/app/colors'
 import { MoreVertical, Eye, Trash2, CheckCircle, Copy } from "lucide-react"
-import { Dropdown, Label } from "@heroui/react"
+import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import AppConfirmModal from "./appConfirmModal"
 
@@ -17,7 +17,7 @@ export type QuestListItem = {
 interface QuestListProps {
     quests: QuestListItem[]
     onVerRelatorio?: (q: QuestListItem) => void
-    onApagarRelatorio?: (q: QuestListItem) => void
+    onApagarRelatorio?: (q: QuestListItem) => Promise<void> | void
     onFinalizar?: (q: QuestListItem) => void
     onCopiarLink?: (q: QuestListItem) => void
 }
@@ -103,9 +103,14 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                 title="Deletar relatório!"
                 description={<>Atenção! Deletar um relatório é uma ação permanente, isso resulta que todos os dados associados serão excluídos.</>}
                 confirmText="Deletar relatório"
-                onConfirm={() => {
-                    if (confirmTarget) onApagarRelatorio?.(confirmTarget)
-                    setConfirmTarget(null)
+                onConfirm={async () => {
+                    try {
+                        if (confirmTarget) await onApagarRelatorio?.(confirmTarget)
+                        setConfirmTarget(null)
+                        toast.success('Relatório excluído.')
+                    } catch (e) {
+                        toast.danger(e instanceof Error ? e.message : 'Falha ao excluir relatório')
+                    }
                 }}
             />
         </>
