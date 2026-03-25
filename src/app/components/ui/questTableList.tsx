@@ -7,10 +7,9 @@ import { useState } from 'react'
 import AppConfirmModal from './appConfirmModal'
 
 export type Questionario = {
-  id: number
+  id: string
   nome: string
   lancamento: string
-  respostas: string
   status: string
 }
 
@@ -65,10 +64,6 @@ export default function QuestTableList({
 
             <span className="text-sm" style={{ color: colors.grayText }}>
               {q.lancamento}
-            </span>
-
-            <span className="text-sm" style={{ color: colors.grayText }}>
-              {q.respostas}
             </span>
 
             <span>
