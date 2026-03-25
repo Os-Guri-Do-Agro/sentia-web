@@ -26,7 +26,7 @@ function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data'][
         id: item.id,
         title: item.titulo,
         data: formatDateShort(dataInicio),
-        totalEnvios: item.totalEnvios.toString(),
+        totalEnvios: item?.totalEnvios?.toString() ?? '0',
         dataFim: dataFimIso
             ? `Até ${new Date(dataFimIso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
             : item.status,
@@ -34,6 +34,7 @@ function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data'][
 }
 
 export default function Home() {
+
     const router = useRouter()
     const [quests, setQuests] = useState<QuestListItem[]>([])
     const [loading, setLoading] = useState(true)
@@ -60,7 +61,7 @@ export default function Home() {
             })
         return () => { cancelled = true }
     }, [])
-
+    
     return (
         <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
             <Appbar />

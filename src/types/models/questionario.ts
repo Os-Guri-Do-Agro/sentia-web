@@ -14,7 +14,7 @@ export interface Questionario {
   dataFim: Date | string | null;
   status: string;
   ativo: boolean;
-  totalEnvios: number;
+  totalEnvios?: number | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
