@@ -13,20 +13,20 @@ export type PaginatedResponse<T> = {
 }
 
 export async function getQuestionariosPagined(page: number, size: number): Promise<PaginatedResponse<Questionario>> {
-  return api(`questionario/paginado?page=${page}&pageSize=${size}`, {
+  return api(`/questionario/paginado?page=${page}&pageSize=${size}`, {
     method: 'GET',
   })
 }
 
 export async function postQuestionario(data: Questionario) {
-  return api('questionario', {
+  return api('/questionario', {
     method: 'POST',
     body: JSON.stringify(data),
   })
 }
 
 export async function deleteQuestionario(id: string) {
-  return api(`questionario/${id}`, {
+  return api(`/questionario/${id}`, {
     method: 'DELETE',
   })
 }

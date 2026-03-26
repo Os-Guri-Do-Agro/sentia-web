@@ -6,10 +6,13 @@ import type { Alternativa } from "./alternativa";
 export interface Pergunta {
   id: string;
   descricao: string;
+  subTitulo?: string | null;
   questionarioId: string;
   secaoId: string | null;
   ordem: number | null;
   tipo: string | null;
+  colWidth?: number | null;
+  maxLength?: number | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

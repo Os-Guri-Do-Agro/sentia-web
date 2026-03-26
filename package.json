@@ -10,6 +10,7 @@
   "dependencies": {
     "@heroui/react": "^3.0.0-beta.8",
     "@heroui/styles": "^3.0.0-beta.8",
+    "bootstrap": "^5.3.8",
     "lucide-react": "^1.0.1",
     "moment": "^2.30.1",
     "next": "16.1.6",

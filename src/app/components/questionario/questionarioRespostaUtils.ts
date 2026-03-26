@@ -1,0 +1,68 @@
+import type { Alternativa } from '@/types/models/alternativa'
+import type { Secao } from '@/types/models/secao'
+
+export const STORAGE_VERSION = 1 as const
+
+export type StoredProgress = {
+  v: typeof STORAGE_VERSION
+  urlPersonalizada: string
+  sectionIds: string[]
+  currentSectionIndex: number
+  questionarioTitulo: string
+  answers: Record<string, string>
+}
+
+export function storageKeyForUrl(url: string) {
+  return `sentia-questionario:${url}`
+}
+
+export function normalizeSecoesPayload(data: unknown): Secao[] {
+  if (Array.isArray(data)) return data as Secao[]
+  if (data && typeof data === 'object') {
+    const o = data as Record<string, unknown>
+    if (Array.isArray(o.data)) return o.data as Secao[]
+    if (Array.isArray(o.secoes)) return o.secoes as Secao[]
+    if (Array.isArray(o.itens)) return o.itens as Secao[]
+  }
+  return []
+}
+
+export function normalizeSecaoDetalhe(data: unknown): Secao {
+  let root: unknown = data
+  if (root && typeof root === 'object') {
+    const o = root as Record<string, unknown>
+    if (o.data != null && typeof o.data === 'object' && !Array.isArray(o.data)) {
+      root = o.data
+    } else if (o.secao != null && typeof o.secao === 'object' && !Array.isArray(o.secao)) {
+      root = o.secao
+    }
+  }
+  const obj = root as Record<string, unknown>
+  const base = (root && typeof root === 'object' ? root : {}) as Secao
+  const perguntasRaw = obj.perguntas ?? obj.Perguntas
+  const perguntas = Array.isArray(perguntasRaw) ? (perguntasRaw as Secao['perguntas']) : undefined
+  if (perguntas) {
+    return { ...base, perguntas }
+  }
+  return base
+}
+
+export function sortByOrdem<T extends { ordem: number | null }>(items: T[]): T[] {
+  return [...items].sort((a, b) => (a.ordem ?? 1e6) - (b.ordem ?? 1e6))
+}
+
+export function sortAlternativas(alts: Alternativa[]): Alternativa[] {
+  return [...alts].sort((x, y) => {
+    const sx = x.score
+    const sy = y.score
+    if (sx != null && sy != null) return sx - sy
+    if (sx != null) return -1
+    if (sy != null) return 1
+    return x.descricao.localeCompare(y.descricao, 'pt-BR')
+  })
+}
+
+export function sameSectionOrder(saved: string[], fromApi: string[]) {
+  if (saved.length !== fromApi.length) return false
+  return saved.every((id, i) => id === fromApi[i])
+}
