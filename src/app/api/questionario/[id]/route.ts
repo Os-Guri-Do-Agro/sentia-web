@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { deleteQuestionario } from '@/app/service/quest-service'
+import { api } from '@/app/service/api'
 
 export async function DELETE(
   _request: Request,
@@ -12,8 +12,10 @@ export async function DELETE(
       return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
     }
 
-    await deleteQuestionario(id)
-    return NextResponse.json({ ok: true })
+    const data = await api(`/questionario/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    })
+    return NextResponse.json(data)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Erro desconhecido'
     return NextResponse.json({ error: message }, { status: 500 })

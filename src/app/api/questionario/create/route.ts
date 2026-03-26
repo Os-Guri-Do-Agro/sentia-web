@@ -1,14 +1,18 @@
 import { NextResponse } from 'next/server'
-import { postQuestionario } from '@/app/service/quest-service'
+import { api } from '@/app/service/api'
 
 export async function POST(request: Request) {
-    try {
-        const body = await request.json()
+  try {
+    const body = await request.json()
 
-        const data = await postQuestionario(body)
+    const data = await api('/questionario', {
+      method: 'POST',
+      body: JSON.stringify(body),
+    })
 
-        return NextResponse.json(data)
-    } catch (e) {
-        return NextResponse.json({ e: 'Error'}, { status: 500 })
-    }
+    return NextResponse.json(data)
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Erro desconhecido'
+    return NextResponse.json({ error: message }, { status: 500 })
+  }
 }

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getQuestionariosPagined } from '@/app/service/quest-service'
+import { api } from '@/app/service/api'
 
 export async function GET(request: Request) {
   try {
@@ -7,7 +7,10 @@ export async function GET(request: Request) {
     const page = Math.max(1, Number(searchParams.get('page') ?? '1'))
     const size = Math.min(100, Math.max(1, Number(searchParams.get('pageSize') ?? '10')))
 
-    const data = await getQuestionariosPagined(page, size)
+    const data = await api(
+      `/questionario/paginado?page=${page}&pageSize=${size}`,
+      { method: 'GET' },
+    )
     return NextResponse.json(data)
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Erro desconhecido'

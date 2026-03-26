@@ -24,6 +24,21 @@ type ResponderQuestionarioFormProps = {
   urlPersonalizada: string
 }
 
+function sanitizeSvg(svg: string) {
+  return svg
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\son\w+="[^"]*"/gi, '')
+    .replace(/\son\w+='[^']*'/gi, '')
+    .replace(/javascript:/gi, '')
+}
+
+function normalizeSvgMarkup(svg: string) {
+  return sanitizeSvg(svg)
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .trim()
+}
+
 export default function ResponderQuestionarioForm({ urlPersonalizada }: ResponderQuestionarioFormProps) {
   const [bootstrapped, setBootstrapped] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -316,6 +331,9 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
   }
 
   const secaoAtual = sections[currentSectionIndex]
+  const secaoIconeSvg = sectionDetail?.icone ?? secaoAtual?.icone
+  const secaoIconeMarkup = secaoIconeSvg ? normalizeSvgMarkup(secaoIconeSvg) : ''
+  const secaoIconeEhSvg = secaoIconeMarkup.toLowerCase().includes('<svg')
   const secaoUmaPergunta = perguntasOrdenadas.length === 1
   const secaoDuasOuTresPerguntas =
     perguntasOrdenadas.length === 2 || perguntasOrdenadas.length === 3
@@ -365,7 +383,15 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                     className="size-10 rounded-xl flex items-center justify-center shrink-0"
                     style={{ backgroundColor: colors.pinkLight }}
                   >
-                    <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
+                    {secaoIconeEhSvg ? (
+                      <div
+                        className="size-5 [&>svg]:w-full [&>svg]:h-full"
+                        aria-hidden
+                        dangerouslySetInnerHTML={{ __html: secaoIconeMarkup }}
+                      />
+                    ) : (
+                      <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-lg font-semibold truncate" style={{ color: colors.black }}>
