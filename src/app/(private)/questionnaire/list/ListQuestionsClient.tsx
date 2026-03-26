@@ -7,9 +7,9 @@ import { colors } from '../../../colors'
 import Button from '../../../components/ui/appButton'
 import QuestTableList, { type Questionario as QuestTableRow } from '../../../components/ui/questTableList'
 import type { Questionario as QuestionarioApi } from '@/types/models/questionario'
-import type { PaginatedResponse } from '../../../service/quest-service'
 import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
+import { PaginatedResponse } from '@/app/service/paginetedResponse'
 
 
 const PAGE_SIZE = 10

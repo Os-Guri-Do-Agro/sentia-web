@@ -9,8 +9,8 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from "react"
 import QuestList, { type QuestListItem } from "@/app/components/ui/questList"
 import { nextClient } from "@/app/service/nextClient"
-import type { PaginatedResponse } from "@/app/service/quest-service"
 import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
+import { PaginatedResponse } from "@/app/service/paginetedResponse"
 
 const HOME_LIST_SIZE = 5
 
