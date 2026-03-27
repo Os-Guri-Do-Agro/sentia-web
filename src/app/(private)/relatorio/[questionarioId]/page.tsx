@@ -191,10 +191,10 @@ export default function RelatorioPage() {
     try {
       const [estatisticas, detalheQuestionario] = await Promise.all([
         nextClient<EstatisticasResponse | { data: EstatisticasResponse }>(
-          `/api/questionario/${encodeURIComponent(questionarioId)}/estatisticas`,
+          `/api/questionario/${questionarioId}/estatisticas`,
         ),
         nextClient<QuestionarioDetalhe | { data: QuestionarioDetalhe }>(
-          `/api/questionario/${encodeURIComponent(questionarioId)}`,
+          `/api/questionario/${questionarioId}`,
         ),
       ])
 
@@ -215,11 +215,11 @@ export default function RelatorioPage() {
     if (!questionarioId) return
     setLoadingResumo(true)
     try {
-      const data = await nextClient<RawResumosResponse | { data: RawResumosResponse }>(
-        `/api/questionario/${encodeURIComponent(questionarioId)}/gerar-resumos-completos`,
-        { method: 'POST' },
-      )
-      setResumos(normalizarResumos(extrairData(data)))
+      // const data = await nextClient<RawResumosResponse | { data: RawResumosResponse }>(
+      //   `/api/questionario/${questionarioId}/gerar-resumos-completos`,
+      //   { method: 'POST' },
+      // )
+      // setResumos(normalizarResumos(extrairData(data)))
     } catch (e) {
       toast.danger(extrairMensagemErro(e, 'Erro ao gerar resumos da IA'))
       setResumos(null)
@@ -288,7 +288,7 @@ export default function RelatorioPage() {
           <div>
             <p className="mb-1 text-xs text-slate-500">Respondentes:</p>
             <p className="text-xl font-semibold text-slate-900">
-              {dados?.totalRespondentes ?? questionario?.totalEnvios ?? 0} respostas
+              {dados?.totalRespondentes ?? 0} respostas
             </p>
           </div>
           <div className="flex items-start justify-end">
@@ -313,7 +313,7 @@ export default function RelatorioPage() {
         ) : !dados ? (
           <button
             onClick={carregarTudo}
-            className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm"
+            className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-black"
           >
             <RefreshCw size={14} />
             Tentar novamente
@@ -344,11 +344,11 @@ export default function RelatorioPage() {
                     <tbody>
                       {(dados.porSecao ?? []).map((item, idx) => (
                         <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b last:border-none">
-                          <td className="px-2 py-3 text-xl font-medium text-slate-900">{idx + 1}</td>
+                          <td className="px-2 py-3 text-lg font-medium text-slate-900">{idx + 1}</td>
                           <td className="px-3 py-2">
-                            <p className="text-lg font-medium leading-tight text-slate-900">{item.descricao}</p>
+                            <p className="text-lg font-medium leading-tight text-slate-900">{item.nome}</p>
                             <p className="text-xs text-slate-500">
-                              {item.dimensao && item.dimensao !== item.descricao ? item.dimensao : ''}
+                              {item.descricao ?? ''}
                             </p>
                           </td>
                           <td className="px-3 py-2 text-lg text-black">{valorNumero(item.mediaScore)}</td>

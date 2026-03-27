@@ -1,8 +1,8 @@
 import type { Alternativa } from '@/types/models/alternativa'
 import type { Pergunta } from '@/types/models/pergunta'
-import PerguntaRadio from './perguntaRadio'
-import PerguntaSentimentoHoje from './perguntaSentimentoHoje'
-import PerguntaTextarea from './perguntaTextarea'
+import PerguntaRadio from './tipoPerguntas/perguntaRadio'
+import PerguntaSentimentoHoje from './tipoPerguntas/perguntaSentimentoHoje'
+import PerguntaTextarea from './tipoPerguntas/perguntaTextarea'
 
 export type PerguntaFieldProps = {
   pergunta: Pergunta
