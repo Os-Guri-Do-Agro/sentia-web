@@ -5,6 +5,7 @@ import { MoreVertical, Eye, Trash2, CheckCircle, Copy, ArrowUpDown } from 'lucid
 import { Dropdown, Label, toast } from '@heroui/react'
 import { useState } from 'react'
 import AppConfirmModal from './appConfirmModal'
+import { useRouter } from 'next/navigation'
 
 export type Questionario = {
   id: string
@@ -29,6 +30,11 @@ export default function QuestTableList({
   onCopiarLink,
 }: QuestTableListProps) {
   const [confirmTarget, setConfirmTarget] = useState<Questionario | null>(null)
+  const router = useRouter()
+
+  function handleVerRelatorio(q: Questionario) {
+    router.push(`/relatorio/${q.id}`)
+  }
 
   return (
     <>
@@ -74,14 +80,14 @@ export default function QuestTableList({
 
             <Dropdown>
               <Dropdown.Trigger className="rounded-full">
-                <div className="p-1 rounded-full hover:bg-black/10 cursor-pointer" style={{backgroundColor: colors.grayLight}}>
+                <div className="p-1 rounded-full hover:bg-black/10 cursor-pointer" style={{ backgroundColor: colors.grayLight }}>
                   <MoreVertical size={16} color={colors.gray} />
                 </div>
               </Dropdown.Trigger>
               <Dropdown.Popover>
                 <Dropdown.Menu>
                   <Dropdown.Item id="ver" textValue="Ver relatório">
-                    <div className="flex items-center gap-2" onClick={() => onVerRelatorio?.(q)}>
+                    <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
                       <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                         <Eye className="size-4 shrink-0" />
                       </div>

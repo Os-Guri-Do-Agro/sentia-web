@@ -1,5 +1,26 @@
 import { NextResponse } from 'next/server'
-import { api } from '@/app/service/api'
+import { api, normalizeApiError } from '@/app/service/api'
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await context.params
+
+    if (!id) {
+      return NextResponse.json({ error: 'ID inválido' }, { status: 400 })
+    }
+
+    const data = await api(`/questionario/${id}`, {
+      method: 'GET',
+    })
+    return NextResponse.json(data)
+  } catch (error) {
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(body, { status })
+  }
+}
 
 export async function DELETE(
   _request: Request,
@@ -17,7 +38,7 @@ export async function DELETE(
     })
     return NextResponse.json(data)
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro desconhecido'
-    return NextResponse.json({ error: message }, { status: 500 })
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(body, { status })
   }
 }

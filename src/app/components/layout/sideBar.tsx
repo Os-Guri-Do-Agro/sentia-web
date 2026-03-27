@@ -16,7 +16,10 @@ export default function Sidebar() {
   const pathname = usePathname()
 
   return (
-    <aside className="w-64 h-screen flex flex-col justify-between border-r" style={{ backgroundColor: colors.white }}>
+    <aside
+      className="fixed inset-y-0 left-0 z-30 w-64 flex flex-col justify-between border-r"
+      style={{ backgroundColor: colors.white }}
+    >
 
       <div>
         <div className="p-6">

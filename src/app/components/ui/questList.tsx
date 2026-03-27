@@ -4,6 +4,7 @@ import { colors } from '@/app/colors'
 import { MoreVertical, Eye, Trash2, CheckCircle, Copy } from "lucide-react"
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
+import { useRouter } from 'next/navigation'
 import AppConfirmModal from "./appConfirmModal"
 
 export type QuestListItem = {
@@ -24,6 +25,11 @@ interface QuestListProps {
 
 export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, onFinalizar, onCopiarLink }: QuestListProps) {
     const [confirmTarget, setConfirmTarget] = useState<QuestListItem | null>(null)
+    const router = useRouter()
+
+    function handleVerRelatorio(q: QuestListItem) {
+        router.push(`/relatorio/${q.id}`)
+    }
 
     return (
         <>
@@ -53,7 +59,7 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                             <Dropdown.Popover>
                                 <Dropdown.Menu>
                                     <Dropdown.Item id="ver" textValue="Ver relatório">
-                                        <div className="flex items-center gap-2" onClick={() => onVerRelatorio?.(q)}>
+                                        <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
                                             <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                                                <Eye className="size-4 shrink-0" />
                                             </div>

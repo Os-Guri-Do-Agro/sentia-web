@@ -1,5 +1,4 @@
 import Sidebar from '@/app/components/layout/sideBar'
-import Appbar from '@/app/components/layout/appBar'
 
 export default function PrivateLayout({
   children,
@@ -7,18 +6,13 @@ export default function PrivateLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex h-screen">
-
+    <div className="h-screen overflow-hidden">
       <Sidebar />
-
-      <div className="flex flex-col flex-1">
-
-        <main className="flex-1 bg-gray-50">
+      <div className="ml-64 flex h-full flex-col">
+        <main className="flex-1 overflow-y-auto bg-gray-50">
           {children}
         </main>
-
       </div>
-
     </div>
   )
 }
