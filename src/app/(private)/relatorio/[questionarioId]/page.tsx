@@ -121,23 +121,6 @@ function valorNumero(valor: unknown): string {
   return '—'
 }
 
-function textoSeguro(valor: unknown, fallback = '—'): string {
-  if (typeof valor === 'string') return valor
-  if (typeof valor === 'number' || typeof valor === 'boolean') return String(valor)
-  if (valor == null) return fallback
-  if (typeof valor === 'object' && 'valor' in (valor as Record<string, unknown>)) {
-    const interno = (valor as Record<string, unknown>).valor
-    if (typeof interno === 'string' || typeof interno === 'number' || typeof interno === 'boolean') {
-      return String(interno)
-    }
-  }
-  try {
-    return JSON.stringify(valor)
-  } catch {
-    return fallback
-  }
-}
-
 function extrairData<T>(payload: T | { data: T }): T {
   if (payload && typeof payload === 'object' && 'data' in payload) {
     return (payload as { data: T }).data
@@ -280,21 +263,21 @@ export default function RelatorioPage() {
             <p className="text-2xl font-bold leading-tight text-slate-900">
               {loading
                 ? 'Carregando...'
-                : textoSeguro(questionario?.titulo, '—')}
+                : questionario?.titulo}
             </p>
           </div>
           <div>
             <p className="mb-1 text-xs text-slate-500">Empresa:</p>
             <p className="text-xl font-semibold text-slate-900">
-              {textoSeguro(questionario?.empresa?.razaoSocial)}
+              {questionario?.empresa?.razaoSocial}
             </p>
           </div>
           <div>
             <p className="mb-1 text-xs text-slate-500">Responsável:</p>
             <p className="text-base font-semibold text-slate-900">
-              {textoSeguro(questionario?.responsavel?.nome, '—')}
+              {questionario?.responsavel?.nome}
             </p>
-            <p className="text-xs text-slate-500">{textoSeguro(questionario?.responsavel?.email, '')}</p>
+            <p className="text-xs text-slate-500">{questionario?.responsavel?.email}</p>
           </div>
           <div>
             <p className="mb-1 text-xs text-slate-500">Finalizado em:</p>
@@ -363,15 +346,15 @@ export default function RelatorioPage() {
                         <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b last:border-none">
                           <td className="px-2 py-3 text-xl font-medium text-slate-900">{idx + 1}</td>
                           <td className="px-3 py-2">
-                            <p className="text-lg font-medium leading-tight text-slate-900">{textoSeguro(item.descricao, '—')}</p>
+                            <p className="text-lg font-medium leading-tight text-slate-900">{item.descricao}</p>
                             <p className="text-xs text-slate-500">
-                              {item.dimensao && item.dimensao !== item.descricao ? textoSeguro(item.dimensao, '') : ''}
+                              {item.dimensao && item.dimensao !== item.descricao ? item.dimensao : ''}
                             </p>
                           </td>
                           <td className="px-3 py-2 text-lg text-black">{valorNumero(item.mediaScore)}</td>
                           <td className="px-3 py-2">
                             <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(item.risco)}`}>
-                              {textoSeguro(item.risco, '—')}
+                              {item.risco}
                             </span>
                           </td>
                         </tr>
@@ -421,12 +404,12 @@ export default function RelatorioPage() {
                     <tbody>
                       {(dados.porDepartamento?.departamentos ?? []).map((item, idx) => (
                         <tr key={`${item.departamento ?? item.nome ?? 'depto'}-${idx}`} className="border-b last:border-none">
-                          <td className="px-3 py-2 font-medium text-slate-900">{textoSeguro(item.departamento ?? item.nome, '—')}</td>
+                          <td className="px-3 py-2 font-medium text-slate-900">{item.departamento ?? item.nome}</td>
                           <td className="px-3 py-2 text-black">{item.totalRespostas ?? item.respondentes ?? 0}</td>
                           <td className="px-3 py-2 text-black">{valorNumero(item.mediaScore)}</td>
                           <td className="px-3 py-2">
                             <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(item.risco)}`}>
-                              {textoSeguro(item.risco, '—')}
+                              {item.risco}
                             </span>
                           </td>
                         </tr>
@@ -447,7 +430,7 @@ export default function RelatorioPage() {
                   <p className="text-sm text-slate-700">
                     Risco geral:{' '}
                     <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(dados.porDepartamento?.riscoGeral)}`}>
-                      {textoSeguro(dados.porDepartamento?.riscoGeral, '—')}
+                      {dados.porDepartamento?.riscoGeral}
                     </span>
                   </p>
                 </div>
@@ -472,9 +455,9 @@ export default function RelatorioPage() {
                   <div key={insight.perguntaId ?? `${insight.descricao}-${idx}`} className="min-w-0">
                     <p
                       className="truncate border-b border-slate-200 pb-2 text-base font-semibold text-slate-900"
-                      title={textoSeguro(insight.descricao, 'Pergunta')}
+                      title={insight.descricao}
                     >
-                      {textoSeguro(insight.descricao, 'Pergunta')}
+                      {insight.descricao}
                     </p>
                     <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
                       {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
@@ -485,7 +468,7 @@ export default function RelatorioPage() {
                               style={{ width: `${percentualNumero(opcao.percentual)}%` }}
                             />
                             <span className="relative z-10 block truncate px-1.5 py-[2px] text-xs font-medium text-slate-800">
-                              {textoSeguro(opcao.descricao, '—')}
+                              {opcao.descricao}
                             </span>
                           </div>
                           <strong className="text-xs tabular-nums text-slate-600">
@@ -512,7 +495,7 @@ export default function RelatorioPage() {
               <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                 {(dados.sugestoes ?? []).map((sugestao, idx) => (
                   <article key={`${sugestao}-${idx}`} className="rounded-lg border border-slate-200 p-3 text-sm text-slate-700">
-                    {textoSeguro(typeof sugestao === 'object' && sugestao !== null ? sugestao.valor : sugestao, '—')}
+                    {typeof sugestao === 'object' && sugestao !== null ? sugestao.valor : sugestao}
                   </article>
                 ))}
                 {(dados.sugestoes ?? []).length === 0 && (
