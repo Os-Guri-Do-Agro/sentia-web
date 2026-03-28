@@ -160,6 +160,14 @@ function normalizarResumos(payload: RawResumosResponse): ResumosResponse {
   }
 }
 
+function iniciaisNome(nome?: string | null): string {
+  if (!nome?.trim()) return ''
+  const partes = nome.trim().split(/\s+/).filter(Boolean)
+  if (partes.length === 0) return ''
+  if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
+  return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
+}
+
 function formatarDataCabecalho(valor?: string | Date | null): string {
   if (!valor) return '—'
   const date = new Date(valor)
@@ -215,11 +223,11 @@ export default function RelatorioPage() {
     if (!questionarioId) return
     setLoadingResumo(true)
     try {
-      // const data = await nextClient<RawResumosResponse | { data: RawResumosResponse }>(
-      //   `/api/questionario/${questionarioId}/gerar-resumos-completos`,
-      //   { method: 'POST' },
-      // )
-      // setResumos(normalizarResumos(extrairData(data)))
+      const data = await nextClient<RawResumosResponse | { data: RawResumosResponse }>(
+        `/api/questionario/${questionarioId}/gerar-resumos-completos`,
+        { method: 'POST' },
+      )
+      setResumos(normalizarResumos(extrairData(data)))
     } catch (e) {
       toast.danger(extrairMensagemErro(e, 'Erro ao gerar resumos da IA'))
       setResumos(null)
@@ -246,8 +254,8 @@ export default function RelatorioPage() {
   }, [dados?.outrosInsights])
 
   return (
-    <div className="w-full h-full overflow-auto p-6" style={{ backgroundColor: colors.white }}>
-      <div className="mx-auto w-full max-w-[1240px]">
+    <div className="w-full min-w-0 h-full overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
+      <div className="mx-auto w-full min-w-0 max-w-[1240px]">
         <button
           className="mb-4 inline-flex items-center gap-2 text-sm font-medium hover:opacity-80"
           onClick={() => router.back()}
@@ -257,48 +265,67 @@ export default function RelatorioPage() {
           Voltar
         </button>
 
-        <div className="mb-4 grid grid-cols-6 gap-6 rounded-xl border border-slate-100 bg-slate-100 p-5">
-          <div>
-            <p className="mb-1 text-xs text-slate-500">Título:</p>
-            <p className="text-2xl font-bold leading-tight text-slate-900">
-              {loading
-                ? 'Carregando...'
-                : questionario?.titulo}
-            </p>
-          </div>
-          <div>
-            <p className="mb-1 text-xs text-slate-500">Empresa:</p>
-            <p className="text-xl font-semibold text-slate-900">
-              {questionario?.empresa?.razaoSocial}
-            </p>
-          </div>
-          <div>
-            <p className="mb-1 text-xs text-slate-500">Responsável:</p>
-            <p className="text-base font-semibold text-slate-900">
-              {questionario?.responsavel?.nome}
-            </p>
-            <p className="text-xs text-slate-500">{questionario?.responsavel?.email}</p>
-          </div>
-          <div>
-            <p className="mb-1 text-xs text-slate-500">Finalizado em:</p>
-            <p className="text-xl font-semibold text-slate-900">
-              {formatarDataCabecalho(questionario?.dataFim)}
-            </p>
-          </div>
-          <div>
-            <p className="mb-1 text-xs text-slate-500">Respondentes:</p>
-            <p className="text-xl font-semibold text-slate-900">
-              {dados?.totalRespondentes ?? 0} respostas
-            </p>
-          </div>
-          <div className="flex items-start justify-end">
-            <button
-              type="button"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50"
-              title="Baixar relatório"
-            >
-              <Download size={14} />
-            </button>
+        <div className="mb-4 min-w-0 overflow-x-auto rounded-xl border border-slate-100 bg-slate-100 p-4 sm:p-5 xl:overflow-visible xl:p-4">
+          <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:flex-nowrap xl:items-start xl:gap-4 2xl:gap-5">
+            <div className="flex items-start justify-between gap-3 sm:gap-4 xl:contents">
+              <div className="min-w-0 flex-1 xl:order-1 xl:min-w-0 xl:flex-1">
+                <p className="mb-1 text-xs text-slate-500">Título:</p>
+                <p
+                  className="break-words text-lg font-bold leading-tight text-slate-900 sm:text-xl md:text-2xl xl:truncate xl:text-[15px] xl:font-semibold xl:leading-snug 2xl:text-base"
+                  title={!loading && questionario?.titulo ? questionario.titulo : undefined}
+                >
+                  {loading
+                    ? 'Carregando...'
+                    : questionario?.titulo}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="mt-5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 sm:mt-6 xl:order-6 xl:mt-0 xl:ml-1 2xl:ml-2"
+                title="Baixar relatório"
+              >
+                <Download size={14} />
+              </button>
+            </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2 sm:gap-x-6 xl:contents">
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1 xl:order-2 xl:max-w-[min(220px,24vw)] xl:shrink-0 2xl:max-w-[240px]">
+                <p className="mb-1 text-xs text-slate-500">Empresa:</p>
+                <p className="break-words text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:truncate xl:text-sm xl:font-semibold 2xl:text-base">
+                  {questionario?.empresa?.razaoSocial}
+                </p>
+              </div>
+              <div className="min-w-0 sm:col-span-2 lg:col-span-2 xl:order-3 xl:max-w-[min(280px,28vw)] xl:shrink-0 2xl:max-w-[300px]">
+                <p className="mb-1 text-xs text-slate-500">Responsável:</p>
+                <div className="flex min-w-0 items-center gap-2 xl:gap-2.5">
+                  <div
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-100 bg-white text-sm font-semibold xl:h-10 xl:w-10 xl:text-[13px]"
+                    style={{ color: colors.pinkText }}
+                  >
+                    {loading ? '…' : iniciaisNome(questionario?.responsavel?.nome) || '—'}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold leading-tight text-slate-900 sm:text-base xl:truncate xl:text-sm">
+                      {loading ? 'Carregando...' : questionario?.responsavel?.nome ?? '—'}
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-slate-500 xl:max-w-[220px] 2xl:max-w-[260px]">
+                      {loading ? '' : questionario?.responsavel?.email ?? ''}
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div className="min-w-0 xl:order-4 xl:shrink-0">
+                <p className="mb-1 text-xs text-slate-500">Finalizado em:</p>
+                <p className="whitespace-nowrap text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:text-sm xl:font-semibold 2xl:text-base">
+                  {formatarDataCabecalho(questionario?.dataFim)}
+                </p>
+              </div>
+              <div className="min-w-0 xl:order-5 xl:shrink-0">
+                <p className="mb-1 text-xs text-slate-500">Respondentes:</p>
+                <p className="whitespace-nowrap text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:text-sm xl:font-semibold 2xl:text-base">
+                  {dados?.totalRespondentes ?? 0} respostas
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -320,19 +347,19 @@ export default function RelatorioPage() {
           </button>
         ) : (
           <div className="space-y-4 pb-6">
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
               <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 text-pink-400">
+                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
                   <Users size={16} />
                 </span>
-                <div>
-                  <h2 className="text-2xl font-semibold text-slate-900">Insights por Colaborador</h2>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Insights por Colaborador</h2>
                   <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação dos Colaboradores</p>
                 </div>
               </div>
-              <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                <div className="rounded-lg border border-slate-200">
-                  <table className="w-full text-sm">
+              <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
+                <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full max-sm:min-w-[520px] text-sm">
                     <thead>
                       <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
                         <th className="w-10 px-2 py-2"></th>
@@ -344,16 +371,16 @@ export default function RelatorioPage() {
                     <tbody>
                       {(dados.porSecao ?? []).map((item, idx) => (
                         <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b last:border-none">
-                          <td className="px-2 py-3 text-lg font-medium text-slate-900">{idx + 1}</td>
-                          <td className="px-3 py-2">
-                            <p className="text-lg font-medium leading-tight text-slate-900">{item.nome}</p>
-                            <p className="text-xs text-slate-500">
+                          <td className="px-2 py-3 text-base font-medium text-slate-900 sm:px-3 sm:text-[17px]">{idx + 1}</td>
+                          <td className="min-w-0 px-2 py-2 sm:px-3">
+                            <p className="break-words text-sm font-medium leading-tight text-slate-900 sm:text-[17px]">{item.nome}</p>
+                            <p className="break-words text-[12px] text-slate-500">
                               {item.descricao ?? ''}
                             </p>
                           </td>
-                          <td className="px-3 py-2 text-lg text-black">{valorNumero(item.mediaScore)}</td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(item.risco)}`}>
+                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{valorNumero(item.mediaScore)}</td>
+                          <td className="px-2 py-2 sm:px-3">
+                            <span className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}>
                               {item.risco}
                             </span>
                           </td>
@@ -363,7 +390,7 @@ export default function RelatorioPage() {
                   </table>
                 </div>
 
-                <div className="rounded-lg bg-sky-50 p-4">
+                <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
                   <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.colaborador?.resumo ??
@@ -380,19 +407,19 @@ export default function RelatorioPage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
               <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 text-pink-400">
+                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
                   <Blocks size={16} />
                 </span>
-                <div>
-                  <h2 className="text-2xl font-semibold text-slate-900">Insights por departamento</h2>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Insights por departamento</h2>
                   <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação por departamento</p>
                 </div>
               </div>
-              <div className="mt-3 grid gap-4 lg:grid-cols-2">
-                <div className="rounded-lg border border-slate-200">
-                  <table className="w-full text-sm">
+              <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
+                <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full max-sm:min-w-[480px] text-sm">
                     <thead>
                       <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
                         <th className="px-3 py-2">Departamento</th>
@@ -404,11 +431,11 @@ export default function RelatorioPage() {
                     <tbody>
                       {(dados.porDepartamento?.departamentos ?? []).map((item, idx) => (
                         <tr key={`${item.departamento ?? item.nome ?? 'depto'}-${idx}`} className="border-b last:border-none">
-                          <td className="px-3 py-2 font-medium text-slate-900">{item.departamento ?? item.nome}</td>
-                          <td className="px-3 py-2 text-black">{item.totalRespostas ?? item.respondentes ?? 0}</td>
-                          <td className="px-3 py-2 text-black">{valorNumero(item.mediaScore)}</td>
-                          <td className="px-3 py-2">
-                            <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(item.risco)}`}>
+                          <td className="min-w-0 max-w-[200px] break-words px-2 py-2 text-sm font-medium text-slate-900 sm:max-w-none sm:px-3 sm:text-[15px]">{item.nome}</td>
+                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{item.totalRespostas ?? item.respondentes ?? 0}</td>
+                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{valorNumero(item.mediaScore)}</td>
+                          <td className="px-2 py-2 sm:px-3">
+                            <span className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}>
                               {item.risco}
                             </span>
                           </td>
@@ -418,7 +445,7 @@ export default function RelatorioPage() {
                   </table>
                 </div>
 
-                <div className="rounded-lg bg-sky-50 p-4">
+                <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
                   <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.departamento?.resumo ??
@@ -437,17 +464,17 @@ export default function RelatorioPage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-6">
+            <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 sm:p-6">
               <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 text-pink-400">
+                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
                   <ChartNoAxesCombined size={16}/>
                 </span>
-                <div>
-                  <h2 className="text-2xl font-semibold text-slate-900">Outros Insights</h2>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Outros Insights</h2>
                   <p className="mt-1 text-xs text-slate-500">Distribuição por recortes relevantes</p>
                 </div>
               </div>
-              <div className="mt-5 grid gap-x-5 gap-y-6 md:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-5 grid min-w-0 grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
                 {outrosInsights.length === 0 && (
                   <p className="text-sm text-slate-500">Sem dados adicionais.</p>
                 )}
@@ -482,13 +509,13 @@ export default function RelatorioPage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 p-4">
+            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
               <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-pink-50 text-pink-400">
+                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
                   <Paperclip size={16}/>
                 </span>
-                <div>
-                  <h2 className="text-2xl font-semibold text-slate-900">Sugestões</h2>
+                <div className="min-w-0">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Sugestões</h2>
                   <p className="mt-1 text-xs text-slate-500">Sugestões dos colaboradores</p>
                 </div>
               </div>
@@ -504,19 +531,19 @@ export default function RelatorioPage() {
               </div>
             </section>
 
-            <footer className="px-6 py-10 text-slate-800">
-              <h3 className="text-4xl font-bold leading-none">Sentia.</h3>
-              <p className="mt-4 max-w-4xl text-1xl font-semibold leading-relaxed">
+            <footer className="px-2 py-8 text-slate-800 sm:px-6 sm:py-10">
+              <h3 className="text-3xl font-bold leading-none sm:text-4xl">Sentia.</h3>
+              <p className="mt-4 max-w-4xl text-base font-semibold leading-relaxed sm:text-lg">
                 Sentia é a sua plataforma especializada em adequação das empresas à normativa do
                 Governo do Brasil NR-1 de modo simples e prático colhendo insights valiosos dos
                 seus colaboradores.
               </p>
-              <p className="mt-4 text-1xl">
+              <p className="mt-4 break-words text-sm sm:text-base">
                 CNPJ 62.883.126/0001-09 | Rua Pais Leme, 215 - Pinheiros São Paulo - SP.
                 05424-150
               </p>
-              <p className="mt-2 text-1xl">© 2025 Sentia. Todos os direitos reservados.</p>
-              <p className="mt-1 text-1xl">
+              <p className="mt-2 text-sm sm:text-base">© 2025 Sentia. Todos os direitos reservados.</p>
+              <p className="mt-1 text-sm sm:text-base">
                 Criado com <span className="text-pink-500">♥</span> pelo time da Sentia
               </p>
             </footer>

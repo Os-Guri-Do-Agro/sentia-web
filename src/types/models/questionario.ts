@@ -3,6 +3,7 @@ import type { CentroCusto } from "./centro-custo";
 import type { Pergunta } from "./pergunta";
 import type { Secao } from "./secao";
 import type { Envio } from "./envio";
+import type { Usuario } from "./usuario";
 
 export interface Questionario {
   id: string;
@@ -15,11 +16,13 @@ export interface Questionario {
   status: string;
   ativo: boolean;
   totalEnvios?: number | null;
+  responsavelId: string | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
   updatedBy: string | null;
-
+  
+  responsavel?: Usuario | null;
   empresa?: Empresa | null;
   centroCusto?: CentroCusto | null;
   perguntas?: Pergunta[];
