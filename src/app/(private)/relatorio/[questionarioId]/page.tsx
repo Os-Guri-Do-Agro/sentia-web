@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Blocks, ChartNoAxesColumnIncreasing, ChartNoAxesCombined, Download, Paperclip, RefreshCw, Users } from 'lucide-react'
+import { ArrowLeft, Blocks, ChartNoAxesCombined, Download, Loader2, Paperclip, RefreshCw, Users } from 'lucide-react'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
+import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
 
@@ -191,6 +192,22 @@ export default function RelatorioPage() {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [loadingResumo, setLoadingResumo] = useState(false)
+  const [gerandoPdf, setGerandoPdf] = useState(false)
+  const relatorioPdfRef = useRef<HTMLDivElement>(null)
+
+  async function baixarPdf() {
+    if (!relatorioPdfRef.current || gerandoPdf || !dados) return
+    setGerandoPdf(true)
+    try {
+      const alvo = relatorioPdfRef.current
+      await baixarElementoComoPdfA4(alvo, questionario?.titulo ?? `relatorio-${questionarioId}`)
+      toast.success('PDF baixado.')
+    } catch (e) {
+      toast.danger(extrairMensagemErro(e, 'Erro ao gerar o PDF'))
+    } finally {
+      setGerandoPdf(false)
+    }
+  }
 
   async function carregarTudo() {
     if (!questionarioId) return
@@ -265,6 +282,7 @@ export default function RelatorioPage() {
           Voltar
         </button>
 
+        <div ref={relatorioPdfRef} className="min-w-0">
         <div className="mb-4 min-w-0 overflow-x-auto rounded-xl border border-slate-100 bg-slate-100 p-4 sm:p-5 xl:overflow-visible xl:p-4">
           <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:flex-nowrap xl:items-start xl:gap-4 2xl:gap-5">
             <div className="flex items-start justify-between gap-3 sm:gap-4 xl:contents">
@@ -281,10 +299,13 @@ export default function RelatorioPage() {
               </div>
               <button
                 type="button"
-                className="mt-5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 sm:mt-6 xl:order-6 xl:mt-0 xl:ml-1 2xl:ml-2"
-                title="Baixar relatório"
+                data-pdf-exclude
+                disabled={loading || !dados || gerandoPdf}
+                onClick={baixarPdf}
+                className="mt-5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 sm:mt-6 xl:order-6 xl:mt-0 xl:ml-1 2xl:ml-2"
+                title="Baixar relatório em PDF"
               >
-                <Download size={14} />
+                {gerandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
               </button>
             </div>
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2 sm:gap-x-6 xl:contents">
@@ -357,8 +378,8 @@ export default function RelatorioPage() {
                   <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação dos Colaboradores</p>
                 </div>
               </div>
-              <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
-                <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
+              <div className="mt-3 grid min-w-0 items-start gap-4 lg:grid-cols-2">
+                <div className="min-w-0 max-w-full self-start overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full max-sm:min-w-[520px] text-sm">
                     <thead>
                       <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
@@ -417,8 +438,8 @@ export default function RelatorioPage() {
                   <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação por departamento</p>
                 </div>
               </div>
-              <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
-                <div className="min-w-0 overflow-x-auto rounded-lg border border-slate-200">
+              <div className="mt-3 grid min-w-0 items-start gap-4 lg:grid-cols-2">
+                <div className="min-w-0 max-w-full self-start overflow-x-auto rounded-lg border border-slate-200">
                   <table className="w-full max-sm:min-w-[480px] text-sm">
                     <thead>
                       <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
@@ -549,6 +570,7 @@ export default function RelatorioPage() {
             </footer>
           </div>
         )}
+        </div>
       </div>
     </div>
   )

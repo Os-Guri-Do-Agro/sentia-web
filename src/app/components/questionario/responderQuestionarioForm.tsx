@@ -395,7 +395,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                   </div>
                   <div className="min-w-0">
                     <h2 className="text-lg font-semibold truncate" style={{ color: colors.black }}>
-                      {sectionDetail?.descricao ?? secaoAtual?.descricao ?? 'Seção'}
+                      {sectionDetail?.nome}
                     </h2>
                   </div>
                 </div>
