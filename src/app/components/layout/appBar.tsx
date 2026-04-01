@@ -3,27 +3,33 @@
 import { Avatar, Dropdown, Label } from '@heroui/react'
 import { ArrowRight, Settings, Home, User, Users, ChevronRight, ChevronDown } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import { colors } from '@/app/colors'
 import {
   getUserClaimsFromToken,
-  initialsFromDisplay,
+  initialsFromName,
 } from '@/app/service/decodeJwtPayload'
 
 export default function Appbar() {
   const router = useRouter()
   const [cookies, , removeCookie] = useCookies(['token'])
   const [profileActive, setProfileActive] = useState(false)
+  const [hydrated, setHydrated] = useState(false)
 
-  const { email, name } = useMemo(
-    () => getUserClaimsFromToken(cookies.token),
-    [cookies.token],
-  )
+  useEffect(() => {
+    setHydrated(true)
+  }, [])
+
+  const { email, name } = useMemo(() => {
+    if (!hydrated) return { email: null, name: null }
+    return getUserClaimsFromToken(cookies.token)
+  }, [hydrated, cookies.token])
+
   const displayName = name || 'Usuário'
   const shortName = displayName.split(/\s+/)[0] || displayName
   const displayEmail = email ?? ''
-  const initials = initialsFromDisplay(name, email)
+  const initials = hydrated ? initialsFromName(name) : '?'
 
   function handleLogout() {
     removeCookie('token', { path: '/', sameSite: 'lax' })

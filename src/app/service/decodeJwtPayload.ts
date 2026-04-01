@@ -40,8 +40,8 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
   }
 }
 
-export function initialsFromDisplay(name: string | null, email: string | null): string {
-  const primary = (name || email?.split('@')[0] || '?').trim()
+export function initialsFromName(name: string | null): string {
+  const primary = (name || '?').trim()
   const parts = primary.split(/\s+/).filter(Boolean)
   if (parts.length >= 2) {
     const a = parts[0]![0]
