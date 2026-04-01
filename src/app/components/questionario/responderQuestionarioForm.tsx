@@ -4,6 +4,10 @@ import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
 import { nextClient } from '@/app/service/nextClient'
 import type { Secao } from '@/types/models/secao'
+import {
+  parseQuestionarioSituacao,
+  QuestionarioSituacao,
+} from '@/types/questionario-situacao'
 import { toast } from '@heroui/react'
 import { ChevronRight, Clock, Loader2 } from 'lucide-react'
 import Link from 'next/link'
@@ -51,12 +55,13 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
   const [finalizing, setFinalizing] = useState(false)
   const [questionarioTitulo, setQuestionarioTitulo] = useState('')
   const [completed, setCompleted] = useState(false)
+  const [finalizadoSemRespostas, setFinalizadoSemRespostas] = useState(false)
 
   const totalSections = sections.length
   const sectionIndexDisplay = totalSections ? currentSectionIndex + 1 : 0
 
   const persist = useCallback(() => {
-    if (!urlPersonalizada || !sections.length || completed) return
+    if (!urlPersonalizada || !sections.length || completed || finalizadoSemRespostas) return
     const payload: StoredProgress = {
       v: STORAGE_VERSION,
       urlPersonalizada,
@@ -76,12 +81,13 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
     questionarioTitulo,
     sections,
     urlPersonalizada,
+    finalizadoSemRespostas,
   ])
 
   useEffect(() => {
-    if (!bootstrapped || completed) return
+    if (!bootstrapped || completed || finalizadoSemRespostas) return
     persist()
-  }, [bootstrapped, completed, persist])
+  }, [bootstrapped, completed, finalizadoSemRespostas, persist])
 
   useEffect(() => {
     if (!urlPersonalizada) {
@@ -94,6 +100,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
     async function bootstrap() {
       setLoadError(null)
+      setFinalizadoSemRespostas(false)
       try {
         const raw = await nextClient<unknown>(`/api/secao/por-url-questionario/${urlPersonalizada}`,)
         if (cancelled) return
@@ -110,6 +117,15 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
         const ids = list.map((s) => s.id)
         const titulo =
           list[0]?.questionario?.titulo?.trim() || 'Questionário'
+
+        const situacaoRaw = list[0]?.questionario?.status
+        if (parseQuestionarioSituacao(situacaoRaw) === QuestionarioSituacao.Finalizado) {
+          setQuestionarioTitulo(titulo)
+          setSections([])
+          setFinalizadoSemRespostas(true)
+          setBootstrapped(true)
+          return
+        }
 
         let nextAnswers: Record<string, string> = {}
         let nextIndex = 0
@@ -251,8 +267,6 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
               return { perguntaId, alternativaId: rawValue }
             },
           )
-          console.log(respostas);
-
           await nextClient(`/api/envio/finalizar/${encodeURIComponent(urlPersonalizada)}`, {
             method: 'POST',
             body: JSON.stringify({ respostas }),
@@ -288,6 +302,28 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
         <p className="text-sm" style={{ color: colors.grayText }}>
           Carregando questionário…
         </p>
+      </div>
+    )
+  }
+
+  if (finalizadoSemRespostas) {
+    return (
+      <div
+        className="min-h-screen flex flex-col items-center justify-center px-6 gap-4"
+        style={{ backgroundColor: colors.white }}
+      >
+        <div className="mb-3 flex justify-center">
+          <img className="w-[64px] h-[64px]" src="/betaProfile.png" alt="" />
+        </div>
+        <h1 className="text-center text-xl font-bold max-w-md" style={{ color: colors.black }}>
+          {questionarioTitulo}
+        </h1>
+        <p className="text-center max-w-md text-base leading-relaxed" style={{ color: colors.grayText }}>
+          Este questionário foi finalizado e não aceita mais respostas.
+        </p>
+        <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
+          Voltar ao início
+        </Link>
       </div>
     )
   }

@@ -13,7 +13,7 @@ export interface Questionario {
   centroCustoId: string | null;
   dataInicio: Date | string | null;
   dataFim: Date | string | null;
-  status: string;
+  status?: string | null;
   ativo: boolean;
   urlPersonalizada?: string | null;
   totalEnvios?: number | null;

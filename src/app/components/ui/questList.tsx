@@ -7,13 +7,18 @@ import { useState } from "react"
 import { useRouter } from 'next/navigation'
 import AppConfirmModal from "./appConfirmModal"
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import { nextClient } from '@/app/service/nextClient'
+import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
+import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
 
 export type QuestListItem = {
     id: string
     title: string
     data: string
-    totalEnvios: string
-    dataFim: string
+    respostasLabel: string
+    statusLabel: string
+    statusVariant: QuestionarioStatusVariant
+    isFinalizado: boolean
     urlPersonalizada: string
 }
 
@@ -21,7 +26,7 @@ interface QuestListProps {
     quests: QuestListItem[]
     onVerRelatorio?: (q: QuestListItem) => void
     onApagarRelatorio?: (q: QuestListItem) => Promise<void> | void
-    onFinalizar?: (q: QuestListItem) => void
+    onFinalizar?: (q: QuestListItem) => void | Promise<void>
     onCopiarLink?: (q: QuestListItem) => void
 }
 
@@ -53,6 +58,19 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
         }
     }
 
+    async function handleFinalizar(q: QuestListItem) {
+        try {
+            await nextClient<unknown>(
+                `/api/questionario/${encodeURIComponent(q.id)}/finalizar-questionario`,
+                { method: 'POST' },
+            )
+            toast.success('Questionário finalizado.')
+            await onFinalizar?.(q)
+        } catch (e) {
+            toast.danger(e instanceof Error ? e.message : 'Falha ao finalizar o questionário.')
+        }
+    }
+
     return (
         <>
             <p className="text-sm font-medium mb-2" style={{ color: colors.black }}>
@@ -68,9 +86,11 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                         <span className="font-semibold text-md w-45 truncate" style={{ color: colors.black }}>
                             &ldquo;{q.title}&rdquo;
                         </span>
-                        <span className="text-sm" style={{ color: colors.grayText }}>{q.data}</span>
-                        <span className="text-sm" style={{ color: colors.grayText }}>{q.totalEnvios} respostas</span>
-                        <span className="text-sm" style={{ color: colors.grayText }}>{q.dataFim}</span>
+                        <span className="text-sm shrink-0" style={{ color: colors.grayText }}>{q.data}</span>
+                        <span className="text-sm shrink-0" style={{ color: colors.grayText }}>{q.respostasLabel}</span>
+                        <span className="shrink-0">
+                            <QuestionarioStatusBadge variant={q.statusVariant} label={q.statusLabel} />
+                        </span>
 
                         <Dropdown>
                             <Dropdown.Trigger className="rounded-full">
@@ -96,19 +116,21 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                                             <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
                                         </div>
                                     </Dropdown.Item>
-                                    <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
-                                        <div className="flex items-start gap-2" onClick={() => onFinalizar?.(q)}>
-                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                                    {!q.isFinalizado ? (
+                                        <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
+                                            <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
+                                                <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                    <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                                                </div>
+                                                <div className="flex flex-col">
+                                                    <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
+                                                    <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
+                                                        *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
+                                                    </span>
+                                                </div>
                                             </div>
-                                            <div className="flex flex-col">
-                                                <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
-                                                <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
-                                                    *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </Dropdown.Item>
+                                        </Dropdown.Item>
+                                    ) : null}
                                     <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
                                         <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
                                             <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>

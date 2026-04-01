@@ -11,6 +11,10 @@ import QuestList, { type QuestListItem } from "@/app/components/ui/questList"
 import { nextClient } from "@/app/service/nextClient"
 import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
 import { PaginatedResponse } from "@/app/service/paginetedResponse"
+import {
+    formatTotalRespostas,
+    getQuestionarioStatusDisplay,
+} from "@/app/components/ui/questionarioStatusDisplay"
 
 const HOME_LIST_SIZE = 5
 
@@ -21,15 +25,16 @@ function formatDateShort(iso: string | null): string {
 
 function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestListItem {
     const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
-    const dataFimIso = item.dataFim != null ? String(item.dataFim) : null
+    const status = getQuestionarioStatusDisplay(item)
+    const total = item.totalEnvios ?? 0
     return {
         id: item.id,
         title: item.titulo,
         data: formatDateShort(dataInicio),
-        totalEnvios: item?.totalEnvios?.toString() ?? '0',
-        dataFim: dataFimIso
-            ? `Até ${new Date(dataFimIso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
-            : item.status,
+        respostasLabel: formatTotalRespostas(total),
+        statusLabel: status.label,
+        statusVariant: status.variant,
+        isFinalizado: status.isFinalizado,
         urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
     }
 }
@@ -103,7 +108,13 @@ export default function Home() {
                                 />
                             </div>
 
-                            <QuestList quests={quests} onApagarRelatorio={handleDelete} />
+                            <QuestList
+                                quests={quests}
+                                onApagarRelatorio={handleDelete}
+                                onFinalizar={() => {
+                                    load()
+                                }}
+                            />
                         </>
                     )}
 

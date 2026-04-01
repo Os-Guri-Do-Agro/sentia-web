@@ -10,7 +10,10 @@ import type { Questionario as QuestionarioApi } from '@/types/models/questionari
 import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
-
+import {
+  formatTotalRespostas,
+  getQuestionarioStatusDisplay,
+} from '@/app/components/ui/questionarioStatusDisplay'
 
 const PAGE_SIZE = 10
 
@@ -21,14 +24,16 @@ function formatDate(iso: string | null): string {
 
 function mapItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestTableRow {
   const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
-  const dataFim = item.dataFim != null ? String(item.dataFim) : null
+  const status = getQuestionarioStatusDisplay(item)
+  const total = item.totalEnvios ?? 0
   return {
     id: item.id,
     nome: item.titulo,
     lancamento: formatDate(dataInicio),
-    status: dataFim
-      ? `Até ${new Date(dataFim).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
-      : item.status,
+    respostasLabel: formatTotalRespostas(total),
+    statusLabel: status.label,
+    statusVariant: status.variant,
+    isFinalizado: status.isFinalizado,
     urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
   }
 }
@@ -93,7 +98,13 @@ export default function ListQuestionsClient() {
           <p className="text-sm" style={{ color: colors.grayText }}>Carregando…</p>
         ) : (
           <>
-            <QuestTableList quests={quests} onApagarRelatorio={handleDelete} />
+            <QuestTableList
+              quests={quests}
+              onApagarRelatorio={handleDelete}
+              onFinalizar={() => {
+                void load()
+              }}
+            />
 
             {totalPages > 1 && (
               <PaginationControls page={page} totalPages={totalPages} />

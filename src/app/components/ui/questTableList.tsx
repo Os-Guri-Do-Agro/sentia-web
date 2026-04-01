@@ -1,18 +1,24 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, Trash2, CheckCircle, Copy, ArrowUpDown } from 'lucide-react'
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy } from 'lucide-react'
 import { Dropdown, Label, toast } from '@heroui/react'
 import { useState } from 'react'
 import AppConfirmModal from './appConfirmModal'
 import { useRouter } from 'next/navigation'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import { nextClient } from '@/app/service/nextClient'
+import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
+import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
 
 export type Questionario = {
   id: string
   nome: string
   lancamento: string
-  status: string
+  respostasLabel: string
+  statusLabel: string
+  statusVariant: QuestionarioStatusVariant
+  isFinalizado: boolean
   urlPersonalizada: string
 }
 
@@ -20,7 +26,7 @@ interface QuestTableListProps {
   quests: Questionario[]
   onVerRelatorio?: (q: Questionario) => void
   onApagarRelatorio?: (q: Questionario) => Promise<void> | void
-  onFinalizar?: (q: Questionario) => void
+  onFinalizar?: (q: Questionario) => void | Promise<void>
   onCopiarLink?: (q: Questionario) => void
 }
 
@@ -58,17 +64,34 @@ export default function QuestTableList({
     }
   }
 
+  async function handleFinalizar(q: Questionario) {
+    try {
+      await nextClient<unknown>(
+        `/api/questionario/${encodeURIComponent(q.id)}/finalizar-questionario`,
+        { method: 'POST' },
+      )
+      toast.success('Questionário finalizado com sucesso.')
+      await onFinalizar?.(q)
+    } catch (e) {
+      toast.danger(e instanceof Error ? e.message : 'Falha ao finalizar o questionário.')
+    }
+  }
+
   return (
     <>
       {/* Header */}
       <div
-        className="grid items-center px-4 py-3 mb-1"
-        style={{ gridTemplateColumns: '2fr 1fr 1fr auto', color: colors.grayMuted }}
+        className="grid items-center gap-3 px-4 py-3 mb-1"
+        style={{
+          gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto',
+          color: colors.grayMuted,
+        }}
       >
-        <span className="text-xs font-medium uppercase tracking-wide">Nome Relatório</span>
+        <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
         <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
+        <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
         <span className="text-xs font-medium uppercase tracking-wide">Status</span>
-        <span className="w-6" />
+        <span className="w-6 shrink-0" aria-hidden />
       </div>
 
       {/* Rows */}
@@ -76,28 +99,27 @@ export default function QuestTableList({
         {quests.map((q, i) => (
           <div
             key={q.id}
-            className="grid items-center px-4 py-5"
+            className="grid items-center gap-3 px-4 py-5"
             style={{
-              gridTemplateColumns: '2fr 1fr 1fr auto',
+              gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto',
               borderTop: `1px solid ${colors.grayLight}`,
               borderBottom: i === quests.length - 1 ? `1px solid ${colors.grayLight}` : undefined,
             }}
           >
-            <span className="font-bold text-sm" style={{ color: colors.black }}>
+            <span className="font-bold text-sm min-w-0 truncate" style={{ color: colors.black }}>
               {q.nome}
             </span>
 
-            <span className="text-sm" style={{ color: colors.grayText }}>
+            <span className="text-sm min-w-0" style={{ color: colors.grayText }}>
               {q.lancamento}
             </span>
 
-            <span>
-              <span
-                className="text-xs font-medium px-3 py-1.5 rounded-md"
-                style={{ backgroundColor: '#e0e7ff', color: colors.grayText }}
-              >
-                {q.status}
-              </span>
+            <span className="text-sm min-w-0" style={{ color: colors.grayText }}>
+              {q.respostasLabel}
+            </span>
+
+            <span className="min-w-0">
+              <QuestionarioStatusBadge variant={q.statusVariant} label={q.statusLabel} />
             </span>
 
             <Dropdown>
@@ -124,19 +146,21 @@ export default function QuestTableList({
                       <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
                     </div>
                   </Dropdown.Item>
-                  <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
-                    <div className="flex items-start gap-2" onClick={() => onFinalizar?.(q)}>
-                      <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                        <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                  {!q.isFinalizado ? (
+                    <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
+                      <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
+                        <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                          <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                        </div>
+                        <div className="flex flex-col">
+                          <Label className="font-medium" style={{ color: colors.black }}>Finalizar questionário</Label>
+                          <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
+                            *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex flex-col">
-                        <Label className="font-medium" style={{ color: colors.black }}>Finalizar questionário</Label>
-                        <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
-                          *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
-                        </span>
-                      </div>
-                    </div>
-                  </Dropdown.Item>
+                    </Dropdown.Item>
+                  ) : null}
                   <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
                     <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
                       <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
