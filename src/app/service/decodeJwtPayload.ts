@@ -1,0 +1,48 @@
+export type JwtUserClaims = {
+  email: string | null
+  name: string | null
+}
+
+function nestedUser(payload: Record<string, unknown>): Record<string, unknown> | null {
+  const u = payload.user
+  if (u && typeof u === 'object' && !Array.isArray(u)) return u as Record<string, unknown>
+  return null
+}
+
+/** Lê claims do JWT (ex.: `user.nome`, `user.email`) para exibição (não valida assinatura). */
+export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
+  if (!token?.trim()) return { email: null, name: null }
+  try {
+    const [, b64] = token.split('.')
+    if (!b64) return { email: null, name: null }
+    const padded = b64.replace(/-/g, '+').replace(/_/g, '/')
+    const padLen = (4 - (padded.length % 4)) % 4
+    const json = atob(padded + '='.repeat(padLen))
+    const payload = JSON.parse(json) as Record<string, unknown>
+    const user = nestedUser(payload)
+
+    const email =
+      (typeof user?.email === 'string' && user.email.trim()) ||
+      null
+
+    const name =
+      (typeof user?.nome === 'string' && user.nome.trim()) || null
+
+    const resolvedName = name || (email ? email.split('@')[0] : null)
+
+    return { email, name: resolvedName }
+  } catch {
+    return { email: null, name: null }
+  }
+}
+
+export function initialsFromDisplay(name: string | null, email: string | null): string {
+  const primary = (name || email?.split('@')[0] || '?').trim()
+  const parts = primary.split(/\s+/).filter(Boolean)
+  if (parts.length >= 2) {
+    const a = parts[0]![0]
+    const b = parts[parts.length - 1]![0]
+    return `${a}${b}`.toUpperCase()
+  }
+  return primary.slice(0, 2).toUpperCase() || '?'
+}

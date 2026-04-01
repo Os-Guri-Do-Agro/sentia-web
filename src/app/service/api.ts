@@ -108,7 +108,6 @@ export async function api(path: string, options: RequestInit = {}) {
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },
-
     cache: 'no-store',
   })
 
