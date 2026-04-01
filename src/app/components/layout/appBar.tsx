@@ -65,19 +65,13 @@ export default function Appbar() {
               <Home className="size-3.5 text-muted" />
             </Dropdown.Item>
             <Dropdown.Item id="profile" textValue="Profile" className="flex justify-between">
-              <Label style={{ color: colors.black }}>Profile</Label>
+              <Label style={{ color: colors.black }}>Perfil</Label>
               <User className="size-3.5 text-muted" />
             </Dropdown.Item>
             <Dropdown.Item id="settings" textValue="Settings">
               <div className="flex w-full items-center justify-between gap-2">
-                <Label style={{ color: colors.black }}>Settings</Label>
+                <Label style={{ color: colors.black }}>Configurações</Label>
                 <Settings className="size-3.5 text-muted" />
-              </div>
-            </Dropdown.Item>
-            <Dropdown.Item id="new-project" textValue="New project">
-              <div className="flex w-full items-center justify-between gap-2">
-                <Label style={{ color: colors.black }}>Create Team</Label>
-                <Users className="size-3.5 text-muted" />
               </div>
             </Dropdown.Item>
             <Dropdown.Item id="logout" textValue="Logout" variant="danger">
@@ -86,7 +80,7 @@ export default function Appbar() {
                 role="presentation"
                 onClick={handleLogout}
               >
-                <Label>Log Out</Label>
+                <Label>Sair</Label>
                 <ArrowRight className="size-3.5 text-danger" />
               </div>
             </Dropdown.Item>
