@@ -26,19 +26,26 @@ body {
   font-family: var(--font-inter), sans-serif;
 }
 
-/* Toast – black background */
+/* Toast */
 [data-slot="toast"] {
   background-color: #000000 !important;
   border-color: #000000 !important;
+  border-radius: 8px !important;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35) !important;
 }
 
-[data-slot="title"],
-[data-slot="description"] {
+[data-slot="toast-title"],
+[data-slot="toast-description"] {
   color: #ffffff !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 11px !important;
+  font-weight: 600 !important;
 }
 
-[data-slot="close"] {
+[data-slot="toast-close"] {
   color: #ffffff !important;
+  opacity: 1 !important;
 }
 
 /* =============================================
