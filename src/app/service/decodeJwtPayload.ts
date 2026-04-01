@@ -9,26 +9,30 @@ function nestedUser(payload: Record<string, unknown>): Record<string, unknown> |
   return null
 }
 
+function decodePayloadSegment(b64: string): string {
+  const padded = b64.replace(/-/g, '+').replace(/_/g, '/')
+  const padLen = (4 - (padded.length % 4)) % 4
+  const binary = atob(padded + '='.repeat(padLen))
+  const bytes = new Uint8Array(binary.length)
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i)
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes)
+}
+
 /** Lê claims do JWT (ex.: `user.nome`, `user.email`) para exibição (não valida assinatura). */
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
   if (!token?.trim()) return { email: null, name: null }
   try {
     const [, b64] = token.split('.')
     if (!b64) return { email: null, name: null }
-    const padded = b64.replace(/-/g, '+').replace(/_/g, '/')
-    const padLen = (4 - (padded.length % 4)) % 4
-    const json = atob(padded + '='.repeat(padLen))
+    const json = decodePayloadSegment(b64)
     const payload = JSON.parse(json) as Record<string, unknown>
     const user = nestedUser(payload)
 
-    const email =
-      (typeof user?.email === 'string' && user.email.trim()) ||
-      null
+    const email = (typeof user?.email === 'string' && user.email.trim()) || null
 
-    const name =
-      (typeof user?.nome === 'string' && user.nome.trim()) || null
+    const name = (typeof user?.nome === 'string' && user.nome.trim()) || null
 
-    const resolvedName = name || (email ? email.split('@')[0] : null)
+    const resolvedName = name || null
 
     return { email, name: resolvedName }
   } catch {
