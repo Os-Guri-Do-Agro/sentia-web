@@ -15,6 +15,7 @@ export interface Questionario {
   dataFim: Date | string | null;
   status: string;
   ativo: boolean;
+  urlPersonalizada?: string | null;
   totalEnvios?: number | null;
   responsavelId: string | null;
   createdAt: Date;

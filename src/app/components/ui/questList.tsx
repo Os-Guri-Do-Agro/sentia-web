@@ -6,6 +6,7 @@ import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
 import AppConfirmModal from "./appConfirmModal"
+import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 
 export type QuestListItem = {
     id: string
@@ -13,6 +14,7 @@ export type QuestListItem = {
     data: string
     totalEnvios: string
     dataFim: string
+    urlPersonalizada: string
 }
 
 interface QuestListProps {
@@ -29,6 +31,26 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
 
     function handleVerRelatorio(q: QuestListItem) {
         router.push(`/relatorio/${q.id}`)
+    }
+
+    async function handleCopiarLink(q: QuestListItem) {
+        const slug = q.urlPersonalizada?.trim()
+        if (!slug) {
+            toast.danger('Este questionário não tem URL personalizada.')
+            return
+        }
+        const url = buildQuestionarioPublicUrl(slug)
+        if (!url) {
+            toast.danger('Não foi possível montar o link.')
+            return
+        }
+        try {
+            await navigator.clipboard.writeText(url)
+            toast.success('Link copiado para a área de transferência.')
+            onCopiarLink?.(q)
+        } catch {
+            toast.danger('Não foi possível copiar o link.')
+        }
     }
 
     return (
@@ -88,7 +110,7 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                                         </div>
                                     </Dropdown.Item>
                                     <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                                        <div className="flex items-center gap-2" onClick={() => onCopiarLink?.(q)}>
+                                        <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
                                             <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                                                 <Copy className="size-4 shrink-0" />
                                             </div>

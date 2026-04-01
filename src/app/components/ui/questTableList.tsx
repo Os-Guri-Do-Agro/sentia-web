@@ -6,12 +6,14 @@ import { Dropdown, Label, toast } from '@heroui/react'
 import { useState } from 'react'
 import AppConfirmModal from './appConfirmModal'
 import { useRouter } from 'next/navigation'
+import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 
 export type Questionario = {
   id: string
   nome: string
   lancamento: string
   status: string
+  urlPersonalizada: string
 }
 
 interface QuestTableListProps {
@@ -34,6 +36,26 @@ export default function QuestTableList({
 
   function handleVerRelatorio(q: Questionario) {
     router.push(`/relatorio/${q.id}`)
+  }
+
+  async function handleCopiarLink(q: Questionario) {
+    const slug = q.urlPersonalizada?.trim()
+    if (!slug) {
+      toast.danger('Este questionário não tem URL personalizada.')
+      return
+    }
+    const url = buildQuestionarioPublicUrl(slug)
+    if (!url) {
+      toast.danger('Não foi possível montar o link.')
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Link copiado para a área de transferência.')
+      onCopiarLink?.(q)
+    } catch {
+      toast.danger('Não foi possível copiar o link.')
+    }
   }
 
   return (
@@ -116,7 +138,7 @@ export default function QuestTableList({
                     </div>
                   </Dropdown.Item>
                   <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                    <div className="flex items-center gap-2" onClick={() => onCopiarLink?.(q)}>
+                    <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
                       <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                         <Copy className="size-4 shrink-0" />
                       </div>

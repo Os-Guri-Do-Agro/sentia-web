@@ -30,6 +30,7 @@ function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data'][
         dataFim: dataFimIso
             ? `Até ${new Date(dataFimIso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
             : item.status,
+        urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
     }
 }
 
@@ -62,7 +63,7 @@ export default function Home() {
         await nextClient<{ ok: boolean }>(`/api/questionario/${q.id}`, { method: 'DELETE' })
         load()
     }
-    
+
     return (
         <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
             <Appbar />

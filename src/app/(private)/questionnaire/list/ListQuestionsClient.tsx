@@ -29,6 +29,7 @@ function mapItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][numbe
     status: dataFim
       ? `Até ${new Date(dataFim).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })}`
       : item.status,
+    urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
   }
 }
 
