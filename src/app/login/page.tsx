@@ -19,6 +19,19 @@ type LoginApiResponse = {
   data?: { accessToken?: string }
 }
 
+function safePostLoginPath(): string | null {
+  if (typeof window === 'undefined') return null
+  const from = new URLSearchParams(window.location.search).get('from')
+  if (!from || !from.startsWith('/') || from.startsWith('//')) return null
+  const ok =
+    from.startsWith('/home') ||
+    from.startsWith('/questionnaire') ||
+    from.startsWith('/relatorio') ||
+    from.startsWith('/settings') ||
+    from.startsWith('/support')
+  return ok ? from : null
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const [, setCookie] = useCookies(['token'])
@@ -44,7 +57,7 @@ export default function LoginPage() {
         maxAge: COOKIE_MAX_AGE_SEG,
         sameSite: 'lax',
       })
-      router.push('/home')
+      router.push(safePostLoginPath() ?? '/home')
     } catch (err) {
       toast.danger(err instanceof Error ? err.message : 'Falha no login.')
     } finally {
