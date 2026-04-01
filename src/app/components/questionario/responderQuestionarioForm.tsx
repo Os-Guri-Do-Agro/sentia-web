@@ -109,7 +109,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
         if (!list.length) {
           setSections([])
-          setLoadError('Nenhuma seção encontrada para este questionário.')
+          setLoadError('Nenhuma pergunta encontrada para este questionário.')
           setBootstrapped(true)
           return
         }

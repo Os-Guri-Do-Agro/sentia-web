@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { api } from '@/app/service/api'
+import { api, normalizeApiError } from '@/app/service/api'
 
 export async function GET(
   _request: Request,
@@ -15,8 +15,8 @@ export async function GET(
     const data = await api(`/secao/${encodeURIComponent(id)}`, { method: 'GET' })
     return NextResponse.json(data)
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro desconhecido'
-    return NextResponse.json({ error: message }, { status: 500 })
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(body, { status })
   }
 }
 
@@ -38,8 +38,8 @@ export async function PATCH(
     })
     return NextResponse.json(data)
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro desconhecido'
-    return NextResponse.json({ error: message }, { status: 500 })
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(body, { status })
   }
 }
 
@@ -57,7 +57,7 @@ export async function DELETE(
     const data = await api(`/secao/${encodeURIComponent(id)}`, { method: 'DELETE' })
     return NextResponse.json(data)
   } catch (error) {
-    const message = error instanceof Error ? error.message : 'Erro desconhecido'
-    return NextResponse.json({ error: message }, { status: 500 })
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(body, { status })
   }
 }
