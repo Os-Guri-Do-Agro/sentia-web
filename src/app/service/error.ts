@@ -8,8 +8,9 @@ export function extrairMensagemErro(error: unknown, fallback: string): string {
   if (idx >= 0) {
     const trecho = mensagem.slice(idx + separador.length).trim()
     try {
-      const parsed = JSON.parse(trecho) as { message?: string }
-      if (parsed.message) return parsed.message
+      const parsed = JSON.parse(trecho) as { message?: string; error?: string }
+      if (parsed.message?.trim()) return parsed.message.trim()
+      if (parsed.error?.trim()) return parsed.error.trim()
     } catch {
     }
   }

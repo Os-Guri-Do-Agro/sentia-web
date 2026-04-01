@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "bootstrap/dist/css/bootstrap-grid.min.css";
+import AppCookiesProvider from "./components/ui/appCookiesProvider";
 import AppToastProvider from "./components/ui/toastProvider";
 import "./globals.css";
 
@@ -26,8 +27,10 @@ export default function RootLayout({
         className={`${inter.variable} antialiased`}
         style={{ fontFamily: 'var(--font-inter), sans-serif' }}
       >
+        <AppCookiesProvider>
           <AppToastProvider />
           {children}
+        </AppCookiesProvider>
       </body>
     </html>
   );

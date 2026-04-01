@@ -4,19 +4,52 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { FormEvent, useState } from 'react'
+import { useCookies } from 'react-cookie'
+import { toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
+import { nextClient } from '@/app/service/nextClient'
 
 const inputBorder = '#9ec5e8'
 
+const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
+
+type LoginApiResponse = {
+  success?: boolean
+  data?: { accessToken?: string }
+}
+
 export default function LoginPage() {
   const router = useRouter()
+  const [, setCookie] = useCookies(['token'])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    router.push('/home')
+    setLoading(true)
+    try {
+      const res = await nextClient<LoginApiResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), senha: password }),
+      })
+      const accessToken = res.data?.accessToken
+      if (!res.success || !accessToken) {
+        toast.danger('Login não retornou um token válido.')
+        return
+      }
+      setCookie('token', accessToken, {
+        path: '/',
+        maxAge: COOKIE_MAX_AGE_SEG,
+        sameSite: 'lax',
+      })
+      router.push('/home')
+    } catch (err) {
+      toast.danger(err instanceof Error ? err.message : 'Falha no login.')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -58,7 +91,9 @@ export default function LoginPage() {
                 autoComplete="email"
                 placeholder="Seu Email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                }}
                 className="w-full rounded-lg border-2 bg-white px-4 py-3 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
                 style={{ borderColor: inputBorder, color: colors.black }}
               />
@@ -74,7 +109,9 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 placeholder="Sua Senha"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value)
+                }}
                 className="w-full rounded-lg border-2 bg-white px-4 py-3 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
                 style={{ borderColor: inputBorder, color: colors.black }}
               />
@@ -82,11 +119,13 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              className="mt-1 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+              disabled={loading}
+              className="mt-1 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: colors.black }}
             >
-              Continuar
+              {loading ? 'Entrando…' : 'Continuar'}
             </button>
+            
           </form>
 
           <p className="mt-10 text-center text-sm" style={{ color: colors.gray }}>

@@ -16,8 +16,21 @@ export async function nextClient<T>(
   })
 
   if (!res.ok) {
-    const body = await res.text().catch(() => '')
-    throw new Error(`[${res.status}] ${res.url} — ${body}`)
+    const text = await res.text().catch(() => '')
+    let message = text
+    try {
+      const parsed = JSON.parse(text) as { message?: unknown; error?: unknown }
+      const fromApi =
+        typeof parsed.message === 'string' && parsed.message.trim()
+          ? parsed.message.trim()
+          : typeof parsed.error === 'string' && parsed.error.trim()
+            ? parsed.error.trim()
+            : ''
+      message = fromApi || (text.trim() ? text.trim() : `Erro ${res.status}`)
+    } catch {
+      message = text.trim() ? text.trim() : `Erro ${res.status}`
+    }
+    throw new Error(message)
   }
 
   return res.json() as Promise<T>
