@@ -41,9 +41,17 @@ export default function PerguntaRadio({
                 value={a.id}
                 checked={selected}
                 onChange={() => onChange(a.id)}
-                className="size-4 shrink-0"
-                style={{ accentColor: colors.blue }}
+                className="sr-only"
               />
+              <span
+                aria-hidden
+                className={[
+                  'size-4 shrink-0 rounded-full border flex items-center justify-center',
+                  selected ? 'border-[#306ED0]' : 'border-gray-300',
+                ].join(' ')}
+              >
+                {selected ? <span className="size-2 rounded-full bg-[#306ED0]" /> : null}
+              </span>
               <span>{a.descricao}</span>
             </label>
           )

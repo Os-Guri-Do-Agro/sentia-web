@@ -2,9 +2,10 @@
 
 import ResponderQuestionarioForm from '@/app/components/questionario/responderQuestionarioForm'
 import { colors } from '@/app/colors'
+import { storageKeyForUrl } from '@/app/components/questionario/questionarioRespostaUtils'
 import { ArrowRight, UserRound } from 'lucide-react'
 import { useParams } from 'next/navigation'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 export default function ResponderQuestionarioPage() {
   const params = useParams()
@@ -14,7 +15,31 @@ export default function ResponderQuestionarioPage() {
     [params.urlPersonalizada],
   )
 
-  const [iniciado, setIniciado] = useState(false)
+  const [iniciado, setIniciado] = useState<boolean | null>(null)
+
+  const startKey = useMemo(
+    () => (urlPersonalizada ? `sentia-questionario-started:${urlPersonalizada}` : ''),
+    [urlPersonalizada],
+  )
+
+  useEffect(() => {
+    if (!urlPersonalizada || !startKey) {
+      setIniciado(false)
+      return
+    }
+    try {
+      const started = sessionStorage.getItem(startKey) === '1'
+      const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
+      setIniciado(started || hasProgress)
+    } catch {
+      // ignore storage access errors
+      setIniciado(false)
+    }
+  }, [urlPersonalizada, startKey])
+
+  if (iniciado === null) {
+    return <div className="min-h-dvh bg-white" />
+  }
 
   if (!iniciado) {
     return (
@@ -47,7 +72,14 @@ export default function ResponderQuestionarioPage() {
             <p className="text-base font-bold text-black">*Suas respostas são 100% anônimas 👍</p>
             <button
               type="button"
-              onClick={() => setIniciado(true)}
+              onClick={() => {
+                try {
+                  sessionStorage.setItem(startKey, '1')
+                } catch {
+                  // ignore storage access errors
+                }
+                setIniciado(true)
+              }}
               className="mt-8 inline-flex items-center gap-2 rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90 hover:cursor-pointer"
             >
               Avançar
