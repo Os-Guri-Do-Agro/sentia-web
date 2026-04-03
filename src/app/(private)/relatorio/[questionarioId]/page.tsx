@@ -6,8 +6,12 @@ import { ArrowLeft, Blocks, ChartNoAxesCombined, Download, Loader2, Paperclip, R
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
-import { toast } from '@heroui/react'
+import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
+import {
+  parseQuestionarioSituacao,
+  QuestionarioSituacao,
+} from '@/types/questionario-situacao'
 
 type InsightLinha = {
   dimensao?: string
@@ -60,6 +64,7 @@ type QuestionarioDetalhe = {
   id?: string
   createdBy?: string
   titulo?: string
+  status?: string | null
   dataFim?: string | Date | null
   totalEnvios?: number
   empresa?: {
@@ -178,6 +183,51 @@ function formatarDataCabecalho(valor?: string | Date | null): string {
     .toUpperCase()
 }
 
+/** Acima disso (ou muitas linhas) exibimos “Ver comentário completo”. */
+const SUGESTAO_PREVIEW_MAX_CHARS = 200
+const SUGESTAO_PREVIEW_MAX_LINHAS = 6
+
+function textoDaSugestao(s: Sugestao | string): string {
+  if (typeof s === 'string') return s.trim()
+  if (s && typeof s === 'object' && s !== null && typeof s.valor === 'string') return s.valor.trim()
+  return ''
+}
+
+function previewSugestao(textoCompleto: string): { preview: string; expandir: boolean } {
+  const linhas = textoCompleto.split(/\r?\n/)
+  const muitoLongo =
+    textoCompleto.length > SUGESTAO_PREVIEW_MAX_CHARS || linhas.length > SUGESTAO_PREVIEW_MAX_LINHAS
+  if (!muitoLongo) {
+    return { preview: textoCompleto, expandir: false }
+  }
+  let preview: string
+  if (textoCompleto.length > SUGESTAO_PREVIEW_MAX_CHARS) {
+    const corte = textoCompleto.slice(0, SUGESTAO_PREVIEW_MAX_CHARS).trimEnd()
+    preview = `${corte.endsWith('…') ? corte.slice(0, -1) : corte}…`
+  } else {
+    preview = `${linhas.slice(0, SUGESTAO_PREVIEW_MAX_LINHAS).join('\n').trimEnd()}…`
+  }
+  return { preview, expandir: true }
+}
+
+function partesTituloCorpoSugestao(texto: string): { titulo: string | null; corpo: string } {
+  const trimmed = texto.trim()
+  const m = trimmed.match(/^[^\n\r]+/)
+  const primeira = m ? limparMarkdownBasico(m[0].trim()) : ''
+  const resto = m ? trimmed.slice(m[0].length).replace(/^\r?\n+/, '').trim() : trimmed
+
+  const pareceTitulo =
+    primeira.length > 0 &&
+    primeira.length <= 180 &&
+    resto.length > 0 &&
+    (primeira.endsWith(':') || /^Resumo\b/i.test(primeira))
+
+  if (pareceTitulo) {
+    return { titulo: primeira, corpo: resto }
+  }
+  return { titulo: null, corpo: trimmed }
+}
+
 export default function RelatorioPage() {
   const params = useParams()
   const router = useRouter()
@@ -193,6 +243,10 @@ export default function RelatorioPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [loadingResumo, setLoadingResumo] = useState(false)
   const [gerandoPdf, setGerandoPdf] = useState(false)
+  const [sugestaoModal, setSugestaoModal] = useState<{ open: boolean; texto: string }>({
+    open: false,
+    texto: '',
+  })
   const relatorioPdfRef = useRef<HTMLDivElement>(null)
 
   async function baixarPdf() {
@@ -259,9 +313,16 @@ export default function RelatorioPage() {
   }, [questionarioId])
 
   useEffect(() => {
-    if (dados) carregarResumosIA()
+    if (!dados?.questionarioId) return
+    const situacao = parseQuestionarioSituacao(questionario?.status)
+    if (situacao !== QuestionarioSituacao.Finalizado) {
+      setResumos(null)
+      setLoadingResumo(false)
+      return
+    }
+    void carregarResumosIA()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dados?.questionarioId])
+  }, [dados?.questionarioId, questionario?.status])
 
   const outrosInsights = useMemo(() => {
     const valor = dados?.outrosInsights
@@ -269,6 +330,19 @@ export default function RelatorioPage() {
     if (Array.isArray(valor)) return valor
     return []
   }, [dados?.outrosInsights])
+
+  const questionarioFinalizado = useMemo(
+    () => parseQuestionarioSituacao(questionario?.status) === QuestionarioSituacao.Finalizado,
+    [questionario?.status],
+  )
+
+  const sugestaoModalPartes = useMemo(
+    () => partesTituloCorpoSugestao(sugestaoModal.texto),
+    [sugestaoModal.texto],
+  )
+
+  const textoResumoIAAposFinalizar =
+    'O resumo e as ações recomendadas geradas pela IA serão disponibilizados quando o questionário for finalizado.'
 
   return (
     <div className="w-full min-w-0 h-full overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
@@ -488,16 +562,29 @@ export default function RelatorioPage() {
                 <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
                   <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
-                    {resumos?.colaborador?.resumo ??
-                      (loadingResumo ? 'Gerando resumo da IA...' : 'Resumo não disponível.')}
+                    {resumos?.colaborador?.resumo?.trim()
+                      ? resumos.colaborador.resumo
+                      : !questionarioFinalizado
+                        ? textoResumoIAAposFinalizar
+                        : loadingResumo
+                          ? 'Gerando resumo da IA...'
+                          : 'Resumo não disponível.'}
                   </p>
 
                   <h4 className="mb-2 mt-4 text-base font-bold text-blue-700">Ações recomendadas</h4>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-                    {(resumos?.colaborador?.acoesRecomendadas ?? []).map((acao, idx) => (
-                      <li key={`${acao}-${idx}`}>{acao}</li>
-                    ))}
-                  </ul>
+                  {(resumos?.colaborador?.acoesRecomendadas ?? []).length > 0 ? (
+                    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
+                      {(resumos?.colaborador?.acoesRecomendadas ?? []).map((acao, idx) => (
+                        <li key={`${acao}-${idx}`}>{acao}</li>
+                      ))}
+                    </ul>
+                  ) : !questionarioFinalizado ? (
+                    <p className="text-sm text-slate-700">{textoResumoIAAposFinalizar}</p>
+                  ) : loadingResumo ? (
+                    <p className="text-sm text-slate-700">Gerando ações recomendadas…</p>
+                  ) : (
+                    <p className="text-sm text-slate-500">Nenhuma ação recomendada disponível.</p>
+                  )}
                 </div>
               </div>
             </section>
@@ -548,8 +635,13 @@ export default function RelatorioPage() {
                 <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
                   <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
-                    {resumos?.departamento?.resumo ??
-                      (loadingResumo ? 'Gerando resumo da IA...' : 'Resumo não disponível.')}
+                    {resumos?.departamento?.resumo?.trim()
+                      ? resumos.departamento.resumo
+                      : !questionarioFinalizado
+                        ? textoResumoIAAposFinalizar
+                        : loadingResumo
+                          ? 'Gerando resumo da IA...'
+                          : 'Resumo não disponível.'}
                   </p>
                   <p className="mt-4 text-sm text-slate-700">
                     Média geral: <strong>{valorNumero(dados.porDepartamento?.mediaGeral)}</strong>
@@ -588,10 +680,13 @@ export default function RelatorioPage() {
                     </p>
                     <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
                       {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
-                        <li key={`${insight.perguntaId ?? idx}-${opcao.descricao ?? opcaoIdx}`} className="grid grid-cols-[1fr_auto] items-center gap-2">
-                          <div className="relative h-5 overflow-hidden rounded-[2px] bg-slate-100">
+                        <li
+                          key={`${insight.perguntaId ?? idx}-${opcao.descricao ?? opcaoIdx}`}
+                          className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+                        >
+                          <div className="relative h-6 w-full min-w-0 overflow-hidden rounded-[2px] bg-slate-100 items-center flex">
                             <div
-                              className="absolute inset-y-0 left-0 rounded-[2px] bg-slate-200"
+                              className="absolute inset-y-0 left-0 ounded-[2px] bg-slate-200"
                               style={{ width: `${percentualNumero(opcao.percentual)}%` }}
                             />
                             <span
@@ -601,7 +696,7 @@ export default function RelatorioPage() {
                               {opcao.descricao}
                             </span>
                           </div>
-                          <strong className="text-xs tabular-nums text-slate-600">
+                          <strong className="w-12 text-right text-xs tabular-nums text-slate-600">
                             {valorPercentual(opcao.percentual)}
                           </strong>
                         </li>
@@ -612,7 +707,7 @@ export default function RelatorioPage() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
+            <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
               <div className="flex items-start gap-2">
                 <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
                   <Paperclip size={16}/>
@@ -622,12 +717,41 @@ export default function RelatorioPage() {
                   <p className="mt-1 text-xs text-slate-500">Sugestões dos colaboradores</p>
                 </div>
               </div>
-              <div className="mt-3 grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {(dados.sugestoes ?? []).map((sugestao, idx) => (
-                  <article key={`${sugestao}-${idx}`} className="rounded-lg border border-slate-200 p-3 text-sm text-slate-700">
-                    {typeof sugestao === 'object' && sugestao !== null ? sugestao.valor : sugestao}
-                  </article>
-                ))}
+              <div className="mt-4 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {(dados.sugestoes ?? []).map((sugestao, idx) => {
+                  const textoCompleto = textoDaSugestao(sugestao)
+                  const { titulo, corpo } = partesTituloCorpoSugestao(textoCompleto)
+                  const alvoPreview = titulo ? corpo : textoCompleto
+                  const { preview: previewCorpo, expandir } = previewSugestao(alvoPreview)
+                  return (
+                    <article
+                      key={`sugestao-${idx}`}
+                      className="flex h-full min-h-[190px] flex-col px-1 py-2"
+                    >
+                      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
+                        {titulo ? (
+                          <p className="shrink-0 text-sm font-bold leading-snug text-slate-900">{titulo}</p>
+                        ) : null}
+                        <p className="min-h-0 flex-1 line-clamp-6 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-slate-700">
+                          {previewCorpo}
+                        </p>
+                      </div>
+                      <div className="mt-2 border-t border-slate-200 pt-2">
+                        <div className="min-h-[1.25rem] flex items-end">
+                          {expandir ? (
+                            <button
+                              type="button"
+                              className="cursor-pointer text-left text-sm font-normal text-[#2563eb] hover:underline"
+                              onClick={() => setSugestaoModal({ open: true, texto: textoCompleto })}
+                            >
+                              Ver comentário completo
+                            </button>
+                          ) : null}
+                        </div>
+                      </div>
+                    </article>
+                  )
+                })}
                 {(dados.sugestoes ?? []).length === 0 && (
                   <p className="text-sm text-slate-500">Nenhuma sugestão disponível.</p>
                 )}
@@ -653,6 +777,35 @@ export default function RelatorioPage() {
           </div>
         )}
         </div>
+
+        <Modal
+          isOpen={sugestaoModal.open}
+          onOpenChange={(open) => {
+            if (!open) setSugestaoModal((s) => ({ ...s, open: false }))
+          }}
+        >
+          <Modal.Backdrop>
+            <Modal.Container>
+              <Modal.Dialog className="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-lg border border-slate-200 bg-white p-5 pt-11 shadow-[0_8px_30px_rgba(15,23,42,0.12)]">
+                <button
+                  type="button"
+                  onClick={() => setSugestaoModal((s) => ({ ...s, open: false }))}
+                  className="absolute right-4 top-3 cursor-pointer text-sm font-normal text-slate-500 transition-colors hover:text-slate-800"
+                >
+                  Fechar
+                </button>
+                <Modal.Body className="max-h-[min(70vh,32rem)] overflow-y-auto px-0 py-0">
+                  <div className="text-sm leading-relaxed text-slate-700">
+                    {sugestaoModalPartes.titulo ? (
+                      <p className="mb-3 font-bold text-slate-900">{sugestaoModalPartes.titulo}</p>
+                    ) : null}
+                    <p className="whitespace-pre-wrap wrap-break-word">{sugestaoModalPartes.corpo}</p>
+                  </div>
+                </Modal.Body>
+              </Modal.Dialog>
+            </Modal.Container>
+          </Modal.Backdrop>
+        </Modal>
       </div>
     </div>
   )

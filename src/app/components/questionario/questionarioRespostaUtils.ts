@@ -52,13 +52,15 @@ export function sortByOrdem<T extends { ordem: number | null }>(items: T[]): T[]
 }
 
 export function sortAlternativas(alts: Alternativa[]): Alternativa[] {
-  return [...alts].sort((x, y) => {
-    const sx = x.score
-    const sy = y.score
+  return [...alts].sort((a, b) => {
+    const byOrdem = (a.ordem ?? 1e6) - (b.ordem ?? 1e6)
+    if (byOrdem !== 0) return byOrdem
+    const sx = a.score
+    const sy = b.score
     if (sx != null && sy != null) return sx - sy
     if (sx != null) return -1
     if (sy != null) return 1
-    return x.descricao.localeCompare(y.descricao, 'pt-BR')
+    return a.descricao.localeCompare(b.descricao, 'pt-BR')
   })
 }
 

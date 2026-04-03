@@ -6,6 +6,7 @@ export interface Alternativa {
   descricao: string;
   perguntaId: string;
   score: number | null;
+  ordem: number | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
