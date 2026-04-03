@@ -26,21 +26,23 @@ export default function PerguntaRadio({
       <div className={`flex flex-col gap-2 ${centered ? 'mx-auto w-full max-w-md items-center' : ''}`}>
         {alternativas.map((a) => {
           const id = `${name}-${a.id}`
+          const selected = value === a.id
           return (
             <label
               key={a.id}
               htmlFor={id}
               className="flex items-center gap-2 cursor-pointer text-sm leading-snug"
-              style={{ color: colors.grayText }}
+              style={{ color: selected ? colors.blue : colors.grayText }}
             >
               <input
                 id={id}
                 type="radio"
                 name={name}
                 value={a.id}
-                checked={value === a.id}
+                checked={selected}
                 onChange={() => onChange(a.id)}
-                className="size-4 shrink-0 accent-[#E9448D]"
+                className="size-4 shrink-0"
+                style={{ accentColor: colors.blue }}
               />
               <span>{a.descricao}</span>
             </label>

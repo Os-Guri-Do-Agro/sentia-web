@@ -273,80 +273,146 @@ export default function RelatorioPage() {
   return (
     <div className="w-full min-w-0 h-full overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
       <div className="mx-auto w-full min-w-0 max-w-[1240px]">
-        <button
-          className="mb-4 inline-flex items-center gap-2 text-sm font-medium hover:opacity-80"
-          onClick={() => router.back()}
-          style={{ color: colors.grayText }}
-        >
-          <ArrowLeft size={16} />
-          Voltar
-        </button>
+        <header className="mb-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <button
+            type="button"
+            className="justify-self-start inline-flex items-center gap-2 text-[18px] font-medium hover:opacity-80 hover:cursor-pointer"
+            onClick={() => router.back()}
+            style={{ color: colors.grayText }}
+          >
+            <ArrowLeft size={22} aria-hidden />
+            Voltar
+          </button>
+          <h1 className="col-start-2 text-center text-[30px] ">
+            <span className="font-bold" style={{ color: colors.black }}>
+              Sentia.
+            </span>
+            <span className="font-normal" style={{ color: colors.grayMuted }}>
+              {' '}
+              Relatório
+            </span>
+          </h1>
+          <span className="hidden sm:block" aria-hidden />
+        </header>
 
         <div ref={relatorioPdfRef} className="min-w-0">
-        <div className="mb-4 min-w-0 overflow-x-auto rounded-xl border border-slate-100 bg-slate-100 p-4 sm:p-5 xl:overflow-visible xl:p-4">
-          <div className="flex min-w-0 flex-col gap-5 xl:flex-row xl:flex-nowrap xl:items-start xl:gap-4 2xl:gap-5">
-            <div className="flex items-start justify-between gap-3 sm:gap-4 xl:contents">
-              <div className="min-w-0 flex-1 xl:order-1 xl:min-w-0 xl:flex-1">
-                <p className="mb-1 text-xs text-slate-500">Título:</p>
+        <div
+          className="mb-4 min-w-0 overflow-x-auto rounded-2xl p-5 sm:p-6"
+          style={{ backgroundColor: '#EDF3FD' }}
+        >
+          <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-center lg:gap-2">
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_auto_auto] lg:items-start lg:gap-4 xl:gap-6">
+              <div className="min-w-0 lg:col-span-1">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
+                  Título:
+                </p>
                 <p
-                  className="break-words text-lg font-bold leading-tight text-slate-900 sm:text-xl md:text-2xl xl:truncate xl:text-[15px] xl:font-semibold xl:leading-snug 2xl:text-base"
+                  className="truncate text-base font-bold leading-snug sm:text-lg"
+                  style={{ color: colors.black }}
                   title={!loading && questionario?.titulo ? questionario.titulo : undefined}
                 >
                   {loading
                     ? 'Carregando...'
-                    : questionario?.titulo}
+                    : questionario?.titulo
+                      ? `“${questionario.titulo}”`
+                      : '—'}
                 </p>
               </div>
-              <button
-                type="button"
-                data-pdf-exclude
-                disabled={loading || !dados || gerandoPdf}
-                onClick={baixarPdf}
-                className="mt-5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 sm:mt-6 xl:order-6 xl:mt-0 xl:ml-1 2xl:ml-2"
-                title="Baixar relatório em PDF"
-              >
-                {gerandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-              </button>
-            </div>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2 sm:gap-x-6 xl:contents">
-              <div className="min-w-0 sm:col-span-2 lg:col-span-1 xl:order-2 xl:max-w-[min(220px,24vw)] xl:shrink-0 2xl:max-w-[240px]">
-                <p className="mb-1 text-xs text-slate-500">Empresa:</p>
-                <p className="break-words text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:truncate xl:text-sm xl:font-semibold 2xl:text-base">
-                  {questionario?.empresa?.razaoSocial}
+              <div className="min-w-0">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
+                  Empresa:
                 </p>
-              </div>
-              <div className="min-w-0 sm:col-span-2 lg:col-span-2 xl:order-3 xl:max-w-[min(280px,28vw)] xl:shrink-0 2xl:max-w-[300px]">
-                <p className="mb-1 text-xs text-slate-500">Responsável:</p>
-                <div className="flex min-w-0 items-center gap-2 xl:gap-2.5">
+                <div className="flex min-w-0 flex-nowrap items-center gap-2.5">
                   <div
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-100 bg-white text-sm font-semibold xl:h-10 xl:w-10 xl:text-[13px]"
-                    style={{ color: colors.pinkText }}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
+                    style={{ backgroundColor: colors.blue }}
+                    aria-hidden
+                  >
+                    {(questionario?.empresa?.nomeFantasia?.trim() ||
+                      questionario?.empresa?.razaoSocial?.trim() ||
+                      '?')
+                      .slice(0, 1)
+                      .toUpperCase()}
+                  </div>
+                  <p
+                    className="min-w-0 truncate font-bold leading-tight"
+                    style={{ color: colors.black }}
+                    title={
+                      questionario?.empresa?.nomeFantasia?.trim() ||
+                      questionario?.empresa?.razaoSocial?.trim() ||
+                      undefined
+                    }
+                  >
+                    {questionario?.empresa?.nomeFantasia?.trim() ||
+                      questionario?.empresa?.razaoSocial?.trim() ||
+                      '—'}
+                  </p>
+                </div>
+              </div>
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
+                  Responsável:
+                </p>
+                <div className="flex min-w-0 flex-nowrap items-center gap-2.5">
+                  <div
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                    style={{
+                      backgroundColor: colors.pinkLight,
+                      color: colors.pinkText,
+                    }}
                   >
                     {loading ? '…' : iniciaisNome(questionario?.responsavel?.nome) || '—'}
                   </div>
-                  <div className="min-w-0">
-                    <p className="break-words text-sm font-semibold leading-tight text-slate-900 sm:text-base xl:truncate xl:text-sm">
+                  <div className="min-w-0 overflow-hidden">
+                    <p
+                      className="truncate font-bold leading-tight"
+                      style={{ color: colors.black }}
+                      title={!loading && questionario?.responsavel?.nome?.trim() ? questionario.responsavel.nome : undefined}
+                    >
                       {loading ? 'Carregando...' : questionario?.responsavel?.nome ?? '—'}
                     </p>
-                    <p className="mt-0.5 truncate text-xs text-slate-500 xl:max-w-[220px] 2xl:max-w-[260px]">
+                    <p
+                      className="mt-0.5 truncate text-xs whitespace-nowrap"
+                      style={{ color: colors.grayText }}
+                      title={
+                        !loading && questionario?.responsavel?.email?.trim()
+                          ? questionario.responsavel.email
+                          : undefined
+                      }
+                    >
                       {loading ? '' : questionario?.responsavel?.email ?? ''}
                     </p>
                   </div>
                 </div>
               </div>
-              <div className="min-w-0 xl:order-4 xl:shrink-0">
-                <p className="mb-1 text-xs text-slate-500">Finalizado em:</p>
-                <p className="whitespace-nowrap text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:text-sm xl:font-semibold 2xl:text-base">
+              <div className="min-w-0">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
+                  Finalizado em:
+                </p>
+                <p className="truncate whitespace-nowrap font-bold" style={{ color: colors.black }}>
                   {formatarDataCabecalho(questionario?.dataFim)}
                 </p>
               </div>
-              <div className="min-w-0 xl:order-5 xl:shrink-0">
-                <p className="mb-1 text-xs text-slate-500">Respondentes:</p>
-                <p className="whitespace-nowrap text-base font-semibold text-slate-900 sm:text-lg md:text-xl xl:text-sm xl:font-semibold 2xl:text-base">
+              <div className="min-w-0">
+                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
+                  Respondentes:
+                </p>
+                <p className="truncate whitespace-nowrap font-bold" style={{ color: colors.black }}>
                   {dados?.totalRespondentes ?? 0} respostas
                 </p>
               </div>
             </div>
+            <button
+              type="button"
+              data-pdf-exclude
+              disabled={loading || !dados || gerandoPdf}
+              onClick={baixarPdf}
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border bg-white text-slate-500 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 lg:self-center"
+              style={{ borderColor: colors.grayLight }}
+              title="Baixar relatório em PDF"
+            >
+              {gerandoPdf ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            </button>
           </div>
         </div>
 
@@ -394,8 +460,16 @@ export default function RelatorioPage() {
                         <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b last:border-none">
                           <td className="px-2 py-3 text-base font-medium text-slate-900 sm:px-3 sm:text-[17px]">{idx + 1}</td>
                           <td className="min-w-0 px-2 py-2 sm:px-3">
-                            <p className="break-words text-sm font-medium leading-tight text-slate-900 sm:text-[17px]">{item.nome}</p>
-                            <p className="break-words text-[12px] text-slate-500">
+                            <p
+                              className="break-words text-sm font-medium leading-tight text-slate-900 sm:text-[17px]"
+                              title={item.nome?.trim() ? item.nome : undefined}
+                            >
+                              {item.nome}
+                            </p>
+                            <p
+                              className="break-words text-[12px] text-slate-500"
+                              title={item.descricao?.trim() ? item.descricao : undefined}
+                            >
                               {item.descricao ?? ''}
                             </p>
                           </td>
@@ -452,7 +526,12 @@ export default function RelatorioPage() {
                     <tbody>
                       {(dados.porDepartamento?.departamentos ?? []).map((item, idx) => (
                         <tr key={`${item.departamento ?? item.nome ?? 'depto'}-${idx}`} className="border-b last:border-none">
-                          <td className="min-w-0 max-w-[200px] break-words px-2 py-2 text-sm font-medium text-slate-900 sm:max-w-none sm:px-3 sm:text-[15px]">{item.nome}</td>
+                          <td
+                            className="min-w-0 max-w-[200px] break-words px-2 py-2 text-sm font-medium text-slate-900 sm:max-w-none sm:px-3 sm:text-[15px]"
+                            title={(item.nome ?? item.departamento)?.trim() || undefined}
+                          >
+                            {item.nome}
+                          </td>
                           <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{item.totalRespostas ?? item.respondentes ?? 0}</td>
                           <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{valorNumero(item.mediaScore)}</td>
                           <td className="px-2 py-2 sm:px-3">
@@ -515,7 +594,10 @@ export default function RelatorioPage() {
                               className="absolute inset-y-0 left-0 rounded-[2px] bg-slate-200"
                               style={{ width: `${percentualNumero(opcao.percentual)}%` }}
                             />
-                            <span className="relative z-10 block truncate px-1.5 py-[2px] text-xs font-medium text-slate-800">
+                            <span
+                              className="relative z-10 block truncate px-1.5 py-[2px] text-xs font-medium text-slate-800"
+                              title={opcao.descricao?.trim() ? opcao.descricao : undefined}
+                            >
                               {opcao.descricao}
                             </span>
                           </div>

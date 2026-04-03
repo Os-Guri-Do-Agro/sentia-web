@@ -1,13 +1,22 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
 import { Copy, Loader } from 'lucide-react'
 import { toast } from '@heroui/react'
 import { nextClient } from '@/app/service/nextClient'
+import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import type { Questionario } from '@/types/models/questionario'
+
+function extrairPayload<T>(payload: T | { data: T }): T {
+    if (payload && typeof payload === 'object' && 'data' in payload) {
+        return (payload as { data: T }).data
+    }
+    return payload as T
+}
 
 export default function NovoQuestionario() {
     const [titulo, setTitulo] = useState('')
@@ -17,6 +26,7 @@ export default function NovoQuestionario() {
     const [calendarOpen, setCalendarOpen] = useState(false)
     const [loading, setLoading] = useState(false)
     const [created, setCreated] = useState(false)
+    const [urlPersonalizadaCriada, setUrlPersonalizadaCriada] = useState<string | null>(null)
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -28,10 +38,26 @@ export default function NovoQuestionario() {
     }
     const isFilled = titulo && duracao
 
+    const linkParaCopiar =
+        urlPersonalizadaCriada?.trim() ? buildQuestionarioPublicUrl(urlPersonalizadaCriada) : ''
+
+    const copiarLinkPublico = useCallback(async () => {
+        if (!linkParaCopiar) {
+            toast.warning('Crie o questionário primeiro para gerar o link.')
+            return
+        }
+        try {
+            await navigator.clipboard.writeText(linkParaCopiar)
+            toast.success('Link copiado para a área de transferência.')
+        } catch {
+            toast.danger('Não foi possível copiar o link.')
+        }
+    }, [linkParaCopiar])
+
     const handleCreateQuest = async () => {
         setLoading(true)
         try {
-            await nextClient('/api/questionario/create', {
+            const raw = await nextClient<Questionario | { data: Questionario }>('/api/questionario/create', {
                 method: 'POST',
                 body: JSON.stringify({
                     titulo,
@@ -42,8 +68,15 @@ export default function NovoQuestionario() {
                     ativo: true
                 }),
             })
+            const questionario = extrairPayload(raw)
+            const slug = questionario?.urlPersonalizada?.trim() ?? null
+            setUrlPersonalizadaCriada(slug)
             setCreated(true)
-            toast.success('Questionário criado!')
+            if (!slug) {
+                toast.danger('Questionário criado, mas a API não retornou a URL personalizada.')
+            } else {
+                toast.success('Questionário criado!')
+            }
         } catch (e) {
             toast.danger(e instanceof Error ? e.message : 'Erro ao criar questionário')
         } finally {
@@ -56,7 +89,13 @@ export default function NovoQuestionario() {
             <header className="h-16 flex items-center justify-end px-6 gap-6">
                 <Button className='py-1' text='Rascunho' style={{ color: colors.gray, backgroundColor: 'transparent'}} />
                 <Button className='py-1' text='Vizualizar' style={{ color: colors.gray, backgroundColor: 'transparent'}} />
-                <Button className='py-1 text-white' text='Copiar link' style={{ backgroundColor: colors.blue}} onPress={() => toast('LINK COPIADO PARA A ÁREA DE TRANSFERÊNCIA')} />
+                <Button
+                    className="py-1 text-white"
+                    text="Copiar link"
+                    style={{ backgroundColor: colors.blue }}
+                    isDisabled={!linkParaCopiar}
+                    onPress={() => void copiarLinkPublico()}
+                />
             </header>
 
             <div className="flex-1 flex items-center justify-center">
@@ -100,10 +139,7 @@ export default function NovoQuestionario() {
                         icon={loading ? Loader : created ? Copy : undefined}
                         className="mt-6"
                         isDisabled={!isFilled || loading}
-                        onPress={created
-                            ? () => { navigator.clipboard.writeText(window.location.href); toast.success('Link copiado!') }
-                            : handleCreateQuest
-                        }
+                        onPress={created ? () => void copiarLinkPublico() : handleCreateQuest}
                         style={{ backgroundColor: loading || created ? colors.blue : isFilled ? colors.black : colors.grayMuted }}
                     />
                 </div>

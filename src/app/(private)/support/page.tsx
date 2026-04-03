@@ -1,4 +1,3 @@
-import Appbar from "@/app/components/layout/appBar"
 import { CardHeader, Card as HeroCard } from '@heroui/react'
 import { colors } from '@/app/colors'
 import Card from "@/app/components/ui/appCard"
@@ -7,11 +6,8 @@ import Button from "@/app/components/ui/appButton"
 
 export default function Support() {
     return (
-        <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
-            <div className="">
-                <Appbar />
-            </div>
-            <div className="h-full flex items-center justify-center">
+        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
+            <div className="flex min-h-0 flex-1 items-center justify-center">
             <HeroCard className="rounded-[8px] p-7 font-bold w-[500px] shadow-none">
         <div className="mb-3 flex justify-center">
         <div className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[0.5em] font-bold" style={{ backgroundColor: colors.pinkLight }}>

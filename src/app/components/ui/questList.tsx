@@ -30,8 +30,15 @@ interface QuestListProps {
     onCopiarLink?: (q: QuestListItem) => void
 }
 
+const rowBgDefault = '#f0f4ff'
+const rowBgMenuOpen = '#e8f0fe'
+const rowBorderTransparent = '1px solid transparent'
+const rowHighlightBlue = '#306ED0'
+const rowTriggerOpenBg = 'rgba(48, 110, 208, 0.15)'
+
 export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, onFinalizar, onCopiarLink }: QuestListProps) {
     const [confirmTarget, setConfirmTarget] = useState<QuestListItem | null>(null)
+    const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
     const router = useRouter()
 
     function handleVerRelatorio(q: QuestListItem) {
@@ -77,25 +84,48 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                 Últimos questionários lançados:
             </p>
             <div className="flex flex-col gap-1">
-                {quests.map((q) => (
+                {quests.map((q) => {
+                    const menuOpen = menuOpenId === q.id
+                    const rowTextColor = menuOpen ? rowHighlightBlue : colors.black
+                    const rowMetaColor = menuOpen ? rowHighlightBlue : colors.grayText
+
+                    return (
                     <div
                         key={q.id}
-                        className="flex items-center justify-between px-4 py-7 rounded-lg"
-                        style={{ backgroundColor: '#f0f4ff' }}
+                        className="flex items-center justify-between px-4 py-7 rounded-lg transition-[background-color,border-color,color] duration-150"
+                        style={{
+                            backgroundColor: menuOpen ? rowBgMenuOpen : rowBgDefault,
+                            border: menuOpen ? `1px solid ${rowHighlightBlue}` : rowBorderTransparent,
+                        }}
                     >
-                        <span className="font-semibold text-md w-45 truncate" style={{ color: colors.black }}>
+                        <span className="font-semibold text-md w-45 truncate" style={{ color: rowTextColor }}>
                             &ldquo;{q.title}&rdquo;
                         </span>
-                        <span className="text-sm shrink-0" style={{ color: colors.grayText }}>{q.data}</span>
-                        <span className="text-sm shrink-0" style={{ color: colors.grayText }}>{q.respostasLabel}</span>
+                        <span className="text-sm shrink-0" style={{ color: rowMetaColor }}>{q.data}</span>
+                        <span className="text-sm shrink-0" style={{ color: rowMetaColor }}>{q.respostasLabel}</span>
                         <span className="shrink-0">
-                            <QuestionarioStatusBadge variant={q.statusVariant} label={q.statusLabel} />
+                            <QuestionarioStatusBadge
+                                variant={q.statusVariant}
+                                label={q.statusLabel}
+                                rowHighlighted={menuOpen}
+                            />
                         </span>
 
-                        <Dropdown>
+                        <Dropdown
+                            onOpenChange={(open) => {
+                                setMenuOpenId((prev) => {
+                                    if (open) return q.id
+                                    if (prev === q.id) return null
+                                    return prev
+                                })
+                            }}
+                        >
                             <Dropdown.Trigger className="rounded-full">
-                                <div className="p-1 rounded hover:bg-black/10 cursor-pointer">
-                                    <MoreVertical size={16} color={colors.gray} />
+                                <div
+                                    className={`p-1 rounded cursor-pointer ${menuOpen ? '' : 'hover:bg-black/10'}`}
+                                    style={menuOpen ? { backgroundColor: rowTriggerOpenBg } : undefined}
+                                >
+                                    <MoreVertical size={16} color={menuOpen ? rowHighlightBlue : colors.gray} />
                                 </div>
                             </Dropdown.Trigger>
                             <Dropdown.Popover>
@@ -143,7 +173,8 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                             </Dropdown.Popover>
                         </Dropdown>
                     </div>
-                ))}
+                    )
+                })}
             </div>
 
             <AppConfirmModal

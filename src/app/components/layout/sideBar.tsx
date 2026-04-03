@@ -2,14 +2,22 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, BarChart3, Settings, LifeBuoy } from 'lucide-react'
+import type { FC, SVGProps } from 'react'
 import { colors } from '@/app/colors'
+import {
+  IconeConfiguracoes,
+  IconeHome,
+  IconeRelatorios,
+  IconeSuporte,
+} from '@/icons/icons'
 
-const menu = [
-  { name: 'Home', href: '/home', icon: Home },
-  { name: 'Relatórios', href: '/questionnaire/list', icon: BarChart3 },
-  { name: 'Configurações', href: '/settings', icon: Settings },
-  { name: 'Suporte', href: '/support', icon: LifeBuoy },
+type NavIcon = FC<SVGProps<SVGSVGElement>>
+
+const menu: { name: string; href: string; Icon: NavIcon }[] = [
+  { name: 'Home', href: '/home', Icon: IconeHome },
+  { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios },
+  { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
+  { name: 'Suporte', href: '/support', Icon: IconeSuporte },
 ]
 
 export default function Sidebar() {
@@ -21,33 +29,29 @@ export default function Sidebar() {
       style={{ backgroundColor: colors.white }}
     >
 
-      <div>
+      <div className="w-full min-w-0">
         <div className="p-6">
           <div className="w-10 h-10 rounded-full flex items-center justify-center text-[0.5em] font-bold" style={{ backgroundColor: colors.purple, color: colors.white }}>
             SENTIA
           </div>
         </div>
 
-        <nav className="space-y-1 px-3">
+        <nav className="flex w-full min-w-0 flex-col">
           {menu.map((item) => {
-            const Icon = item.icon
             const active = pathname === item.href
+            const Icon = item.Icon
 
             return (
-              <Link key={item.href} href={item.href}>
+              <Link key={item.href} href={item.href} className="block w-full min-w-0">
                 <div
-                  className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors
-                  ${
-                    active
-                      ? 'bg-pink-100 text-pink-600'
-                      : 'hover:bg-gray-200'
-                  }`}
+                  className={`flex w-full min-w-0 items-center gap-3 py-3 pl-6 pr-6 transition-colors
+                  ${active ? '' : 'hover:bg-gray-200'}`}
                   style={{
                     backgroundColor: active ? colors.pinkBg : undefined,
                     color: active ? colors.pinkText : colors.grayText
                   }}
                 >
-                  <Icon size={20} />
+                  <Icon className="shrink-0" aria-hidden />
                   <span className="text-md font-bold">{item.name}</span>
                 </div>
               </Link>
@@ -57,8 +61,8 @@ export default function Sidebar() {
       </div>
 
       <div className="p-6 text-xs flex items-center gap-2" style={{ color: colors.grayMuted }}>
-        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[9px]" style={{ backgroundColor: colors.grayMuted, color: colors.white }}>
-          mw
+        <div className="w-5 h-5 rounded-full flex items-center justify-center text-[5px]" style={{ backgroundColor: colors.grayMuted, color: colors.white }}>
+          SENTIA
         </div>
         © 2025 Sentia
       </div>

@@ -23,15 +23,15 @@ export default function Beta() {
           className="mx-auto flex max-w-[calc(100vw-10rem)] flex-wrap items-center justify-center gap-3 sm:max-w-none sm:gap-5 lg:gap-6"
           aria-label="Principal"
         >
-          <Link
+          {/* <Link
             href="#sobre"
             className="shrink-0 text-sm font-normal sm:text-base"
             style={{ color: colors.black }}
           >
             Sobre nós
-          </Link>
+          </Link> */}
           <span className="shrink-0 whitespace-nowrap text-sm sm:text-base">
-            <span style={{ color: colors.grayMuted }}>Suporte</span>
+            <span style={{ color: colors.grayMuted }}>Contato</span>
             <span style={{ color: colors.black }}> — </span>
             <a href="mailto:ola@wearesentia.com.br" className="font-normal" style={{ color: colors.black }}>
               ola@wearesentia.com.br

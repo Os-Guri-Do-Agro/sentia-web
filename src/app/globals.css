@@ -53,18 +53,32 @@ body {
    colors.ts: black #000000 | grayLight #e5e7eb | white #ffffff | gray #666666
    ============================================= */
 
-/* Variáveis do HeroUI */
+/* Variáveis do HeroUI — azul Sentia (#306ED0); color-scheme light evita foreground claro no OS dark */
 .dual-calendar {
-  --heroui-primary-50: 220 14% 96%;
-  --heroui-primary-100: 220 14% 90%;
-  --heroui-primary-200: 220 14% 83%;
-  --heroui-primary-300: 220 9% 70%;
-  --heroui-primary-400: 220 9% 46%;
-  --heroui-primary-500: 0 0% 0%;
-  --heroui-primary-600: 0 0% 0%;
-  --heroui-primary-700: 0 0% 0%;
+  color-scheme: light;
+  color: #171717;
+  --heroui-primary-50: 214 100% 97%;
+  --heroui-primary-100: 214 95% 93%;
+  --heroui-primary-200: 213 97% 87%;
+  --heroui-primary-300: 212 96% 78%;
+  --heroui-primary-400: 213 94% 68%;
+  --heroui-primary-500: 217 62% 50%;
+  --heroui-primary-600: 217 62% 44%;
+  --heroui-primary-700: 217 62% 38%;
   --heroui-primary-foreground: 0 0% 100%;
-  --heroui-focus: 0 0% 0%;
+  --heroui-focus: 217 62% 50%;
+}
+
+/* Dias clicáveis: contraste forte (HeroUI usa text-foreground; em dark OS ficava cinza claro no fundo branco) */
+.dual-calendar .range-calendar__cell:not([data-disabled]):not([data-unavailable]) .range-calendar__cell-button {
+  color: #171717 !important;
+  opacity: 1 !important;
+}
+
+/* Padding do grid (outro mês), ainda interativo se não estiver desabilitado */
+.dual-calendar .range-calendar__cell[data-outside-month="true"]:not([data-disabled]):not([data-unavailable]) .range-calendar__cell-button {
+  color: #4b5563 !important;
+  opacity: 1 !important;
 }
 
 /* Datas fora do mês visível: sumam */
@@ -88,40 +102,40 @@ body {
   box-shadow: none !important;
 }
 
-/* Fundo do range entre as datas */
+/* Fundo do range entre as datas (azul bem claro) */
 .dual-calendar td[data-selected],
-.dual-calendar [data-selected] {
-  background-color: #e5e7eb !important;
+.dual-calendar .range-calendar__cell[data-selected]:not([data-outside-month="true"]) {
+  background-color: #e8f0fe !important;
 }
 
 .dual-calendar td[data-selected]::before,
 .dual-calendar td[data-selected]::after {
-  background-color: #e5e7eb !important;
+  background-color: #e8f0fe !important;
 }
 
-/* Números dentro do range: preto forte */
+/* Números dentro do range */
 .dual-calendar td[data-selected] span,
-.dual-calendar [data-selected] span {
+.dual-calendar .range-calendar__cell[data-selected] .range-calendar__cell-button {
   background-color: transparent !important;
-  color: #000000 !important;
+  color: #1e3a5f !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
 
-/* Início e fim: círculo preto, texto branco */
+/* Início e fim: círculo azul Sentia, texto branco (especificidade acima do bloco do range) */
+.dual-calendar .range-calendar__cell[data-selection-start] .range-calendar__cell-button,
+.dual-calendar .range-calendar__cell[data-selection-end] .range-calendar__cell-button,
 .dual-calendar td[data-selection-start] span,
-.dual-calendar td[data-selection-end] span,
-.dual-calendar [data-selection-start] span,
-.dual-calendar [data-selection-end] span {
-  background-color: #000000 !important;
+.dual-calendar td[data-selection-end] span {
+  background-color: #306ed0 !important;
   color: #ffffff !important;
   border-radius: 9999px !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
 
-/* Hover */
+/* Hover em dias não selecionados */
 .dual-calendar td:not([data-disabled]):not([data-outside-visible-range]):not([data-selected]):hover span {
-  background-color: #e5e7eb !important;
+  background-color: #e8f0fe !important;
   border-radius: 9999px !important;
 }

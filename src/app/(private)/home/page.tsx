@@ -1,6 +1,5 @@
 'use client'
 
-import Appbar from "@/app/components/layout/appBar"
 import { colors } from '@/app/colors'
 import { Plus } from "lucide-react"
 import { Card as HeroCard } from '@heroui/react'
@@ -70,9 +69,8 @@ export default function Home() {
     }
 
     return (
-        <div className="w-full h-screen overflow-hidden" style={{ backgroundColor: colors.white }}>
-            <Appbar />
-            <div className="h-full flex items-center justify-center">
+        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
+            <div className="flex min-h-0 flex-1 items-center justify-center">
                 <HeroCard className="rounded-[8px] p-7 font-bold w-full max-w-5xl shadow-none">
 
                     <div className="mb-3 flex justify-center">
@@ -105,6 +103,7 @@ export default function Home() {
                                     className="mt-4"
                                     onPress={() => router.push('/questionnaire/new')}
                                     style={{ backgroundColor: colors.blue }}
+                                    icon={Plus}
                                 />
                             </div>
 

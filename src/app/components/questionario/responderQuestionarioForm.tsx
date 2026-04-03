@@ -8,10 +8,16 @@ import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
-import { toast } from '@heroui/react'
-import { ChevronRight, Clock, Loader2 } from 'lucide-react'
+import { Avatar, toast } from '@heroui/react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Clock, Loader2 } from 'lucide-react'
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { useCookies } from 'react-cookie'
+import {
+  getUserClaimsFromToken,
+  initialsFromName,
+} from '@/app/service/decodeJwtPayload'
 import PerguntaField, { isPerguntaAnswered } from './perguntaField'
 import {
   normalizeSecaoDetalhe,
@@ -44,6 +50,28 @@ function normalizeSvgMarkup(svg: string) {
 }
 
 export default function ResponderQuestionarioForm({ urlPersonalizada }: ResponderQuestionarioFormProps) {
+  const router = useRouter()
+  const [cookies] = useCookies(['token'])
+  const [userHydrated, setUserHydrated] = useState(false)
+
+  useLayoutEffect(() => {
+    setUserHydrated(true)
+  }, [])
+
+  const { name: claimName, email: claimEmail } = useMemo(
+    () => (userHydrated ? getUserClaimsFromToken(cookies.token) : { name: null, email: null }),
+    [userHydrated, cookies.token],
+  )
+
+  const showLoggedUser =
+    userHydrated && !!cookies.token?.trim() && (!!claimName?.trim() || !!claimEmail?.trim())
+
+  const displayUserName =
+    claimName?.trim() ||
+    (claimEmail?.includes('@') ? claimEmail.split('@')[0] : claimEmail)?.trim() ||
+    'Usuário'
+  const userInitials = userHydrated ? initialsFromName(claimName || displayUserName) : '?'
+
   const [bootstrapped, setBootstrapped] = useState(false)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [sections, setSections] = useState<Secao[]>([])
@@ -292,6 +320,13 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
     setCurrentSectionIndex((i) => i + 1)
   }
 
+  const canGoBackSection = currentSectionIndex > 0
+
+  const handlePreviousSection = () => {
+    if (!canGoBackSection) return
+    setCurrentSectionIndex((i) => Math.max(0, i - 1))
+  }
+
   if (!bootstrapped && !loadError) {
     return (
       <div
@@ -359,9 +394,6 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
         <p className="text-center max-w-md text-lg" style={{ color: colors.grayText }}>
           Suas respostas foram enviadas com sucesso.
         </p>
-        <Link href="/home">
-          <Button text="Ir ao início" style={{ backgroundColor: colors.blue }} />
-        </Link>
       </div>
     )
   }
@@ -395,19 +427,61 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
       style={{ backgroundColor: colors.white }}
     >
       <header
-        className="h-14 shrink-0 flex items-center justify-center px-4 border-b"
+        className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b pl-6 pr-4 sm:pl-8 sm:pr-6"
         style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
       >
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="justify-self-start inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
+          style={{ color: colors.grayText }}
+          aria-label="Voltar"
+        >
+          <ArrowLeft size={22} aria-hidden />
+          Voltar
+        </button>
         <span className="text-xl font-bold tracking-tight" style={{ color: colors.black }}>
           Sentia.
         </span>
+        <span className="hidden sm:block" aria-hidden />
       </header>
       <main className="flex-1 flex flex-col min-h-0 overflow-y-auto">
         <div className="flex flex-1 flex-col justify-center w-full px-3 py-4 md:px-4 md:py-6">
           <div className="max-w-[60vw] mx-auto w-full">
-            <h1 className="text-xl md:text-2xl font-bold mb-4" style={{ color: colors.black }}>
-              {questionarioTitulo}
-            </h1>
+            <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+              <h1
+                className="min-w-0 text-xl font-bold md:text-2xl"
+                style={{ color: colors.black }}
+              >
+                {questionarioTitulo}
+              </h1>
+              {showLoggedUser ? (
+                <div
+                  className="flex shrink-0 items-center gap-3 sm:max-w-[min(100%,280px)]"
+                  aria-label="Usuário logado"
+                >
+                  <Avatar size="sm" className="shrink-0">
+                    <Avatar.Fallback className="text-xs font-semibold" delayMs={0}>
+                      {userInitials}
+                    </Avatar.Fallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <p className="truncate text-base font-bold" style={{ color: colors.black }}>
+                      {displayUserName}
+                    </p>
+                    {claimEmail?.trim() ? (
+                      <p
+                        className="truncate text-xs font-normal"
+                        style={{ color: colors.grayMuted }}
+                        title={claimEmail.trim()}
+                      >
+                        {claimEmail.trim()}
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </div>
 
             <div
               className="rounded-2xl border p-5 md:p-5 shadow-sm"
@@ -416,7 +490,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
               <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
                 <div className="flex items-center gap-3 min-w-0">
                   <div
-                    className="size-10 rounded-xl flex items-center justify-center shrink-0"
+                    className="size-10 rounded-full flex items-center justify-center shrink-0"
                     style={{ backgroundColor: colors.pinkLight }}
                   >
                     {secaoIconeEhSvg ? (
@@ -471,7 +545,25 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
               )}
             </div>
 
-            <div className="flex justify-end mt-6">
+            <div
+              className={`mt-6 flex flex-wrap items-center gap-3 ${canGoBackSection ? 'justify-between' : 'justify-end'}`}
+            >
+              {canGoBackSection ? (
+                <Button
+                  text="Voltar"
+                  icon={ChevronLeft}
+                  iconPosition="left"
+                  iconSize={18}
+                  onPress={handlePreviousSection}
+                  isDisabled={isButtonLoading}
+                  style={{
+                    backgroundColor: colors.white,
+                    color: colors.black,
+                    border: `1px solid ${colors.grayLight}`,
+                  }}
+                  className="min-w-[160px] text-black"
+                />
+              ) : null}
               <Button
                 text={buttonText}
                 icon={isButtonLoading ? Loader2 : ChevronRight}
@@ -480,7 +572,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                 onPress={handleNext}
                 isDisabled={isButtonLoading || !perguntasOrdenadas.length}
                 style={{ backgroundColor: colors.blue, color: colors.white }}
-                className="text-white min-w-[180px]"
+                className="min-w-[180px] text-white"
               />
             </div>
           </div>

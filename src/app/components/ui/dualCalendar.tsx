@@ -104,7 +104,7 @@ export default function DualCalendar({ isOpen, onClose, onSelect }: DualCalendar
                     onClick={handleSave}
                     disabled={!value}
                     className="px-4 py-2 text-sm font-medium rounded-lg text-white cursor-pointer disabled:opacity-50"
-                    style={{ backgroundColor: colors.black }}
+                    style={{ backgroundColor: colors.blue }}
                 >
                     Salvar
                 </button>

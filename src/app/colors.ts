@@ -1,7 +1,7 @@
 export const colors = {
   white: '#ffffff',
   black: '#000000',
-  purple: '#7c3aed',
+  purple: '#652051',
   pink: '#E9448D',
   pinkLight: '#FCEEFA',
   pinkBg: '#fce7f3',
