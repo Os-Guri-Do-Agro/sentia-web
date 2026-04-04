@@ -65,8 +65,8 @@ export default function Home() {
     }
 
     return (
-        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
-            <div className="flex min-h-0 flex-1 items-center justify-center">
+        <div className="flex h-full min-h-0 w-full flex-col overflow-y-auto overflow-x-hidden" style={{ backgroundColor: colors.white }}>
+            <div className="flex min-h-0 flex-1 w-full justify-center items-start pt-4">
                 <HeroCard className="rounded-[8px] p-7 font-bold w-full max-w-5xl shadow-none">
 
                     <div className="mb-3 flex justify-center">
@@ -103,13 +103,15 @@ export default function Home() {
                                 />
                             </div>
 
-                            <QuestList
-                                quests={quests}
-                                onApagarRelatorio={handleDelete}
-                                onFinalizar={() => {
-                                    load()
-                                }}
-                            />
+                            <div className="pb-[72px]">
+                                <QuestList
+                                    quests={quests}
+                                    onApagarRelatorio={handleDelete}
+                                    onFinalizar={() => {
+                                        load()
+                                    }}
+                                />
+                            </div>
                         </>
                     )}
 

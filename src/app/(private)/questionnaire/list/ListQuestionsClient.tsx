@@ -85,8 +85,8 @@ export default function ListQuestionsClient() {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col" style={{ backgroundColor: colors.white }}>
-      <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto p-15">
+    <div className="flex h-full min-h-0 w-full flex-col overflow-x-hidden" style={{ backgroundColor: colors.white }}>
+      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden p-15">
         {mostrarCabecalhoRelatorios ? (
           <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
             <div>
@@ -101,7 +101,7 @@ export default function ListQuestionsClient() {
           </div>
         ) : null}
 
-        <div className="w-full max-w-6xl">
+        <div className="w-full max-w-6xl pb-[72px]">
           {error && (
             <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
           )}
