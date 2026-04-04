@@ -13,7 +13,7 @@ export async function GET(
     }
 
     const data = await api(
-      `/questionario/por-url/${encodeURIComponent(urlPersonalizada)}/ja-respondeu`,
+      `/questionario/por-url/${encodeURIComponent(urlPersonalizada)}/validar-questionario`,
       { method: 'GET' },
     )
     return NextResponse.json(data)

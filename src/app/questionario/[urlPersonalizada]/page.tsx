@@ -4,9 +4,40 @@ import ResponderQuestionarioForm from '@/app/components/questionario/responderQu
 import { storageKeyForUrl } from '@/app/components/questionario/questionarioRespostaUtils'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
+import { toast } from '@heroui/react'
 import { ArrowRight } from 'lucide-react'
 import { useParams } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+
+function TelaBloqueioQuestionario({
+  titulo,
+  descricao,
+}: {
+  titulo: string
+  descricao: string
+}) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-white">
+      <header
+        className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
+        style={{ borderColor: colors.grayLight }}
+      >
+        <span className="text-lg font-bold tracking-tight" style={{ color: colors.black }}>
+          Sentia.
+        </span>
+      </header>
+      <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
+        <div className="flex w-full max-w-[500px] flex-col items-center text-center">
+          <img className="h-[72px] w-[72px]" src="/betaProfile.png" alt="" />
+          <h1 className="mt-6 text-2xl font-bold leading-snug text-black sm:text-[26px]">{titulo}</h1>
+          <p className="mt-4 max-w-md text-base leading-relaxed" style={{ color: colors.grayText }}>
+            {descricao}
+          </p>
+        </div>
+      </main>
+    </div>
+  )
+}
 
 export default function ResponderQuestionarioPage() {
   const params = useParams()
@@ -18,12 +49,24 @@ export default function ResponderQuestionarioPage() {
 
   const [verificando, setVerificando] = useState(true)
   const [jaRespondeu, setJaRespondeu] = useState(false)
+  const [limiteEnviosAtingido, setLimiteEnviosAtingido] = useState(false)
   const [iniciado, setIniciado] = useState(false)
+  const limiteToastRef = useRef(false)
+
+  useEffect(() => {
+    limiteToastRef.current = false
+  }, [urlPersonalizada])
 
   const startKey = useMemo(
     () => (urlPersonalizada ? `sentia-questionario-started:${urlPersonalizada}` : ''),
     [urlPersonalizada],
   )
+
+  useEffect(() => {
+    if (!limiteEnviosAtingido || jaRespondeu || verificando) return
+    if (limiteToastRef.current) return
+    limiteToastRef.current = true
+  }, [limiteEnviosAtingido, jaRespondeu, verificando])
 
   useEffect(() => {
     let cancelled = false
@@ -32,6 +75,7 @@ export default function ResponderQuestionarioPage() {
       if (!urlPersonalizada || !startKey) {
         if (!cancelled) {
           setJaRespondeu(false)
+          setLimiteEnviosAtingido(false)
           setIniciado(false)
           setVerificando(false)
         }
@@ -42,16 +86,19 @@ export default function ResponderQuestionarioPage() {
 
       try {
         const resp = await nextClient<any>(
-          `/api/questionario/por-url/${urlPersonalizada}/ja-respondeu`,
+          `/api/questionario/por-url/${encodeURIComponent(urlPersonalizada)}/validar-questionario`,
         )
         if (cancelled) return
-        if (resp?.data?.jaRespondeu) {
-          setJaRespondeu(true)
+        setJaRespondeu(resp?.data?.jaRespondeu)
+        setLimiteEnviosAtingido(resp?.data?.limiteEnviosAtingido)
+        if (resp?.data?.jaRespondeu || resp?.data?.limiteEnviosAtingido) {
           setVerificando(false)
           return
         }
       } catch {
         if (cancelled) return
+        setJaRespondeu(false)
+        setLimiteEnviosAtingido(false)
       }
 
       if (cancelled) return
@@ -64,7 +111,6 @@ export default function ResponderQuestionarioPage() {
         setIniciado(false)
       }
 
-      setJaRespondeu(false)
       setVerificando(false)
     }
 
@@ -80,27 +126,19 @@ export default function ResponderQuestionarioPage() {
 
   if (jaRespondeu) {
     return (
-      <div className="flex min-h-dvh flex-col bg-white">
-        <header
-          className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
-          style={{ borderColor: colors.grayLight }}
-        >
-          <span className="text-lg font-bold tracking-tight" style={{ color: colors.black }}>
-            Sentia.
-          </span>
-        </header>
-        <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
-          <div className="flex w-full max-w-[500px] flex-col items-center text-center">
-            <img className="h-[72px] w-[72px]" src="/betaProfile.png" alt="" />
-            <h1 className="mt-6 text-2xl font-bold leading-snug text-black sm:text-[26px]">
-              Ops, parece que você já respondeu
-            </h1>
-            <p className="mt-4 max-w-md text-base leading-relaxed" style={{ color: colors.grayText }}>
-              Cada colaborador pode apenas responder uma vez a cada questionário, aguarde um próximo.
-            </p>
-          </div>
-        </main>
-      </div>
+      <TelaBloqueioQuestionario
+        titulo="Ops, parece que você já respondeu"
+        descricao="Cada colaborador pode apenas responder uma vez a cada questionário, aguarde um próximo."
+      />
+    )
+  }
+
+  if (limiteEnviosAtingido) {
+    return (
+      <TelaBloqueioQuestionario
+        titulo="Limite de respostas atingido"
+        descricao="Este questionário já recebeu o número máximo de respostas previstas. Não é possível enviar novas respostas no momento."
+      />
     )
   }
 
