@@ -559,8 +559,8 @@ export default function RelatorioPage() {
                   </table>
                 </div>
 
-                <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
-                  <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
+                <div className="min-w-0 rounded-lg bg-[#EDF3FD] p-3 sm:p-4">
+                  <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.colaborador?.resumo?.trim()
                       ? resumos.colaborador.resumo
@@ -571,7 +571,7 @@ export default function RelatorioPage() {
                           : 'Resumo não disponível.'}
                   </p>
 
-                  <h4 className="mb-2 mt-4 text-base font-bold text-blue-700">Ações recomendadas</h4>
+                  <h4 className="mb-2 mt-4 text-base font-bold text-[#306ED0]">Ações recomendadas</h4>
                   {(resumos?.colaborador?.acoesRecomendadas ?? []).length > 0 ? (
                     <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
                       {(resumos?.colaborador?.acoesRecomendadas ?? []).map((acao, idx) => (
@@ -632,8 +632,8 @@ export default function RelatorioPage() {
                   </table>
                 </div>
 
-                <div className="min-w-0 rounded-lg bg-sky-50 p-3 sm:p-4">
-                  <h3 className="mb-2 text-lg font-bold text-blue-700">Resumo</h3>
+                <div className="min-w-0 rounded-lg bg-[#EDF3FD] p-3 sm:p-4">
+                  <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.departamento?.resumo?.trim()
                       ? resumos.departamento.resumo
@@ -682,23 +682,23 @@ export default function RelatorioPage() {
                       {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
                         <li
                           key={`${insight.perguntaId ?? idx}-${opcao.descricao ?? opcaoIdx}`}
-                          className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2"
+                          className="min-w-0"
                         >
-                          <div className="relative h-6 w-full min-w-0 overflow-hidden rounded-[2px] bg-slate-100 items-center flex">
+                          <div className="relative flex h-6 w-full min-w-0 items-center overflow-hidden rounded-[2px] ">
                             <div
-                              className="absolute inset-y-0 left-0 ounded-[2px] bg-slate-200"
+                              className="pointer-events-none absolute inset-y-0 left-0 rounded-[2px] bg-[#EDF3FD]"
                               style={{ width: `${percentualNumero(opcao.percentual)}%` }}
                             />
                             <span
-                              className="relative z-10 block truncate px-1.5 py-[2px] text-xs font-medium text-slate-800"
+                              className="relative z-10 min-w-0 flex-1 truncate px-1.5 py-[2px] text-left text-xs font-medium text-slate-800"
                               title={opcao.descricao?.trim() ? opcao.descricao : undefined}
                             >
                               {opcao.descricao}
                             </span>
+                            <strong className="relative z-10 shrink-0 px-1.5 py-[2px] text-right text-xs font-semibold tabular-nums text-slate-700">
+                              {valorPercentual(opcao.percentual)}
+                            </strong>
                           </div>
-                          <strong className="w-12 text-right text-xs tabular-nums text-slate-600">
-                            {valorPercentual(opcao.percentual)}
-                          </strong>
                         </li>
                       ))}
                     </ul>

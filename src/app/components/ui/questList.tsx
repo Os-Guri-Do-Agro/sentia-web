@@ -42,6 +42,11 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
     const router = useRouter()
 
     function handleVerRelatorio(q: QuestListItem) {
+        if (!q.isFinalizado) return
+        if (onVerRelatorio) {
+            onVerRelatorio(q)
+            return
+        }
         router.push(`/relatorio/${q.id}`)
     }
 
@@ -130,14 +135,16 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                             </Dropdown.Trigger>
                             <Dropdown.Popover>
                                 <Dropdown.Menu>
-                                    <Dropdown.Item id="ver" textValue="Ver relatório">
-                                        <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
-                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                               <Eye className="size-4 shrink-0" />
+                                    {q.isFinalizado ? (
+                                        <Dropdown.Item id="ver" textValue="Ver relatório">
+                                            <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
+                                                <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                   <Eye className="size-4 shrink-0" />
+                                                </div>
+                                                <Label className='font-medium' style={{ color: colors.black }}>Ver relatório</Label>
                                             </div>
-                                            <Label className='font-medium' style={{ color: colors.black }}>Ver relatório</Label>
-                                        </div>
-                                    </Dropdown.Item>
+                                        </Dropdown.Item>
+                                    ) : null}
                                     <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
                                         <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
                                             <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
