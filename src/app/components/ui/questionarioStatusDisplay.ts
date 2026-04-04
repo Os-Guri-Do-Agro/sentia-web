@@ -1,3 +1,4 @@
+import { formatQuestionarioDataCurtaPtBR } from '@/app/service/questionarioDataFormat'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -24,12 +25,10 @@ export function getQuestionarioStatusDisplay(item: {
   }
 
   if (dataFimIso) {
-    const label = `Até ${new Date(dataFimIso).toLocaleDateString('pt-BR', {
-      day: '2-digit',
-      month: '2-digit',
-      year: '2-digit',
-    })}`
-    return { label, variant: 'prazo', isFinalizado: false }
+    const dataFmt = formatQuestionarioDataCurtaPtBR(dataFimIso)
+    if (dataFmt) {
+      return { label: `Até ${dataFmt}`, variant: 'prazo', isFinalizado: false }
+    }
   }
 
   if (status === QuestionarioSituacao.Publicado) {

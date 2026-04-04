@@ -15,13 +15,9 @@ import {
   formatTotalRespostas,
   getQuestionarioStatusDisplay,
 } from '@/app/components/ui/questionarioStatusDisplay'
+import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
 
 const PAGE_SIZE = 10
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
-}
 
 function mapItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestTableRow {
   const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
@@ -30,7 +26,7 @@ function mapItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][numbe
   return {
     id: item.id,
     nome: item.titulo,
-    lancamento: formatDate(dataInicio),
+    lancamento: formatQuestionarioDataListaPtBR(dataInicio),
     respostasLabel: formatTotalRespostas(total),
     statusLabel: status.label,
     statusVariant: status.variant,

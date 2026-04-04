@@ -8,6 +8,7 @@ import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
+import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -176,6 +177,9 @@ function iniciaisNome(nome?: string | null): string {
 
 function formatarDataCabecalho(valor?: string | Date | null): string {
   if (!valor) return '—'
+  if (typeof valor === 'string') {
+    return formatQuestionarioDataListaPtBR(valor)
+  }
   const date = new Date(valor)
   if (Number.isNaN(date.getTime())) return '—'
   return date
@@ -336,6 +340,18 @@ export default function RelatorioPage() {
     [questionario?.status],
   )
 
+  const bloquearRelatorioNaoFinalizado =
+    !loading &&
+    !erro &&
+    questionario != null &&
+    parseQuestionarioSituacao(questionario.status) !== QuestionarioSituacao.Finalizado
+
+  useEffect(() => {
+    if (!bloquearRelatorioNaoFinalizado) return
+    toast.warning('O relatório só fica disponível após o questionário ser finalizado.')
+    router.replace('/home')
+  }, [bloquearRelatorioNaoFinalizado, router])
+
   const sugestaoModalPartes = useMemo(
     () => partesTituloCorpoSugestao(sugestaoModal.texto),
     [sugestaoModal.texto],
@@ -343,6 +359,10 @@ export default function RelatorioPage() {
 
   const textoResumoIAAposFinalizar =
     'O resumo e as ações recomendadas geradas pela IA serão disponibilizados quando o questionário for finalizado.'
+
+  if (bloquearRelatorioNaoFinalizado) {
+    return <div className="min-h-dvh w-full bg-white" aria-hidden />
+  }
 
   return (
     <div className="w-full min-w-0 h-full overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>

@@ -18,6 +18,13 @@ function extrairPayload<T>(payload: T | { data: T }): T {
     return payload as T
 }
 
+function dataCalendarioMeiaNoite(d: DateValue): string {
+    const y = d.year
+    const m = String(d.month).padStart(2, '0')
+    const day = String(d.day).padStart(2, '0')
+    return `${y}-${m}-${day}T00:00:00`
+}
+
 export default function NovoQuestionario() {
     const [titulo, setTitulo] = useState('')
     const [duracao, setDuracao] = useState('')
@@ -32,8 +39,8 @@ export default function NovoQuestionario() {
         const tz = getLocalTimeZone()
         const fmt = (d: DateValue) => d.toDate(tz).toLocaleDateString('pt-BR')
         setDuracao(`${fmt(start)} - ${fmt(end)}`)
-        setDataInicio(start.toDate(tz).toISOString())
-        setDataFim(end.toDate(tz).toISOString())
+        setDataInicio(dataCalendarioMeiaNoite(start))
+        setDataFim(dataCalendarioMeiaNoite(end))
         setCalendarOpen(false)
     }
     const isFilled = titulo && duracao

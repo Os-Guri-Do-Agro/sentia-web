@@ -14,13 +14,9 @@ import {
     formatTotalRespostas,
     getQuestionarioStatusDisplay,
 } from "@/app/components/ui/questionarioStatusDisplay"
+import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
 
 const HOME_LIST_SIZE = 5
-
-function formatDateShort(iso: string | null): string {
-    if (!iso) return '—'
-    return new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()
-}
 
 function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestListItem {
     const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
@@ -29,7 +25,7 @@ function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data'][
     return {
         id: item.id,
         title: item.titulo,
-        data: formatDateShort(dataInicio),
+        data: formatQuestionarioDataListaPtBR(dataInicio),
         respostasLabel: formatTotalRespostas(total),
         statusLabel: status.label,
         statusVariant: status.variant,
