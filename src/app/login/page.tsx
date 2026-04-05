@@ -26,6 +26,7 @@ function safePostLoginPath(): string | null {
   const ok =
     from.startsWith('/home') ||
     from.startsWith('/questionnaire') ||
+    from.startsWith('/questionario') ||
     from.startsWith('/relatorio') ||
     from.startsWith('/settings') ||
     from.startsWith('/support')

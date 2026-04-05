@@ -44,6 +44,7 @@ export const config = {
   matcher: [
     '/home/:path*',
     '/questionnaire/:path*',
+    '/questionario/:path*',
     '/relatorio/:path*',
     '/settings',
     '/settings/:path*',
