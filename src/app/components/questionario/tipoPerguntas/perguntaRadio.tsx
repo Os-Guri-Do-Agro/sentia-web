@@ -10,6 +10,10 @@ export type PerguntaRadioProps = {
   centered?: boolean
 }
 
+const MAX_ALTERNATIVAS_SEM_SCROLL = 14
+
+const LISTA_SCROLL_HEIGHT_CLASS = 'h-[calc(14*(1.25rem+0.5rem)-0.5rem)] shrink-0 overflow-y-auto [contain:layout]'
+
 export default function PerguntaRadio({
   pergunta,
   alternativas,
@@ -18,12 +22,26 @@ export default function PerguntaRadio({
   centered = false,
 }: PerguntaRadioProps) {
   const name = `q-${pergunta.id}`
+  const listaComScroll = alternativas.length > MAX_ALTERNATIVAS_SEM_SCROLL
   return (
-    <fieldset className={`min-w-0 border-0 p-0 m-0 ${centered ? 'text-center' : ''}`}>
+    <fieldset
+      className={`min-w-0 min-h-0 border-0 p-0 m-0 ${centered ? 'text-center' : ''}`}
+    >
       <legend className="text-sm font-semibold mb-3 block w-full" style={{ color: colors.black }}>
         {pergunta.descricao}
       </legend>
-      <div className={`flex flex-col gap-2 ${centered ? 'mx-auto w-full max-w-md items-center' : ''}`}>
+      <div
+        className={[
+          'flex flex-col gap-2',
+          centered ? 'mx-auto w-full max-w-md items-center' : '',
+          listaComScroll
+            ? `${LISTA_SCROLL_HEIGHT_CLASS} overscroll-y-contain rounded-sm pr-1`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={listaComScroll ? { backgroundColor: colors.white } : undefined}
+      >
         {alternativas.map((a) => {
           const id = `${name}-${a.id}`
           const selected = value === a.id
