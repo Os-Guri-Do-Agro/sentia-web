@@ -34,7 +34,13 @@ export function proxy(request: NextRequest) {
   if (!isUsableSessionToken(token)) {
     const loginUrl = new URL(LOGIN_PATH, request.url)
     loginUrl.searchParams.set('from', request.nextUrl.pathname + request.nextUrl.search)
-    return NextResponse.redirect(loginUrl)
+    const res = NextResponse.redirect(loginUrl)
+    res.cookies.set('token', '', {
+      path: '/',
+      maxAge: 0,
+      sameSite: 'lax',
+    })
+    return res
   }
 
   return NextResponse.next()
