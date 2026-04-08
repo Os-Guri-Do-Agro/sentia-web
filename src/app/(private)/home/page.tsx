@@ -31,6 +31,7 @@ function mapApiToQuestListItem(item: PaginatedResponse<QuestionarioApi>['data'][
         statusVariant: status.variant,
         isFinalizado: status.isFinalizado,
         urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
+        ativo: item.ativo,
     }
 }
 
@@ -40,12 +41,15 @@ export default function Home() {
     const [quests, setQuests] = useState<QuestListItem[]>([])
     const [loading, setLoading] = useState(true)
     const [fetchError, setFetchError] = useState<string | null>(null)
+    const [ativoFiltro, setAtivoFiltro] = useState(true)
 
     const load = useCallback(() => {
         let cancelled = false
         setLoading(true)
         setFetchError(null)
-        nextClient<PaginatedResponse<QuestionarioApi>>(`/api/questionario/paginado?page=1&pageSize=${HOME_LIST_SIZE}`)
+        nextClient<PaginatedResponse<QuestionarioApi>>(
+            `/api/questionario/paginado?ativo=${ativoFiltro}&page=1&pageSize=${HOME_LIST_SIZE}`,
+        )
             .then((data) => { if (!cancelled) setQuests(data.data.itens.map(mapApiToQuestListItem)) })
             .catch((e) => {
                 if (!cancelled) {
@@ -55,7 +59,7 @@ export default function Home() {
             })
             .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
-    }, [])
+    }, [ativoFiltro])
 
     useEffect(() => load(), [load])
 
@@ -79,16 +83,6 @@ export default function Home() {
 
                     {loading ? (
                         <p className="text-center text-sm font-medium" style={{ color: colors.grayText }}>Carregando…</p>
-                    ) : quests.length === 0 ? (
-                        <>
-                            <div className="flex flex-col items-center">
-                                <h3 className='text-black font-bold text-3xl'>Nenhum Questionário lançado</h3>
-                                <p className='text-[#888888] text-sm font-medium'>Bora criar um e lançar? É super simples 😌</p>
-                            </div>
-                            <div className='mt-3 flex justify-center'>
-                                <Button text="Novo questionário" icon={Plus} onPress={() => router.push('/questionnaire/new')} />
-                            </div>
-                        </>
                     ) : (
                         <>
                             <div className="flex flex-col items-center mb-6">
@@ -106,6 +100,8 @@ export default function Home() {
                             <div className="pb-[72px]">
                                 <QuestList
                                     quests={quests}
+                                    ativoTab={ativoFiltro}
+                                    onAtivoTabChange={setAtivoFiltro}
                                     onApagarRelatorio={handleDelete}
                                     onFinalizar={() => {
                                         load()

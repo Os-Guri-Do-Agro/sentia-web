@@ -1,10 +1,11 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, Trash2, CheckCircle, Copy } from "lucide-react"
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus } from "lucide-react"
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
+import Button from '@/app/components/ui/appButton'
 import AppConfirmModal from "./appConfirmModal"
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { nextClient } from '@/app/service/nextClient'
@@ -20,14 +21,62 @@ export type QuestListItem = {
     statusVariant: QuestionarioStatusVariant
     isFinalizado: boolean
     urlPersonalizada: string
+    ativo: boolean
 }
 
 interface QuestListProps {
     quests: QuestListItem[]
+    ativoTab?: boolean
+    onAtivoTabChange?: (ativo: boolean) => void
     onVerRelatorio?: (q: QuestListItem) => void
     onApagarRelatorio?: (q: QuestListItem) => Promise<void> | void
     onFinalizar?: (q: QuestListItem) => void | Promise<void>
     onCopiarLink?: (q: QuestListItem) => void
+}
+
+export function QuestionarioAtivoTabBar({
+    ativo,
+    onChange,
+    className = '',
+}: {
+    ativo: boolean
+    onChange: (ativo: boolean) => void
+    className?: string
+}) {
+    const tabBase = 'relative pb-3 pt-1 text-sm transition-colors border-b-2 -mb-px bg-transparent cursor-pointer'
+    return (
+        <div className={`w-full ${className}`}>
+            <div
+                className="flex w-full gap-10 border-b"
+                style={{ borderColor: colors.grayLight }}
+            >
+                <button
+                    type="button"
+                    className={tabBase}
+                    style={{
+                        color: ativo ? colors.black : colors.grayMuted,
+                        fontWeight: ativo ? 700 : 400,
+                        borderBottomColor: ativo ? colors.black : 'transparent',
+                    }}
+                    onClick={() => onChange(true)}
+                >
+                    Ativos
+                </button>
+                <button
+                    type="button"
+                    className={tabBase}
+                    style={{
+                        color: !ativo ? colors.black : colors.grayMuted,
+                        fontWeight: !ativo ? 700 : 400,
+                        borderBottomColor: !ativo ? colors.black : 'transparent',
+                    }}
+                    onClick={() => onChange(false)}
+                >
+                    Inativos
+                </button>
+            </div>
+        </div>
+    )
 }
 
 const rowBgDefault = '#f0f4ff'
@@ -36,10 +85,19 @@ const rowBorderTransparent = '1px solid transparent'
 const rowHighlightBlue = '#306ED0'
 const rowTriggerOpenBg = 'rgba(48, 110, 208, 0.15)'
 
-export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, onFinalizar, onCopiarLink }: QuestListProps) {
+export default function QuestList({
+    quests,
+    ativoTab = true,
+    onAtivoTabChange,
+    onVerRelatorio,
+    onApagarRelatorio,
+    onFinalizar,
+    onCopiarLink,
+}: QuestListProps) {
     const [confirmTarget, setConfirmTarget] = useState<QuestListItem | null>(null)
     const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
     const router = useRouter()
+    const showTabs = Boolean(onAtivoTabChange)
 
     function handleVerRelatorio(q: QuestListItem) {
         if (!q.isFinalizado) return
@@ -85,8 +143,36 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
 
     return (
         <>
+            {showTabs ? (
+                <QuestionarioAtivoTabBar
+                    ativo={ativoTab}
+                    onChange={onAtivoTabChange!}
+                    className="mb-6"
+                />
+            ) : null}
+
+            {quests.length === 0 ? (
+                ativoTab ? (
+                    <div className="flex flex-col items-center py-6">
+                        <h3 className="text-black font-bold text-2xl text-center">Nenhum Questionário lançado</h3>
+                        <p className="text-[#888888] text-sm font-medium mt-1">Bora criar um e lançar? É super simples 😌</p>
+                        <Button
+                            className="mt-4"
+                            text="Novo questionário"
+                            icon={Plus}
+                            onPress={() => router.push('/questionnaire/new')}
+                            style={{ backgroundColor: colors.blue }}
+                        />
+                    </div>
+                ) : (
+                    <p className="text-sm font-medium text-center py-8" style={{ color: colors.grayMuted }}>
+                        Nenhum questionário inativo.
+                    </p>
+                )
+            ) : (
+                <>
             <p className="text-sm font-medium mb-2" style={{ color: colors.black }}>
-                Últimos questionários lançados:
+                {ativoTab ? 'Últimos questionários lançados:' : 'Questionários inativos:'}
             </p>
             <div className="flex flex-col gap-1">
                 {quests.map((q) => {
@@ -133,7 +219,11 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                                     <MoreVertical size={16} color={menuOpen ? rowHighlightBlue : colors.gray} />
                                 </div>
                             </Dropdown.Trigger>
-                            <Dropdown.Popover>
+                            <Dropdown.Popover
+                                placement="bottom end"
+                                shouldFlip
+                                className="max-h-none! overflow-y-visible!"
+                            >
                                 <Dropdown.Menu>
                                     {q.isFinalizado ? (
                                         <Dropdown.Item id="ver" textValue="Ver relatório">
@@ -145,6 +235,7 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                                             </div>
                                         </Dropdown.Item>
                                     ) : null}
+                                    {q.ativo ? (
                                     <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
                                         <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
                                             <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
@@ -153,6 +244,7 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                                             <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
                                         </div>
                                     </Dropdown.Item>
+                                    ) : null}
                                     {!q.isFinalizado ? (
                                         <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
                                             <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
@@ -183,6 +275,8 @@ export default function QuestList({ quests, onVerRelatorio, onApagarRelatorio, o
                     )
                 })}
             </div>
+                </>
+            )}
 
             <AppConfirmModal
                 isOpen={!!confirmTarget}

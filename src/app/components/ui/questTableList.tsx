@@ -20,6 +20,7 @@ export type Questionario = {
   statusVariant: QuestionarioStatusVariant
   isFinalizado: boolean
   urlPersonalizada: string
+  ativo: boolean
 }
 
 interface QuestTableListProps {
@@ -148,7 +149,11 @@ export default function QuestTableList({
                     <MoreVertical size={16} color={colors.gray} />
                   </div>
                 </Dropdown.Trigger>
-                <Dropdown.Popover>
+                <Dropdown.Popover
+                  placement="bottom end"
+                  shouldFlip
+                  className="max-h-none! overflow-y-visible!"
+                >
                   <Dropdown.Menu>
                     {q.isFinalizado ? (
                       <Dropdown.Item id="ver" textValue="Ver relatório">
@@ -160,6 +165,7 @@ export default function QuestTableList({
                         </div>
                       </Dropdown.Item>
                     ) : null}
+                    {q.ativo ? (
                     <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
                       <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
                         <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
@@ -168,6 +174,7 @@ export default function QuestTableList({
                         <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
                       </div>
                     </Dropdown.Item>
+                    ) : null}
                     {!q.isFinalizado ? (
                       <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
                         <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
