@@ -3,20 +3,20 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
-import { toast } from '@heroui/react'
+import { Label, ListBox, Select, toast } from '@heroui/react'
+import type { Key } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
 
 const inputBorder = '#9ec5e8'
-
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
 
 type LoginApiResponse = {
   success?: boolean
-  data?: { accessToken?: string }
+  data?: { accessToken?: string; perfis?: Record<string, unknown>[] }
 }
 
 function safePostLoginPath(): string | null {
@@ -33,38 +33,130 @@ function safePostLoginPath(): string | null {
   return ok ? from : null
 }
 
+function bodyLoginComPerfil(
+  item: Record<string, unknown>,
+  email: string,
+  senha: string,
+): Record<string, string> | null {
+  const e = email.trim()
+  if (!e || !senha) return null
+  const body: Record<string, string> = { email: e, senha }
+
+  const empresaId = typeof item.empresaId === 'string' ? item.empresaId.trim() : ''
+
+  const centroCustoId = typeof item.centroCustoId === 'string' ? item.centroCustoId.trim() : ''
+
+  if (empresaId) body.empresaId = empresaId
+
+  else if (centroCustoId) body.centroCustoId = centroCustoId
+
+  return body
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const [, setCookie] = useCookies(['token'])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [perfis, setPerfis] = useState<Record<string, unknown>[]>([])
+  const [perfilKey, setPerfilKey] = useState<Key | null>(null)
+
+  useEffect(() => {
+    setPerfilKey(null)
+  }, [perfis])
+
+  function handlePerfilSelectionChange(key: Key | null) {
+    setPerfilKey(key)
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setLoading(true)
     try {
+      if (perfis.length > 0) {
+        const item =
+          perfilKey != null && perfilKey !== ''
+            ? perfis.find((_, i) => String(i) === String(perfilKey))
+            : undefined
+
+        if (!item) {
+          toast.danger('Selecione um perfil.')
+          return
+        }
+
+        const body = bodyLoginComPerfil(item, email, password)
+
+        if (!body) {
+          toast.danger('Preencha email e senha.')
+          return
+        }
+
+        const res = await nextClient<LoginApiResponse>('/api/auth/select-perfil', {
+          method: 'POST',
+          body: JSON.stringify(body),
+        })
+
+        const accessToken = res.data?.accessToken
+
+        if (!res.success || !accessToken) {
+          toast.danger('Login não retornou um token válido.')
+          return
+        }
+
+        setCookie('token', accessToken, {
+          path: '/',
+          maxAge: COOKIE_MAX_AGE_SEG,
+          sameSite: 'lax',
+        })
+        
+        router.push(safePostLoginPath() ?? '/home')
+        return
+      }
+
       const res = await nextClient<LoginApiResponse>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email: email.trim(), senha: password }),
       })
+
       const accessToken = res.data?.accessToken
-      if (!res.success || !accessToken) {
-        toast.danger('Login não retornou um token válido.')
-        return
+      const perfisResposta = res.data?.perfis
+
+      if (accessToken) {
+        if (!res.success || !accessToken) {
+          toast.danger('Login não retornou um token válido.')
+          return
+        }
+
+        setCookie('token', accessToken, {
+          path: '/',
+          maxAge: COOKIE_MAX_AGE_SEG,
+          sameSite: 'lax',
+        })
+
+        router.push(safePostLoginPath() ?? '/home')
+      } else if (Array.isArray(perfisResposta) && perfisResposta.length > 0) {
+        setPerfis(perfisResposta)
+      } else {
+        toast.danger('Erro no login. Contate o suporte.')
       }
-      setCookie('token', accessToken, {
-        path: '/',
-        maxAge: COOKIE_MAX_AGE_SEG,
-        sameSite: 'lax',
-      })
-      router.push(safePostLoginPath() ?? '/home')
     } catch (err) {
       toast.danger(err instanceof Error ? err.message : 'Falha no login.')
     } finally {
       setLoading(false)
     }
   }
+
+  const credenciaisBloqueadas = perfis.length > 0
+
+  const inputClassName = [
+    'w-full rounded-lg border-2 px-4 py-3 text-sm outline-none transition-colors',
+    credenciaisBloqueadas
+      ? 'cursor-not-allowed border-neutral-200 bg-neutral-100 text-neutral-500 placeholder:text-neutral-400 focus-visible:border-neutral-200 focus-visible:ring-0'
+      : 'bg-white text-neutral-900 placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10',
+  ].join(' ')
+
+  const inputStyleEnabled = { borderColor: inputBorder, color: colors.black }
 
   return (
     <div className="relative min-h-screen bg-white">
@@ -95,25 +187,33 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="flex w-full flex-col gap-5">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="login-email" className="text-sm font-medium" style={{ color: colors.black }}>
+              <label
+                htmlFor="login-email"
+                className="text-sm font-medium"
+                style={{ color: credenciaisBloqueadas ? colors.grayMuted : colors.black }}
+              >
                 Email
               </label>
               <input
                 id="login-email"
                 name="email"
                 type="email"
-                autoComplete="email"
                 placeholder="Seu Email"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value)
                 }}
-                className="w-full rounded-lg border-2 bg-white px-4 py-3 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
-                style={{ borderColor: inputBorder, color: colors.black }}
+                className={inputClassName}
+                style={credenciaisBloqueadas ? { color: colors.grayText } : inputStyleEnabled}
+                disabled={credenciaisBloqueadas}
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="login-password" className="text-sm font-medium" style={{ color: colors.black }}>
+              <label
+                htmlFor="login-password"
+                className="text-sm font-medium"
+                style={{ color: credenciaisBloqueadas ? colors.grayMuted : colors.black }}
+              >
                 Senha
               </label>
               <input
@@ -126,10 +226,51 @@ export default function LoginPage() {
                 onChange={(e) => {
                   setPassword(e.target.value)
                 }}
-                className="w-full rounded-lg border-2 bg-white px-4 py-3 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
-                style={{ borderColor: inputBorder, color: colors.black }}
+                className={inputClassName}
+                style={credenciaisBloqueadas ? { color: colors.grayText } : inputStyleEnabled}
+                disabled={credenciaisBloqueadas}
               />
             </div>
+
+            {credenciaisBloqueadas ? (
+              <Select
+                className="w-full gap-1.5"
+                fullWidth
+                name="perfil"
+                placeholder="Selecione um perfil"
+                selectedKey={perfilKey ?? undefined}
+                onSelectionChange={handlePerfilSelectionChange}
+                variant="secondary"
+              >
+                <Label className="text-sm font-medium" style={{ color: colors.black }}>
+                  Perfil
+                </Label>
+                <Select.Trigger
+                  className="w-full rounded-lg border-2 px-4 py-3 text-left text-sm text-neutral-900 outline-none transition-colors focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
+                  style={{ borderColor: inputBorder, backgroundColor: '#fff' }}
+                >
+                  <Select.Value />
+                  <Select.Indicator />
+                </Select.Trigger>
+                <Select.Popover
+                  placement="bottom start"
+                  className="max-h-60 !rounded-lg p-1"
+                >
+                  <ListBox className="rounded-md">
+                    {perfis.map((p, i) => (
+                      <ListBox.Item
+                        key={i}
+                        id={String(i)}
+                        textValue={String(p?.perfil ?? `perfil-${i}`)}
+                        className="rounded-md"
+                      >
+                        {String(p?.perfil ?? '')}
+                      </ListBox.Item>
+                    ))}
+                  </ListBox>
+                </Select.Popover>
+              </Select>
+            ) : null}
 
             <button
               type="submit"
@@ -137,9 +278,9 @@ export default function LoginPage() {
               className="mt-1 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
               style={{ backgroundColor: colors.black }}
             >
-              {loading ? 'Entrando…' : 'Continuar'}
+              {loading ? 'Entrando…' : credenciaisBloqueadas ? 'Entrar' : 'Continuar'}
             </button>
-            
+
           </form>
 
           <p className="mt-10 text-center text-sm" style={{ color: colors.gray }}>

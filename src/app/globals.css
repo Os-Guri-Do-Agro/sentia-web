@@ -26,6 +26,17 @@ body {
   font-family: var(--font-inter), sans-serif;
 }
 
+/* HeroUI Select / ListBox — popover em portal no body; com OS em dark, :root --foreground fica claro
+   e o texto das opções some no fundo branco (mesmo padrão do DualCalendar). */
+[data-slot="list-box"] {
+  color-scheme: light;
+  color: #171717;
+}
+
+[data-slot="list-box-item"] {
+  color: #171717;
+}
+
 /* Toast */
 [data-slot="toast"] {
   background-color: #000000 !important;

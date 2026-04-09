@@ -2,7 +2,7 @@
 
 import { colors } from '@/app/colors'
 import { Plus } from "lucide-react"
-import { Card as HeroCard } from '@heroui/react'
+import { Card as HeroCard, Spinner } from '@heroui/react'
 import Button from "@/app/components/ui/appButton"
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from "react"
@@ -68,40 +68,58 @@ export default function Home() {
         load()
     }
 
-    return (
-        <div className="flex h-full min-h-0 w-full flex-col overflow-y-auto overflow-x-hidden" style={{ backgroundColor: colors.white }}>
-            <div className="flex min-h-0 flex-1 w-full justify-center items-start pt-4">
-                <HeroCard className="rounded-[8px] p-7 font-bold w-full max-w-5xl shadow-none">
+    const vazioAbaAtivos = !loading && quests.length === 0 && ativoFiltro
+    const estadoVazioHome = !loading && quests.length === 0
+    const mostrarTopoHome = !loading && quests.length > 0
 
-                    <div className="mb-3 flex justify-center">
-                        <img className='w-[64px] h-[64px]' src="/betaProfile.png" />
-                    </div>
+    return (
+        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
+            <div
+                className={`flex min-h-0 flex-1 w-full justify-center overflow-y-auto overflow-x-hidden ${estadoVazioHome ? 'items-center py-8' : 'items-start pt-4'
+                    }`}
+            >
+                <HeroCard className="rounded-[8px] p-7 font-bold w-full max-w-5xl shadow-none">
 
                     {fetchError && (
                         <p className="text-center text-sm font-medium mb-4" style={{ color: '#b91c1c' }}>{fetchError}</p>
                     )}
 
                     {loading ? (
-                        <p className="text-center text-sm font-medium" style={{ color: colors.grayText }}>Carregando…</p>
+                        <div
+                            className="flex w-full flex-col items-center justify-center gap-3 py-12"
+                            role="status"
+                            aria-live="polite"
+                            aria-label="Carregando questionários"
+                        >
+                            <Spinner size="lg" color="accent" />
+                            <span className="text-sm font-medium" style={{ color: colors.grayText }}>
+                                Carregando…
+                            </span>
+                        </div>
                     ) : (
                         <>
-                            <div className="flex flex-col items-center mb-6">
-                                <h3 className='text-black font-bold text-3xl text-center'>Acompanhe<br />seus questionários</h3>
-                                <p className='text-[#888888] text-sm font-medium mt-1'>Ou crie um novo questionário abaixo</p>
-                                <Button
-                                    text="Novo questionário"
-                                    className="mt-4"
-                                    onPress={() => router.push('/questionnaire/new')}
-                                    style={{ backgroundColor: colors.blue }}
-                                    icon={Plus}
-                                />
-                            </div>
+                            {mostrarTopoHome ? (
+                                <div className="flex flex-col items-center mb-6">
+                                    <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
 
-                            <div className="pb-[72px]">
+                                    <h3 className='text-black font-bold text-3xl text-center'>Acompanhe<br />seus questionários</h3>
+                                    <p className='text-[#888888] text-sm font-medium mt-1'>Ou crie um novo questionário abaixo</p>
+                                    <Button
+                                        text="Novo questionário"
+                                        className="mt-4"
+                                        onPress={() => router.push('/questionnaire/new')}
+                                        style={{ backgroundColor: colors.blue }}
+                                        icon={Plus}
+                                    />
+                                </div>
+                            ) : null}
+
+                            <div className={estadoVazioHome ? '' : 'pb-[72px]'}>
                                 <QuestList
                                     quests={quests}
                                     ativoTab={ativoFiltro}
                                     onAtivoTabChange={setAtivoFiltro}
+                                    hideTabBar={vazioAbaAtivos}
                                     onApagarRelatorio={handleDelete}
                                     onFinalizar={() => {
                                         load()

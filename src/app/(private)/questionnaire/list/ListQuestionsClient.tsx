@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { Spinner } from '@heroui/react'
 import { Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
@@ -81,7 +82,8 @@ export default function ListQuestionsClient() {
   }, [load])
 
   const listaVaziaReal = !loading && !error && totalCount === 0
-  const mostrarCabecalhoRelatorios = !loading
+  const mostrarTituloENovo = !loading && totalCount > 0
+  const mostrarAbasFiltro = !loading && (totalCount > 0 || !ativo)
 
   async function handleDelete(q: QuestTableRow) {
     setDeleting(true)
@@ -94,39 +96,53 @@ export default function ListQuestionsClient() {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-x-hidden" style={{ backgroundColor: colors.white }}>
-      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden p-15">
-        {mostrarCabecalhoRelatorios ? (
-          <>
-            <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
-              <div>
-                <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
-                  Seus Relatórios
-                </h2>
-                <span style={{ color: colors.gray }}>Lista completa dos seus relatórios 😌</span>
-              </div>
-              <Link href="/questionnaire/new">
-                <Button text="Novo questionário" style={{ backgroundColor: colors.blue }} />
-              </Link>
+    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
+      <div
+        className={`flex min-h-0 flex-1 w-full flex-col items-center overflow-y-auto overflow-x-hidden p-15 ${listaVaziaReal ? 'justify-center' : 'justify-start'
+          }`}
+      >
+        {mostrarTituloENovo ? (
+          <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
+            <div>
+              <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
+                Seus Relatórios
+              </h2>
+              <span style={{ color: colors.gray }}>Lista completa dos seus relatórios 😌</span>
             </div>
-            <QuestionarioAtivoTabBar
-              ativo={ativo}
-              onChange={setAtivoTab}
-              className="w-full max-w-6xl mb-6"
-            />
-          </>
+            <Link href="/questionnaire/new">
+              <Button text="Novo questionário" style={{ backgroundColor: colors.blue }} />
+            </Link>
+          </div>
+        ) : null}
+        {mostrarAbasFiltro ? (
+          <QuestionarioAtivoTabBar
+            ativo={ativo}
+            onChange={setAtivoTab}
+            className="w-full max-w-6xl mb-6"
+          />
         ) : null}
 
-        <div className="w-full max-w-6xl pb-[72px]">
+        <div className={`w-full max-w-6xl ${listaVaziaReal ? '' : 'pb-[72px]'}`}>
           {error && (
             <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
           )}
           {loading ? (
-            <p className="text-sm" style={{ color: colors.grayText }}>Carregando…</p>
+            <div
+              className="flex w-full flex-col items-center justify-center gap-3 py-12"
+              role="status"
+              aria-live="polite"
+              aria-label="Carregando relatórios"
+            >
+              <Spinner size="lg" color="accent" />
+              <span className="text-sm font-medium" style={{ color: colors.grayText }}>
+                Carregando…
+              </span>
+            </div>
           ) : listaVaziaReal ? (
             ativo ? (
               <div className="flex flex-col items-center py-12">
                 <div className="flex flex-col items-center text-center">
+                  <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
                   <h3 className="text-3xl font-bold" style={{ color: colors.black }}>
                     Nenhum Questionário lançado
                   </h3>
@@ -138,7 +154,7 @@ export default function ListQuestionsClient() {
                   className="mt-4"
                   text="Novo questionário"
                   icon={Plus}
-                  style={{ backgroundColor: colors.blue }}
+                  style={{ backgroundColor: colors.black, color: colors.white }}
                   onPress={() => router.push('/questionnaire/new')}
                 />
               </div>
