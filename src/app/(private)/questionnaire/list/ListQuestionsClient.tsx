@@ -13,30 +13,9 @@ import type { Questionario as QuestionarioApi } from '@/types/models/questionari
 import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
-import {
-  formatTotalRespostas,
-  getQuestionarioStatusDisplay,
-} from '@/app/components/ui/questionarioStatusDisplay'
-import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
+import { mapQuestionarioToQuestTableRow } from '@/app/service/questionarioListMap'
 
 const PAGE_SIZE = 10
-
-function mapItem(item: PaginatedResponse<QuestionarioApi>['data']['itens'][number]): QuestTableRow {
-  const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
-  const status = getQuestionarioStatusDisplay(item)
-  const total = item.totalEnvios ?? 0
-  return {
-    id: item.id,
-    nome: item.titulo,
-    lancamento: formatQuestionarioDataListaPtBR(dataInicio),
-    respostasLabel: formatTotalRespostas(total),
-    statusLabel: status.label,
-    statusVariant: status.variant,
-    isFinalizado: status.isFinalizado,
-    urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
-    ativo: item.ativo,
-  }
-}
 
 export default function ListQuestionsClient() {
   const router = useRouter()
@@ -64,7 +43,7 @@ export default function ListQuestionsClient() {
       )
       const itens = res.data.itens ?? []
       const total = typeof res.data.total === 'number' ? res.data.total : itens.length
-      setQuests(itens.map(mapItem))
+      setQuests(itens.map(mapQuestionarioToQuestTableRow))
       setTotalPages(Math.max(1, res.data.totalPages ?? 1))
       setTotalCount(total)
     } catch (e) {
