@@ -1,9 +1,11 @@
 @import "tailwindcss";
-@import "@heroui/styles"; 
+@import "@heroui/styles";
 
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  /* Host Grotesk é carregada em layout.tsx; Inter continua via next/font (--font-inter) como fallback */
+  --font-sans: "Host Grotesk", var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* @theme inline {
@@ -23,7 +25,7 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* HeroUI Select / ListBox — popover em portal no body; com OS em dark, :root --foreground fica claro

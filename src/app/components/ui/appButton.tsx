@@ -12,7 +12,7 @@ type ButtonProps = HeroButtonProps & {
   const Button = ({ text, icon: Icon, iconPosition = 'left', iconSize = 20, className = '', style, ...props }: ButtonProps) => {
     return (
       <HeroButton
-        className={`rounded-[8px] p-7 font-medium ${className}`}
+        className={`rounded-[8px] p-6 font-medium ${className}`}
         style={{ backgroundColor: colors.black, ...style }}
         {...props}
       >
