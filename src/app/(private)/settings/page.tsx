@@ -25,7 +25,7 @@ export default function Settings() {
       <div className="max-w-md">
         <Avatar className="w-[64px] h-[64px] my-10">
           <Avatar.Image alt="John Doe" src="./betaProfileMan.png" />
-          <Avatar.Fallback>JD</Avatar.Fallback>
+          <Avatar.Fallback>Loading...</Avatar.Fallback>
         </Avatar>
         <div className=" flex gap-3">
           <div className="w-[32px] h-[32px] rounded-2xl flex items-center justify-center" style={{ backgroundColor: colors.pinkLight }}>

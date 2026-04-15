@@ -8,7 +8,7 @@ export default function SectionSobre() {
       <header className="mb-10 flex flex-col items-center text-center sm:mb-14">
         <Avatar className="mb-4 h-14 w-14 border border-black/10 bg-white sm:h-16 sm:w-16">
           <Avatar.Image src="/betaProfileMan3.png" alt="" />
-          <Avatar.Fallback>TS</Avatar.Fallback>
+          <Avatar.Fallback>Loading...</Avatar.Fallback>
         </Avatar>
         <h2 className="text-[32px] font-medium" style={{ color: colors.black }}>
           Time Sentia

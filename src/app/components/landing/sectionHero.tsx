@@ -9,7 +9,7 @@ export default function SectionHero() {
       <div className="mb-5 w-full">
         <Avatar className="h-[72px] w-[72px]">
           <Avatar.Image src="/betaProfileMan2.png" alt="Perfil" />
-          <Avatar.Fallback>PR</Avatar.Fallback>
+          <Avatar.Fallback>Loading...</Avatar.Fallback>
         </Avatar>
       </div>
 
