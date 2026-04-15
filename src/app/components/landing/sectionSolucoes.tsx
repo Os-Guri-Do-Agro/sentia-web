@@ -1,10 +1,12 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@heroui/react'
 import { ChevronRight, Umbrella } from 'lucide-react'
 import { colors } from '@/app/colors'
 import Image from 'next/image'
-import { IconeColaboradores, IconeImpactoPotencial, IconeScore, IconeTurnover, IconeUmbrella } from '@/icons/icons'
+import { IconeColaboradores, IconeImpactoPotencial, IconeScore, IconeTurnover, IconeUmbrella, IconInstagram, IconLinkedIn } from '@/icons/icons'
+import { maskCelularBR55 } from '@/utils/phoneMask'
 
 function SolucoesTopoAzul() {
   return (
@@ -336,6 +338,183 @@ function FeatureBlock({ bg, reverseOnDesktop, title, description, visual }: Feat
   )
 }
 
+function SecaoContatoFinal() {
+  const opcoesColaboradores = [
+    { full: 'Até 50 colaboradores', short: 'Até 50' },
+    { full: '51 a 100 colaboradores', short: '51 a 100' },
+    { full: '101 a 150 colaboradores', short: '101 a 150' },
+    { full: '151 a 200 colaboradores', short: '151 a 200' },
+    { full: '201 a 300 colaboradores', short: '201 a 300' },
+    { full: '301 a 500 colaboradores', short: '301 a 500' },
+    { full: 'Acima de 501 colaboradores', short: '+ de 501' },
+    { full: 'Outro', short: 'Outro' },
+  ]
+  const [colaboradores, setColaboradores] = useState('Selecione')
+  const [colaboradoresOutro, setColaboradoresOutro] = useState('')
+  const [celular, setCelular] = useState('')
+  const [isColaboradoresOpen, setIsColaboradoresOpen] = useState(false)
+  const colaboradorSelecionado = opcoesColaboradores.find((opt) => opt.full === colaboradores)
+  const colaboradoresDropdownRef = useRef<HTMLFieldSetElement | null>(null)
+
+  useEffect(() => {
+    if (!isColaboradoresOpen) return
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      if (!colaboradoresDropdownRef.current?.contains(target)) {
+        setIsColaboradoresOpen(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [isColaboradoresOpen])
+
+  return (
+    <section className="w-full bg-[#222222] px-6 py-16 text-white sm:px-8 md:py-20">
+      <div className="mx-auto w-full max-w-6xl">
+        <h3 className="text-center text-[44px] font-extrabold leading-tight sm:text-[44px]">Quer evitar Custos Trabalhistas?</h3>
+        <p className="mt-2 text-center text-[24px] sm:text-[24px]" style={{ color: '#D1D5DB' }}>
+          Conte-nos um pouco mais sobre você e entramos em contato em até 1 dia útil 🤍
+        </p>
+
+        <form className="mt-8">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
+            <label className="text-xs font-semibold">
+              Nome
+              <input
+                type="text"
+                placeholder="Nome"
+                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+              />
+            </label>
+            <label className="text-xs font-semibold">
+              Empresa
+              <input
+                type="text"
+                placeholder="Empresa"
+                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+              />
+            </label>
+            <label className="text-xs font-semibold">
+              Email
+              <input
+                type="email"
+                placeholder="Email"
+                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+              />
+            </label>
+            <label className="text-xs font-semibold">
+              Celular
+              <input
+                type="text"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="+55 (11) 99999-9999"
+                value={celular}
+                onChange={(event) => setCelular(maskCelularBR55(event.target.value))}
+                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+              />
+            </label>
+            <fieldset ref={colaboradoresDropdownRef} className="relative text-xs font-semibold">
+              <legend># de colaboradores</legend>
+              {colaboradores === 'Outro' ? (
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  placeholder="Digite a quantidade"
+                  value={colaboradoresOutro}
+                  onChange={(event) => setColaboradoresOutro(event.target.value.replace(/\D/g, ''))}
+                  className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setIsColaboradoresOpen((prev) => !prev)}
+                  className="mt-1.5 flex h-10 w-full items-center justify-between rounded-md border border-white/15 bg-white px-3 text-left text-sm text-black outline-none"
+                  aria-haspopup="listbox"
+                  aria-expanded={isColaboradoresOpen}
+                >
+                  <span className="truncate">
+                    {colaboradorSelecionado?.short ?? colaboradores}
+                  </span>
+                  <span className="ml-2 text-xs text-black/60">{isColaboradoresOpen ? '▲' : '▼'}</span>
+                </button>
+              )}
+
+              {isColaboradoresOpen ? (
+                <div className="absolute left-0 right-0 top-[calc(100%+0.45rem)] z-30 max-h-60 overflow-y-auto rounded-xl border border-white/15 bg-white p-2 shadow-[0_20px_40px_rgba(0,0,0,0.28)]">
+                  {opcoesColaboradores.map((option) => (
+                    <label key={option.full} className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-black font-normal hover:bg-black/5">
+                      <input
+                        type="radio"
+                        name="qtd-colaboradores"
+                        value={option.full}
+                        checked={colaboradores === option.full}
+                        onChange={() => {
+                          setColaboradores(option.full)
+                          setIsColaboradoresOpen(false)
+                        }}
+                        className="h-4 w-4 accent-blue-600"
+                      />
+                      <span>{option.full}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : null}
+
+            </fieldset>
+          </div>
+
+          <button
+            type="button"
+            className="mt-4 h-11 w-full rounded-[8px] text-[18px] font-bold text-black transition-opacity hover:opacity-90"
+            style={{ backgroundColor: colors.blueLight }}
+          >
+            Enviar :)
+          </button>
+        </form>
+
+        <div className="mt-8 flex justify-center gap-4">
+          <a
+            href="https://www.instagram.com/sentia.health/"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Instagram"
+          >
+            <IconInstagram className="h-[40px] w-[40px]" />
+          </a>
+          <a
+            href="https://www.linkedin.com/company/wearesentia"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn"
+          >
+            <IconLinkedIn className="h-[40px] w-[40px]" />
+          </a>
+        </div>
+
+        <p className="mt-6 text-center text-sm" style={{ color: '#E5E7EB' }}>
+          Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09
+        </p>
+        <p className="mt-1 text-center text-[16px]" style={{ color: '#9CA3AF' }}>
+          Feito com muito carinho pelo time da Sentia no <img src="/brasil.svg" alt="Brazil" className="h-[16px] w-[16px] inline-block" />
+        </p>
+        <p className="mt-2 text-center text-[16px]" style={{ color: '#9CA3AF' }}>
+          Dúvidas ou feedbacks? Mande um 👋 para ola@wearesentia.com.br
+        </p>
+      </div>
+    </section>
+  )
+}
+
 export default function SectionSolucoes() {
   return (
     <div className="relative z-10 min-w-0 w-full self-stretch">
@@ -384,6 +563,7 @@ export default function SectionSolucoes() {
           }
           visual={<MockQuestionarioNR1 />}
         />
+        <SecaoContatoFinal />
       </div>
     </div>
   )

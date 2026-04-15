@@ -210,3 +210,26 @@ export function IconeUmbrella(props: SVGProps<SVGSVGElement>) {
         </svg>
     )
 }
+
+export function IconInstagram({ className }: { className?: string }) {
+    return (
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M9.99467 4H22.0067C25.316 4 28 6.68267 28 9.99467V22.0067C28 25.316 25.3173 28 22.0053 28H9.99467C6.684 28 4 25.3173 4 22.0053V9.99467C4 6.684 6.68267 4 9.99467 4V4Z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M22.5986 8.95055C22.3506 8.95189 22.1493 9.15322 22.1493 9.40122C22.1493 9.64922 22.3519 9.85055 22.5999 9.85055C22.8479 9.85055 23.0493 9.64922 23.0493 9.40122C23.0506 9.15189 22.8479 8.95055 22.5986 8.95055" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M19.3943 12.6058C21.2688 14.4804 21.2688 17.5195 19.3943 19.3941C17.5198 21.2686 14.4806 21.2686 12.6061 19.3941C10.7316 17.5195 10.7316 14.4804 12.6061 12.6058C14.4806 10.7313 17.5198 10.7313 19.3943 12.6058" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+  
+    )
+  }
+  
+  export function IconLinkedIn({ className }: { className?: string }) {
+    return (
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M11.5319 14.0986V20.644" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M15.8936 20.644V16.8253C15.8936 15.3186 17.1136 14.0986 18.6202 14.0986V14.0986C20.1269 14.0986 21.3469 15.3186 21.3469 16.8253V20.644" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M11.5291 10.1441C11.3784 10.1441 11.2558 10.2667 11.2571 10.4174C11.2571 10.5681 11.3798 10.6907 11.5304 10.6907C11.6811 10.6907 11.8038 10.5681 11.8038 10.4174C11.8024 10.2654 11.6798 10.1441 11.5291 10.1441" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M25.428 6.57199C30.6347 11.7787 30.6347 20.2213 25.428 25.428C20.2213 30.6347 11.7787 30.6347 6.57199 25.428C1.36533 20.2213 1.36533 11.7787 6.57199 6.57199C11.7787 1.36533 20.2213 1.36533 25.428 6.57199" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+  
+    )
+  }
