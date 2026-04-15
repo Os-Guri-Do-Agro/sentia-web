@@ -140,8 +140,8 @@ export function IconeSuporte(props: SVGProps<SVGSVGElement>) {
 export function IconeUser(props: SVGProps<SVGSVGElement>) {
     return (
         <svg {...defaultSvg} {...props}>
-            <path d="M10.1006 5.825C9.00064 6.925 9.00064 8.625 10.1006 9.725C11.2006 10.825 12.9006 10.825 14.0006 9.725C15.1006 8.625 15.0006 6.925 13.9006 5.825C12.8006 4.725 11.1006 4.725 10.1006 5.825" stroke="#323232" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M7 19.0254C7 16.2254 9.2 14.0254 12 14.0254C14.8 14.0254 17 16.2254 17 19.0254" stroke="#323232" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10.1006 5.825C9.00064 6.925 9.00064 8.625 10.1006 9.725C11.2006 10.825 12.9006 10.825 14.0006 9.725C15.1006 8.625 15.0006 6.925 13.9006 5.825C12.8006 4.725 11.1006 4.725 10.1006 5.825" stroke="#323232" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M7 19.0254C7 16.2254 9.2 14.0254 12 14.0254C14.8 14.0254 17 16.2254 17 19.0254" stroke="#323232" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
         </svg>
 
     )
@@ -179,10 +179,10 @@ export function IconeScore(props: SVGProps<SVGSVGElement>) {
 export function IconeTurnover(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M6.09375 8.90625H4.6875C3.39328 8.90625 2.34375 7.85672 2.34375 6.5625V2.34375" stroke="black" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M5.15625 2.34375H6.5625C7.85672 2.34375 8.90625 3.39328 8.90625 4.6875V8.90625" stroke="black" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.51562 3.51562L2.34375 2.34375L1.17188 3.51562" stroke="black" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M7.5 7.5L8.90625 8.90625L10.3125 7.5" stroke="black" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6.09375 8.90625H4.6875C3.39328 8.90625 2.34375 7.85672 2.34375 6.5625V2.34375" stroke="black" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M5.15625 2.34375H6.5625C7.85672 2.34375 8.90625 3.39328 8.90625 4.6875V8.90625" stroke="black" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M3.51562 3.51562L2.34375 2.34375L1.17188 3.51562" stroke="black" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M7.5 7.5L8.90625 8.90625L10.3125 7.5" stroke="black" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
         </svg>
     )
 }
@@ -190,12 +190,12 @@ export function IconeTurnover(props: SVGProps<SVGSVGElement>) {
 export function IconeImpactoPotencial(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M7.49512 7.96875L6.55762 8.90625L7.49512 9.84375" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M6.2877 3.55582C6.65379 3.92191 6.65379 4.51535 6.2877 4.88145C5.9216 5.24754 5.32816 5.24754 4.96207 4.88145C4.59598 4.51535 4.59598 3.92191 4.96207 3.55582C5.32816 3.18973 5.9216 3.18973 6.2877 3.55582" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.04688 3.51562V4.92188" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8.20312 3.51562V4.92188" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M5.15625 7.03125H2.34375C1.82578 7.03125 1.40625 6.61172 1.40625 6.09375V2.34375C1.40625 1.82578 1.82578 1.40625 2.34375 1.40625H8.90625C9.42422 1.40625 9.84375 1.82578 9.84375 2.34375V5.15625" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8.4375 7.03125H8.90625C9.42422 7.03125 9.84375 7.45078 9.84375 7.96875V7.96875C9.84375 8.48672 9.42422 8.90625 8.90625 8.90625H6.5625" stroke="#1F1F1F" strokeWidth="0.703125" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M7.49512 7.96875L6.55762 8.90625L7.49512 9.84375" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M6.2877 3.55582C6.65379 3.92191 6.65379 4.51535 6.2877 4.88145C5.9216 5.24754 5.32816 5.24754 4.96207 4.88145C4.59598 4.51535 4.59598 3.92191 4.96207 3.55582C5.32816 3.18973 5.9216 3.18973 6.2877 3.55582" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M3.04688 3.51562V4.92188" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M8.20312 3.51562V4.92188" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M5.15625 7.03125H2.34375C1.82578 7.03125 1.40625 6.61172 1.40625 6.09375V2.34375C1.40625 1.82578 1.82578 1.40625 2.34375 1.40625H8.90625C9.42422 1.40625 9.84375 1.82578 9.84375 2.34375V5.15625" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M8.4375 7.03125H8.90625C9.42422 7.03125 9.84375 7.45078 9.84375 7.96875V7.96875C9.84375 8.48672 9.42422 8.90625 8.90625 8.90625H6.5625" stroke="#1F1F1F" strokeWidth="0.703125" strokeLinecap="round" stroke-linejoin="round" />
         </svg>
     )
 }
@@ -214,9 +214,9 @@ export function IconeUmbrella(props: SVGProps<SVGSVGElement>) {
 export function IconInstagram({ className }: { className?: string }) {
     return (
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path fillRule="evenodd" clipRule="evenodd" d="M9.99467 4H22.0067C25.316 4 28 6.68267 28 9.99467V22.0067C28 25.316 25.3173 28 22.0053 28H9.99467C6.684 28 4 25.3173 4 22.0053V9.99467C4 6.684 6.68267 4 9.99467 4V4Z" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M22.5986 8.95055C22.3506 8.95189 22.1493 9.15322 22.1493 9.40122C22.1493 9.64922 22.3519 9.85055 22.5999 9.85055C22.8479 9.85055 23.0493 9.64922 23.0493 9.40122C23.0506 9.15189 22.8479 8.95055 22.5986 8.95055" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M19.3943 12.6058C21.2688 14.4804 21.2688 17.5195 19.3943 19.3941C17.5198 21.2686 14.4806 21.2686 12.6061 19.3941C10.7316 17.5195 10.7316 14.4804 12.6061 12.6058C14.4806 10.7313 17.5198 10.7313 19.3943 12.6058" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path fillRule="evenodd" clipRule="evenodd" d="M9.99467 4H22.0067C25.316 4 28 6.68267 28 9.99467V22.0067C28 25.316 25.3173 28 22.0053 28H9.99467C6.684 28 4 25.3173 4 22.0053V9.99467C4 6.684 6.68267 4 9.99467 4V4Z" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
+        <path d="M22.5986 8.95055C22.3506 8.95189 22.1493 9.15322 22.1493 9.40122C22.1493 9.64922 22.3519 9.85055 22.5999 9.85055C22.8479 9.85055 23.0493 9.64922 23.0493 9.40122C23.0506 9.15189 22.8479 8.95055 22.5986 8.95055" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
+        <path d="M19.3943 12.6058C21.2688 14.4804 21.2688 17.5195 19.3943 19.3941C17.5198 21.2686 14.4806 21.2686 12.6061 19.3941C10.7316 17.5195 10.7316 14.4804 12.6061 12.6058C14.4806 10.7313 17.5198 10.7313 19.3943 12.6058" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
       </svg>
   
     )
@@ -225,10 +225,10 @@ export function IconInstagram({ className }: { className?: string }) {
   export function IconLinkedIn({ className }: { className?: string }) {
     return (
       <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M11.5319 14.0986V20.644" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M15.8936 20.644V16.8253C15.8936 15.3186 17.1136 14.0986 18.6202 14.0986V14.0986C20.1269 14.0986 21.3469 15.3186 21.3469 16.8253V20.644" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M11.5291 10.1441C11.3784 10.1441 11.2558 10.2667 11.2571 10.4174C11.2571 10.5681 11.3798 10.6907 11.5304 10.6907C11.6811 10.6907 11.8038 10.5681 11.8038 10.4174C11.8024 10.2654 11.6798 10.1441 11.5291 10.1441" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
-        <path d="M25.428 6.57199C30.6347 11.7787 30.6347 20.2213 25.428 25.428C20.2213 30.6347 11.7787 30.6347 6.57199 25.428C1.36533 20.2213 1.36533 11.7787 6.57199 6.57199C11.7787 1.36533 20.2213 1.36533 25.428 6.57199" stroke="white" strokeWidth="2" stroke-linecap="round" stroke-linejoin="round" />
+        <path d="M11.5319 14.0986V20.644" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
+        <path d="M15.8936 20.644V16.8253C15.8936 15.3186 17.1136 14.0986 18.6202 14.0986V14.0986C20.1269 14.0986 21.3469 15.3186 21.3469 16.8253V20.644" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
+        <path d="M11.5291 10.1441C11.3784 10.1441 11.2558 10.2667 11.2571 10.4174C11.2571 10.5681 11.3798 10.6907 11.5304 10.6907C11.6811 10.6907 11.8038 10.5681 11.8038 10.4174C11.8024 10.2654 11.6798 10.1441 11.5291 10.1441" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
+        <path d="M25.428 6.57199C30.6347 11.7787 30.6347 20.2213 25.428 25.428C20.2213 30.6347 11.7787 30.6347 6.57199 25.428C1.36533 20.2213 1.36533 11.7787 6.57199 6.57199C11.7787 1.36533 20.2213 1.36533 25.428 6.57199" stroke="white" strokeWidth="2" strokeLinecap="round" stroke-linejoin="round" />
       </svg>
   
     )
