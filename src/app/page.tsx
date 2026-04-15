@@ -40,7 +40,7 @@ export default function Beta() {
 
   return (
     <div
-      className="relative flex h-screen w-full flex-col overflow-x-hidden"
+      className="relative flex h-screen w-full flex-col overflow-x-hidden overflow-y-auto"
       style={{ backgroundColor: colors.grayBackground }}
     >
       <header className="relative z-50 w-full shrink-0" style={{ backgroundColor: colors.white }}>
@@ -105,7 +105,6 @@ export default function Beta() {
           </div>
         </div>
       </header>
-
       <img
         src="/smile.png"
         alt=""
@@ -116,7 +115,7 @@ export default function Beta() {
 
       <div
         id={activeView === 'hero' ? 'inicio' : activeView}
-        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 overflow-y-auto scroll-mt-[72px] px-8 pb-3 pt-2 ${activeView === 'hero' ? 'justify-center' : 'justify-start'}`}
+        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' ? 'justify-center' : 'justify-start'}`}
       >
         <ActiveSectionView />
       </div>
