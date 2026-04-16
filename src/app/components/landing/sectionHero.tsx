@@ -6,7 +6,7 @@ import Button from '@/app/components/ui/appButton'
 export default function SectionHero() {
   return (
     <div className="relative z-10 flex w-full max-w-[650px] flex-col">
-      <div className="mb-5 w-full">
+      <div className="mb-4 w-full">
         <Avatar className="h-[72px] w-[72px]">
           <Avatar.Image src="/betaProfileMan2.png" alt="Perfil" />
           <Avatar.Fallback>Loading...</Avatar.Fallback>

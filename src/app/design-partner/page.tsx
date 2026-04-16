@@ -9,7 +9,7 @@ import ModalEnviado from '@/app/components/modal-enviado/modalEnviado'
 import { maskCelularBR55 } from '@/utils/phoneMask'
 
 const inputClass =
-  'w-full rounded-lg border border-black bg-white px-3 py-2 text-sm text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
+  'w-full rounded-lg border border-black bg-white px-2.5 py-1.5 text-[13px] text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 2xl:px-3 2xl:py-2 2xl:text-sm'
 
 const opcoesColaboradores = [
   { full: 'Até 50 colaboradores', short: 'Até 50' },
@@ -101,14 +101,14 @@ export default function DesignPartnerPage() {
     <>
       <div className="fixed inset-0 z-1 flex h-dvh max-h-dvh flex-col overflow-hidden bg-white">
         <header className="relative shrink-0 border-b border-neutral-200 bg-white flex justify-items-start">
-          <div className="flex justify-center ml-14 sm:px-10 sm:py-4">
+          <div className="ml-10 flex justify-center sm:ml-14 sm:px-8 sm:py-3 2xl:px-10 2xl:py-4">
             <Link href="/" aria-label="Sentia — início">
               <Image
                 src="/logoSentiaBlack.png"
                 alt="Sentia"
                 width={90}
                 height={48}
-                className="w-[90px] h-[32px] object-contain"
+                className="h-[28px] w-[78px] object-contain sm:h-[30px] sm:w-[84px] 2xl:h-[32px] 2xl:w-[90px]"
                 priority
               />
             </Link>
@@ -117,7 +117,7 @@ export default function DesignPartnerPage() {
 
         {!successModalOpen && (
 
-          <div className="mx-auto grid min-h-0 w-full max-w-[1100px] flex-1 grid-cols-1 content-center gap-4 overflow-visible px-4 py-2 sm:gap-5 sm:px-8 sm:py-3 lg:grid-cols-[minmax(0,1fr)_minmax(280px,400px)] lg:items-center lg:gap-10">
+          <div className="mx-auto grid min-h-0 w-full max-w-[980px] 2xl:max-w-[1100px] flex-1 grid-cols-1 content-center gap-3 overflow-visible px-4 py-2 sm:gap-4 sm:px-7 sm:py-3 lg:grid-cols-[minmax(0,1fr)_minmax(260px,360px)] lg:items-center lg:gap-8 2xl:lg:grid-cols-[minmax(0,1fr)_minmax(280px,400px)] 2xl:lg:gap-10">
             <div className="min-h-0 min-w-0 overflow-hidden lg:pr-2">
               <div className="mt-0">
                 <Image
@@ -125,24 +125,24 @@ export default function DesignPartnerPage() {
                   alt=""
                   width={40}
                   height={40}
-                  className="h-13 w-13 object-contain"
+                  className="h-10 w-10 object-contain 2xl:h-13 2xl:w-13"
                 />
               </div>
 
-              <Image src="/logoSentiaGray.png" alt="SentiaLogo" width={150} height={48} className="w-[100px] mt-3" />
+              <Image src="/logoSentiaGray.png" alt="SentiaLogo" width={150} height={48} className="mt-2.5 w-[90px] 2xl:mt-3 2xl:w-[100px]" />
 
-              <h1 className="flex flex-wrap items-center gap-2 text-[56px] font-extrabold leading-tight text-black">
+              <h1 className="flex flex-wrap items-center gap-2 text-[44px] font-extrabold leading-tight text-black sm:text-[50px] 2xl:text-[56px]">
                 Design Partner
-                <span className=" inline-flex rounded-[6px] bg-black px-3 py-2 text-[12px] font-semibold uppercase tracking-wide text-white">
+                <span className="inline-flex rounded-[6px] bg-black px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white 2xl:px-3 2xl:py-2 2xl:text-[12px]">
                   Só 5 vagas 👋
                 </span>
               </h1>
 
-              <p className="mt-2 text-[20px] font-bold leading-snug text-black ">
+              <p className="mt-2 text-[17px] font-bold leading-snug text-black sm:text-[18px] 2xl:text-[20px]">
                 Seja nosso Design Partner e ganhe 40% de desconto <br /> no plano anual por 180 dias e acesso antecipado.
               </p>
 
-              <p className="mt-4 max-w-xl text-[20px] leading-snug text-black ">
+              <p className="mt-3.5 max-w-xl text-[17px] leading-snug text-black sm:text-[18px] 2xl:mt-4 2xl:text-[20px]">
                 Mas mais do que isso: você vai moldar a versão Beta <br /> ao lado do nosso time — feedback direto com o CEO <br />e
                 CTO, sua voz vai estar no centro das decisões.<br />
                 <strong>Não é só entrar cedo; <br />
@@ -150,17 +150,17 @@ export default function DesignPartnerPage() {
                 </strong>
               </p>
 
-              <p className="mt-2 text-[20px] text-black">
+              <p className="mt-2 text-[17px] text-black sm:text-[18px] 2xl:text-[20px]">
                 <strong>*Preencha seus dados </strong>para entendermos um pouco <br />mais o seu contexto atual. 👉
               </p>
             </div>
 
             <form
               onSubmit={handleSubmit}
-              className="relative z-0 flex min-h-0 w-full flex-col gap-2.5 overflow-visible rounded-xl"
+              className="relative z-0 flex min-h-0 w-full flex-col gap-2 overflow-visible rounded-xl 2xl:gap-2.5"
             >
               <div className="flex min-h-0 flex-col gap-1">
-                <label htmlFor="dp-nome" className="text-[16px] font-medium text-neutral-700">
+                <label htmlFor="dp-nome" className="text-[14px] font-medium text-neutral-700 2xl:text-[16px]">
                   Nome
                 </label>
                 <input
@@ -177,7 +177,7 @@ export default function DesignPartnerPage() {
               </div>
 
               <div className="flex min-h-0 flex-col gap-1">
-                <label htmlFor="dp-empresa" className="text-[16px] font-medium text-neutral-700">
+                <label htmlFor="dp-empresa" className="text-[14px] font-medium text-neutral-700 2xl:text-[16px]">
                   Empresa
                 </label>
                 <input
@@ -194,7 +194,7 @@ export default function DesignPartnerPage() {
               </div>
 
               <div className="flex min-h-0 flex-col gap-1">
-                <label htmlFor="dp-email" className="text-[16px] font-medium text-neutral-700">
+                <label htmlFor="dp-email" className="text-[14px] font-medium text-neutral-700 2xl:text-[16px]">
                   Email
                 </label>
                 <input
@@ -211,7 +211,7 @@ export default function DesignPartnerPage() {
               </div>
 
               <div className="flex min-h-0 flex-col gap-1">
-                <label htmlFor="dp-celular" className="text-[16px] font-medium text-neutral-700 ">
+                <label htmlFor="dp-celular" className="text-[14px] font-medium text-neutral-700 2xl:text-[16px]">
                   Celular
                 </label>
                 <input
@@ -230,7 +230,7 @@ export default function DesignPartnerPage() {
 
               <fieldset
                 ref={colaboradoresDropdownRef}
-                className="relative z-20 min-h-0 overflow-visible text-[16px] font-medium text-neutral-700"
+                className="relative z-20 min-h-0 overflow-visible text-[14px] font-medium text-neutral-700 2xl:text-[16px]"
               >
                 <legend className="px-0.5"># de colaboradores</legend>
                 {colaboradores === 'Outro' ? (
@@ -250,7 +250,7 @@ export default function DesignPartnerPage() {
                     type="button"
                     id="dp-colaboradores-trigger"
                     onClick={() => setIsColaboradoresOpen((prev) => !prev)}
-                    className={`${inputClass} mt-1 flex h-10 w-full items-center justify-between text-left`}
+                    className={`${inputClass} mt-1 flex h-9 w-full items-center justify-between text-left 2xl:h-10`}
                     aria-haspopup="listbox"
                     aria-expanded={isColaboradoresOpen}
                     aria-controls="dp-colaboradores-listbox"
@@ -293,7 +293,7 @@ export default function DesignPartnerPage() {
 
               <button
                 type="submit"
-                className={`mt-1 w-full shrink-0 rounded-lg py-2.5 text-sm font-semibold transition sm:py-3 sm:text-base ${isFormComplete
+                className={`mt-1 w-full shrink-0 rounded-lg py-2 text-[13px] font-semibold transition sm:py-2.5 sm:text-sm 2xl:py-3 2xl:text-base ${isFormComplete
                   ? 'text-white hover:brightness-95'
                   : 'text-neutral-800 hover:bg-neutral-200'
                   }`}

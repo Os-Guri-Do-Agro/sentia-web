@@ -11,18 +11,18 @@ import { maskCelularBR55 } from '@/utils/phoneMask'
 function SolucoesTopoAzul() {
   return (
     <section
-      className="flex w-full flex-col items-center justify-center px-6 py-14 text-center sm:py-20 md:py-24"
+      className="flex w-full flex-col items-center justify-center px-5 py-12 text-center sm:px-6 sm:py-16 md:py-20 2xl:px-6 2xl:py-24"
       style={{ backgroundColor: colors.blueLight }}
     >
       <div className="flex flex-col items-center">
-        <Avatar className="h-16 w-16 border-2 border-white bg-white  sm:h-[72px] sm:w-[72px]">
+        <Avatar className="h-14 w-14 border-2 border-white bg-white sm:h-16 sm:w-16 2xl:h-[72px] 2xl:w-[72px]">
           <Avatar.Image src="/betaProfileMan2.png" alt="" />
           <Avatar.Fallback>Loading...</Avatar.Fallback>
         </Avatar>
         <Image src="/logoSentiaWhite.png" alt="Sentia" width={90} height={48} className='mt-2' />
       </div>
 
-      <h1 className="mt-8 max-w-4xl text-[56px] font-bold leading-[1.12] tracking-tight">
+      <h1 className="mt-6 max-w-3xl text-[44px] font-bold leading-[1.1] tracking-tight sm:text-[50px] 2xl:mt-8 2xl:max-w-4xl 2xl:text-[56px] 2xl:leading-[1.12]">
         <span className="text-white">Saúde Mental</span>{' '}
         <span style={{ color: colors.black }}>como</span>
         <br />
@@ -30,7 +30,7 @@ function SolucoesTopoAzul() {
       </h1>
 
       <p
-        className="mt-6 max-w-3xl text-[28px] leading-[1.1]"
+        className="mt-4 max-w-2xl text-[22px] leading-[1.16] sm:text-[24px] 2xl:mt-6 2xl:max-w-3xl 2xl:text-[28px] 2xl:leading-[1.1]"
         style={{ color: colors.black }}
       >
         Através da nossa <strong>IA de análises preditivas</strong> transformamos dados psicossociais em gestão
@@ -44,7 +44,7 @@ function CtaButton() {
   return (
     <Link
       href="/cadastro"
-      className="mt-8 inline-flex w-fit items-center gap-1 rounded-[8px] px-7 py-3.5 text-base font-bold text-white transition-opacity hover:opacity-90"
+      className="mt-6 inline-flex w-fit items-center gap-1 rounded-[8px] px-6 py-3 text-[15px] font-bold text-white transition-opacity hover:opacity-90 2xl:mt-8 2xl:px-7 2xl:py-3.5 2xl:text-base"
       style={{ backgroundColor: colors.black }}
     >
       Quero reduzir custos
@@ -56,14 +56,14 @@ function CtaButton() {
 function MockCustoGlobal() {
   return (
     <div
-      className="mx-auto w-full max-w-[330px] overflow-hidden rounded-2xl border border-pink-100 p-4 "
+      className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border border-pink-100 p-3.5 2xl:max-w-[330px] 2xl:p-4"
       style={{ backgroundColor: '#FFEAF2' }}
     >
       <p className="text-sm" style={{ color: colors.black }}>
         Centro de custo:
       </p>
       <div className="mt-1.5 flex items-center justify-between gap-3">
-        <p className="text-[34px] font-extrabold leading-none tracking-tight" style={{ color: colors.black }}>
+        <p className="text-[30px] font-extrabold leading-none tracking-tight 2xl:text-[34px]" style={{ color: colors.black }}>
           Centro Cirúrgico
         </p>
         <span className="h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: colors.pink }} aria-hidden />
@@ -74,7 +74,7 @@ function MockCustoGlobal() {
           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-black/15 bg-white text-[10px]">
             <IconeColaboradores className="h-3.5 w-3.5" />
           </span>
-          <p className="text-[14px] font-medium leading-none" style={{ color: colors.black }}>
+          <p className="text-[13px] font-medium leading-none 2xl:text-[14px]" style={{ color: colors.black }}>
             31 Colaboradores
           </p>
         </div>
@@ -82,7 +82,7 @@ function MockCustoGlobal() {
           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-black/15 bg-white text-[10px]">
             <IconeScore className="h-3.5 w-3.5" />
           </span>
-          <p className="text-[14px] font-medium leading-none" style={{ color: colors.black }}>
+          <p className="text-[13px] font-medium leading-none 2xl:text-[14px]" style={{ color: colors.black }}>
             Score Time <span style={{ color: colors.pink }}>3,38</span>
           </p>
         </div>
@@ -90,7 +90,7 @@ function MockCustoGlobal() {
           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-black/15 bg-white text-[10px]">
             <IconeTurnover className="h-3.5 w-3.5" />
           </span>
-          <p className="text-[14px] font-medium leading-none" style={{ color: colors.black }}>
+          <p className="text-[13px] font-medium leading-none 2xl:text-[14px]" style={{ color: colors.black }}>
             Turnover Q1 <span style={{ color: colors.pink }}>46,1%</span>
           </p>
         </div>
@@ -98,19 +98,19 @@ function MockCustoGlobal() {
           <span className="flex h-5 w-5 items-center justify-center rounded-full border border-black/15 bg-white text-[10px]">
             <IconeImpactoPotencial className="h-3.5 w-3.5" />
           </span>
-          <p className="text-[14px] font-medium leading-none" style={{ color: colors.black }}>
+          <p className="text-[13px] font-medium leading-none 2xl:text-[14px]" style={{ color: colors.black }}>
             Impacto potencial <span style={{ color: colors.pink }}>-R$89.557</span>
           </p>
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-white p-3.5 shadow-[0_6px_18px_rgba(0,0,0,0.08)]">
+      <div className="mt-3.5 rounded-2xl bg-white p-3 shadow-[0_6px_18px_rgba(0,0,0,0.08)] 2xl:mt-4 2xl:p-3.5">
         <div className="flex items-start gap-2 flex-col">
           <Avatar className="h-8 w-8 border border-black/10 bg-pink-50">
             <Avatar.Image src="/betaProfileMan2.png" alt="" />
             <Avatar.Fallback>S</Avatar.Fallback>
           </Avatar>
-          <p className="text-[16px] font-extrabold leading-none" style={{ color: colors.pink }}>
+          <p className="text-[15px] font-extrabold leading-none 2xl:text-[16px]" style={{ color: colors.pink }}>
             Setor Crítico
             <span aria-hidden>👋</span>
             <span aria-hidden>🚨</span>
@@ -118,7 +118,7 @@ function MockCustoGlobal() {
 
         </div>
 
-        <p className="mt-2 text-[15px] font-medium leading-[1.2] text-black">
+        <p className="mt-2 text-[14px] font-medium leading-[1.2] text-black 2xl:text-[15px]">
           O Score do centro de custo "<strong>Centro Cirúrgico</strong>" tem um Score de Risco de
           3,38 o que é <span className="font-extrabold">Grave</span>.
           <br />
@@ -127,14 +127,14 @@ function MockCustoGlobal() {
 
         <button
           type="button"
-          className="mt-3.5 w-full rounded-[5px] py-2.5 text-[10px] font-bold tracking-wide text-white"
+          className="mt-3 w-full rounded-[5px] py-2 text-[10px] font-bold tracking-wide text-white 2xl:mt-3.5 2xl:py-2.5"
           style={{ backgroundColor: colors.blue }}
         >
           TOMAR AÇÃO
         </button>
       </div>
 
-      <div className="mt-3.5 grid grid-cols-2 gap-3">
+      <div className="mt-3 grid grid-cols-2 gap-2.5 2xl:mt-3.5 2xl:gap-3">
         <div
           className="rounded-[8px] px-3 py-2.5 text-center text-[11px] font-extrabold tracking-wide"
           style={{ backgroundColor: '#FFE8BF', color: '#FF5B00' }}
@@ -159,7 +159,7 @@ function MockDadosTabela() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-[min(100%,720px)] overflow-hidden rounded-[5px] border border-black/8 bg-white px-4 py-3 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.14)] sm:px-8 sm:py-6">
+    <div className="mx-auto w-full max-w-[min(100%,680px)] overflow-hidden rounded-[5px] border border-black/8 bg-white px-4 py-3 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.14)] sm:px-6 sm:py-5 2xl:max-w-[min(100%,720px)] 2xl:sm:px-8 2xl:sm:py-6">
       <div className="grid grid-cols-[minmax(0,3.35fr)_repeat(4,minmax(0,0.92fr))] items-end gap-x-2 border-b border-black/10 pb-4 sm:gap-x-3 lg:grid-cols-[minmax(0,8fr)_repeat(4,minmax(0,0.92fr))] xl:grid-cols-[minmax(0,6.55fr)_repeat(4,minmax(0,0.92fr))] 2xl:grid-cols-[minmax(0,3.35fr)_repeat(4,minmax(0,0.62fr))]">
         <p
           className="text-left text-[13px] font-normal leading-snug"
@@ -226,60 +226,60 @@ function MockQuestionarioNR1() {
   const tiposContrato = ['CLT', 'PJ']
 
   return (
-    <div className="mx-auto w-full max-w-full overflow-hidden rounded-2xl border border-[#CCCCCC] bg-white p-5 sm:rounded-3xl sm:p-6 md:p-7">
-      <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-        <h3 className="text-[23px] font-bold leading-tight sm:text-[23px]" style={{ color: colors.black }}>
+    <div className="mx-auto w-full max-w-[92%] overflow-hidden rounded-[13px] border border-[#CCCCCC] bg-white p-3.5  sm:p-4 md:p-5 2xl:max-w-full 2xl:p-5 2xl:sm:p-6 2xl:md:p-7">
+      <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 2xl:gap-6">
+        <h3 className="text-[21px] font-bold leading-tight sm:text-[22px] 2xl:text-[23px]" style={{ color: colors.black }}>
           Questionário NR-1
         </h3>
-        <div className="flex items-center gap-3 sm:shrink-0">
-          <Avatar className="h-11 w-11 border border-black/10 bg-white sm:h-12 sm:w-12">
+        <div className="flex items-center gap-2.5 sm:shrink-0">
+          <Avatar className="h-10 w-10 border border-black/10 bg-white sm:h-11 sm:w-11 2xl:h-12 2xl:w-12">
             <Avatar.Image src="/betaProfileMan2.png" alt="" />
             <Avatar.Fallback>JL</Avatar.Fallback>
           </Avatar>
           <div className="min-w-0">
-            <p className="text-sm font-bold leading-tight sm:text-base" style={{ color: colors.black }}>
+            <p className="text-[13px] font-bold leading-tight sm:text-sm 2xl:text-base" style={{ color: colors.black }}>
               Joel Lopes
             </p>
-            <p className="mt-0.5 truncate text-xs sm:text-sm" style={{ color: colors.grayMuted }}>
+            <p className="mt-0.5 truncate text-[11px] sm:text-xs 2xl:text-sm" style={{ color: colors.grayMuted }}>
               joellopes@company.com
             </p>
           </div>
         </div>
       </div>
 
-      <div className=" h-px w-full bg-black/10 my-2.5" aria-hidden />
+      <div className=" h-px w-full bg-black/10 my-2" aria-hidden />
 
-      <div className="mb-6 flex flex-col gap-2 sm:mb-7 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-5 flex flex-col gap-2 sm:mb-6 sm:flex-row sm:items-center sm:justify-between 2xl:mb-7">
         <div className="flex items-center gap-2.5">
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full sm:h-10 sm:w-10"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full sm:h-9 sm:w-9 2xl:h-10 2xl:w-10"
             style={{ backgroundColor: colors.pinkLight }}
             aria-hidden
           >
             <IconeUmbrella className="h-4 w-4 " />
           </span>
-          <span className="text-[17px] font-bold sm:text-[17px]" style={{ color: colors.black }}>
+          <span className="text-[15px] font-bold sm:text-[16px] 2xl:text-[17px]" style={{ color: colors.black }}>
             Situação contratual
           </span>
         </div>
-        <p className="text-[12px] font-medium sm:text-right" style={{ color: colors.black }}>
+        <p className="text-[11px] font-medium sm:text-right 2xl:text-[12px]" style={{ color: colors.black }}>
           introdução 2 de 2
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-14 xl:gap-16">
+      <div className="grid grid-cols-1 gap-5 sm:gap-7 lg:grid-cols-2 lg:gap-10 xl:gap-12 2xl:gap-16">
         <div className="min-w-0">
-          <p className="text-sm font-bold leading-snug sm:text-[15px]" style={{ color: colors.black }}>
+          <p className="text-[13px] font-bold leading-snug sm:text-[14px] 2xl:text-[15px]" style={{ color: colors.black }}>
             Qual a sua faixa salarial bruta? (não incluindo benefícios)
           </p>
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-3.5 flex flex-col gap-2">
             {faixasSalariais.map((opt) => (
               <label key={opt} className="flex cursor-default items-start gap-3">
                 <span
                   className="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-black/25 bg-white"
                   aria-hidden
                 />
-                <span className="text-sm leading-snug" style={{ color: colors.black }}>
+                <span className="text-[13px] leading-snug 2xl:text-sm" style={{ color: colors.black }}>
                   {opt}
                 </span>
               </label>
@@ -287,17 +287,17 @@ function MockQuestionarioNR1() {
           </div>
         </div>
         <div className="min-w-0">
-          <p className="text-sm font-bold leading-snug sm:text-[15px]" style={{ color: colors.black }}>
+          <p className="text-[13px] font-bold leading-snug sm:text-[14px] 2xl:text-[15px]" style={{ color: colors.black }}>
             Qual o seu tipo de contrato?
           </p>
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-3.5 flex flex-col gap-2">
             {tiposContrato.map((opt) => (
               <label key={opt} className="flex cursor-default items-start gap-3">
                 <span
                   className="mt-0.5 h-4 w-4 shrink-0 rounded-full border-2 border-black/25 bg-white"
                   aria-hidden
                 />
-                <span className="text-sm leading-snug" style={{ color: colors.black }}>
+                <span className="text-[13px] leading-snug 2xl:text-sm" style={{ color: colors.black }}>
                   {opt}
                 </span>
               </label>
@@ -321,13 +321,13 @@ function FeatureBlock({ bg, reverseOnDesktop, title, description, visual }: Feat
   const bgStyle = bg === 'white' ? colors.white : colors.grayBackground
 
   return (
-    <section className="w-full py-16 sm:py-20 md:py-24" style={{ backgroundColor: bgStyle }}>
-      <div className={`mx-auto grid w-full ${reverseOnDesktop ? 'max-w-[95vw]' : 'max-w-7xl'}  grid-cols-1 items-center gap-12 px-6 sm:px-8 md:gap-16 lg:grid-cols-2 lg:gap-20 xl:gap-24`}>
-        <div className={`min-w-0 w-full ${reverseOnDesktop ? 'lg:order-2' : ''}`}>
-          <h2 className="text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl md:text-[2.65rem] md:leading-[1.06]" style={{ color: colors.black }}>
+    <section className="w-full py-12 sm:py-16 md:py-20 2xl:py-24" style={{ backgroundColor: bgStyle }}>
+      <div className={`mx-auto grid w-full ${reverseOnDesktop ? 'max-w-[95vw]' : 'max-w-6xl 2xl:max-w-7xl'} grid-cols-1 items-center gap-9 px-5 sm:px-7 md:gap-12 lg:grid-cols-2 lg:gap-16 xl:gap-20 2xl:gap-24 2xl:px-8`}>
+        <div className={`min-w-0 w-full ${reverseOnDesktop ? 'lg:order-2 lg:pl-6 xl:pl-8 2xl:pl-10' : ''}`}>
+          <h2 className="text-[2rem] font-bold leading-[1.08] tracking-tight sm:text-[2.25rem] md:text-[2.45rem] md:leading-[1.06] 2xl:text-[2.65rem]" style={{ color: colors.black }}>
             {title}
           </h2>
-          <div className="mt-4 max-w-xl text-[22px] font-normal leading-snug sm:text-[26px]" style={{ color: colors.black }}>
+          <div className="mt-3 max-w-lg text-[19px] font-normal leading-snug sm:text-[22px] 2xl:mt-4 2xl:max-w-xl 2xl:text-[26px]" style={{ color: colors.black }}>
             {description}
           </div>
           <CtaButton />
@@ -377,14 +377,14 @@ function SecaoContatoFinal() {
   }, [isColaboradoresOpen])
 
   return (
-    <section className="w-full bg-[#222222] px-6 py-16 text-white sm:px-8 md:py-20">
-      <div className="mx-auto w-full max-w-6xl">
-        <h3 className="text-center text-[44px] font-extrabold leading-tight sm:text-[44px]">Quer evitar Custos Trabalhistas?</h3>
-        <p className="mt-2 text-center text-[24px] sm:text-[24px]" style={{ color: '#D1D5DB' }}>
+    <section className="w-full bg-[#222222] px-5 py-12 text-white sm:px-7 md:py-16 2xl:px-8 2xl:py-20">
+      <div className="mx-auto w-full max-w-5xl 2xl:max-w-6xl">
+        <h3 className="text-center text-[36px] font-extrabold leading-tight sm:text-[40px] 2xl:text-[44px]">Quer evitar Custos Trabalhistas?</h3>
+        <p className="mt-2 text-center text-[20px] sm:text-[22px] 2xl:text-[24px]" style={{ color: '#D1D5DB' }}>
           Conte-nos um pouco mais sobre você e entramos em contato em até 1 dia útil 🤍
         </p>
 
-        <form className="mt-8">
+        <form className="mt-6 2xl:mt-8">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
             <label className="text-xs font-semibold">
               Nome
@@ -482,14 +482,14 @@ function SecaoContatoFinal() {
           </button>
         </form>
 
-        <div className="mt-8 flex justify-center gap-4">
+        <div className="mt-6 flex justify-center gap-4 2xl:mt-8">
           <a
             href="https://www.instagram.com/sentia.health/"
             target="_blank"
             rel="noreferrer"
             aria-label="Instagram"
           >
-            <IconInstagram className="h-[40px] w-[40px]" />
+            <IconInstagram className="h-[34px] w-[34px] 2xl:h-[40px] 2xl:w-[40px]" />
           </a>
           <a
             href="https://www.linkedin.com/company/wearesentia"
@@ -497,17 +497,17 @@ function SecaoContatoFinal() {
             rel="noreferrer"
             aria-label="LinkedIn"
           >
-            <IconLinkedIn className="h-[40px] w-[40px]" />
+            <IconLinkedIn className="h-[34px] w-[34px] 2xl:h-[40px] 2xl:w-[40px]" />
           </a>
         </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: '#E5E7EB' }}>
           Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09
         </p>
-        <p className="mt-1 text-center text-[16px]" style={{ color: '#9CA3AF' }}>
+        <p className="mt-1 text-center text-[14px] 2xl:text-[16px]" style={{ color: '#9CA3AF' }}>
           Feito com muito carinho pelo time da Sentia no <img src="/brasil.svg" alt="Brazil" className="h-[16px] w-[16px] inline-block" />
         </p>
-        <p className="mt-2 text-center text-[16px]" style={{ color: '#9CA3AF' }}>
+        <p className="mt-2 text-center text-[14px] 2xl:text-[16px]" style={{ color: '#9CA3AF' }}>
           Dúvidas ou feedbacks? Mande um 👋 para ola@wearesentia.com.br
         </p>
       </div>
@@ -524,11 +524,11 @@ export default function SectionSolucoes() {
           bg="white"
           title={
             <>
-              <Image src="/betaProfileMan2.png" alt="Sentia" width={58} height={58} />
-              <div className='text-[48px]'>Ferramenta <span style={{ color: colors.grayMuted }}>diagnóstica</span> que reduz custos trabalhistas</div>
+              <Image src="/betaProfileMan2.png" alt="Sentia" width={55} height={55} />
+              <div className="text-[40px] mt-2.5 sm:text-[44px] 2xl:text-[48px]">Ferramenta <span style={{ color: colors.grayMuted }}>diagnóstica</span> que reduz custos trabalhistas</div>
             </>
           }
-          description={<>A Sentia funciona como um mapa de calor que <strong>identifica e detalha as áreas de maior risco</strong> na empresa e sugere ações preventivas e de <strong>mitigação desses custos no DRE do seu negócio.</strong></>}
+          description={<>A Sentia funciona como um mapa de calor <br /> que <strong>identifica e detalha as áreas de maior risco <br /></strong> na empresa e sugere ações preventivas e de  <br /><strong>mitigação desses custos no DRE do seu <br /> negócio.</strong></>}
           visual={<MockCustoGlobal />}
         />
         <FeatureBlock
@@ -541,23 +541,27 @@ export default function SectionSolucoes() {
             </>
           }
           description={
-            <div className='leading-[1.1]'>
-              Acesse relatórios inteligentes e em profundidade que incluem{' '}
-              <strong>pesquisas com colaboradores, faltas e atestados, turnover e produtividade</strong> para uma
-              análise preditiva completa!
+            <div className="leading-[1.14] 2xl:leading-[1.1]">
+              Acesse relatórios inteligentes e em  <br />profundidade que incluem
+              <strong>pesquisas com <br /> colaboradores, faltas e atestados, turnover  <br /> e produtividade</strong> para uma
+              análise preditiva  <br />completa!
             </div>
           }
-          visual={<MockDadosTabela />}
+          visual={
+            <div className="lg:translate-x-8 xl:translate-x-12 2xl:translate-x-16">
+              <MockDadosTabela />
+            </div>
+          }
         />
         <FeatureBlock
           bg="white"
           title={
-            <div className='text-[56px]'>
+            <div className="text-[42px] sm:text-[42px] 2xl:text-[56px]">
               <div style={{ color: colors.grayBackground }}>Automatize a <br /> conformidade</div>com a NR-1!
             </div>
           }
           description={
-            <div className='text-[28px]'>
+            <div className="text-[21px] sm:text-[21px] 2xl:text-[28px]">
               Gerencie riscos psicossociais, evite Custos Trabalhistas e acelere a construção de confiança com <strong>nossa IA para coleta de evidências e monitoramento contínuo.</strong>
             </div>
           }
