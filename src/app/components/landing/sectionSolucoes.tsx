@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import { Avatar } from '@heroui/react'
@@ -41,15 +40,23 @@ function SolucoesTopoAzul() {
 }
 
 function CtaButton() {
+  const handleScrollToContato = () => {
+    document.getElementById('solucoes-contato-final')?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }
+
   return (
-    <Link
-      href="/cadastro"
+    <button
+      type="button"
+      onClick={handleScrollToContato}
       className="mt-6 inline-flex w-fit items-center gap-1 rounded-[8px] px-6 py-3 text-[15px] font-bold text-white transition-opacity hover:opacity-90 2xl:mt-8 2xl:px-7 2xl:py-3.5 2xl:text-base"
       style={{ backgroundColor: colors.black }}
     >
       Quero reduzir custos
       <ChevronRight className="h-5 w-5 shrink-0" strokeWidth={2.5} aria-hidden />
-    </Link>
+    </button>
   )
 }
 
@@ -377,7 +384,7 @@ function SecaoContatoFinal() {
   }, [isColaboradoresOpen])
 
   return (
-    <section className="w-full bg-[#222222] px-5 py-12 text-white sm:px-7 md:py-16 2xl:px-8 2xl:py-20">
+    <section id="solucoes-contato-final" className="w-full bg-[#222222] px-5 py-12 text-white sm:px-7 md:py-16 2xl:px-8 2xl:py-20">
       <div className="mx-auto w-full max-w-5xl 2xl:max-w-6xl">
         <h3 className="text-center text-[36px] font-extrabold leading-tight sm:text-[40px] 2xl:text-[44px]">Quer evitar Custos Trabalhistas?</h3>
         <p className="mt-2 text-center text-[20px] sm:text-[22px] 2xl:text-[24px]" style={{ color: '#D1D5DB' }}>
