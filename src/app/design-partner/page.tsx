@@ -3,10 +3,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
 import { FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { colors } from '@/app/colors'
-import DesignPartnerSuccessModal from '@/app/components/design-partner/designPartnerSuccessModal'
+import ModalEnviado from '@/app/components/modal-enviado/modalEnviado'
 import { maskCelularBR55 } from '@/utils/phoneMask'
 
 const inputClass =
@@ -308,7 +307,7 @@ export default function DesignPartnerPage() {
       </div>
 
       {successModalOpen ? (
-        <DesignPartnerSuccessModal onClose={handleSuccessClose} />
+        <ModalEnviado onClose={handleSuccessClose} />
       ) : null}
     </>
   )

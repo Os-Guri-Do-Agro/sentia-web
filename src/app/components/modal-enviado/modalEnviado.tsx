@@ -3,11 +3,11 @@
 import { IconeSend } from '@/icons/icons'
 import Button from '../ui/appButton'
 
-type DesignPartnerSuccessModalProps = {
+type ModalEnviadoProps = {
   onClose: () => void
 }
 
-export default function DesignPartnerSuccessModal({ onClose }: DesignPartnerSuccessModalProps) {
+export default function ModalEnviado({ onClose }: ModalEnviadoProps) {
   return (
     <div
       className="fixed inset-0 z-200 flex h-dvh w-full items-center justify-center"
