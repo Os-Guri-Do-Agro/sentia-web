@@ -89,7 +89,7 @@ export default function SectionPricing() {
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <AppButton style={{ backgroundColor: '#1DA1F2', fontSize: '20px' }} text="Quero esta oportunidade!" onPress={() => router.push('/cadastro')} />
+              <AppButton style={{ backgroundColor: '#1DA1F2', fontSize: '20px' }} text="Quero esta oportunidade!" onPress={() => router.push('/design-partner')} />
             </div>
           </div>
         </article>
