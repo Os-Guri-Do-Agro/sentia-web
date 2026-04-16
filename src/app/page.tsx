@@ -111,9 +111,9 @@ export default function Beta() {
       <img
         src="/smile.png"
         alt=""
-        width={550}
-        height={550}
-        className="pointer-events-none fixed bottom-0 right-0 z-8 h-auto w-[min(105vw,48rem)] max-w-none translate-x-[18%] translate-y-[18%] select-none sm:w-[min(100vw,56rem)]"
+        width={280}
+        height={280}
+        className="pointer-events-none fixed bottom-0 right-0 z-8 h-auto w-[min(68vw,32rem)] max-w-none translate-x-[18%] translate-y-[18%] select-none sm:w-[min(88vw,46rem)]"
       />
 
       <div

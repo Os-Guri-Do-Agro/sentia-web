@@ -238,8 +238,8 @@ export function IconeSend(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
             <rect width="56" height="56" rx="28" fill="#F5F5F5" />
-            <path d="M16 39.1667H33.3333" stroke="black" stroke-width="2" stroke-linecap="round" strokeLinejoin="round" />
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M19.5147 32.0145L16 28.4998L18.0707 27.4652C18.4467 27.2772 18.888 27.2772 19.2627 27.4652L21.3333 28.4998L25.5893 25.8638L20 20.5305L24 19.1665L30.6667 23.1665L36.9427 19.5798C38.4773 18.7025 40.4253 19.5345 40.8533 21.2492V21.2492C41.1387 22.3878 40.644 23.5798 39.6373 24.1838L28.4333 30.9065C28.1467 31.0785 27.8293 31.1958 27.5 31.2505L20.676 32.3878C20.252 32.4572 19.8187 32.3185 19.5147 32.0145Z" stroke="black" stroke-width="2" stroke-linecap="round" strokeLinejoin="round" />
+            <path d="M16 39.1667H33.3333" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M19.5147 32.0145L16 28.4998L18.0707 27.4652C18.4467 27.2772 18.888 27.2772 19.2627 27.4652L21.3333 28.4998L25.5893 25.8638L20 20.5305L24 19.1665L30.6667 23.1665L36.9427 19.5798C38.4773 18.7025 40.4253 19.5345 40.8533 21.2492V21.2492C41.1387 22.3878 40.644 23.5798 39.6373 24.1838L28.4333 30.9065C28.1467 31.0785 27.8293 31.1958 27.5 31.2505L20.676 32.3878C20.252 32.4572 19.8187 32.3185 19.5147 32.0145Z" stroke="black" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
     )
