@@ -106,9 +106,9 @@ export default function DesignPartnerPage() {
               <Image
                 src="/logoSentiaBlack.png"
                 alt="Sentia"
-                width={90}
+                width={150}
                 height={48}
-                className="h-[28px] w-[78px] object-contain sm:h-[30px] sm:w-[84px] 2xl:h-[32px] 2xl:w-[90px]"
+                className="w-[90px] object-contain"
                 priority
               />
             </Link>

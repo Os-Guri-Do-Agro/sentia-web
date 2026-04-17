@@ -21,7 +21,7 @@ export default function SectionHero() {
         tornem problemas financeiros.
       </p>
 
-      <div className="mt-5 w-full">
+      <div className="mt-[30px] w-full">
         <Link href="/login">
           <Button text="Entrar na minha conta" className="text-[16px]" />
         </Link>

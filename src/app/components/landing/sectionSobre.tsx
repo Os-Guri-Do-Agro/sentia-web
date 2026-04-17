@@ -21,14 +21,14 @@ export default function SectionSobre() {
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8 lg:gap-12">
         <article className="flex flex-col">
           <h3 className="mb-4 text-[42px] font-bold leading-[1.1] sm:text-[42px]" style={{ color: colors.white }}>
-            Joel Lopes, Founder e CEO.
+            Joel Lopes, Founder e CEO
           </h3>
           <p className="mb-6 flex-1 text-[19px] font-medium leading-[1.3]" style={{ color: colors.black }}>
             Mais de 10 anos de experiência
             em Ecossistemas Produtos digitais, dirigindo times de Produto e Design em empresas de referência como Memed,
             Glic (Afya) e Livance. Também é advisor para a Orbiteer, uma Spacetech do Reino Unido.
           </p>
-          <div className="mt-auto flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-4">
             <Image src="/logoMemed.png" alt="Memed" width={137} height={32} />
             <Image src="/logoAfya.png" alt="Afya" width={137} height={32} />
           </div>
@@ -43,7 +43,7 @@ export default function SectionSobre() {
             que estão na linha de frente da Saúde Mental em gestão de hospitais, serviços como CAPS
             e Atenção Básica, desenvolvimento organizacional, Saúde do Trabalhador e gestão de dados em Saúde Pública.
           </p>
-          <div className="mt-auto flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-4">
             <Image src="/logoCaps.png" alt="CAPS" width={137} height={32} />
             <Image src="/logoSaude.png" alt="SAÚDE SUS" width={137} height={32} />
           </div>
@@ -59,7 +59,7 @@ export default function SectionSobre() {
             e implementação do nossos produto e IA, e uma Mestra em Pesquisa Psicológica pela Universidade
             de Oxford (Inglaterra), com especialização em  pesquisa em saúde mental.
           </p>
-          <div className="mt-auto flex flex-wrap gap-2">
+          <div className="mt-auto flex flex-wrap gap-4">
             <Image src="/logoOxford.png" alt="University of Oxford" width={137} height={32} />
             <Image src="/logoAws.png" alt="AWS" width={137} height={32} />
           </div>

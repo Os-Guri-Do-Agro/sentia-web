@@ -63,7 +63,7 @@ function CtaButton() {
 function MockCustoGlobal() {
   return (
     <div
-      className="mx-auto w-full max-w-[300px] overflow-hidden rounded-2xl border border-pink-100 p-3.5 2xl:max-w-[330px] 2xl:p-4"
+      className="mx-auto w-full max-w-[310px] overflow-hidden rounded-2xl border border-pink-100 p-4 2xl:max-w-[330px] 2xl:p-4"
       style={{ backgroundColor: '#FFEAF2' }}
     >
       <p className="text-sm" style={{ color: colors.black }}>
@@ -166,7 +166,7 @@ function MockDadosTabela() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-[min(100%,680px)] overflow-hidden rounded-[5px] border border-black/8 bg-white px-4 py-3 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.14)] sm:px-6 sm:py-5 2xl:max-w-[min(100%,720px)] 2xl:sm:px-8 2xl:sm:py-6">
+    <div className="mx-auto w-full max-w-[min(100%,680px)] overflow-hidden rounded-[5px] border border-black/8 bg-white px-4 py-3.5 shadow-[0_18px_44px_-14px_rgba(0,0,0,0.14)] sm:px-6 sm:py-5 2xl:max-w-[min(100%,720px)] 2xl:sm:px-8 2xl:sm:py-6">
       <div className="grid grid-cols-[minmax(0,3.35fr)_repeat(4,minmax(0,0.92fr))] items-end gap-x-2 border-b border-black/10 pb-4 sm:gap-x-3 lg:grid-cols-[minmax(0,8fr)_repeat(4,minmax(0,0.92fr))] xl:grid-cols-[minmax(0,6.55fr)_repeat(4,minmax(0,0.92fr))] 2xl:grid-cols-[minmax(0,3.35fr)_repeat(4,minmax(0,0.62fr))]">
         <p
           className="text-left text-[13px] font-normal leading-snug"
@@ -233,7 +233,7 @@ function MockQuestionarioNR1() {
   const tiposContrato = ['CLT', 'PJ']
 
   return (
-    <div className="mx-auto w-full max-w-[92%] overflow-hidden rounded-[13px] border border-[#CCCCCC] bg-white p-3.5  sm:p-4 md:p-5 2xl:max-w-full 2xl:p-5 2xl:sm:p-6 2xl:md:p-7">
+    <div className="mx-auto w-full max-w-[95%] overflow-hidden rounded-[13px] border border-[#CCCCCC] bg-white p-4 sm:p-4.5 md:p-5.5 2xl:max-w-full 2xl:p-5.5 2xl:sm:p-6.5 2xl:md:p-7.5">
       <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5 2xl:gap-6">
         <h3 className="text-[21px] font-bold leading-tight sm:text-[22px] 2xl:text-[23px]" style={{ color: colors.black }}>
           Questionário NR-1
@@ -535,7 +535,13 @@ export default function SectionSolucoes() {
               <div className="text-[40px] mt-2.5 sm:text-[44px] 2xl:text-[48px]">Ferramenta <span style={{ color: colors.grayMuted }}>diagnóstica</span> que reduz custos trabalhistas</div>
             </>
           }
-          description={<>A Sentia funciona como um mapa de calor <br /> que <strong>identifica e detalha as áreas de maior risco <br /></strong> na empresa e sugere ações preventivas e de  <br /><strong>mitigação desses custos no DRE do seu <br /> negócio.</strong></>}
+          description={
+            <>
+              A Sentia funciona como um mapa de calor  que <strong>identifica e detalha as áreas de maior risco
+              </strong> na empresa e sugere ações preventivas e de  <strong>mitigação desses custos no DRE
+                do seu  negócio.</strong>
+            </>
+          }
           visual={<MockCustoGlobal />}
         />
         <FeatureBlock
@@ -549,9 +555,9 @@ export default function SectionSolucoes() {
           }
           description={
             <div className="leading-[1.14] 2xl:leading-[1.1]">
-              Acesse relatórios inteligentes e em  <br />profundidade que incluem
-              <strong>pesquisas com <br /> colaboradores, faltas e atestados, turnover  <br /> e produtividade</strong> para uma
-              análise preditiva  <br />completa!
+              Acesse relatórios inteligentes e em profundidade que incluem
+              <strong>pesquisas com colaboradores, faltas e atestados, turnover  e produtividade</strong> para uma
+              análise preditiva completa!
             </div>
           }
           visual={

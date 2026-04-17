@@ -9,7 +9,11 @@ import AppButton from '@/app/components/ui/appButton'
 
 const MAX_LEN = 1000
 
-export default function SectionSuporte() {
+type SectionSuporteProps = {
+  onModalClose?: () => void
+}
+
+export default function SectionSuporte({ onModalClose }: SectionSuporteProps) {
   const [message, setMessage] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
 
@@ -20,11 +24,17 @@ export default function SectionSuporte() {
     e.preventDefault()
     if (!canSend) return
     setModalOpen(true)
+    setMessage('')
+  }
+
+  const onCloseModal = () => {
+    setModalOpen(false)
+    onModalClose?.()
   }
 
   return (
     <>
-      {modalOpen ? <ModalEnviado onClose={() => setModalOpen(false)} /> :
+      {modalOpen ? <ModalEnviado onClose={onCloseModal} /> :
         <div className="relative z-10 mx-auto flex w-full max-w-[760px] flex-col rounded-2xl px-6 py-8 sm:px-10 sm:py-10">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
             <div className="shrink-0">

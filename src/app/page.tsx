@@ -8,7 +8,6 @@ import SectionSobre from '@/app/components/landing/sectionSobre'
 import SectionSolucoes from '@/app/components/landing/sectionSolucoes'
 import SectionSuporte from '@/app/components/landing/sectionSuporte'
 import Image from 'next/image'
-import type { ComponentType } from 'react'
 import { useState } from 'react'
 import { IconInstagram, IconLinkedIn } from "@/icons/icons";
 
@@ -16,11 +15,10 @@ type LandingViewId = 'hero' | 'sobre' | 'solucoes' | 'pricing' | 'suporte'
 
 type NavSectionId = Exclude<LandingViewId, 'hero'>
 
-const VIEW_BY_NAV: Record<NavSectionId, ComponentType> = {
+const VIEW_BY_NAV = {
   sobre: SectionSobre,
   solucoes: SectionSolucoes,
   pricing: SectionPricing,
-  suporte: SectionSuporte,
 }
 
 export default function Beta() {
@@ -35,8 +33,6 @@ export default function Beta() {
   ]
 
   const navActiveUnderline = "relative inline-block pb-1 after:pointer-events-none after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-[calc(100%+1.3rem)] after:-translate-x-1/2 after:bg-black after:content-['']"
-
-  const ActiveSectionView = activeView === 'hero' ? SectionHero : VIEW_BY_NAV[activeView]
 
   const pageBackground =
     activeView === 'suporte' ? colors.white : colors.grayBackground
@@ -81,7 +77,7 @@ export default function Beta() {
                 key={id}
                 type="button"
                 aria-pressed={activeView === id}
-                className={`inline-block shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm font-normal text-black sm:text-base ${activeView === id ? navActiveUnderline : 'pb-1'}`}
+                className={`inline-block shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black sm:text-base ${activeView === id ? navActiveUnderline : 'pb-1'}`}
                 onClick={() => setActiveView(id)}
               >
                 {label}
@@ -120,7 +116,14 @@ export default function Beta() {
         id={activeView === 'hero' ? 'inicio' : activeView}
         className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' || activeView === 'sobre' || activeView === 'pricing' || activeView === 'suporte' ? 'justify-center' : 'justify-start'}`}
       >
-        <ActiveSectionView />
+        {activeView === 'hero' && <SectionHero />}
+        {activeView !== 'hero' && activeView !== 'suporte' && (() => {
+          const ActiveSectionView = VIEW_BY_NAV[activeView]
+          return <ActiveSectionView />
+        })()}
+        {activeView === 'suporte' && (
+          <SectionSuporte onModalClose={() => setActiveView('hero')} />
+        )}
       </div>
 
       {activeView == 'hero' && (
