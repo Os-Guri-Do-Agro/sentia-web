@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
 import { FormEvent, useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import { Label, ListBox, Select, toast } from '@heroui/react'
@@ -58,6 +58,7 @@ export default function LoginPage() {
   const [, setCookie] = useCookies(['token'])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [perfis, setPerfis] = useState<Record<string, unknown>[]>([])
   const [perfilKey, setPerfilKey] = useState<Key | null>(null)
@@ -109,7 +110,7 @@ export default function LoginPage() {
           maxAge: COOKIE_MAX_AGE_SEG,
           sameSite: 'lax',
         })
-        
+
         router.push(safePostLoginPath() ?? '/home')
         return
       }
@@ -160,25 +161,22 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen bg-white">
-      <Link
-        href="/"
+      <button
+        onClick={() => router.back()}
         className="absolute left-6 top-6 z-10 flex items-center gap-2 text-sm font-medium sm:left-10 sm:top-8"
         style={{ color: colors.black }}
       >
         <ArrowLeft className="size-4 shrink-0" strokeWidth={2} />
         Voltar
-      </Link>
+      </button>
 
       <div className="flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
-        <div className="flex w-full max-w-[400px] flex-col items-center">
-          <div
-            className="mb-6 flex size-14 items-center justify-center rounded-full text-xs font-semibold leading-tight text-white sm:text-sm"
-            style={{ backgroundColor: colors.pink }}
-          >
-            Sentia
+        <div className="flex w-full max-w-[350px] flex-col items-center">
+          <div className="mb-6 text-start w-full flex size-14 rounded-full text-xs font-semibold leading-tight text-white sm:text-sm">
+            <img src="/betaProfileMan2.png" alt="Sentia" width={56} height={56} />
           </div>
 
-          <h1 className="mb-8 text-center text-3xl font-bold sm:text-4xl" style={{ color: colors.black }}>
+          <h1 className="mb-3 text-left text-[32px] font-bold w-full" style={{ color: colors.black }}>
             Bem vindo de volta
           </h1>
 
@@ -216,20 +214,33 @@ export default function LoginPage() {
               >
                 Senha
               </label>
-              <input
-                id="login-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Sua Senha"
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value)
-                }}
-                className={inputClassName}
-                style={credenciaisBloqueadas ? { color: colors.grayText } : inputStyleEnabled}
-                disabled={credenciaisBloqueadas}
-              />
+              <div className="relative">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Sua Senha"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value)
+                  }}
+                  className={`${inputClassName} pr-12`}
+                  style={credenciaisBloqueadas ? { color: colors.grayText } : inputStyleEnabled}
+                  disabled={credenciaisBloqueadas}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowPassword((prev) => !prev)
+                  }}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-neutral-500 transition-colors hover:text-neutral-700 disabled:cursor-not-allowed disabled:text-neutral-300"
+                  aria-label={showPassword ? 'Esconder senha' : 'Mostrar senha'}
+                  disabled={credenciaisBloqueadas}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </div>
 
             {credenciaisBloqueadas ? (
@@ -283,21 +294,18 @@ export default function LoginPage() {
 
           </form>
 
-          <p className="mt-10 text-center text-sm" style={{ color: colors.gray }}>
-            Ainda não possui conta?{' '}
-            <Link href="/cadastro" className="font-semibold underline underline-offset-2" style={{ color: colors.black }}>
-              CRIAR CONTA
+          <p className="mt-7 text-left text-[14px] w-full" style={{ color: colors.gray }}>
+            Esqueceu sua senha? Redefinir acesso{' '}
+            <Link href="/esqueci-senha" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
+              AQUI
             </Link>
           </p>
-          <p className="mt-3 text-center text-sm" style={{ color: colors.gray }}>
-            Esqueceu Senha?{' '}
-            <button
-              type="button"
-              className="font-semibold underline underline-offset-2"
-              style={{ color: colors.black }}
-            >
-              CLIQUE AQUI
-            </button>
+          <p className="mt-1 text-left text-[14px] w-full" style={{ color: colors.gray }}>
+            Ainda não tem conta? Crie uma {' '}
+            <Link href="/cadastro" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
+
+              AQUI
+            </Link>
           </p>
         </div>
       </div>

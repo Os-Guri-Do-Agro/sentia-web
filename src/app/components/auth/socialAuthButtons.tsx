@@ -1,5 +1,4 @@
 import { colors } from '@/app/colors'
-import { AppleIcon, GoogleIcon } from '@/app/components/auth/socialAuthIcons'
 
 export function SocialAuthButtons() {
   const buttonClass =
@@ -8,12 +7,8 @@ export function SocialAuthButtons() {
   return (
     <div className="flex w-full flex-col gap-3">
       <button type="button" className={buttonClass} style={{ color: colors.black }}>
-        Continue com a Apple
-        <AppleIcon className="size-8 shrink-0" />
-      </button>
-      <button type="button" className={buttonClass} style={{ color: colors.black }}>
         Continue com o Google
-        <GoogleIcon className="size-6 shrink-0" />
+        <img src="/logoGoogle.png" alt="Google" className="w-8 h-8" />
       </button>
     </div>
   )

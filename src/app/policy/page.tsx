@@ -1,17 +1,12 @@
-import type { Metadata } from 'next'
+'use client'
+
 import type { ReactNode } from 'react'
-import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowLeft } from 'lucide-react'
 import { colors } from '@/app/colors'
+import { useRouter } from 'next/navigation'
 
 const pageShell = 'mx-auto w-full max-w-4xl px-4 sm:px-6 lg:max-w-5xl lg:px-8'
-
-export const metadata: Metadata = {
-  title: 'Política de privacidade e uso da plataforma | Sentia',
-  description:
-    'Política de Privacidade e Segurança da Informação e Política de Uso da Plataforma Sentia.',
-}
 
 function ArticleHero({ title, intro }: { title: string; intro: ReactNode }) {
   return (
@@ -40,18 +35,21 @@ function SectionBlock({ title, children }: { title: string; children: React.Reac
 }
 
 export default function PolicyPage() {
+
+  const router = useRouter()
+
   return (
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-10 border-b border-neutral-200/80 bg-white">
         <div className={`grid h-14 grid-cols-[1fr_auto_1fr] items-center sm:h-16 ${pageShell}`}>
-          <Link
-            href="/"
+          <button
+            onClick={() => router.back()}
             className="justify-self-start flex items-center gap-2 text-sm font-medium transition-opacity hover:opacity-70"
             style={{ color: colors.black }}
           >
             <ArrowLeft className="size-[22px] shrink-0" strokeWidth={2} aria-hidden />
             Voltar
-          </Link>
+          </button>
           <span className="flex justify-center">
             <Image
               src="/logoSentiaBlack.png"

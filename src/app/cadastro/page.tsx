@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { FormEvent, useState } from 'react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
@@ -12,10 +12,13 @@ const inputBorder = '#9ec5e8'
 export default function CadastroPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
+  const [acceptedTerms, setAcceptedTerms] = useState(false)
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    router.push('/home')
+    const trimmed = email.trim()
+    if (!trimmed) return
+    router.push(`/cadastro/verificacao?email=${encodeURIComponent(trimmed)}`)
   }
 
   return (
@@ -30,19 +33,16 @@ export default function CadastroPage() {
       </Link>
 
       <div className="flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
-        <div className="flex w-full max-w-[400px] flex-col items-center">
-          <div
-            className="mb-6 flex size-14 items-center justify-center rounded-full text-xs font-semibold lowercase leading-tight text-white sm:text-sm"
-            style={{ backgroundColor: colors.pink }}
-          >
-            sentia
+        <div className="flex w-full max-w-[350px] flex-col items-center">
+          <div className="mb-6 text-start w-full flex size-14 rounded-full text-xs font-semibold leading-tight text-white sm:text-sm">
+            <img src="/betaProfileMan2.png" alt="Sentia" width={56} height={56} />
           </div>
 
-          <h1 className="mb-3 text-center text-3xl font-bold sm:text-4xl" style={{ color: colors.black }}>
+          <h1 className="mb-0 text-start w-full text-[32px] font-bold" style={{ color: colors.black }}>
             Crie a sua conta Sentia
           </h1>
-          <p className="mb-8 text-center text-sm sm:text-base" style={{ color: colors.gray }}>
-            Comece a sua jornada com a maneira mais simples de estar de acordo com a NR-1
+          <p className="mb-8 text-start w-full text-[20px]" style={{ color: colors.gray }}>
+            Comece a sua jornada aqui :D
           </p>
 
           <SocialAuthButtons />
@@ -58,6 +58,7 @@ export default function CadastroPage() {
                 name="email"
                 type="email"
                 autoComplete="email"
+                required
                 placeholder="Seu Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -75,19 +76,30 @@ export default function CadastroPage() {
             </button>
           </form>
 
-          <p className="mt-10 text-center text-sm" style={{ color: colors.gray }}>
-            Ao logar, você concorda com nossos{' '}
-            <button
-              type="button"
-              className="font-semibold underline underline-offset-2"
-              style={{ color: colors.black }}
+          <label className="mt-4 flex w-full items-start gap-2 text-start text-[14px]" style={{ color: colors.gray }}>
+            <input
+              type="checkbox"
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              className="sr-only"
+            />
+            <span
+              className={`mt-[2px] inline-flex size-5 shrink-0 items-center justify-center rounded-[4px] transition-colors border-2 ${acceptedTerms ? 'border-[#047857]' : 'border-grayBackground'}`}
+              style={{ backgroundColor: acceptedTerms ? '#047857' : colors.white }}
+              aria-hidden
             >
-              TERMOS
-            </button>
-          </p>
-          <p className="mt-3 text-center text-sm" style={{ color: colors.gray }}>
+              {acceptedTerms ? <Check className="size-3.5 text-white" strokeWidth={3} /> : null}
+            </span>
+            <span>
+              Ao prosseguir com sua conta você concorda com nossos{' '}
+              <Link href="/policy" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
+                Termos de uso
+              </Link>
+            </span>
+          </label>
+          <p className="mt-2 text-start w-full text-[14px]" style={{ color: colors.gray }}>
             Já possui uma conta? Faça{' '}
-            <Link href="/login" className="font-semibold underline underline-offset-2" style={{ color: colors.black }}>
+            <Link href="/login" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
               LOGIN
             </Link>
           </p>
