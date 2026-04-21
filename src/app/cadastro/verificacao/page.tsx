@@ -2,17 +2,33 @@
 
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
-import { FormEvent, KeyboardEvent, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { ClipboardEvent, FormEvent, KeyboardEvent, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { colors } from '@/app/colors'
 import { maskEmailForDisplay } from '@/utils/maskEmailForDisplay'
+import { nextClient } from '@/app/service/nextClient'
+import Button from '@/app/components/ui/appButton'
+import { toast } from '@heroui/react'
 
 const CODE_LENGTH = 5
-const TIMER_INITIAL_SECONDS = 5 * 60
 
 function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
   const remainingSeconds = seconds % 60
   return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`
+}
+
+function getRemainingSecondsFromCodeWindow(expirationIso?: string, createdAtIso?: string): number {
+  if (!expirationIso || !createdAtIso) return 0
+
+  const expirationMs = new Date(expirationIso).getTime()
+  const createdAtMs = new Date(createdAtIso).getTime()
+  if (Number.isNaN(expirationMs) || Number.isNaN(createdAtMs)) return 0
+
+  const totalWindowSeconds = Math.floor((expirationMs - createdAtMs) / 1000)
+  if (totalWindowSeconds <= 0) return 0
+
+  const elapsedSeconds = Math.floor((Date.now() - createdAtMs) / 1000)
+  return Math.max(0, totalWindowSeconds - elapsedSeconds)
 }
 
 function CadastroVerificacaoPageInner() {
@@ -21,9 +37,10 @@ function CadastroVerificacaoPageInner() {
   const emailFromRoute = searchParams.get('email')?.trim() ?? ''
 
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(''))
-  const [remainingSeconds, setRemainingSeconds] = useState(TIMER_INITIAL_SECONDS)
+  const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
+  const [isResending, setIsResending] = useState(false)
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
-
+  const [loading, setLoading] = useState(false)
   const maskedEmailDisplay = useMemo(() => maskEmailForDisplay(emailFromRoute), [emailFromRoute])
 
   const isCodeComplete = useMemo(() => code.every((digit) => digit !== ''), [code])
@@ -32,14 +49,31 @@ function CadastroVerificacaoPageInner() {
     if (!emailFromRoute) {
       router.replace('/cadastro')
     }
+    buscarCodigoExistente()
   }, [emailFromRoute, router])
 
   useEffect(() => {
+    if (remainingSeconds === null) return
     const id = window.setInterval(() => {
-      setRemainingSeconds((s) => (s <= 0 ? 0 : s - 1))
+      setRemainingSeconds((s) => {
+        if (s === null) return s
+        return s <= 0 ? 0 : s - 1
+      })
     }, 1000)
     return () => window.clearInterval(id)
-  }, [])
+  }, [remainingSeconds])
+
+  async function buscarCodigoExistente() {
+    await nextClient<any>(`/api/auth/buscar-codigo-existente/${emailFromRoute}`, { method: 'GET' }).then((resp) => {
+      console.log(resp);
+      if (resp.success) {
+        
+        setRemainingSeconds(getRemainingSecondsFromCodeWindow(resp.data?.expiracao, resp.data?.createdAt))
+      }
+    }).catch((e) => {
+      toast.danger(e instanceof Error ? e.message : 'Erro ao buscar código.')
+    })
+  }
 
   function handleCodeChange(index: number, value: string) {
     const digit = value.replace(/\D/g, '').slice(-1)
@@ -58,6 +92,21 @@ function CadastroVerificacaoPageInner() {
     }
   }
 
+  function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
+    event.preventDefault()
+    const pastedDigits = event.clipboardData.getData('text').replace(/\D/g, '')
+    if (!pastedDigits) return
+
+    const nextCode = [...code]
+    for (let i = 0; i < pastedDigits.length && index + i < CODE_LENGTH; i++) {
+      nextCode[index + i] = pastedDigits[i]
+    }
+    setCode(nextCode)
+
+    const nextFocusIndex = Math.min(index + pastedDigits.length, CODE_LENGTH - 1)
+    inputRefs.current[nextFocusIndex]?.focus()
+  }
+
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!isCodeComplete) return
@@ -68,6 +117,42 @@ function CadastroVerificacaoPageInner() {
     return (
       <div className="min-h-screen bg-white" aria-busy="true" />
     )
+  }
+
+  async function reenviarCodigo() {
+    if (isResending) return
+    setIsResending(true)
+    try {
+      const resp = await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${emailFromRoute}`, { method: 'POST' })
+      if (resp.success) {
+        buscarCodigoExistente()
+      }
+    } finally {
+      setIsResending(false)
+    }
+  }
+
+  async function validarCodigo() {
+    if (!isCodeComplete) return
+    setLoading(true)
+    let body = {
+      email: emailFromRoute,
+      codigo: code.join(''),
+    }
+    await nextClient<any>(`/api/auth/validar-codigo-verificacao`,
+      {
+        method: 'POST', body: JSON.stringify(body)
+
+      }).then((resp) => {
+        if (resp.success) {
+          router.push('/home')
+        }
+      }).catch((e) => {
+        toast.danger(e instanceof Error ? e.message : 'Erro ao validar código.')
+      })
+      .finally(() => {
+        setLoading(false)
+      })
   }
 
   return (
@@ -105,7 +190,10 @@ function CadastroVerificacaoPageInner() {
             </p>
 
             <p className="mt-2 w-full text-[22px] font-normal tracking-[-0.02em] text-start" style={{ color: colors.gray }}>
-              Tempo restante: <span style={{ color: colors.black }}>{formatTime(remainingSeconds)}</span>
+              Tempo restante:{' '}
+              <span style={{ color: colors.black }}>
+                {remainingSeconds === null ? '--:--' : formatTime(remainingSeconds)}
+              </span>
             </p>
           </div>
           <form onSubmit={handleSubmit} className="mt-6 flex w-full flex-col items-center">
@@ -123,6 +211,7 @@ function CadastroVerificacaoPageInner() {
                   value={digit}
                   onChange={(event) => handleCodeChange(index, event.target.value)}
                   onKeyDown={(event) => handleKeyDown(index, event)}
+                  onPaste={(event) => handlePaste(index, event)}
                   className="h-20 w-20 rounded-2xl border border-[#D4D4D8] text-center text-3xl outline-none transition-colors focus:border-[#2196F3] focus:ring-2 focus:ring-[#2196F3]/20"
                   style={{ color: colors.black }}
                   aria-label={`Dígito ${index + 1} do código`}
@@ -130,18 +219,34 @@ function CadastroVerificacaoPageInner() {
               ))}
             </div>
 
-            <button type="button" className="mt-6 w-full text-center text-[20px] font-semibold" style={{ color: '#2196F3' }}>
-              Reenviar código
+            <button
+              onClick={reenviarCodigo}
+              type="button"
+              disabled={isResending}
+              className="mt-6 flex w-full items-center justify-center gap-2 text-center text-[20px] font-semibold disabled:cursor-not-allowed disabled:opacity-70"
+              style={{ color: '#2196F3' }}
+            >
+              {isResending ? (
+                <>
+                  <span
+                    className="inline-block h-5 w-5 animate-[spin_1.6s_linear_infinite] rounded-full border-2 border-[#2196F3] border-t-transparent"
+                    aria-hidden="true"
+                  />
+                  Reenviando...
+                </>
+              ) : (
+                'Reenviar código'
+              )}
             </button>
 
-            <button
-              type="submit"
-              disabled={!isCodeComplete}
-              className="mt-4 w-full rounded-lg py-2 text-[18px] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
-              style={{ backgroundColor: isCodeComplete ? colors.black : colors.grayBackground }}
+            <Button
+              text="Continuar"
+              className={`mt-4 w-full ${!isCodeComplete ? 'opacity-50' : ''}`}
+              onClick={validarCodigo}
+              loading={loading}
             >
               Continuar
-            </button>
+            </Button>
           </form>
         </div>
       </main>

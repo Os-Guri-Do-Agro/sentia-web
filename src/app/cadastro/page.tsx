@@ -6,6 +6,9 @@ import { ArrowLeft, Check } from 'lucide-react'
 import { FormEvent, useState } from 'react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
+import { nextClient } from '../service/nextClient'
+import { toast } from '@heroui/react'
+import Button from '../components/ui/appButton'
 
 const inputBorder = '#9ec5e8'
 
@@ -13,13 +16,25 @@ export default function CadastroPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
+  const [loading, setLoading] = useState(false)
 
-  function handleSubmit(e: FormEvent) {
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
     const trimmed = email.trim()
+
     if (!trimmed) return
-    router.push(`/cadastro/verificacao?email=${encodeURIComponent(trimmed)}`)
+    setLoading(true)
+    await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${trimmed}`, { method: 'POST' }).then((resp) => {
+      if (resp.success) {
+        router.push(`/cadastro/verificacao?email=${encodeURIComponent(trimmed)}`)
+      }
+    }).catch((e) => {
+      toast.danger(e instanceof Error ? e.message : 'Erro ao enviar código de verificação.')
+    }).finally(() => {
+      setLoading(false)
+    })
   }
+
 
   return (
     <div className="relative min-h-screen bg-white">
@@ -67,13 +82,16 @@ export default function CadastroPage() {
               />
             </div>
 
-            <button
+            <Button
+              loading={loading}
+              onClick={handleSubmit}
+              text="Continuar"
               type="submit"
-              className="mt-1 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: colors.black }}
+              className={"w-full"}
             >
               Continuar
-            </button>
+            </Button>
+
           </form>
 
           <label className="mt-4 flex w-full items-start gap-2 text-start text-[14px]" style={{ color: colors.gray }}>
