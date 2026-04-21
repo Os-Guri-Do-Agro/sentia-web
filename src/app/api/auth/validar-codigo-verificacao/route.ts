@@ -4,7 +4,6 @@ import { api, normalizeApiError } from '@/app/service/api'
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    console.log(body);
     const data = await api('/auth/validar-codigo-verificacao', {
       method: 'POST',
       body: JSON.stringify(body),
