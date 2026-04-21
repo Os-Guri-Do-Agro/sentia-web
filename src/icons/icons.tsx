@@ -248,14 +248,14 @@ export function IconeSend(props: SVGProps<SVGSVGElement>) {
 export function IconeLoading(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M21.0086 12.0051H18.0073" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.00146 12.0051H6.00271" stroke="#AAAAAA" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M12.0051 3.00122V6.00247" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M12.0051 21.0088V18.0076" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M18.3719 18.3716L16.25 16.2498" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M5.63818 5.63843L7.76007 7.76031" stroke="#AAAAAA" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M16.25 7.76031L18.3719 5.63843" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M7.76007 16.2498L5.63818 18.3716" stroke="white" strokeWidth="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M21.0086 12.0051H18.0073" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M3.00146 12.0051H6.00271" stroke="#AAAAAA" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M12.0051 3.00122V6.00247" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M12.0051 21.0088V18.0076" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M18.3719 18.3716L16.25 16.2498" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M5.63818 5.63843L7.76007 7.76031" stroke="#AAAAAA" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M16.25 7.76031L18.3719 5.63843" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
+            <path d="M7.76007 16.2498L5.63818 18.3716" stroke="white" strokeWidth="1.5" strokeLinecap="round" stroke-linejoin="round" />
         </svg>
 
     )

@@ -8,8 +8,11 @@ import { maskEmailForDisplay } from '@/utils/maskEmailForDisplay'
 import { nextClient } from '@/app/service/nextClient'
 import Button from '@/app/components/ui/appButton'
 import { toast } from '@heroui/react'
+import { useCookies } from 'react-cookie'
 
 const CODE_LENGTH = 5
+const MAX_DISPLAY_SECONDS = 5 * 60
+const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
 
 function formatTime(seconds: number): string {
   const minutes = Math.floor(seconds / 60)
@@ -33,6 +36,7 @@ function getRemainingSecondsFromCodeWindow(expirationIso?: string, createdAtIso?
 
 function CadastroVerificacaoPageInner() {
   const router = useRouter()
+  const [, setCookie] = useCookies(['token'])
   const searchParams = useSearchParams()
   const emailFromRoute = searchParams.get('email')?.trim() ?? ''
 
@@ -65,10 +69,9 @@ function CadastroVerificacaoPageInner() {
 
   async function buscarCodigoExistente() {
     await nextClient<any>(`/api/auth/buscar-codigo-existente/${emailFromRoute}`, { method: 'GET' }).then((resp) => {
-      console.log(resp);
       if (resp.success) {
-        
-        setRemainingSeconds(getRemainingSecondsFromCodeWindow(resp.data?.expiracao, resp.data?.createdAt))
+        const seconds = getRemainingSecondsFromCodeWindow(resp.data?.expiracao, resp.data?.createdAt)
+        setRemainingSeconds(Math.min(seconds, MAX_DISPLAY_SECONDS))
       }
     }).catch((e) => {
       toast.danger(e instanceof Error ? e.message : 'Erro ao buscar código.')
@@ -125,7 +128,7 @@ function CadastroVerificacaoPageInner() {
     try {
       const resp = await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${emailFromRoute}`, { method: 'POST' })
       if (resp.success) {
-        buscarCodigoExistente()
+        await buscarCodigoExistente()
       }
     } finally {
       setIsResending(false)
@@ -144,8 +147,16 @@ function CadastroVerificacaoPageInner() {
         method: 'POST', body: JSON.stringify(body)
 
       }).then((resp) => {
-        if (resp.success) {
+        const accessToken = resp?.data?.accessToken
+        if (resp.success && accessToken) {
+          setCookie('token', accessToken, {
+            path: '/',
+            maxAge: COOKIE_MAX_AGE_SEG,
+            sameSite: 'lax',
+          })
           router.push('/home')
+        } else {
+          toast.danger('Validação não retornou um token válido.')
         }
       }).catch((e) => {
         toast.danger(e instanceof Error ? e.message : 'Erro ao validar código.')
