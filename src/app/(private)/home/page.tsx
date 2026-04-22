@@ -32,6 +32,7 @@ export default function Home() {
     const [profileName, setProfileName] = useState('')
     const [savingPassword, setSavingPassword] = useState(false)
     const [savingName, setSavingName] = useState(false)
+    const [passwordOnlySetup, setPasswordOnlySetup] = useState(false)
 
     const load = useCallback(() => {
         let cancelled = false
@@ -60,7 +61,9 @@ export default function Home() {
             return
         }
         const claims = getUserClaimsFromToken(token)
-        const shouldOpenSetup = !claims.name
+        const shouldOpenPasswordOnly = claims.googleLogin && claims.needsInsertPassword
+        const shouldOpenSetup = shouldOpenPasswordOnly || !claims.name
+        setPasswordOnlySetup(shouldOpenPasswordOnly)
         setShowPasswordModal(shouldOpenSetup)
         setShowNameModal(false)
     }, [cookies.token, router])
@@ -87,7 +90,9 @@ export default function Home() {
                 body: JSON.stringify({ senha: password }),
             })
             setShowPasswordModal(false)
-            setShowNameModal(true)
+            if (!passwordOnlySetup) {
+                setShowNameModal(true)
+            }
         } catch (e) {
             setFetchError(e instanceof Error ? e.message : 'Não foi possível salvar a senha.')
         } finally {

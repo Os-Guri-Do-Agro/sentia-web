@@ -12,6 +12,7 @@ import {
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
 import { IconeConfiguracoes, IconeHome, IconeLogout, IconeUser } from '@/icons/icons'
+import { supabase } from '@/app/service/supabaseClient'
 
 function MenuIconCircle({ children }: { children: React.ReactNode }) {
   return (
@@ -44,7 +45,8 @@ export default function Appbar() {
   const shortName = displayName.split(/\s+/)[0] || displayName
   const initials = hydrated ? initialsFromName(name) : '?'
 
-  function handleLogout() {
+  async function handleLogout() {
+    await supabase.auth.signOut()
     removeCookie('token', { path: '/', sameSite: 'lax' })
     router.push('/login')
     router.refresh()

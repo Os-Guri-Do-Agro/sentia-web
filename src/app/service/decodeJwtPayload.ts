@@ -1,6 +1,8 @@
 export type JwtUserClaims = {
   email: string | null
   name: string | null
+  googleLogin: boolean
+  needsInsertPassword: boolean
 }
 
 function nestedUser(payload: Record<string, unknown>): Record<string, unknown> | null {
@@ -20,10 +22,24 @@ function decodePayloadSegment(b64: string): string {
 
 /** Lê claims do JWT (ex.: `user.nome`, `user.email`) para exibição (não valida assinatura). */
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
-  if (!token?.trim()) return { email: null, name: null }
+  if (!token?.trim()) {
+    return {
+      email: null,
+      name: null,
+      googleLogin: false,
+      needsInsertPassword: false,
+    }
+  }
   try {
     const [, b64] = token.split('.')
-    if (!b64) return { email: null, name: null }
+    if (!b64) {
+      return {
+        email: null,
+        name: null,
+        googleLogin: false,
+        needsInsertPassword: false,
+      }
+    }
     const json = decodePayloadSegment(b64)
     const payload = JSON.parse(json) as Record<string, unknown>
     const user = nestedUser(payload)
@@ -32,11 +48,24 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
 
     const name = (typeof user?.nome === 'string' && user.nome.trim()) || null
 
+    const googleLogin = payload.googleLogin === true
+    const needsInsertPassword = payload.needsInsertPassword === true
+
     const resolvedName = name || null
 
-    return { email, name: resolvedName }
+    return {
+      email,
+      name: resolvedName,
+      googleLogin,
+      needsInsertPassword,
+    }
   } catch {
-    return { email: null, name: null }
+    return {
+      email: null,
+      name: null,
+      googleLogin: false,
+      needsInsertPassword: false,
+    }
   }
 }
 
