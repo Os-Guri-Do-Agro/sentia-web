@@ -60,6 +60,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [forgotLoading, setForgotLoading] = useState(false)
   const [perfis, setPerfis] = useState<Record<string, unknown>[]>([])
   const [perfilKey, setPerfilKey] = useState<Key | null>(null)
 
@@ -148,7 +149,28 @@ export default function LoginPage() {
     }
   }
 
+  async function handleRequestPasswordReset() {
+    const trimmedEmail = email.trim()
+    if (!trimmedEmail || forgotLoading) return
+    setForgotLoading(true)
+    try {
+      await nextClient<{ success?: boolean; data?: { enviado?: boolean } }>(
+        '/api/auth/solicitar-redefinicao-senha',
+        {
+          method: 'POST',
+          body: JSON.stringify({ email: trimmedEmail }),
+        },
+      )
+      toast.success('Link enviado para o e-mail')
+    } catch (err) {
+      toast.danger(err instanceof Error ? err.message : 'Falha ao solicitar redefinição de senha.')
+    } finally {
+      setForgotLoading(false)
+    }
+  }
+
   const credenciaisBloqueadas = perfis.length > 0
+  const canOpenForgotPassword = email.trim().length > 0
 
   const inputClassName = [
     'w-full rounded-lg border-2 px-4 py-3 text-sm outline-none transition-colors',
@@ -265,7 +287,7 @@ export default function LoginPage() {
                 </Select.Trigger>
                 <Select.Popover
                   placement="bottom start"
-                  className="max-h-60 !rounded-lg p-1"
+                  className="max-h-60 rounded-lg! p-1"
                 >
                   <ListBox className="rounded-md">
                     {perfis.map((p, i) => (
@@ -296,14 +318,25 @@ export default function LoginPage() {
 
           <p className="mt-7 text-left text-[14px] w-full" style={{ color: colors.gray }}>
             Esqueceu sua senha? Redefinir acesso{' '}
-            <Link href="/esqueci-senha" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
-              AQUI
-            </Link>
+            {canOpenForgotPassword ? (
+              <button
+                type="button"
+                onClick={handleRequestPasswordReset}
+                disabled={forgotLoading}
+                className="font-semibold underline underline-offset-2 disabled:opacity-50"
+                style={{ color: '#1DA1F2' }}
+              >
+                AQUI
+              </button>
+            ) : (
+              <span className="font-semibold opacity-50 cursor-not-allowed" aria-disabled="true">
+                AQUI
+              </span>
+            )}
           </p>
           <p className="mt-1 text-left text-[14px] w-full" style={{ color: colors.gray }}>
             Ainda não tem conta? Crie uma {' '}
             <Link href="/cadastro" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
-
               AQUI
             </Link>
           </p>
