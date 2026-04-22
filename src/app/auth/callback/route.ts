@@ -1,0 +1,94 @@
+import { NextResponse } from 'next/server'
+import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { cookies } from 'next/headers'
+
+const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
+
+export async function GET(request: Request) {
+  const requestUrl = new URL(request.url)
+  const code = requestUrl.searchParams.get('code')
+  const next = requestUrl.searchParams.get('next') ?? '/home'
+  const cookieStore = await cookies()
+  const cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }> = []
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+  const applySupabaseCookies = (response: NextResponse) => {
+    for (const cookie of cookiesToSet) {
+      response.cookies.set(cookie.name, cookie.value, cookie.options)
+    }
+    return response
+  }
+
+  const redirectToLoginWithError = () =>
+    applySupabaseCookies(NextResponse.redirect(new URL('/login?erro=google_auth', requestUrl.origin)))
+
+  if (code && supabaseUrl && supabaseAnonKey) {
+    const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+      cookies: {
+        getAll() {
+          return cookieStore.getAll()
+        },
+        setAll(cookieList) {
+          cookieList.forEach((cookie) => {
+            cookiesToSet.push(cookie)
+          })
+        },
+      },
+    })
+    const { data: exchangeData, error: exchangeError } = await supabase.auth.exchangeCodeForSession(code)
+
+    if (exchangeError) {
+      return redirectToLoginWithError()
+    }
+
+    const supabaseAccessToken = exchangeData.session?.access_token
+    const supabaseUser = exchangeData.user
+
+    if (!supabaseAccessToken || !supabaseUser?.email) {
+      return redirectToLoginWithError()
+    }
+
+    const nome =
+      supabaseUser.user_metadata?.full_name ??
+      supabaseUser.user_metadata?.name ??
+      supabaseUser.email.split('@')[0] ??
+      'Usuario Google'
+
+    const authResponse = await fetch(`${requestUrl.origin}/api/auth/google-login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        accessToken: supabaseAccessToken,
+        nome,
+        email: supabaseUser.email,
+      }),
+      cache: 'no-store',
+    })
+
+    if (!authResponse.ok) {
+      return redirectToLoginWithError()
+    }
+
+    const authPayload = await authResponse.json().catch(() => null) as
+      | { data?: { accessToken?: string }; accessToken?: string }
+      | null
+    const accessToken = authPayload?.data?.accessToken ?? authPayload?.accessToken
+
+    if (!accessToken) {
+      return redirectToLoginWithError()
+    }
+
+    const response = NextResponse.redirect(new URL(next, requestUrl.origin))
+    response.cookies.set('token', accessToken, {
+      path: '/',
+      maxAge: COOKIE_MAX_AGE_SEG,
+      sameSite: 'lax',
+    })
+    return applySupabaseCookies(response)
+  }
+
+  return redirectToLoginWithError()
+}
