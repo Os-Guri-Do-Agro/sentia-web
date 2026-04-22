@@ -43,6 +43,8 @@ function CadastroVerificacaoPageInner() {
   const [code, setCode] = useState<string[]>(Array(CODE_LENGTH).fill(''))
   const [remainingSeconds, setRemainingSeconds] = useState<number | null>(null)
   const [isResending, setIsResending] = useState(false)
+  const [codeInvalid, setCodeInvalid] = useState(false)
+  const [codeErrorMessage, setCodeErrorMessage] = useState('Código inválido')
   const inputRefs = useRef<Array<HTMLInputElement | null>>([])
   const [loading, setLoading] = useState(false)
   const maskedEmailDisplay = useMemo(() => maskEmailForDisplay(emailFromRoute), [emailFromRoute])
@@ -79,6 +81,10 @@ function CadastroVerificacaoPageInner() {
   }
 
   function handleCodeChange(index: number, value: string) {
+    if (codeInvalid) {
+      setCodeInvalid(false)
+      setCodeErrorMessage('Código inválido')
+    }
     const digit = value.replace(/\D/g, '').slice(-1)
     const nextCode = [...code]
     nextCode[index] = digit
@@ -97,6 +103,10 @@ function CadastroVerificacaoPageInner() {
 
   function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault()
+    if (codeInvalid) {
+      setCodeInvalid(false)
+      setCodeErrorMessage('Código inválido')
+    }
     const pastedDigits = event.clipboardData.getData('text').replace(/\D/g, '')
     if (!pastedDigits) return
 
@@ -124,6 +134,10 @@ function CadastroVerificacaoPageInner() {
 
   async function reenviarCodigo() {
     if (isResending) return
+    if (codeInvalid) {
+      setCodeInvalid(false)
+      setCodeErrorMessage('Código inválido')
+    }
     setIsResending(true)
     try {
       const resp = await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${emailFromRoute}`, { method: 'POST' })
@@ -137,6 +151,8 @@ function CadastroVerificacaoPageInner() {
 
   async function validarCodigo() {
     if (!isCodeComplete) return
+    setCodeInvalid(false)
+    setCodeErrorMessage('Código inválido')
     setLoading(true)
     let body = {
       email: emailFromRoute,
@@ -155,11 +171,12 @@ function CadastroVerificacaoPageInner() {
             sameSite: 'lax',
           })
           router.push('/home')
-        } else {
-          toast.danger('Validação não retornou um token válido.')
         }
       }).catch((e) => {
-        toast.danger(e instanceof Error ? e.message : 'Erro ao validar código.')
+        setCodeInvalid(true)
+        const msg = e instanceof Error ? e.message : 'Erro ao validar código.'
+        setCodeErrorMessage(msg)
+        toast.danger(msg)
       })
       .finally(() => {
         setLoading(false)
@@ -223,12 +240,17 @@ function CadastroVerificacaoPageInner() {
                   onChange={(event) => handleCodeChange(index, event.target.value)}
                   onKeyDown={(event) => handleKeyDown(index, event)}
                   onPaste={(event) => handlePaste(index, event)}
-                  className="h-20 w-20 rounded-2xl border border-[#D4D4D8] text-center text-3xl outline-none transition-colors focus:border-[#2196F3] focus:ring-2 focus:ring-[#2196F3]/20"
-                  style={{ color: colors.black }}
+                    className={`h-20 w-20 rounded-2xl border text-center text-3xl outline-none transition-colors ${isCodeComplete && !codeInvalid ? 'border-black focus:border-black focus:ring-2 focus:ring-black/20' : 'border-[#D4D4D8] focus:border-[#2196F3] focus:ring-2 focus:ring-[#2196F3]/20'}`}
+                  style={{ color: codeInvalid ? '#A3211D' : colors.black }}
                   aria-label={`Dígito ${index + 1} do código`}
                 />
               ))}
             </div>
+            {codeInvalid ? (
+              <p className="mt-1 ml-[-70px] w-full text-left text-[12px] font-semibold" style={{ color: '#A3211D' }}>
+                {codeErrorMessage}
+              </p>
+            ) : null}
 
             <button
               onClick={reenviarCodigo}
