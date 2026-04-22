@@ -1,13 +1,14 @@
 import { NextResponse } from 'next/server'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { sanitizePostLoginRedirect } from '@/app/service/postLoginRedirect'
 
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
-  const next = requestUrl.searchParams.get('next') ?? '/home'
+  const next = sanitizePostLoginRedirect(requestUrl.searchParams.get('next'))
   const cookieStore = await cookies()
   const cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }> = []
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL

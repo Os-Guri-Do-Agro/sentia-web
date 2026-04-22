@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { colors } from '@/app/colors'
 import { supabase } from '@/app/service/supabaseClient'
+import { safePostLoginPathFromSearch } from '@/app/service/postLoginRedirect'
 
 export function SocialAuthButtons() {
   const [loadingGoogle, setLoadingGoogle] = useState(false)
@@ -15,10 +16,15 @@ export function SocialAuthButtons() {
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => resolve())
     })
+    const afterLogin = safePostLoginPathFromSearch(window.location.search)
+    const callbackPath = afterLogin
+      ? `/auth/callback?next=${encodeURIComponent(afterLogin)}`
+      : '/auth/callback'
+
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
+        redirectTo: `${window.location.origin}${callbackPath}`,
         skipBrowserRedirect: true,
         //para ser necessário selecionar a conta a cada login
         // queryParams: {

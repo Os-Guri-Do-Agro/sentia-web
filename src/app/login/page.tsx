@@ -10,6 +10,7 @@ import type { Key } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
+import { safePostLoginPathFromSearch } from '@/app/service/postLoginRedirect'
 
 const inputBorder = '#9ec5e8'
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
@@ -21,16 +22,7 @@ type LoginApiResponse = {
 
 function safePostLoginPath(): string | null {
   if (typeof window === 'undefined') return null
-  const from = new URLSearchParams(window.location.search).get('from')
-  if (!from || !from.startsWith('/') || from.startsWith('//')) return null
-  const ok =
-    from.startsWith('/home') ||
-    from.startsWith('/questionnaire') ||
-    from.startsWith('/questionario') ||
-    from.startsWith('/relatorio') ||
-    from.startsWith('/settings') ||
-    from.startsWith('/support')
-  return ok ? from : null
+  return safePostLoginPathFromSearch(window.location.search)
 }
 
 function bodyLoginComPerfil(
