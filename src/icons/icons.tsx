@@ -260,3 +260,19 @@ export function IconeLoading(props: SVGProps<SVGSVGElement>) {
 
     )
 }
+
+export function IconeAguardandoFinalizar(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M9 18V21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M8.29254 8.29214L5.29454 11.2932C5.00873 11.5793 4.92335 12.0094 5.0782 12.3829C5.23305 12.7565 5.59764 13 6.00202 13H11.998C12.4024 13 12.767 12.7565 12.9218 12.3829C13.0767 12.0093 12.9913 11.5793 12.7055 11.2932L9.7075 8.29213C9.31626 7.90262 8.68377 7.90262 8.29254 8.29214V8.29214Z" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M10.9501 13L13.7645 16.3576C14.0141 16.6554 14.0686 17.0708 13.9043 17.4229C13.74 17.7749 13.3867 18 12.9981 18H5.00197C4.61343 18 4.26006 17.7749 4.09577 17.4229C3.93147 17.0708 3.986 16.6554 4.23559 16.3576L7.04998 13" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 21H21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M17 17V21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M20.0994 10.5C21.0762 11.6927 21.2761 13.3422 20.6126 14.7336C19.9491 16.1251 18.5415 17.0081 17 17" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="4.5" cy="4.5" r="1.5" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M20.0994 10.5003C21.202 9.13422 21.2828 7.20823 20.2986 5.75455C19.3145 4.30087 17.4962 3.66059 15.8184 4.17686C14.1405 4.69313 12.9967 6.24482 13 8.00031" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+    )
+}

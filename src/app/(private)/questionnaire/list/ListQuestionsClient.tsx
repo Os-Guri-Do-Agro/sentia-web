@@ -28,6 +28,8 @@ export default function ListQuestionsClient() {
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  /** Existe ao menos um questionário finalizado (ativo ou inativo); evita abas quando o total é zero nos dois */
+  const [hasAnyQuestionarioFinalizado, setHasAnyQuestionarioFinalizado] = useState<boolean | null>(null)
 
   const setAtivoTab = useCallback((nextAtivo: boolean) => {
     setAtivo(nextAtivo)
@@ -39,18 +41,36 @@ export default function ListQuestionsClient() {
     setError(null)
     try {
       const res = await nextClient<PaginatedResponse<QuestionarioApi>>(
-        `/api/questionario/paginado?ativo=${ativo}&page=${page}&pageSize=${PAGE_SIZE}`,
+        `/api/questionario/paginado?ativo=${ativo}&page=${page}&pageSize=${PAGE_SIZE}&situacao=finalizado`,
       )
       const itens = res.data.itens ?? []
       const total = typeof res.data.total === 'number' ? res.data.total : itens.length
       setQuests(itens.map(mapQuestionarioToQuestTableRow))
       setTotalPages(Math.max(1, res.data.totalPages ?? 1))
       setTotalCount(total)
+
+      if (total > 0) {
+        setHasAnyQuestionarioFinalizado(true)
+      } else {
+        const [rAtivo, rInativo] = await Promise.all([
+          nextClient<PaginatedResponse<QuestionarioApi>>(
+            `/api/questionario/paginado?ativo=true&page=1&pageSize=1&situacao=finalizado`,
+          ),
+          nextClient<PaginatedResponse<QuestionarioApi>>(
+            `/api/questionario/paginado?ativo=false&page=1&pageSize=1&situacao=finalizado`,
+          ),
+        ])
+        const sum =
+          (typeof rAtivo.data?.total === 'number' ? rAtivo.data.total : 0) +
+          (typeof rInativo.data?.total === 'number' ? rInativo.data.total : 0)
+        setHasAnyQuestionarioFinalizado(sum > 0)
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar relatórios')
       setQuests([])
       setTotalPages(1)
       setTotalCount(0)
+      setHasAnyQuestionarioFinalizado(null)
     } finally {
       setLoading(false)
     }
@@ -61,8 +81,8 @@ export default function ListQuestionsClient() {
   }, [load])
 
   const listaVaziaReal = !loading && !error && totalCount === 0
-  const mostrarTituloENovo = !loading && totalCount > 0
-  const mostrarAbasFiltro = !loading && (totalCount > 0 || !ativo)
+  const mostrarTituloENovo = !loading && hasAnyQuestionarioFinalizado === true
+  const mostrarAbasFiltro = !loading && hasAnyQuestionarioFinalizado === true
 
   async function handleDelete(q: QuestTableRow) {
     setDeleting(true)
@@ -76,10 +96,7 @@ export default function ListQuestionsClient() {
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
-      <div
-        className={`flex min-h-0 flex-1 w-full flex-col items-center overflow-y-auto overflow-x-hidden p-15 ${listaVaziaReal ? 'justify-center' : 'justify-start'
-          }`}
-      >
+      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden p-15">
         {mostrarTituloENovo ? (
           <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
             <div>
@@ -136,7 +153,7 @@ export default function ListQuestionsClient() {
                 />
               </div>
             ) : (
-              <p className="text-sm font-medium text-center py-12" style={{ color: colors.grayMuted }}>
+              <p className="w-full py-8 text-sm font-medium text-start" style={{ color: colors.grayMuted }}>
                 Nenhum questionário inativo.
               </p>
             )

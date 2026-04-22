@@ -24,6 +24,10 @@ export async function GET(request: Request) {
     qs.set('ativo', String(ativo))
     qs.set('page', String(page))
     qs.set('pageSize', String(size))
+    const situacao = searchParams.get('situacao')?.trim()
+    if (situacao) {
+      qs.set('situacao', situacao)
+    }
     const data = await api(`/questionario/paginado?${qs.toString()}`, { method: 'GET' })
     return NextResponse.json(data)
   } catch (error) {
