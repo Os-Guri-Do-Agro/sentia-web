@@ -1,29 +1,112 @@
-import { CardHeader, Card as HeroCard } from '@heroui/react'
+'use client'
+
 import { colors } from '@/app/colors'
-import Card from "@/app/components/ui/appCard"
-import { ChevronRight, LifeBuoy } from "lucide-react"
-import Button from "@/app/components/ui/appButton"
+import { ChevronRight } from "lucide-react"
+import { FormEvent, useState } from 'react'
+import Image from 'next/image'
+import AppButton from '@/app/components/ui/appButton'
+import { IconeSend } from '@/icons/icons'
+import { useRouter } from 'next/navigation'
 
 export default function Support() {
+    const MAX_LEN = 1000
+    const router = useRouter()
+    const [message, setMessage] = useState('')
+    const [modalOpen, setModalOpen] = useState(false)
+
+    const len = message.length
+    const canSend = message.trim().length > 0
+
+    function handleSubmit(e: FormEvent) {
+        e.preventDefault()
+        if (!canSend) return
+        setModalOpen(true)
+        setMessage('')
+    }
+
+    const onCloseModal = () => {
+        setModalOpen(false)
+        router.push('/home')
+    }
+
     return (
-        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
-            <div className="flex min-h-0 flex-1 items-center justify-center">
-            <HeroCard className="rounded-[8px] p-7 font-bold w-[500px] shadow-none">
-        <div className="mb-3 flex justify-center">
-        <div className="w-[64px] h-[64px] rounded-full flex items-center justify-center text-[0.5em] font-bold" style={{ backgroundColor: colors.pinkLight }}>
-            <LifeBuoy size={32} style={{ color: colors.pink }}/>
-          </div>
-        </div>
-        <CardHeader className="flex flex-col items-center">
-            <h3 className='text-black font-bold text-2xl'>Suporte</h3>
-            <p className='text-[#888888] text-sm font-medium'>Entre em contato e responderemos prontamente :)</p>
-        </CardHeader>
-        <div className='mt-3 flex justify-center gap-4'>
-            <Button text="Enviar e-mail" icon={ChevronRight} iconPosition="right" />
-            
-        </div>
-      </HeroCard>
-            </div>
-        </div>
+        <>
+            {modalOpen ? (
+                <div className="mx-auto flex h-full w-full max-w-[760px] items-center justify-center px-6 py-8 sm:px-10 sm:py-10">
+                    <div className="w-full max-w-[360px] rounded-[6px] bg-white px-8 pb-9 pt-10 ">
+                        <div className="mx-auto flex size-18 items-center justify-center rounded-full bg-[#F2F2F2]">
+                            <IconeSend className="size-14 text-black" />
+                        </div>
+                        <h2 className="mt-2 text-center text-[32px] font-bold text-black">
+                            Enviado!
+                        </h2>
+                        <p className="mb-4 text-center text-[20px] font-normal text-[#666666]">
+                            Responderemos em até 24h :)
+                        </p>
+                        <AppButton text="Ok, entendi" onPress={onCloseModal} className="w-full" />
+                    </div>
+                </div>
+            ) :
+                <div className="relative h-full mx-auto flex justify-center max-w-[760px] flex-col rounded-2xl px-6 py-8 sm:px-10 sm:py-10">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
+                        <div className="shrink-0">
+                            <Image
+                                src="/betaProfileMan3.png"
+                                alt=""
+                                width={56}
+                                height={56}
+                                className="h-14 w-14 object-contain"
+                            />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                            <h1 className="text-[32px] font-semibold leading-tight text-black sm:text-[32px]">Suporte</h1>
+                            <p className="text-[20px] leading-snug text-[#7E7D79] sm:text-[20px]" >
+                                Entre em contato, responderemos prontamente!
+                            </p>
+                        </div>
+                    </div>
+
+                    <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
+                        <div className="relative">
+                            <label htmlFor="suporte-mensagem" className="sr-only">
+                                Mensagem
+                            </label>
+                            <textarea
+                                id="suporte-mensagem"
+                                name="mensagem"
+                                value={message}
+                                onChange={(e) => setMessage(e.target.value.slice(0, MAX_LEN))}
+                                rows={4}
+                                placeholder="Seu texto aqui 👋"
+                                className="w-full resize-y rounded-[8px] border border-neutral-300 bg-white px-4 py-3 text-base text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
+                            />
+                            <span
+                                className="pointer-events-none absolute bottom-3 right-5 text-sm tabular-nums text-neutral-400"
+                                aria-live="polite"
+                            >
+                                {len}/{MAX_LEN}
+                            </span>
+                        </div>
+
+                        <div className="flex justify-end">
+                            <AppButton
+                                type="submit"
+                                text="Enviar feedback"
+                                icon={ChevronRight}
+                                iconPosition="right"
+                                iconSize={18}
+                                isDisabled={!canSend}
+                                className="rounded-[8px] px-10 py-6 font-medium text-[16px]"
+                                style={
+                                    canSend
+                                        ? { color: colors.white }
+                                        : { backgroundColor: '#c4c4c4', color: colors.gray }
+                                }
+                            />
+                        </div>
+                    </form>
+                </div>
+            }
+        </>
     )
 }

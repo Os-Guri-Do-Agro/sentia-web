@@ -154,7 +154,7 @@ export default function Home() {
                         <>
                             {mostrarTopoHome ? (
                                 <div className="flex flex-col items-center mb-6">
-                                    <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
+                                    <img className="w-[64px] h-[64px] mb-4" src="/betaProfileMan2.png" />
 
                                     <h3 className='text-black font-bold text-3xl text-center'>Acompanhe<br />seus questionários</h3>
                                     <p className='text-[#888888] text-sm font-medium mt-1'>Ou crie um novo questionário abaixo</p>
@@ -162,7 +162,7 @@ export default function Home() {
                                         text="Novo questionário"
                                         className="mt-4"
                                         onPress={() => router.push('/questionnaire/new')}
-                                        style={{ backgroundColor: colors.blue }}
+                                        style={{ backgroundColor: colors.blueButton }}
                                         icon={Plus}
                                     />
                                 </div>

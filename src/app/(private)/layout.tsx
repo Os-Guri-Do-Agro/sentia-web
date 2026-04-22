@@ -11,7 +11,7 @@ export default function PrivateLayout({
       <Sidebar />
       <div className="ml-64 flex h-full min-h-0 flex-col">
         <Appbar />
-        <main className="min-h-0 flex-1 overflow-y-auto bg-gray-50">
+        <main className="min-h-0 flex-1 overflow-y-auto bg-white">
           {children}
         </main>
       </div>

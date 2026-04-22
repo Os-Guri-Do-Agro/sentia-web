@@ -45,10 +45,10 @@ export default function Sidebar() {
               <Link key={item.href} href={item.href} className="block w-full min-w-0">
                 <div
                   className={`flex w-full min-w-0 items-center gap-3 py-3 pl-6 pr-6 transition-colors
-                  ${active ? '' : 'hover:bg-gray-200'}`}
+                  ${active ? '' : 'hover:bg-[#F5F5F5] hover:text-black'}`}
                   style={{
-                    backgroundColor: active ? colors.pinkBg : undefined,
-                    color: active ? colors.pinkText : colors.grayText
+                    backgroundColor: active ? '#F5F5F5' : undefined,
+                    color: colors.black 
                   }}
                 >
                   <Icon className="shrink-0" aria-hidden />

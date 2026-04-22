@@ -156,16 +156,16 @@ export default function QuestList({
             {quests.length === 0 ? (
                 ativoTab ? (
                     <div className="flex flex-col items-center py-6">
-                        <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
+                        <img className="w-[64px] h-[64px] mb-4" src="/betaProfileMan2.png" />
 
-                        <h3 className="text-black font-bold text-2xl text-center">Nenhum Questionário lançado</h3>
-                        <p className="text-[#888888] text-sm font-medium mt-1">Bora criar um e lançar? É super simples 😌</p>
+                        <h3 className="text-black font-bold text-2xl text-center">Ainda sem <br /> Questionários</h3>
+                        <p className="text-[#888888] text-sm font-medium mt-1">Vamos criar agora? É super simples!</p>
                         <Button
                             className="mt-4"
                             text="Novo questionário"
                             icon={Plus}
                             onPress={() => router.push('/questionnaire/new')}
-                            style={{ backgroundColor: colors.black, color: colors.white }}
+                            style={{ backgroundColor: colors.blueButton, color: colors.white }}
                         />
                     </div>
                 ) : (

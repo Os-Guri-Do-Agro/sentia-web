@@ -103,7 +103,6 @@ export default function QuestTableList({
         <span className="w-6 shrink-0" aria-hidden />
       </div>
 
-      {/* Rows — destaque só com fundo azul claro na linha (igual referência da lista). */}
       <div className="flex flex-col">
         {quests.map((q, i) => {
           const menuOpen = menuOpenId === q.id

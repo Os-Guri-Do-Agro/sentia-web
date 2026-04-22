@@ -89,7 +89,7 @@ export default function ListQuestionsClient() {
               <span style={{ color: colors.gray }}>Lista completa dos seus relatórios 😌</span>
             </div>
             <Link href="/questionnaire/new">
-              <Button text="Novo questionário" style={{ backgroundColor: colors.blue }} />
+              <Button text="Novo questionário" style={{ backgroundColor: colors.blueButton }} />
             </Link>
           </div>
         ) : null}
@@ -121,20 +121,18 @@ export default function ListQuestionsClient() {
             ativo ? (
               <div className="flex flex-col items-center py-12">
                 <div className="flex flex-col items-center text-center">
-                  <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
-                  <h3 className="text-3xl font-bold" style={{ color: colors.black }}>
-                    Nenhum Questionário lançado
-                  </h3>
-                  <p className="mt-1 text-sm font-medium" style={{ color: '#888888' }}>
-                    Bora criar um e lançar? É super simples 😌
-                  </p>
+                  <img className="w-[64px] h-[64px] mb-4" src="/betaProfileMan2.png" />
+
+                  <h3 className="text-black font-bold text-2xl text-center">Ainda sem <br /> Questionários</h3>
+                  <p className="text-[#888888] text-sm font-medium mt-1">Vamos criar agora? É super simples!</p>
+
                 </div>
                 <Button
                   className="mt-4"
                   text="Novo questionário"
                   icon={Plus}
-                  style={{ backgroundColor: colors.black, color: colors.white }}
                   onPress={() => router.push('/questionnaire/new')}
+                  style={{ backgroundColor: colors.blueButton, color: colors.white }}
                 />
               </div>
             ) : (
