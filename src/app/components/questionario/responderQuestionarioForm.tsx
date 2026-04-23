@@ -29,6 +29,8 @@ import {
   storageKeyForUrl,
   type StoredProgress,
 } from './questionarioRespostaUtils'
+import { IconInstagram, IconLinkedIn } from '@/icons/icons'
+import Image from 'next/image'
 
 type ResponderQuestionarioFormProps = {
   urlPersonalizada: string
@@ -381,19 +383,61 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
   if (completed) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center px-6 gap-4"
-        style={{ backgroundColor: colors.white }}
-      >
-        <div className="mb-3 flex justify-center">
-          <img className='w-[64px] h-[64px]' src="/betaProfile.png" />
-        </div>
-        <span className="text-2xl font-bold" style={{ color: colors.black }}>
-          Respostas enviadas
-        </span>
-        <p className="text-center max-w-md text-lg" style={{ color: colors.grayText }}>
-          Suas respostas foram enviadas com sucesso.
-        </p>
+      <div className="flex min-h-dvh flex-col bg-white">
+        <header
+          className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
+          style={{ borderColor: colors.grayLight }}
+        >
+          <Image
+            src="/logoSentiaBlack.png"
+            alt="Sentia"
+            width={150}
+            height={48}
+            className="w-[90px] object-contain"
+            priority
+          />
+        </header>
+
+        <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 py-8">
+          <div className="flex justify-center">
+            <img className="h-16 w-16" src="/betaProfileMan2.png" alt="" />
+          </div>
+          <span className="text-2xl font-bold" style={{ color: colors.black }}>
+            Respostas enviadas
+          </span>
+          <p className="m-0 max-w-md text-center text-lg leading-[1.1]" style={{ color: colors.grayText }}>
+            Parabéns, questionário concluído
+            e respostas enviadas com sucesso!
+          </p>
+        </main>
+
+        <footer className="shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+          <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col items-center">
+            <div className="flex items-center gap-6 text-black">
+              <a
+                href="https://www.instagram.com/sentia.health/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-black transition-opacity hover:opacity-80"
+                aria-label="Instagram"
+              >
+                <IconInstagram className="h-7 w-7" />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/wearesentia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-black transition-opacity hover:opacity-80"
+                aria-label="LinkedIn"
+              >
+                <IconLinkedIn className="h-7 w-7" />
+              </a>
+            </div>
+            <p className="mt-2 max-w-3xl text-center text-sm font-bold leading-relaxed text-black">
+              Copyright ©2026 Sentia
+            </p>
+          </div>
+        </footer>
       </div>
     )
   }
@@ -440,9 +484,14 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
           <ArrowLeft size={22} aria-hidden />
           Voltar
         </button>
-        <span className="text-xl font-bold tracking-tight" style={{ color: colors.black }}>
-          Sentia.
-        </span>
+        <Image
+          src="/logoSentiaBlack.png"
+          alt="Sentia"
+          width={150}
+          height={48}
+          className="w-[80px] object-contain"
+          priority
+        />
         <span className="hidden sm:block" aria-hidden />
       </header>
       <main className="flex-1 flex flex-col min-h-0 overflow-y-auto">
@@ -571,7 +620,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                 iconSize={18}
                 onPress={handleNext}
                 isDisabled={isButtonLoading || !perguntasOrdenadas.length}
-                style={{ backgroundColor: colors.blue, color: colors.white }}
+                style={{ backgroundColor: colors.blueButton, color: colors.white }}
                 className="min-w-[180px] text-white"
               />
             </div>

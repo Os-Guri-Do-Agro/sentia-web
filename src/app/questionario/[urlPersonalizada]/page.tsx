@@ -1,13 +1,85 @@
 'use client'
 
 import ResponderQuestionarioForm from '@/app/components/questionario/responderQuestionarioForm'
-import { storageKeyForUrl } from '@/app/components/questionario/questionarioRespostaUtils'
+import {
+  normalizeSecoesPayload,
+  sortByOrdem,
+  storageKeyForUrl,
+} from '@/app/components/questionario/questionarioRespostaUtils'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
-import { toast } from '@heroui/react'
+import { IconInstagram, IconLinkedIn } from '@/icons/icons'
+import {
+  parseQuestionarioSituacao,
+  QuestionarioSituacao,
+} from '@/types/questionario-situacao'
 import { ArrowRight } from 'lucide-react'
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+
+const INTRO_BG = '#84D8FC'
+
+function TelaJaRespondeuQuestionario() {
+  return (
+    <div className="flex min-h-dvh flex-col bg-[#D8D8D8]">
+      <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)] ">
+        <Image
+          src="/logoSentiaBlack.png"
+          alt="Sentia"
+          width={90}
+          height={90}
+          className="w-[90px] object-contain"
+          priority
+        />
+      </header>
+      <main className="flex flex-1 flex-col justify-center px-6 py-12">
+        <div className="mx-auto flex w-[380px] max-w-lg flex-col items-start text-start">
+          <img className="h-[52px] w-[52px] object-contain sm:h-14 sm:w-14" src="/betaProfileManSad.png" alt="" />
+          <p className="mb-6 w-full text-[88px] font-bold leading-none tracking-tight text-white">
+            Ops!
+          </p>
+          <h1 className="mb-3 text-[20px] font-bold leading-snug text-black">
+            Ops, parece que você já respondeu este questionário!
+          </h1>
+          <p className="m-0 max-w-md text-[16px] text-black leading-snug">
+            Cada Colaborador pode responder apenas uma vez a cada questionário, aguarde um próximo.
+          </p>
+        </div>
+      </main>
+      <footer className="fixed bottom-2 z-10 w-full shrink-0 overflow-hidden bg-transparent px-4">
+        <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col items-center">
+          <div className="flex items-center gap-6 text-white">
+            <a
+              href="https://www.instagram.com/sentia.health/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white transition-opacity hover:opacity-80"
+              aria-label="Instagram"
+            >
+              <IconInstagram className="h-7 w-7" />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/wearesentia"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white transition-opacity hover:opacity-80"
+              aria-label="LinkedIn"
+            >
+              <IconLinkedIn className="h-7 w-7" />
+            </a>
+          </div>
+          <p
+            className="mt-2 max-w-3xl text-center text-white text-sm leading-relaxed font-medium"
+          >
+            Copyright ©2026 Sentia
+          </p>
+        </div>
+      </footer>
+    </div>
+  )
+}
 
 function TelaBloqueioQuestionario({
   titulo,
@@ -17,24 +89,55 @@ function TelaBloqueioQuestionario({
   descricao: string
 }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-white">
-      <header
-        className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
-        style={{ borderColor: colors.grayLight }}
-      >
-        <span className="text-lg font-bold tracking-tight" style={{ color: colors.black }}>
-          Sentia.
-        </span>
+    <div className="flex min-h-dvh flex-col bg-[#D8D8D8]">
+      <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
+        <Image
+          src="/logoSentiaBlack.png"
+          alt="Sentia"
+          width={90}
+          height={90}
+          className="w-[90px] object-contain"
+          priority
+        />
       </header>
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
         <div className="flex w-full max-w-[500px] flex-col items-center text-center">
-          <img className="h-[72px] w-[72px]" src="/betaProfile.png" alt="" />
+          <img className="h-[72px] w-[72px]" src="/betaProfileManSad.png" alt="" />
           <h1 className="mt-6 text-2xl font-bold leading-snug text-black sm:text-[26px]">{titulo}</h1>
           <p className="mt-4 max-w-md text-base leading-relaxed" style={{ color: colors.grayText }}>
             {descricao}
           </p>
         </div>
       </main>
+      <footer className="fixed bottom-2 z-10 w-full shrink-0 overflow-hidden bg-transparent px-4">
+        <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col items-center">
+          <div className="flex items-center gap-6 text-white">
+            <a
+              href="https://www.instagram.com/sentia.health/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white transition-opacity hover:opacity-80"
+              aria-label="Instagram"
+            >
+              <IconInstagram className="h-7 w-7" />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/wearesentia"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white transition-opacity hover:opacity-80"
+              aria-label="LinkedIn"
+            >
+              <IconLinkedIn className="h-7 w-7" />
+            </a>
+          </div>
+          <p
+            className="mt-2 max-w-3xl text-center text-white text-sm leading-relaxed font-medium"
+          >
+            Copyright ©2026 Sentia
+          </p>
+        </div>
+      </footer>
     </div>
   )
 }
@@ -51,6 +154,7 @@ export default function ResponderQuestionarioPage() {
   const [jaRespondeu, setJaRespondeu] = useState(false)
   const [limiteEnviosAtingido, setLimiteEnviosAtingido] = useState(false)
   const [iniciado, setIniciado] = useState(false)
+  const [introTitulo, setIntroTitulo] = useState('Questionário')
   const limiteToastRef = useRef(false)
 
   useEffect(() => {
@@ -101,14 +205,40 @@ export default function ResponderQuestionarioPage() {
         setLimiteEnviosAtingido(false)
       }
 
-      if (cancelled) return
-
       try {
-        const started = sessionStorage.getItem(startKey) === '1'
-        const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
-        setIniciado(started || hasProgress)
+        const raw = await nextClient<unknown>(
+          `/api/secao/por-url-questionario/${encodeURIComponent(urlPersonalizada)}`,
+        )
+        if (cancelled) return
+
+        const list = sortByOrdem(normalizeSecoesPayload(raw))
+        const first = list[0]
+        const situacaoRaw = first?.questionario?.status
+        if (parseQuestionarioSituacao(situacaoRaw) === QuestionarioSituacao.Finalizado) {
+          setIniciado(true)
+          setVerificando(false)
+          return
+        }
+
+        const tituloApi = first?.questionario?.titulo?.trim()
+        setIntroTitulo(tituloApi || 'Questionário')
+
+        try {
+          const started = sessionStorage.getItem(startKey) === '1'
+          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
+          setIniciado(started || hasProgress)
+        } catch {
+          setIniciado(false)
+        }
       } catch {
-        setIniciado(false)
+        try {
+          const started = sessionStorage.getItem(startKey) === '1'
+          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
+          setIniciado(started || hasProgress)
+        } catch {
+          setIniciado(false)
+        }
+        setIntroTitulo('Questionário')
       }
 
       setVerificando(false)
@@ -125,12 +255,7 @@ export default function ResponderQuestionarioPage() {
   }
 
   if (jaRespondeu) {
-    return (
-      <TelaBloqueioQuestionario
-        titulo="Ops, parece que você já respondeu"
-        descricao="Cada colaborador pode apenas responder uma vez a cada questionário, aguarde um próximo."
-      />
-    )
+    return <TelaJaRespondeuQuestionario />
   }
 
   if (limiteEnviosAtingido) {
@@ -144,50 +269,109 @@ export default function ResponderQuestionarioPage() {
 
   if (!iniciado) {
     return (
-      <div className="flex min-h-dvh flex-col bg-[#F5F5F5]">
-        <header
-          className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
-          style={{ borderColor: colors.grayLight }}
-        >
-          <span className="text-lg font-bold tracking-tight" style={{ color: colors.black }}>
-            Sentia.
-          </span>
+      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden">
+        <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
+          <Image
+            src="/logoSentiaBlack.png"
+            alt="Sentia"
+            width={150}
+            height={48}
+            className="w-[90px] object-contain"
+            priority
+          />
         </header>
-        <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
-          <div className="w-[500px]">
-            <div className="mb-3 flex justify-start">
-              <img className="h-[72px] w-[72px]" src="/betaProfile.png" alt="" />
-            </div>
-            <h1 className="text-2xl font-bold leading-snug text-black sm:text-[26px]">
-              Olá, somos a <span style={{ color: colors.pink }}>Sentia</span>.
-            </h1>
-            <p className="text-2xl font-bold leading-snug text-black sm:text-[26px]">
-              Uma plataforma especializada em adequação das empresas à normativa do Governo do Brasil NR-1.
-            </p>
-            <p className="mt-6 text-base leading-relaxed" style={{ color: colors.grayText }}>
-              Você estará prestes a acessar um questionário relacionado à NR-1. Participar desse questionário é
-              fundamental, pois ajuda a identificar possíveis melhorias na empresa e garante um ambiente mais seguro
-              para todos. Sua participação traz muitos benefícios, como o fortalecimento da nossa cultura de
-              segurança, prevenção de acidentes e melhoria contínua do ambiente de trabalho para todos!
-            </p>
-            <p className="text-base font-bold text-black">*Suas respostas são 100% anônimas 👍</p>
-            <button
-              type="button"
-              onClick={() => {
-                try {
-                  sessionStorage.setItem(startKey, '1')
-                } catch {
-                  // ignore storage access errors
-                }
-                setIniciado(true)
-              }}
-              className="mt-8 inline-flex items-center gap-2 rounded-lg bg-black px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:cursor-pointer hover:opacity-90"
-            >
-              Avançar
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
-            </button>
+
+        <div
+          className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-visible"
+          style={{ backgroundColor: INTRO_BG }}
+        >
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-0 flex items-end justify-end p-3 pb-4 sm:p-4 sm:pb-5"
+          >
+            <img
+              src="/smile.png"
+              alt=""
+              className="pointer-events-none fixed bottom-0 right-0 z-8 h-auto w-[min(63vw,28rem)] max-w-none translate-x-[18%] translate-y-[18%] select-none sm:w-[min(83vw,41rem)]"
+            />
           </div>
-        </main>
+
+          <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-5 py-3">
+            <div className="mx-auto w-full max-w-xl min-h-0 text-white">
+              <img
+                className="mb-2 size-[56px]"
+                src="/betaProfileMan2.png"
+                alt=""
+              />
+
+              <p className="mb-1.5 text-[20px] font-bold text-white/95">Questionário</p>
+
+              <h1 className="mb-3 text-[38px] font-bold leading-tight tracking-tight sm:mb-4">
+                {introTitulo}
+              </h1>
+
+              <div className="mb-4 space-y-2.5 text-[18px] text-black leading-[1.1]">
+                <p>
+                  A saúde mental dos nossos colaboradores é uma prioridade para nós e {' '}
+                  <strong className="font-bold">
+                    este questionário é uma forma de vos escutar.
+                  </strong>{' '}
+                  Para tomarmos decisões melhores e mais humanas, precisamos entender como cada um de vocês se sente no
+                  dia a dia.
+                </p>
+                <p>
+                  Contamos com a participação de vocês. Juntos, construímos um lugar onde trabalhar bem é também viver
+                  mais saudável.
+                </p>
+                <p className="font-bold m-0">
+                  Todas as respostas são completamente anônimas —
+                </p>
+                <p className="m-0">sem identificação, sem rastreamento, sem julgamento.</p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    sessionStorage.setItem(startKey, '1')
+                  } catch {
+                  }
+                  setIniciado(true)
+                }}
+                className="inline-flex shrink-0 items-center gap-2 rounded-[8px] bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
+              >
+                Avançar
+                <ArrowRight className="size-5 shrink-0" aria-hidden />
+              </button>
+            </div>
+          </main>
+
+          <footer className="relative z-10 flex shrink-0 flex-col items-center gap-3 pb-4">
+            <div className="flex items-center gap-8">
+              <Link
+                href="https://www.instagram.com/sentia.health/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white transition-opacity hover:opacity-80"
+                aria-label="Instagram Sentia"
+              >
+                <IconInstagram className="h-7 w-7" />
+              </Link>
+              <Link
+                href="https://www.linkedin.com/company/wearesentia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white transition-opacity hover:opacity-80"
+                aria-label="LinkedIn Sentia"
+              >
+                <IconLinkedIn className="h-7 w-7" />
+              </Link>
+            </div>
+            <p className="text-center text-[16px] font-normal leading-snug text-white/90 ">
+              Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09
+            </p>
+          </footer>
+        </div>
       </div>
     )
   }

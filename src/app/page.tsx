@@ -138,7 +138,7 @@ export default function Beta() {
                 href="https://www.instagram.com/sentia.health/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-80"
+                className="text-white transition-opacity hover:opacity-80"
                 aria-label="Instagram"
               >
                 <IconInstagram className="h-7 w-7" />
@@ -147,7 +147,7 @@ export default function Beta() {
                 href="https://www.linkedin.com/company/wearesentia"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="transition-opacity hover:opacity-80"
+                className="text-white transition-opacity hover:opacity-80"
                 aria-label="LinkedIn"
               >
                 <IconLinkedIn className="h-7 w-7" />

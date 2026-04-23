@@ -494,6 +494,7 @@ function SecaoContatoFinal() {
             href="https://www.instagram.com/sentia.health/"
             target="_blank"
             rel="noreferrer"
+            className="text-white"
             aria-label="Instagram"
           >
             <IconInstagram className="h-[34px] w-[34px] 2xl:h-[40px] 2xl:w-[40px]" />
@@ -502,6 +503,7 @@ function SecaoContatoFinal() {
             href="https://www.linkedin.com/company/wearesentia"
             target="_blank"
             rel="noreferrer"
+            className="text-white"
             aria-label="LinkedIn"
           >
             <IconLinkedIn className="h-[34px] w-[34px] 2xl:h-[40px] 2xl:w-[40px]" />
