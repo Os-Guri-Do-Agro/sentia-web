@@ -290,7 +290,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
               const tipo = perguntaTipoById[perguntaId] ?? null
               const normalized = normalizeTipo(tipo)
 
-              if (normalized === 'textarea' || normalized === 'text') {
+              if (normalized === 'textarea' || normalized === 'text' || normalized === 'sugestao') {
                 return { perguntaId, valor: rawValue }
               }
 
@@ -309,7 +309,6 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
           }
 
           setCompleted(true)
-          toast.success('Questionário concluído. Obrigado!')
         } catch (e) {
           toast.danger(e instanceof Error ? e.message : 'Erro ao finalizar envio.')
         } finally {
@@ -345,22 +344,63 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
   if (finalizadoSemRespostas) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center px-6 gap-4"
-        style={{ backgroundColor: colors.white }}
-      >
-        <div className="mb-3 flex justify-center">
-          <img className="w-[64px] h-[64px]" src="/betaProfile.png" alt="" />
-        </div>
-        <h1 className="text-center text-xl font-bold max-w-md" style={{ color: colors.black }}>
-          {questionarioTitulo}
-        </h1>
-        <p className="text-center max-w-md text-base leading-relaxed" style={{ color: colors.grayText }}>
-          Este questionário foi finalizado e não aceita mais respostas.
-        </p>
-        <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
-          Voltar ao início
-        </Link>
+      <div className="flex min-h-dvh flex-col bg-white">
+        <header
+          className="flex h-14 shrink-0 items-center justify-center border-b bg-white px-4"
+          style={{ borderColor: colors.grayLight }}
+        >
+          <Image
+            src="/logoSentiaBlack.png"
+            alt="Sentia"
+            width={150}
+            height={48}
+            className="w-[90px] object-contain"
+            priority
+          />
+        </header>
+
+        <main className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-6 py-8">
+          <div className="mb-3 flex justify-center">
+            <img className="h-16 w-16" src="/betaProfileManSad.png" alt="" />
+          </div>
+          <h1 className="max-w-md text-center text-xl font-bold" style={{ color: colors.black }}>
+            {questionarioTitulo}
+          </h1>
+          <p className="max-w-md text-center text-base leading-relaxed" style={{ color: colors.grayText }}>
+            Este questionário foi finalizado e não aceita mais respostas.
+          </p>
+          <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
+            Voltar ao início
+          </Link>
+        </main>
+
+        <footer className="shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+          <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col items-center">
+            <div className="flex items-center gap-6 text-black">
+              <a
+                href="https://www.instagram.com/sentia.health/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-black transition-opacity hover:opacity-80"
+                aria-label="Instagram"
+              >
+                <IconInstagram className="h-7 w-7" />
+              </a>
+              <a
+                href="https://www.linkedin.com/company/wearesentia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-black transition-opacity hover:opacity-80"
+                aria-label="LinkedIn"
+              >
+                <IconLinkedIn className="h-7 w-7" />
+              </a>
+            </div>
+            <p className="mt-2 max-w-3xl text-center text-sm font-bold leading-relaxed text-black">
+              Copyright ©2026 Sentia
+            </p>
+          </div>
+        </footer>
       </div>
     )
   }
@@ -619,6 +659,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                 iconPosition="right"
                 iconSize={18}
                 onPress={handleNext}
+                loading={isButtonLoading}
                 isDisabled={isButtonLoading || !perguntasOrdenadas.length}
                 style={{ backgroundColor: colors.blueButton, color: colors.white }}
                 className="min-w-[180px] text-white"

@@ -265,7 +265,7 @@ export function IconeAguardandoFinalizar(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
             <path d="M9 18V21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path fillRule="evenodd" clip-rule="evenodd" d="M8.29254 8.29214L5.29454 11.2932C5.00873 11.5793 4.92335 12.0094 5.0782 12.3829C5.23305 12.7565 5.59764 13 6.00202 13H11.998C12.4024 13 12.767 12.7565 12.9218 12.3829C13.0767 12.0093 12.9913 11.5793 12.7055 11.2932L9.7075 8.29213C9.31626 7.90262 8.68377 7.90262 8.29254 8.29214V8.29214Z" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M8.29254 8.29214L5.29454 11.2932C5.00873 11.5793 4.92335 12.0094 5.0782 12.3829C5.23305 12.7565 5.59764 13 6.00202 13H11.998C12.4024 13 12.767 12.7565 12.9218 12.3829C13.0767 12.0093 12.9913 11.5793 12.7055 11.2932L9.7075 8.29213C9.31626 7.90262 8.68377 7.90262 8.29254 8.29214V8.29214Z" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M10.9501 13L13.7645 16.3576C14.0141 16.6554 14.0686 17.0708 13.9043 17.4229C13.74 17.7749 13.3867 18 12.9981 18H5.00197C4.61343 18 4.26006 17.7749 4.09577 17.4229C3.93147 17.0708 3.986 16.6554 4.23559 16.3576L7.04998 13" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M3 21H21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             <path d="M17 17V21" stroke="#CCCCCC" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

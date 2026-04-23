@@ -12,26 +12,13 @@ export type PerguntaFieldProps = {
   singleQuestionInSection?: boolean
 }
 
-export function resolvePerguntaKind(
-  tipo: string | null,
-  alternativasCount: number,
-): 'radio' | 'textarea' | 'sentimentoHoje' {
-  const raw = (tipo ?? '').trim().toLowerCase().replace(/[\s_-]/g, '')
-  if (raw === 'textarea' || raw === 'text') return 'textarea'
-  if (raw === 'sentimentohoje') return 'sentimentoHoje'
-  if (raw === 'radio') return 'radio'
-  if (alternativasCount > 0) return 'radio'
-  return 'textarea'
-}
-
 export function isPerguntaAnswered(
   pergunta: Pergunta,
   alternativas: Alternativa[],
   raw: string | undefined,
 ): boolean {
   const v = raw ?? ''
-  const kind = resolvePerguntaKind(pergunta.tipo, alternativas.length)
-  if (kind === 'textarea') {
+  if (pergunta.tipo === 'textarea') {
     return v.trim().length > 0
   }
   return v.length > 0
@@ -44,10 +31,10 @@ export default function PerguntaField({
   onChange,
   singleQuestionInSection = false,
 }: PerguntaFieldProps) {
-  const kind = resolvePerguntaKind(pergunta.tipo, alternativas.length)
 
-  switch (kind) {
+  switch (pergunta.tipo) {
     case 'textarea':
+    case 'sugestao':
       return (
         <PerguntaTextarea
           pergunta={pergunta}
@@ -67,6 +54,7 @@ export default function PerguntaField({
         />
       )
     case 'radio':
+    case 'departamento':
       return (
         <PerguntaRadio
           pergunta={pergunta}
@@ -77,7 +65,7 @@ export default function PerguntaField({
         />
       )
     default: {
-      const _exhaustive: never = kind
+      const _exhaustive: never = pergunta.tipo as never
       return _exhaustive
     }
   }

@@ -323,10 +323,9 @@ export default function ResponderQuestionarioPage() {
                   Contamos com a participação de vocês. Juntos, construímos um lugar onde trabalhar bem é também viver
                   mais saudável.
                 </p>
-                <p className="font-bold m-0">
-                  Todas as respostas são completamente anônimas —
-                </p>
-                <p className="m-0">sem identificação, sem rastreamento, sem julgamento.</p>
+                <p className=" m-0">
+                  <span className="font-bold">Todas as respostas são completamente anônimas —</span>
+                  sem identificação, sem rastreamento, sem julgamento.</p>
               </div>
 
               <button
