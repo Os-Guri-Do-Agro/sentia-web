@@ -142,6 +142,20 @@ function limparMarkdownBasico(texto: string): string {
     .trim()
 }
 
+function renderResumoComNegrito(texto: string) {
+  const partes = texto.split(/(\*\*[^*]+\*\*)/g)
+  return partes.map((parte, idx) => {
+    if (parte.startsWith('**') && parte.endsWith('**')) {
+      return (
+        <strong key={`resumo-bold-${idx}`}>
+          {parte.slice(2, -2)}
+        </strong>
+      )
+    }
+    return <span key={`resumo-text-${idx}`}>{parte}</span>
+  })
+}
+
 function normalizarAcoes(acoes?: string[] | string): string[] {
   if (Array.isArray(acoes)) {
     return acoes.map((item) => limparMarkdownBasico(item)).filter(Boolean)
@@ -302,6 +316,8 @@ export default function RelatorioPage() {
         `/api/questionario/${questionarioId}/gerar-resumos-completos`,
         { method: 'POST' },
       )
+      console.log(normalizarResumos(extrairData(data)));
+      
       setResumos(normalizarResumos(extrairData(data)))
     } catch (e) {
       toast.danger(extrairMensagemErro(e, 'Erro ao gerar resumos da IA'))
@@ -583,7 +599,7 @@ export default function RelatorioPage() {
                   <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.colaborador?.resumo?.trim()
-                      ? resumos.colaborador.resumo
+                      ? renderResumoComNegrito(resumos.colaborador.resumo)
                       : !questionarioFinalizado
                         ? textoResumoIAAposFinalizar
                         : loadingResumo
@@ -656,7 +672,7 @@ export default function RelatorioPage() {
                   <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
                   <p className="whitespace-pre-wrap text-sm text-slate-700">
                     {resumos?.departamento?.resumo?.trim()
-                      ? resumos.departamento.resumo
+                      ? renderResumoComNegrito(resumos.departamento.resumo)
                       : !questionarioFinalizado
                         ? textoResumoIAAposFinalizar
                         : loadingResumo

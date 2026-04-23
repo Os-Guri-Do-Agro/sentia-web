@@ -23,6 +23,10 @@ export default function CadastroPage() {
     const trimmed = email.trim()
 
     if (!trimmed) return
+    if (!acceptedTerms) {
+      toast.danger('Você precisa aceitar os Termos de uso para continuar.')
+      return
+    }
     setLoading(true)
     await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${trimmed}`, { method: 'POST' }).then((resp) => {
       if (resp.success) {
@@ -84,10 +88,11 @@ export default function CadastroPage() {
 
             <Button
               loading={loading}
-              onClick={handleSubmit}
               text="Continuar"
               type="submit"
-              className={"w-full"}
+              isDisabled={!email.trim()}
+              className={`w-full ${!email.trim() ? 'cursor-not-allowed' : ''}`}
+              style={!email.trim() ? { backgroundColor: colors.grayLight, color: colors.grayMuted } : undefined}
             >
               Continuar
             </Button>
