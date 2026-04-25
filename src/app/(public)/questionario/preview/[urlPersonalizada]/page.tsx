@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { nextClient } from '@/app/service/nextClient'
 import { colors } from '@/app/colors'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Clock } from 'lucide-react'
 import { Avatar, toast } from '@heroui/react'
 import { useCookies } from 'react-cookie'
 import { getUserClaimsFromToken, initialsFromName } from '@/app/service/decodeJwtPayload'
@@ -30,6 +30,21 @@ type QuestionarioPreviewPayload = {
     secoes?: Secao[]
     secaos?: Secao[]
   }
+}
+
+function sanitizeSvg(svg: string) {
+  return svg
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
+    .replace(/\son\w+="[^"]*"/gi, '')
+    .replace(/\son\w+='[^']*'/gi, '')
+    .replace(/javascript:/gi, '')
+}
+
+function normalizeSvgMarkup(svg: string) {
+  return sanitizeSvg(svg)
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .trim()
 }
 
 function normalizeTipo(tipo: string | null | undefined): string {
@@ -224,6 +239,8 @@ export default function QuestionarioPreviewPage() {
             const perguntas = sortByOrdem(secao.perguntas ?? [])
             const secaoUmaPergunta = perguntas.length === 1
             const secaoDuasOuTresPerguntas = perguntas.length === 2 || perguntas.length === 3
+            const secaoIconeMarkup = secao.icone ? normalizeSvgMarkup(secao.icone) : ''
+            const secaoIconeEhSvg = secaoIconeMarkup.toLowerCase().includes('<svg')
             const justifyClass = secaoUmaPergunta
               ? ' justify-content-center'
               : secaoDuasOuTresPerguntas
@@ -232,7 +249,25 @@ export default function QuestionarioPreviewPage() {
             return (
               <section key={secao.id || `${secao.nome}-${secaoIdx}`} className="rounded-2xl border p-5" style={{ borderColor: colors.grayLight }}>
                 <div className="mb-6 flex items-start justify-between gap-4">
-                  <h2 className="text-xl font-semibold" style={{ color: colors.black }}>{secao.nome || `Seção ${secaoIdx + 1}`}</h2>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div
+                      className="size-10 rounded-full flex items-center justify-center shrink-0"
+                      style={{ backgroundColor: colors.pinkLight }}
+                    >
+                      {secaoIconeEhSvg ? (
+                        <div
+                          className="size-5 [&>svg]:w-full [&>svg]:h-full"
+                          aria-hidden
+                          dangerouslySetInnerHTML={{ __html: secaoIconeMarkup }}
+                        />
+                      ) : (
+                        <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
+                      )}
+                    </div>
+                    <h2 className="truncate text-xl font-semibold" style={{ color: colors.black }}>
+                      {secao.nome || `Seção ${secaoIdx + 1}`}
+                    </h2>
+                  </div>
                   <p className="text-sm" style={{ color: colors.grayMuted }}>Introdução {secaoIdx + 1} de {secoes.length}</p>
                 </div>
 
