@@ -11,6 +11,7 @@ export type PerguntaTextareaProps = {
   rows?: number
   placeholder?: string
   centered?: boolean
+  readOnly?: boolean
 }
 
 export default function PerguntaTextarea({
@@ -20,6 +21,7 @@ export default function PerguntaTextarea({
   rows = 6,
   placeholder = 'Insira sugestão (opcional)',
   centered = false,
+  readOnly = false,
 }: PerguntaTextareaProps) {
   const id = `q-text-${pergunta.id}`
   const subTitulo = pergunta.subTitulo?.trim()
@@ -50,6 +52,7 @@ export default function PerguntaTextarea({
           name={id}
           value={value}
           onChange={(e) => onChange(e.target.value)}
+          readOnly={readOnly}
           rows={rows}
           maxLength={maxLength}
           placeholder={placeholder}

@@ -5,6 +5,11 @@ import { useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
+import { nextClient } from '@/app/service/nextClient'
+import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import { Copy } from 'lucide-react'
+import { toast } from '@heroui/react'
+import { useRouter } from 'next/navigation'
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
     const y = d.year
@@ -14,12 +19,15 @@ function dataCalendarioMeiaNoite(d: DateValue): string {
 }
 
 export default function NovoQuestionario() {
+    const router = useRouter()
     const [titulo, setTitulo] = useState('')
     const [duracao, setDuracao] = useState('')
     const [dataInicio, setDataInicio] = useState<string | null>(null)
     const [dataFim, setDataFim] = useState<string | null>(null)
     const [calendarOpen, setCalendarOpen] = useState(false)
     const [showTutorialModal, setShowTutorialModal] = useState(false)
+    const [loading, setLoading] = useState(false)
+    const [urlPersonalizada, setUrlPersonalizada] = useState('grupo-dasa-0191-teste-novo-questionario')
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -30,8 +38,56 @@ export default function NovoQuestionario() {
         setCalendarOpen(false)
     }
     const questionarioCriado = Boolean(titulo.trim() && dataInicio && dataFim)
-    const inputBaseClasses =
-        'h-11 font-bold w-full rounded-[10px] border bg-white px-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
+    const podeVisualizar = Boolean(urlPersonalizada?.trim())
+    const inputBaseClasses = 'h-11 font-bold w-full rounded-[10px] border bg-white px-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
+
+    function getQuestionarioSlug(value: string): string {
+        const raw = value.trim()
+        if (!raw) return ''
+
+        try {
+            const parsed = new URL(raw)
+            const fromPath = parsed.pathname.match(/\/questionario\/([^/?#]+)/i)?.[1]
+            if (fromPath) return decodeURIComponent(fromPath).trim()
+        } catch {
+            // não é URL completa; segue fluxo abaixo
+        }
+
+        const withoutPrefix = raw.replace(/^\/+/, '').replace(/^questionario\//i, '')
+        return decodeURIComponent(withoutPrefix).trim()
+    }
+
+    async function handleSave() {
+        setLoading(true)
+        try {
+            const response = await nextClient<any>('/api/questionario/create', {
+                method: 'POST',
+                body: JSON.stringify({ titulo, dataInicio, dataFim }),
+            })
+
+            if (response?.success) {
+                setUrlPersonalizada(response?.data?.urlPersonalizada)
+                toast.success('Questionário criado com sucesso!')
+            }
+        } catch (error) {
+            console.error(error)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    function handleCopyLink() {
+        const url = buildQuestionarioPublicUrl(urlPersonalizada)
+        if (!url) return
+        void navigator.clipboard.writeText(url)
+        toast.success('Link copiado para área de transferência!')
+    }
+
+    function handleVisualizar() {
+        const slug = getQuestionarioSlug(urlPersonalizada)
+        if (!slug) return
+        router.push(`/questionario/preview/${encodeURIComponent(slug)}`)
+    }
 
     return (
         <div className="h-full min-h-0 w-full overflow-hidden bg-white">
@@ -46,8 +102,9 @@ export default function NovoQuestionario() {
                     </button>
                     <button
                         type="button"
-                        disabled={!questionarioCriado}
-                        className={`rounded px-2 py-1 transition-colors ${questionarioCriado ? 'hover:text-black cursor-pointer' : 'cursor-not-allowed opacity-40'}`}
+                        disabled={!podeVisualizar}
+                        onClick={handleVisualizar}
+                        className={`rounded px-2 py-1 transition-colors ${podeVisualizar ? 'hover:text-black cursor-pointer' : 'cursor-not-allowed opacity-40'}`}
                     >
                         Visualizar
                     </button>
@@ -109,6 +166,25 @@ export default function NovoQuestionario() {
                                     onSelect={handleDateSelect}
                                 />
                             </div>
+                            <div className="flex justify-center">
+                                {urlPersonalizada ?
+                                    <Button
+                                        icon={Copy}
+                                        iconPosition='right'
+                                        text="Copiar link"
+                                        className="mt-3 h-[46px] w-[200px] text-[16px] font-medium cursor-pointer"
+                                        style={{ backgroundColor: colors.blueButton }}
+                                        onPress={handleCopyLink}
+                                    />
+                                    :
+                                    <Button
+                                        text="Salvar"
+                                        loading={loading}
+                                        onPress={handleSave}
+                                        className="mt-3 h-[46px] w-[200px] text-[16px] font-medium cursor-pointer"
+                                    />
+                                }
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -142,11 +218,6 @@ export default function NovoQuestionario() {
                             <p>4) <span className="font-bold">Envie</span> para os Emails do time desejado, já está :)</p>
                         </div>
 
-                        <Button
-                            text="Ok, entendi"
-                            className="mt-4 h-[56px] w-full text-[18px] font-medium"
-                            onPress={() => setShowTutorialModal(false)}
-                        />
                     </div>
                 </div>
             ) : null}

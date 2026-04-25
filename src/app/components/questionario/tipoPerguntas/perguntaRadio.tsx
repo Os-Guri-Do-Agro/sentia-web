@@ -8,6 +8,7 @@ export type PerguntaRadioProps = {
   value: string
   onChange: (alternativaId: string) => void
   centered?: boolean
+  readOnly?: boolean
 }
 
 const MAX_ALTERNATIVAS_SEM_SCROLL = 14
@@ -20,6 +21,7 @@ export default function PerguntaRadio({
   value,
   onChange,
   centered = false,
+  readOnly = false,
 }: PerguntaRadioProps) {
   const name = `q-${pergunta.id}`
   const listaComScroll = alternativas.length > MAX_ALTERNATIVAS_SEM_SCROLL
@@ -49,7 +51,7 @@ export default function PerguntaRadio({
             <label
               key={a.id}
               htmlFor={id}
-              className="flex items-center gap-2 cursor-pointer text-sm leading-snug"
+              className={`flex items-center gap-2 text-sm leading-snug ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
               style={{ color: selected ? colors.blue : colors.grayText }}
             >
               <input
@@ -58,7 +60,10 @@ export default function PerguntaRadio({
                 name={name}
                 value={a.id}
                 checked={selected}
-                onChange={() => onChange(a.id)}
+                onChange={() => {
+                  if (!readOnly) onChange(a.id)
+                }}
+                disabled={readOnly}
                 className="sr-only"
               />
               <span

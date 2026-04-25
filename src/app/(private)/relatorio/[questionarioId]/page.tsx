@@ -316,8 +316,6 @@ export default function RelatorioPage() {
         `/api/questionario/${questionarioId}/gerar-resumos-completos`,
         { method: 'POST' },
       )
-      console.log(normalizarResumos(extrairData(data)));
-      
       setResumos(normalizarResumos(extrairData(data)))
     } catch (e) {
       toast.danger(extrairMensagemErro(e, 'Erro ao gerar resumos da IA'))

@@ -6,6 +6,7 @@ export interface Usuario {
   nome: string;
   email: string;
   senha: string;
+  ativo: boolean;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

@@ -9,6 +9,7 @@ export type PerguntaSentimentoHojeProps = {
   value: string
   onChange: (alternativaId: string) => void
   centered?: boolean
+  readOnly?: boolean
 }
 
 const MOOD_ICONS: LucideIcon[] = [Angry, Frown, Meh, Smile, Laugh]
@@ -19,6 +20,7 @@ export default function PerguntaSentimentoHoje({
   value,
   onChange,
   centered = false,
+  readOnly = false,
 }: PerguntaSentimentoHojeProps) {
   const name = `sentimento-${pergunta.id}`
 
@@ -41,7 +43,7 @@ export default function PerguntaSentimentoHoje({
           return (
             <label
               key={a.id}
-              className="d-flex flex-column align-items-center gap-2 cursor-pointer m-0 group"
+              className={`d-flex flex-column align-items-center gap-2 m-0 group ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
               style={{ minWidth: '4.25rem' }}
             >
               <input
@@ -49,7 +51,10 @@ export default function PerguntaSentimentoHoje({
                 name={name}
                 value={a.id}
                 checked={selected}
-                onChange={() => onChange(a.id)}
+                onChange={() => {
+                  if (!readOnly) onChange(a.id)
+                }}
+                disabled={readOnly}
                 className="sr-only"
               />
               <span
