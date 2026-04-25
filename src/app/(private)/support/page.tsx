@@ -7,21 +7,36 @@ import Image from 'next/image'
 import AppButton from '@/app/components/ui/appButton'
 import { IconeSend } from '@/icons/icons'
 import { useRouter } from 'next/navigation'
+import { nextClient } from '@/app/service/nextClient'
+import { toast } from '@heroui/react'
 
 export default function Support() {
     const MAX_LEN = 1000
     const router = useRouter()
     const [message, setMessage] = useState('')
     const [modalOpen, setModalOpen] = useState(false)
+    const [loading, setLoading] = useState(false)
 
     const len = message.length
     const canSend = message.trim().length > 0
 
-    function handleSubmit(e: FormEvent) {
+    async function handleSubmit(e: FormEvent) {
         e.preventDefault()
-        if (!canSend) return
-        setModalOpen(true)
-        setMessage('')
+        if (!canSend || loading) return
+        const trimmed = message.trim()
+        setLoading(true)
+        try {
+            await nextClient<any>('/api/suporte', {
+                method: 'POST',
+                body: JSON.stringify({ mensagem: trimmed }),
+            })
+            setMessage('')
+            setModalOpen(true)
+        } catch (err) {
+            toast.danger(err instanceof Error ? err.message : 'Não foi possível enviar o feedback.')
+        } finally {
+            setLoading(false)
+        }
     }
 
     const onCloseModal = () => {
@@ -95,6 +110,7 @@ export default function Support() {
                                 icon={ChevronRight}
                                 iconPosition="right"
                                 iconSize={18}
+                                loading={loading}
                                 isDisabled={!canSend}
                                 className="rounded-[8px] px-10 py-6 font-medium text-[16px]"
                                 style={

@@ -1,7 +1,7 @@
 "use client"
 
 import { Modal } from "@heroui/react"
-import { LucideIcon, Loader } from "lucide-react"
+import { LucideIcon } from "lucide-react"
 import Button from "./appButton"
 import { ReactNode, useState } from "react"
 
@@ -69,7 +69,7 @@ export default function AppConfirmModal({
             <Modal.Footer className="w-full px-0 pt-2">
               <Button
                 text={loading ? (pendingText ?? 'Deletando...') : confirmText}
-                icon={loading ? Loader : undefined}
+                loading={loading}
                 isDisabled={loading}
                 onPress={handleConfirm}
                 style={{ backgroundColor: '#A3211D', flex: 1, padding: '30px', fontWeight: '600', width: '100%', ...confirmStyle }}

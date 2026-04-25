@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { FormEvent, useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import { Label, ListBox, Select, toast } from '@heroui/react'
@@ -11,13 +11,24 @@ import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
 import { safePostLoginPathFromSearch } from '@/app/service/postLoginRedirect'
+import { supabase } from '@/app/service/supabaseClient'
+import { IconeLoading } from '@/icons/icons'
 
 const inputBorder = '#9ec5e8'
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
 
 type LoginApiResponse = {
   success?: boolean
-  data?: { accessToken?: string; perfis?: Record<string, unknown>[] }
+  data?: {
+    accessToken?: string | null
+    perfis?: Record<string, unknown>[]
+    ativo?: boolean
+    userId?: string
+  }
+  accessToken?: string | null
+  perfis?: Record<string, unknown>[]
+  ativo?: boolean
+  userId?: string
 }
 
 function safePostLoginPath(): string | null {
@@ -55,10 +66,106 @@ export default function LoginPage() {
   const [forgotLoading, setForgotLoading] = useState(false)
   const [perfis, setPerfis] = useState<Record<string, unknown>[]>([])
   const [perfilKey, setPerfilKey] = useState<Key | null>(null)
+  const [inactiveUserId, setInactiveUserId] = useState<string | null>(null)
+  const [inactiveProvider, setInactiveProvider] = useState<'google' | null>(null)
+  const [showInactiveModal, setShowInactiveModal] = useState(false)
+  const [reactivating, setReactivating] = useState(false)
+  const [redirecting, setRedirecting] = useState(false)
+  const [redirectingText, setRedirectingText] = useState('Redirecionando...')
+
+  const normalizeAuthResponse = (res: LoginApiResponse) => {
+    const payload = res.data ?? res
+    return {
+      accessToken: payload.accessToken ?? null,
+      perfis: Array.isArray(payload?.perfis) ? payload.perfis : [],
+      ativo: payload.ativo ?? undefined,
+      userId: payload.userId ?? null,
+    }
+  }
+
+  const openInactiveModal = (userId: string | null, provider: 'google' | null = null) => {
+    setInactiveUserId(userId)
+    setInactiveProvider(provider)
+    setShowInactiveModal(true)
+  }
+
+  const startRedirect = (text = 'Redirecionando...') => {
+    setRedirectingText(text)
+    setRedirecting(true)
+  }
+
+  async function restartGoogleLogin() {
+    const afterLogin = safePostLoginPathFromSearch(window.location.search)
+    const callbackPath = afterLogin
+      ? `/auth/callback?next=${encodeURIComponent(afterLogin)}`
+      : '/auth/callback'
+
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}${callbackPath}`,
+        skipBrowserRedirect: true,
+      },
+    })
+
+    if (error || !data?.url) {
+      throw new Error(error?.message || 'Falha ao iniciar login com Google.')
+    }
+
+    startRedirect('Entrando na sua conta...')
+    window.location.assign(data.url)
+  }
+
+  async function runLoginWithCredentials() {
+    const res = await nextClient<LoginApiResponse>('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: email.trim(), senha: password }),
+    })
+
+    const { accessToken, perfis: perfisResposta, ativo, userId } = normalizeAuthResponse(res)
+
+    if (ativo === false) {
+      openInactiveModal(userId)
+      return
+    }
+
+    if (accessToken) {
+      if (!res.success || !accessToken) {
+        toast.danger('Login não retornou um token válido.')
+        return
+      }
+
+      setCookie('token', accessToken, {
+        path: '/',
+        maxAge: COOKIE_MAX_AGE_SEG,
+        sameSite: 'lax',
+      })
+
+      startRedirect('Entrando na sua conta...')
+      router.push(safePostLoginPath() ?? '/home')
+      return
+    }
+
+    if (perfisResposta.length > 0) {
+      setPerfis(perfisResposta)
+      return
+    }
+
+    toast.danger('Erro no login. Contate o suporte.')
+  }
 
   useEffect(() => {
     setPerfilKey(null)
   }, [perfis])
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const accountInactive = params.get('inativo') === '1'
+    if (!accountInactive) return
+    const userId = params.get('userId')
+    const provider = params.get('provider') === 'google' ? 'google' : null
+    openInactiveModal(userId && userId.trim() ? userId.trim() : null, provider)
+  }, [])
 
   function handlePerfilSelectionChange(key: Key | null) {
     setPerfilKey(key)
@@ -91,7 +198,12 @@ export default function LoginPage() {
           body: JSON.stringify(body),
         })
 
-        const accessToken = res.data?.accessToken
+        const { accessToken, ativo, userId } = normalizeAuthResponse(res)
+
+        if (ativo === false) {
+          openInactiveModal(userId)
+          return
+        }
 
         if (!res.success || !accessToken) {
           toast.danger('Login não retornou um token válido.')
@@ -104,40 +216,40 @@ export default function LoginPage() {
           sameSite: 'lax',
         })
 
+        startRedirect('Entrando na sua conta...')
         router.push(safePostLoginPath() ?? '/home')
         return
       }
 
-      const res = await nextClient<LoginApiResponse>('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: email.trim(), senha: password }),
-      })
-
-      const accessToken = res.data?.accessToken
-      const perfisResposta = res.data?.perfis
-
-      if (accessToken) {
-        if (!res.success || !accessToken) {
-          toast.danger('Login não retornou um token válido.')
-          return
-        }
-
-        setCookie('token', accessToken, {
-          path: '/',
-          maxAge: COOKIE_MAX_AGE_SEG,
-          sameSite: 'lax',
-        })
-
-        router.push(safePostLoginPath() ?? '/home')
-      } else if (Array.isArray(perfisResposta) && perfisResposta.length > 0) {
-        setPerfis(perfisResposta)
-      } else {
-        toast.danger('Erro no login. Contate o suporte.')
-      }
+      await runLoginWithCredentials()
     } catch (err) {
       toast.danger(err instanceof Error ? err.message : 'Falha no login.')
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function handleReactivateAccount() {
+    if (!inactiveUserId || reactivating) return
+    setReactivating(true)
+    try {
+      await nextClient(`/api/usuario/reativar?id=${encodeURIComponent(inactiveUserId)}`, {
+        method: 'PUT',
+      })
+      setShowInactiveModal(false)
+      if (inactiveProvider === 'google') {
+        await restartGoogleLogin()
+        return
+      }
+      if (email.trim() && password) {
+        await runLoginWithCredentials()
+      } else {
+        toast.success('Conta reativada. Faça login novamente para continuar.')
+      }
+    } catch (err) {
+      toast.danger(err instanceof Error ? err.message : 'Falha ao reativar conta.')
+    } finally {
+      setReactivating(false)
     }
   }
 
@@ -334,6 +446,60 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
+
+      {showInactiveModal ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div className="w-full max-w-[400px] rounded-xl bg-white p-6 shadow-xl">
+            <div className="mb-4 flex justify-start">
+              <img
+                src="/betaProfileManSad.png"
+                alt="Conta inativa"
+                width={56}
+                height={56}
+                className="h-14 w-14"
+              />
+            </div>
+            <h2 className="text-lg font-semibold" style={{ color: colors.black }}>
+              Conta inativa
+            </h2>
+            <p className="mt-2 text-sm" style={{ color: colors.gray }}>
+              Sua conta está inativa. Deseja reativá-la agora para continuar o acesso?
+            </p>
+
+            <div className="mt-6 flex w-full items-center gap-3">
+              <button
+                type="button"
+                className="w-1/2 rounded-[8px] border px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 hover:cursor-pointer"
+                style={{ borderColor: '#D4D4D8', color: colors.black }}
+                onClick={() => setShowInactiveModal(false)}
+                disabled={reactivating}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                className="w-1/2 rounded-[8px] px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 hover:cursor-pointer"
+                style={{ backgroundColor: colors.black }}
+                onClick={handleReactivateAccount}
+                disabled={!inactiveUserId || reactivating}
+              >
+                {reactivating ? 'Reativando...' : 'Reativar conta'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {redirecting ? (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/45 px-4">
+          <div className="flex w-full max-w-xs flex-col items-center gap-3 rounded-xl bg-white px-6 py-5 shadow-xl">
+            <Loader2 className="size-8 animate-spin text-neutral-900" aria-hidden="true" />
+            <p className="text-sm font-medium" style={{ color: colors.black }}>
+              {redirectingText}
+            </p>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

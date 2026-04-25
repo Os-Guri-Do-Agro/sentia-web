@@ -2,7 +2,6 @@
 
 import { TriangleAlert, Pencil } from "lucide-react"
 import Button from "@/app/components/ui/appButton"
-import AppConfirmModal from "@/app/components/ui/appConfirmModal"
 import { colors } from '@/app/colors'
 import { useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
@@ -12,7 +11,6 @@ import { nextClient } from "@/app/service/nextClient"
 import { toast } from "@heroui/react"
 
 export default function Settings() {
-  const [isOpen, setIsOpen] = useState(false)
   const router = useRouter()
   const [cookies, setCookie] = useCookies(['token'])
   const claims = useMemo(() => getUserClaimsFromToken(cookies.token), [cookies.token])
@@ -75,7 +73,7 @@ export default function Settings() {
 
   return (
     <div
-      className="mx-auto w-full max-w-5xl px-8 py-10"
+      className="w-full max-w-5xl px-8 py-10"
       style={{
         backgroundColor: colors.white,
         minHeight: 'calc(100vh - 4rem)',
@@ -178,28 +176,12 @@ export default function Settings() {
             </p>
             <Button
               text="Desativar conta"
-              onPress={() => setIsOpen(true)}
+              onPress={() => router.push('/settings/desativar')}
               style={{ backgroundColor: '#A3211D', padding: '7px 12px', fontWeight: '600', marginTop: '20px' }}
             />
           </div>
         </div>
       </div>
-
-      <AppConfirmModal
-        isOpen={isOpen}
-        onOpenChange={setIsOpen}
-        icon={TriangleAlert}
-        title="Desativar conta!"
-        description="Você deseja desativar sua conta? Esta ação poderá ser revertida depois."
-        confirmText="Desativar conta"
-        confirmStyle={{
-          backgroundColor: '#A3211D',
-          padding: '25px 20px',
-          fontWeight: '400',
-          width: '100%',
-        }}
-        onConfirm={() => router.push('/')}
-      />
     </div>
   )
 }

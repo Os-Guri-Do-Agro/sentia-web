@@ -1,22 +1,10 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { useCallback, useState } from 'react'
+import { useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
-import { Copy, Loader } from 'lucide-react'
-import { toast } from '@heroui/react'
-import { nextClient } from '@/app/service/nextClient'
-import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
-import type { Questionario } from '@/types/models/questionario'
-
-function extrairPayload<T>(payload: T | { data: T }): T {
-    if (payload && typeof payload === 'object' && 'data' in payload) {
-        return (payload as { data: T }).data
-    }
-    return payload as T
-}
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
     const y = d.year
@@ -31,9 +19,7 @@ export default function NovoQuestionario() {
     const [dataInicio, setDataInicio] = useState<string | null>(null)
     const [dataFim, setDataFim] = useState<string | null>(null)
     const [calendarOpen, setCalendarOpen] = useState(false)
-    const [loading, setLoading] = useState(false)
-    const [created, setCreated] = useState(false)
-    const [urlPersonalizadaCriada, setUrlPersonalizadaCriada] = useState<string | null>(null)
+    const [showTutorialModal, setShowTutorialModal] = useState(false)
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -43,114 +29,127 @@ export default function NovoQuestionario() {
         setDataFim(dataCalendarioMeiaNoite(end))
         setCalendarOpen(false)
     }
-    const isFilled = titulo && duracao
-
-    const linkParaCopiar =
-        urlPersonalizadaCriada?.trim() ? buildQuestionarioPublicUrl(urlPersonalizadaCriada) : ''
-
-    const copiarLinkPublico = useCallback(async () => {
-        if (!linkParaCopiar) {
-            toast.warning('Crie o questionário primeiro para gerar o link.')
-            return
-        }
-        try {
-            await navigator.clipboard.writeText(linkParaCopiar)
-            toast.success('Link copiado para a área de transferência.')
-        } catch {
-            toast.danger('Não foi possível copiar o link.')
-        }
-    }, [linkParaCopiar])
-
-    const handleCreateQuest = async () => {
-        setLoading(true)
-        try {
-            const raw = await nextClient<Questionario | { data: Questionario }>('/api/questionario/create', {
-                method: 'POST',
-                body: JSON.stringify({
-                    titulo,
-                    descricao: '',
-                    dataInicio,
-                    dataFim,
-                    status: 'rascunho',
-                    ativo: true
-                }),
-            })
-            const questionario = extrairPayload(raw)
-            const slug = questionario?.urlPersonalizada?.trim() ?? null
-            setUrlPersonalizadaCriada(slug)
-            setCreated(true)
-            if (!slug) {
-                toast.danger('Questionário criado, mas a API não retornou a URL personalizada.')
-            } else {
-                toast.success('Questionário criado!')
-            }
-        } catch (e) {
-            toast.danger(e instanceof Error ? e.message : 'Erro ao criar questionário')
-        } finally {
-            setLoading(false)
-        }
-    }
+    const questionarioCriado = Boolean(titulo.trim() && dataInicio && dataFim)
+    const inputBaseClasses =
+        'h-11 font-bold w-full rounded-[10px] border bg-white px-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
 
     return (
-        <div className="w-full h-screen overflow-hidden flex flex-col" style={{ backgroundColor: colors.white }}>
-            <header className="h-16 flex items-center justify-end px-6 gap-6">
-                <Button className='py-1' text='Rascunho' style={{ color: colors.gray, backgroundColor: 'transparent'}} />
-                <Button className='py-1' text='Vizualizar' style={{ color: colors.gray, backgroundColor: 'transparent'}} />
-                <Button
-                    className="py-1 text-white"
-                    text="Copiar link"
-                    style={{ backgroundColor: colors.blue }}
-                    isDisabled={!linkParaCopiar}
-                    onPress={() => void copiarLinkPublico()}
-                />
-            </header>
+        <div className="h-full min-h-0 w-full overflow-hidden bg-white">
+            <div className="mx-auto flex h-full min-h-0 max-w-[980px] flex-col overflow-hidden px-6">
+                <header className="flex h-16 items-center justify-center gap-7 text-[15px] font-bold" style={{ color: colors.grayMuted }}>
+                    <button
+                        type="button"
+                        disabled={!questionarioCriado}
+                        className={`rounded px-2 py-1 transition-colors ${questionarioCriado ? 'hover:text-black cursor-pointer' : 'cursor-not-allowed opacity-40'}`}
+                    >
+                        Rascunho
+                    </button>
+                    <button
+                        type="button"
+                        disabled={!questionarioCriado}
+                        className={`rounded px-2 py-1 transition-colors ${questionarioCriado ? 'hover:text-black cursor-pointer' : 'cursor-not-allowed opacity-40'}`}
+                    >
+                        Visualizar
+                    </button>
+                </header>
 
-            <div className="flex-1 flex items-center justify-center">
-                <div className="flex flex-col items-center max-w-[600px] w-full">
-                    <img className="w-[64px] h-[64px] mb-4" src="/betaProfile.png" />
+                <div className="flex flex-1 items-center justify-center">
+                    <div className="w-full max-w-[520px]">
+                        <div className="mb-7 flex flex-col items-center">
+                            <img className="mb-2 h-[64px] w-[64px]" src="/betaProfileMan2.png" alt="Questionário" />
+                            <h1 className="text-[32px] font-bold leading-none" style={{ color: colors.black }}>
+                                Questionário
+                            </h1>
+                            <div className="mt-1 flex items-center gap-2 text-[20px] font-medium" style={{ color: colors.gray }}>
+                                <p>Passo a passo como fazer</p>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowTutorialModal(true)}
+                                    className="font-extrabold text-[#1DA1F2] cursor-pointer"
+                                >
+                                    AQUI 👋
+                                </button>
+                            </div>
 
-                    <input
-                        type="text"
-                        value={titulo}
-                        onChange={(e) => setTitulo(e.target.value)}
-                        placeholder="Título aqui"
-                        className="text-center text-4xl font-bold outline-none bg-transparent w-full"
-                        style={{ color: colors.black, '--placeholder-color': colors.grayPlaceholder } as React.CSSProperties}
-                    />
+                        </div>
 
-                    <div className="relative w-full flex flex-col items-center">
-                        <button
-                            type="button"
-                            onClick={() => setCalendarOpen(!calendarOpen)}
-                            className="text-center text-xl outline-none bg-transparent w-full mt-1 cursor-pointer"
-                            style={{ color: duracao ? colors.grayMuted : colors.grayPlaceholder }}
-                        >
-                            {duracao || 'Duração aqui'}
-                        </button>
-                        <DualCalendar
-                            isOpen={calendarOpen}
-                            onClose={() => setCalendarOpen(false)}
-                            onSelect={handleDateSelect}
-                        />
+                        <div className="mx-auto max-w-[420px] space-y-4">
+                            <div className="space-y-1.5">
+                                <label className="block text-[14px] font-medium" style={{ color: colors.black }}>
+                                    Título
+                                </label>
+                                <input
+                                    type="text"
+                                    value={titulo}
+                                    onChange={(e) => setTitulo(e.target.value)}
+                                    placeholder="Título aqui"
+                                    className={inputBaseClasses}
+                                    style={{ borderColor: '#d7dbe1', color: colors.black }}
+                                />
+                            </div>
+
+                            <div className="relative space-y-1.5">
+                                <label className="block text-[14px] font-medium" style={{ color: colors.black }}>
+                                    Duração
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={() => setCalendarOpen(!calendarOpen)}
+                                    className={`${inputBaseClasses} text-left`}
+                                    style={{
+                                        borderColor: '#d7dbe1',
+                                        color: duracao ? colors.black : colors.grayMuted,
+                                    }}
+                                >
+                                    {duracao || 'Duração aqui'}
+                                </button>
+                                <DualCalendar
+                                    isOpen={calendarOpen}
+                                    onClose={() => setCalendarOpen(false)}
+                                    onSelect={handleDateSelect}
+                                />
+                            </div>
+                        </div>
                     </div>
-
-                    <div className="mt-6 text-sm text-center space-y-1" style={{ color: colors.grayText }}>
-                        <p><span className="font-bold" style={{ color: colors.black }}>1. Crie um título</span> para o seu Questionário</p>
-                        <p><span className="font-bold" style={{ color: colors.black }}>2. Defina uma duração</span> (início e fim) para respostas</p>
-                        <p><span className="font-bold" style={{ color: colors.black }}>3. Copie o link</span> / URL fornecido no botão abaixo</p>
-                        <p><span className="font-bold" style={{ color: colors.black }}>4. Envie para os Emails</span> do time desejado, já está :)</p>
-                    </div>
-
-                    <Button
-                        text={loading ? 'Criando...' : created ? 'Copiar link' : 'Criar novo'}
-                        icon={loading ? Loader : created ? Copy : undefined}
-                        className="mt-6"
-                        isDisabled={!isFilled || loading}
-                        onPress={created ? () => void copiarLinkPublico() : handleCreateQuest}
-                        style={{ backgroundColor: loading || created ? colors.blue : isFilled ? colors.black : colors.grayMuted }}
-                    />
                 </div>
             </div>
+
+            {showTutorialModal ? (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
+                    <div className="w-full max-w-[490px] rounded-md bg-white px-6 pb-4 pt-4 shadow-xl">
+                        <div className="mb-2 flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setShowTutorialModal(false)}
+                                className="text-[16px] transition-opacity hover:opacity-80 cursor-pointer"
+                                style={{ color: colors.grayMuted }}
+                            >
+                                Fechar
+                            </button>
+                        </div>
+
+                        <h2 className="text-center text-[28px] font-semibold leading-none" style={{ color: colors.black }}>
+                            Como fazer
+                        </h2>
+                        <p className="mb-4 text-center text-[28px] font-semibold leading-none" style={{ color: colors.black }}>
+                            o seu Questionário:
+                        </p>
+
+                        <div className="space-y-1 text-[18px] text-black" >
+                            <p>1) Crie um <span className="font-bold">título</span> para o seu Questionário</p>
+                            <p>2) Defina uma <span className="font-bold">duração</span> (início e fim) para respostas</p>
+                            <p>3) <span className="font-bold">Copie o link</span> / URL do seu Questionário</p>
+                            <p>4) <span className="font-bold">Envie</span> para os Emails do time desejado, já está :)</p>
+                        </div>
+
+                        <Button
+                            text="Ok, entendi"
+                            className="mt-4 h-[56px] w-full text-[18px] font-medium"
+                            onPress={() => setShowTutorialModal(false)}
+                        />
+                    </div>
+                </div>
+            ) : null}
         </div>
     )
 }

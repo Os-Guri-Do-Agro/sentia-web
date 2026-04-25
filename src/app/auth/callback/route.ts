@@ -74,9 +74,30 @@ export async function GET(request: Request) {
     }
 
     const authPayload = await authResponse.json().catch(() => null) as
-      | { data?: { accessToken?: string }; accessToken?: string }
+      | {
+          data?: { accessToken?: string | null; ativo?: boolean; userId?: string }
+          accessToken?: string | null
+          ativo?: boolean
+          userId?: string
+        }
       | null
-    const accessToken = authPayload?.data?.accessToken ?? authPayload?.accessToken
+    const payload = authPayload?.data ?? authPayload
+    const ativo = payload?.ativo
+    const userId = payload?.userId
+    const accessToken = payload?.accessToken
+
+    if (ativo === false) {
+      const loginUrl = new URL('/login', requestUrl.origin)
+      loginUrl.searchParams.set('inativo', '1')
+      loginUrl.searchParams.set('provider', 'google')
+      if (next) {
+        loginUrl.searchParams.set('next', next)
+      }
+      if (typeof userId === 'string' && userId.trim()) {
+        loginUrl.searchParams.set('userId', userId.trim())
+      }
+      return applySupabaseCookies(NextResponse.redirect(loginUrl))
+    }
 
     if (!accessToken) {
       return redirectToLoginWithError()
