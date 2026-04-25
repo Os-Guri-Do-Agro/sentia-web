@@ -1,7 +1,7 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
@@ -10,6 +10,16 @@ import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { Copy } from 'lucide-react'
 import { toast } from '@heroui/react'
 import { useRouter } from 'next/navigation'
+
+const DRAFT_STORAGE_KEY = 'sentia:questionnaire:new:draft'
+
+type NovoQuestionarioDraft = {
+    titulo: string
+    duracao: string
+    dataInicio: string | null
+    dataFim: string | null
+    urlPersonalizada: string
+}
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
     const y = d.year
@@ -27,7 +37,41 @@ export default function NovoQuestionario() {
     const [calendarOpen, setCalendarOpen] = useState(false)
     const [showTutorialModal, setShowTutorialModal] = useState(false)
     const [loading, setLoading] = useState(false)
-    const [urlPersonalizada, setUrlPersonalizada] = useState('grupo-dasa-0191-teste-novo-questionario')
+    const [urlPersonalizada, setUrlPersonalizada] = useState('')
+    const [draftHydrated, setDraftHydrated] = useState(false)
+
+    useEffect(() => {
+        try {
+            const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY)
+            if (!raw) return
+            const parsed = JSON.parse(raw) as Partial<NovoQuestionarioDraft>
+            if (typeof parsed.titulo === 'string') setTitulo(parsed.titulo)
+            if (typeof parsed.duracao === 'string') setDuracao(parsed.duracao)
+            if (typeof parsed.dataInicio === 'string' || parsed.dataInicio === null) setDataInicio(parsed.dataInicio ?? null)
+            if (typeof parsed.dataFim === 'string' || parsed.dataFim === null) setDataFim(parsed.dataFim ?? null)
+            if (typeof parsed.urlPersonalizada === 'string') setUrlPersonalizada(parsed.urlPersonalizada)
+        } catch {
+            // ignora rascunho inválido
+        } finally {
+            setDraftHydrated(true)
+        }
+    }, [])
+
+    useEffect(() => {
+        if (!draftHydrated) return
+        const draft: NovoQuestionarioDraft = {
+            titulo,
+            duracao,
+            dataInicio,
+            dataFim,
+            urlPersonalizada,
+        }
+        try {
+            sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
+        } catch {
+            // ignore erro de armazenamento
+        }
+    }, [draftHydrated, titulo, duracao, dataInicio, dataFim, urlPersonalizada])
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -96,7 +140,7 @@ export default function NovoQuestionario() {
                     <button
                         type="button"
                         disabled={!questionarioCriado}
-                        className={`rounded px-2 py-1 transition-colors ${questionarioCriado ? 'hover:text-black cursor-pointer' : 'cursor-not-allowed opacity-40'}`}
+                        className={`rounded px-2 py-1 transition-colors  ${questionarioCriado ? ' cursor-pointer bg-[#1DA1F2] text-white' : 'bg-[#F5F5F5] cursor-not-allowed opacity-40'}`}
                     >
                         Rascunho
                     </button>

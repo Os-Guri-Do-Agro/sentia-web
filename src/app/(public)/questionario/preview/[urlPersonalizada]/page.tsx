@@ -17,6 +17,8 @@ import PerguntaSentimentoHoje from '@/app/components/questionario/tipoPerguntas/
 import Button from '@/app/components/ui/appButton'
 import Image from 'next/image'
 
+const DRAFT_STORAGE_KEY = 'sentia:questionnaire:new:draft'
+
 type QuestionarioPreviewPayload = {
   id?: string
   titulo?: string
@@ -178,6 +180,11 @@ export default function QuestionarioPreviewPage() {
         method: 'PATCH',
         body: JSON.stringify({ status: 'publicado' }),
       })
+      try {
+        sessionStorage.removeItem(DRAFT_STORAGE_KEY)
+      } catch {
+        // ignore erro de storage
+      }
       toast.success('Questionário publicado com sucesso!')
       router.push('/home')
     } catch (e) {
@@ -202,22 +209,24 @@ export default function QuestionarioPreviewPage() {
   return (
     <div className="min-h-dvh bg-white">
       <header
-        className="grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b pl-6 pr-4"
+        className="relative flex h-14 items-center justify-center border-b px-6"
         style={{ borderColor: colors.grayLight }}
       >
         <button
           type="button"
           onClick={() => router.back()}
-          className="justify-self-start inline-flex items-center gap-2 rounded-md py-1 pl-1 text-[16px] font-medium hover:opacity-80"
+          className="absolute left-6 inline-flex items-center gap-2 rounded-md py-1 pl-1 text-[16px] font-medium cursor-pointer hover:opacity-80"
           style={{ color: colors.black }}
         >
           <ArrowLeft size={18} />
           Voltar
         </button>
-        <Image src="/logoSentiaBlack.png" alt="Sentia" width={90} height={36} className="w-[90px] object-contain" />
-        <p className="justify-self-start text-base font-medium" style={{ color: colors.grayMuted }}>
-          Prévia questionário
-        </p>
+        <div className="flex items-center gap-2">
+          <Image src="/logoSentiaBlack.png" alt="Sentia" width={90} height={36} className="w-[90px] object-contain" />
+          <p className="text-4xl font-semibold leading-none" style={{ color: colors.grayMuted }}>
+            Prévia questionário
+          </p>
+        </div>
       </header>
 
       <main className="mx-auto w-full max-w-[1220px] px-6 py-6">
