@@ -61,7 +61,7 @@ export default function Home() {
             return
         }
         const claims = getUserClaimsFromToken(token)
-        const shouldOpenPasswordOnly = claims.googleLogin && claims.needsInsertPassword
+        const shouldOpenPasswordOnly = claims.needsInsertPassword
         const shouldOpenSetup = shouldOpenPasswordOnly || !claims.name
         setPasswordOnlySetup(shouldOpenPasswordOnly)
         setShowPasswordModal(shouldOpenSetup)
@@ -85,10 +85,18 @@ export default function Home() {
         if (!passwordValid) return
         setSavingPassword(true)
         try {
-            await nextClient('/api/usuario/completar-cadastro/senha', {
+            const resp = await nextClient<any>('/api/usuario/completar-cadastro/senha', {
                 method: 'PATCH',
                 body: JSON.stringify({ senha: password }),
             })
+            const newAccessToken = resp?.data?.accessToken
+            if (newAccessToken) {
+                setCookie('token', newAccessToken, {
+                    path: '/',
+                    maxAge: 60 * 60 * 24 * 7,
+                    sameSite: 'lax',
+                })
+            }
             setShowPasswordModal(false)
             if (!passwordOnlySetup) {
                 setShowNameModal(true)
