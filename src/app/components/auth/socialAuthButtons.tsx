@@ -26,7 +26,7 @@ export function SocialAuthButtons() {
       options: {
         redirectTo: `${window.location.origin}${callbackPath}`,
         skipBrowserRedirect: true,
-        //para ser necessário selecionar a conta a cada login
+        // para ser necessário selecionar a conta a cada login
         // queryParams: {
         //   prompt: 'select_account',
         // },
