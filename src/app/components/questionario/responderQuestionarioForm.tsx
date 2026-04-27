@@ -85,13 +85,14 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
   const [finalizing, setFinalizing] = useState(false)
   const [questionarioTitulo, setQuestionarioTitulo] = useState('')
   const [completed, setCompleted] = useState(false)
-  const [finalizadoSemRespostas, setFinalizadoSemRespostas] = useState(false)
+  const [semRespostasMessage, setSemRespostasMessage] = useState<string | null>(null)
+  const semRespostasBloqueado = semRespostasMessage !== null
 
   const totalSections = sections.length
   const sectionIndexDisplay = totalSections ? currentSectionIndex + 1 : 0
 
   const persist = useCallback(() => {
-    if (!urlPersonalizada || !sections.length || completed || finalizadoSemRespostas) return
+    if (!urlPersonalizada || !sections.length || completed || semRespostasBloqueado) return
     const payload: StoredProgress = {
       v: STORAGE_VERSION,
       urlPersonalizada,
@@ -111,13 +112,13 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
     questionarioTitulo,
     sections,
     urlPersonalizada,
-    finalizadoSemRespostas,
+    semRespostasBloqueado,
   ])
 
   useEffect(() => {
-    if (!bootstrapped || completed || finalizadoSemRespostas) return
+    if (!bootstrapped || completed || semRespostasBloqueado) return
     persist()
-  }, [bootstrapped, completed, finalizadoSemRespostas, persist])
+  }, [bootstrapped, completed, semRespostasBloqueado, persist])
 
   useEffect(() => {
     if (!urlPersonalizada) {
@@ -130,7 +131,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
     async function bootstrap() {
       setLoadError(null)
-      setFinalizadoSemRespostas(false)
+      setSemRespostasMessage(null)
       try {
         const raw = await nextClient<unknown>(`/api/secao/por-url-questionario/${urlPersonalizada}`,)
         if (cancelled) return
@@ -149,10 +150,15 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
           list[0]?.questionario?.titulo?.trim() || 'Questionário'
 
         const situacaoRaw = list[0]?.questionario?.status
-        if (parseQuestionarioSituacao(situacaoRaw) === QuestionarioSituacao.Finalizado) {
+        const situacao = parseQuestionarioSituacao(situacaoRaw)
+        if (situacao === QuestionarioSituacao.Finalizado || situacao === QuestionarioSituacao.Rascunho) {
+          const message =
+            situacao === QuestionarioSituacao.Rascunho
+              ? 'Questionário não disponível para respostas.'
+              : 'Este questionário foi finalizado e não aceita mais respostas.'
           setQuestionarioTitulo(titulo)
           setSections([])
-          setFinalizadoSemRespostas(true)
+          setSemRespostasMessage(message)
           setBootstrapped(true)
           return
         }
@@ -342,7 +348,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
     )
   }
 
-  if (finalizadoSemRespostas) {
+  if (semRespostasBloqueado) {
     return (
       <div className="flex min-h-dvh flex-col bg-white">
         <header
@@ -367,7 +373,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
             {questionarioTitulo}
           </h1>
           <p className="max-w-md text-center text-base leading-relaxed" style={{ color: colors.grayText }}>
-            Este questionário foi finalizado e não aceita mais respostas.
+            {semRespostasMessage}
           </p>
           <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
             Voltar ao início

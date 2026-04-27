@@ -214,7 +214,11 @@ export default function ResponderQuestionarioPage() {
         const list = sortByOrdem(normalizeSecoesPayload(raw))
         const first = list[0]
         const situacaoRaw = first?.questionario?.status
-        if (parseQuestionarioSituacao(situacaoRaw) === QuestionarioSituacao.Finalizado) {
+        const situacao = parseQuestionarioSituacao(situacaoRaw)
+        if (
+          situacao === QuestionarioSituacao.Finalizado ||
+          situacao === QuestionarioSituacao.Rascunho
+        ) {
           setIniciado(true)
           setVerificando(false)
           return
