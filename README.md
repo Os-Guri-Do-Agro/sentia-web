@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sentia Web
 
-## Getting Started
+Aplicação web da **Sentia** — plataforma com autenticação, gestão de questionários e fluxo público para respostas (links personalizados).
 
-First, run the development server:
+## Stack
+
+
+| Tecnologia                                         | Uso                             |
+| -------------------------------------------------- | ------------------------------- |
+| [Next.js](https://nextjs.org) 16 (App Router)      | Framework full-stack            |
+| React 19 + TypeScript                              | UI e tipagem                    |
+| [Tailwind CSS](https://tailwindcss.com) 4          | Estilização                     |
+| [HeroUI](https://www.heroui.com)                   | Componentes de interface        |
+| [Supabase](https://supabase.com) (`@supabase/ssr`) | Auth (incluindo OAuth Google)   |
+| Bootstrap 5                                        | Parte da base de estilos legada |
+
+
+## Pré-requisitos
+
+- [Node.js](https://nodejs.org/) (versão compatível com o Next.js 16; LTS recomendado)
+- npm (ou yarn / pnpm, se preferir)
+
+## Como rodar localmente
+
+```bash
+git clone <url-do-repositório>
+cd sentia-web
+npm install
+```
+
+Crie um arquivo `.env` ou `.env.local` na raiz do projeto com as variáveis necessárias (veja abaixo).
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Learn More
+| Comando         | Descrição                   |
+| --------------- | --------------------------- |
+| `npm run dev`   | Servidor de desenvolvimento |
+| `npm run build` | Build de produção           |
+| `npm run start` | Sobe o app após `build`     |
 
-To learn more about Next.js, take a look at the following resources:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Variáveis de ambiente
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Valores concretos não devem ser commitados; configure no `.env` local e no provedor de deploy.
 
-## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Variável                        | Obrigatória              | Descrição                                                                            |
+| ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Sim (client + callback)  | URL base do projeto Supabase (ex.: `https://xxx.supabase.co` ou domínio customizado) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sim                      | Chave anônima (pública) do Supabase                                                  |
+| `API_URL`                       | Conforme uso no servidor | Base URL da API backend consumida pelas rotas server-side (`src/app/service/api.ts`) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+Para usar **domínio próprio no Auth** em vez de `*.supabase.co`, siga o guia em `[docs/custom-domain-supabase.md](docs/custom-domain-supabase.md)`.
+
+## Estrutura (visão geral)
+
+- `src/app/` — rotas, layouts e API routes (`src/app/api/...`)
+- `src/app/components/` — componentes React reutilizáveis
+- `src/types/` — tipos e enums compartilhados
+
+Fluxos principais incluem área autenticada (questionários, perfil), rotas públicas de questionário (`/questionario/[urlPersonalizada]`), e callback OAuth em `src/app/auth/callback`.
+
+## Licença / privacidade
+
+Projeto privado (`"private": true` no `package.json`). Não distribuir chaves ou `.env` em repositórios públicos.
