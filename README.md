@@ -68,6 +68,5 @@ Para usar **domínio próprio no Auth** em vez de `*.supabase.co`, siga o guia e
 
 Fluxos principais incluem área autenticada (questionários, perfil), rotas públicas de questionário (`/questionario/[urlPersonalizada]`), e callback OAuth em `src/app/auth/callback`.
 
-## Licença / privacidade
 
-Projeto privado (`"private": true` no `package.json`). Não distribuir chaves ou `.env` em repositórios públicos.
+
