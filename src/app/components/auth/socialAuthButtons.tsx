@@ -3,7 +3,10 @@
 import { useState } from 'react'
 import { colors } from '@/app/colors'
 import { supabase } from '@/app/service/supabaseClient'
-import { safePostLoginPathFromSearch } from '@/app/service/postLoginRedirect'
+import {
+  OAUTH_NEXT_COOKIE_NAME,
+  safePostLoginPathFromSearch,
+} from '@/app/service/postLoginRedirect'
 
 export function SocialAuthButtons() {
   const [loadingGoogle, setLoadingGoogle] = useState(false)
@@ -17,14 +20,19 @@ export function SocialAuthButtons() {
       requestAnimationFrame(() => resolve())
     })
     const afterLogin = safePostLoginPathFromSearch(window.location.search)
-    const callbackPath = afterLogin
-      ? `/auth/callback?next=${encodeURIComponent(afterLogin)}`
-      : '/auth/callback'
+    // Evita query em redirect_to (Supabase pode rejeitar e cair no Site URL).
+    if (typeof document !== 'undefined') {
+      if (afterLogin) {
+        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=${encodeURIComponent(afterLogin)}; Path=/; Max-Age=600; SameSite=Lax`
+      } else {
+        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=; Path=/; Max-Age=0`
+      }
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}${callbackPath}`,
+        redirectTo: `${window.location.origin}/auth/callback`,
         skipBrowserRedirect: true,
         // para ser necessário selecionar a conta a cada login
         // queryParams: {

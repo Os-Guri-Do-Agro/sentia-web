@@ -10,9 +10,11 @@ import type { Key } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
-import { safePostLoginPathFromSearch } from '@/app/service/postLoginRedirect'
+import {
+  OAUTH_NEXT_COOKIE_NAME,
+  safePostLoginPathFromSearch,
+} from '@/app/service/postLoginRedirect'
 import { supabase } from '@/app/service/supabaseClient'
-import { IconeLoading } from '@/icons/icons'
 
 const inputBorder = '#9ec5e8'
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
@@ -96,14 +98,18 @@ export default function LoginPage() {
 
   async function restartGoogleLogin() {
     const afterLogin = safePostLoginPathFromSearch(window.location.search)
-    const callbackPath = afterLogin
-      ? `/auth/callback?next=${encodeURIComponent(afterLogin)}`
-      : '/auth/callback'
+    if (typeof document !== 'undefined') {
+      if (afterLogin) {
+        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=${encodeURIComponent(afterLogin)}; Path=/; Max-Age=600; SameSite=Lax`
+      } else {
+        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=; Path=/; Max-Age=0`
+      }
+    }
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${window.location.origin}${callbackPath}`,
+        redirectTo: `${window.location.origin}/auth/callback`,
         skipBrowserRedirect: true,
       },
     })

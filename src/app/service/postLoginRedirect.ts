@@ -1,4 +1,5 @@
 const DEFAULT_POST_LOGIN = '/home'
+export const OAUTH_NEXT_COOKIE_NAME = 'sentia_oauth_next'
 
 function isAllowedInternalPath(pathWithQuery: string): boolean {
   if (!pathWithQuery.startsWith('/') || pathWithQuery.startsWith('//')) return false
