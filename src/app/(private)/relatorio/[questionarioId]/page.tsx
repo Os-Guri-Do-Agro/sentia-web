@@ -803,7 +803,9 @@ export default function RelatorioPage() {
                 CNPJ 62.883.126/0001-09 | Rua Pais Leme, 215 - Pinheiros São Paulo - SP.
                 05424-150
               </p>
-              <p className="mt-2 text-sm sm:text-base">© 2025 Sentia. Todos os direitos reservados.</p>
+              <p className="mt-2 text-sm sm:text-base">
+                © {new Date().getFullYear()} Sentia. Todos os direitos reservados.
+              </p>
               <p className="mt-1 text-sm sm:text-base">
                 Criado com <span className="text-pink-500">♥</span> pelo time da Sentia
               </p>

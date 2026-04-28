@@ -64,7 +64,7 @@ export default function Sidebar() {
         <div className="w-5 h-5 rounded-full flex items-center justify-center text-[5px]" style={{ backgroundColor: colors.grayMuted, color: colors.white }}>
           SENTIA
         </div>
-        © 2025 Sentia
+        © {new Date().getFullYear()} Sentia
       </div>
     </aside>
   )
