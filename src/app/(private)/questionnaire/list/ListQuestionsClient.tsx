@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import { Spinner } from '@heroui/react'
 import { Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
@@ -14,6 +13,7 @@ import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { mapQuestionarioToQuestTableRow } from '@/app/service/questionarioListMap'
+import AppLoading from '@/app/components/ui/appLoading'
 
 const PAGE_SIZE = 10
 
@@ -123,17 +123,7 @@ export default function ListQuestionsClient() {
             <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
           )}
           {loading ? (
-            <div
-              className="flex w-full flex-col items-center justify-center gap-3 py-12"
-              role="status"
-              aria-live="polite"
-              aria-label="Carregando relatórios"
-            >
-              <Spinner size="lg" color="accent" />
-              <span className="text-sm font-medium" style={{ color: colors.grayText }}>
-                Carregando…
-              </span>
-            </div>
+            <AppLoading text="Carregando relatórios..." />
           ) : listaVaziaReal ? (
             ativo ? (
               <div className="flex flex-col items-center py-12">

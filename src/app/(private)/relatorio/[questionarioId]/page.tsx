@@ -9,6 +9,7 @@ import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
 import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
+import AppLoading from '@/app/components/ui/appLoading'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -531,7 +532,11 @@ export default function RelatorioPage() {
         )}
 
         {loading ? (
-          <p className="text-sm" style={{ color: colors.grayText }}>Carregando relatório...</p>
+          <AppLoading
+            text="Carregando relatório..."
+            className="flex w-full items-center gap-2 py-2"
+            iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
+          />
         ) : !dados ? (
           <button
             onClick={carregarTudo}

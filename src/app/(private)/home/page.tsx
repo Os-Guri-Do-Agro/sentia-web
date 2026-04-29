@@ -2,11 +2,12 @@
 
 import { colors } from '@/app/colors'
 import { Check, Eye, EyeOff, Plus } from "lucide-react"
-import { Card as HeroCard, Spinner } from '@heroui/react'
+import { Card as HeroCard } from '@heroui/react'
 import Button from "@/app/components/ui/appButton"
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from "react"
 import QuestList, { type QuestListItem } from "@/app/components/ui/questList"
+import AppLoading from '@/app/components/ui/appLoading'
 import { nextClient } from "@/app/service/nextClient"
 import type { Questionario as QuestionarioApi } from "@/types/models/questionario"
 import { PaginatedResponse } from "@/app/service/paginetedResponse"
@@ -147,17 +148,7 @@ export default function Home() {
                     )}
 
                     {loading ? (
-                        <div
-                            className="flex w-full flex-col items-center justify-center gap-3 py-12"
-                            role="status"
-                            aria-live="polite"
-                            aria-label="Carregando questionários"
-                        >
-                            <Spinner size="lg" color="accent" />
-                            <span className="text-sm font-medium" style={{ color: colors.grayText }}>
-                                Carregando…
-                            </span>
-                        </div>
+                        <AppLoading text="Carregando questionários..." />
                     ) : (
                         <>
                             {mostrarTopoHome ? (

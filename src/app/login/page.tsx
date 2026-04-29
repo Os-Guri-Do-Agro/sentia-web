@@ -294,7 +294,7 @@ export default function LoginPage() {
   return (
     <div className="relative min-h-screen bg-white">
       <button
-        onClick={() => router.back()}
+        onClick={() => router.push('/')}
         className="absolute left-6 top-6 z-10 flex items-center gap-2 text-sm font-medium sm:left-10 sm:top-8"
         style={{ color: colors.black }}
       >

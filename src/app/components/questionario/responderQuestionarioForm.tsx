@@ -2,6 +2,7 @@
 
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
+import AppLoading from '@/app/components/ui/appLoading'
 import { nextClient } from '@/app/service/nextClient'
 import type { Secao } from '@/types/models/secao'
 import {
@@ -336,14 +337,12 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
   if (!bootstrapped && !loadError) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center gap-3"
-        style={{ backgroundColor: colors.white }}
-      >
-        <Loader2 className="animate-spin size-8" style={{ color: colors.pinkLight }} />
-        <p className="text-sm" style={{ color: colors.grayText }}>
-          Carregando questionário…
-        </p>
+      <div style={{ backgroundColor: colors.white }}>
+        <AppLoading
+          text="Carregando questionário..."
+          className="min-h-screen flex flex-col items-center justify-center gap-3"
+          iconClassName="size-8 animate-[spin_1.6s_linear_infinite]"
+        />
       </div>
     )
   }
@@ -522,7 +521,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
       >
         <button
           type="button"
-          onClick={() => router.back()}
+          onClick={() => router.push('/home')}
           className="justify-self-start inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
           style={{ color: colors.grayText }}
           aria-label="Voltar"
@@ -610,10 +609,11 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
               </div>
 
               {detailLoading ? (
-                <div className="flex justify-center py-16 gap-2 items-center" style={{ color: colors.grayText }}>
-                  <Loader2 className="animate-spin size-5" />
-                  Carregando perguntas…
-                </div>
+                <AppLoading
+                  text="Carregando perguntas..."
+                  className="flex justify-center py-16 gap-2 items-center"
+                  iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
+                />
               ) : (
                 <div
                   className={`row gy-5 gx-3 gx-md-4${justifyClass}`}
