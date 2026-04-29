@@ -252,7 +252,22 @@ export default function Home() {
                             style={{ backgroundColor: passwordValid ? colors.black : colors.grayBackground }}
                         />
                         <p className="mt-4 text-center text-[16px]" style={{ color: colors.gray }}>
-                            Dificuldades? chame <span className="font-semibold" style={{ color: '#2196F3' }}>ola@wearesentia.com.br</span>
+                            Dificuldades? Chame{' '}
+                            <a
+                                href="https://mail.google.com/mail/?view=cm&to=ola@wearesentia.com.br"
+                                onClick={(event) => {
+                                    event.preventDefault()
+                                    window.open(
+                                        'https://mail.google.com/mail/?view=cm&to=ola@wearesentia.com.br',
+                                        '_blank',
+                                        'width=600,height=600',
+                                    )
+                                }}
+                                className="font-semibold"
+                                style={{ color: '#2196F3' }}
+                            >
+                                ola@wearesentia.com.br
+                            </a>
                         </p>
                     </div>
                 </div>

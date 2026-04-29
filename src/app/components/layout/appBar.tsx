@@ -42,7 +42,6 @@ export default function Appbar() {
   }, [hydrated, cookies.token])
 
   const displayName = name ?? 'Usuário'
-  const shortName = displayName.split(/\s+/)[0] || displayName
   const initials = hydrated ? initialsFromName(name) : '?'
 
   async function handleLogout() {
@@ -79,7 +78,7 @@ export default function Appbar() {
               </Avatar.Fallback>
             </Avatar>
             <span className="text-base font-bold" style={{ color: colors.black }}>
-              {shortName}
+              {displayName}
             </span>
             <ChevronDown
               className={`size-4 shrink-0 text-neutral-500 transition-transform duration-200 ${profileActive ? 'rotate-180' : ''}`}
