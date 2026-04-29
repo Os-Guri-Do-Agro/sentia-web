@@ -74,8 +74,8 @@ export default function Home() {
     }
 
     const vazioAbaAtivos = !loading && quests.length === 0 && ativoFiltro
-    const estadoVazioHome = !loading && quests.length === 0
-    const mostrarTopoHome = !loading && quests.length > 0
+    const estadoVazioHome = !loading && quests.length === 0 && ativoFiltro
+    const mostrarTopoHome = !loading && (!ativoFiltro || quests.length > 0)
     const hasMinLength = password.length >= 6
     const hasUppercase = /[A-Z]/.test(password)
     const hasSpecial = /[^A-Za-z0-9]/.test(password)
