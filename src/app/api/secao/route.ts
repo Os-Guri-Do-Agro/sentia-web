@@ -3,7 +3,7 @@ import { api, normalizeApiError } from '@/app/service/api'
 
 export async function GET() {
   try {
-    const data = await api('secao', { method: 'GET' })
+    const data = await api('/secao', { method: 'GET' })
     return NextResponse.json(data)
   } catch (error) {
     const { status, body } = normalizeApiError(error)
@@ -14,7 +14,7 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const body = await request.json()
-    const data = await api('secao', {
+    const data = await api('/secao', {
       method: 'POST',
       body: JSON.stringify(body),
     })

@@ -21,6 +21,10 @@ import {
 } from '@/app/service/decodeJwtPayload'
 import PerguntaField, { isPerguntaAnswered } from './perguntaField'
 import {
+  materialIconClassName,
+  parseReferenciaIconeMaterial,
+} from '@/app/components/questionario/secaoIconeMaterial'
+import {
   normalizeSecaoDetalhe,
   normalizeSecoesPayload,
   sameSectionOrder,
@@ -488,8 +492,10 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
   }
 
   const secaoAtual = sections[currentSectionIndex]
-  const secaoIconeSvg = sectionDetail?.icone ?? secaoAtual?.icone
-  const secaoIconeMarkup = secaoIconeSvg ? normalizeSvgMarkup(secaoIconeSvg) : ''
+  const secaoIconeRaw = sectionDetail?.icone ?? secaoAtual?.icone
+  const secaoMaterialIcon = parseReferenciaIconeMaterial(secaoIconeRaw)
+  const secaoIconeMarkup =
+    secaoIconeRaw && !secaoMaterialIcon ? normalizeSvgMarkup(secaoIconeRaw) : ''
   const secaoIconeEhSvg = secaoIconeMarkup.toLowerCase().includes('<svg')
   const secaoUmaPergunta = perguntasOrdenadas.length === 1
   const secaoDuasOuTresPerguntas =
@@ -587,7 +593,15 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
                     className="size-10 rounded-full flex items-center justify-center shrink-0"
                     style={{ backgroundColor: colors.pinkLight }}
                   >
-                    {secaoIconeEhSvg ? (
+                    {secaoMaterialIcon ? (
+                      <i
+                        className={`${materialIconClassName(secaoMaterialIcon.style)} text-[20px] leading-none`}
+                        style={{ color: colors.pink }}
+                        aria-hidden
+                      >
+                        {secaoMaterialIcon.glyphName}
+                      </i>
+                    ) : secaoIconeEhSvg ? (
                       <div
                         className="size-5 [&>svg]:w-full [&>svg]:h-full"
                         aria-hidden

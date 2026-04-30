@@ -38,7 +38,6 @@ export default function NovoQuestionario() {
     const [showTutorialModal, setShowTutorialModal] = useState(false)
     const [loading, setLoading] = useState(false)
     const [urlPersonalizada, setUrlPersonalizada] = useState('')
-    const [draftHydrated, setDraftHydrated] = useState(false)
 
     useEffect(() => {
         try {
@@ -52,26 +51,8 @@ export default function NovoQuestionario() {
             if (typeof parsed.urlPersonalizada === 'string') setUrlPersonalizada(parsed.urlPersonalizada)
         } catch {
             // ignora rascunho inválido
-        } finally {
-            setDraftHydrated(true)
         }
     }, [])
-
-    useEffect(() => {
-        if (!draftHydrated) return
-        const draft: NovoQuestionarioDraft = {
-            titulo,
-            duracao,
-            dataInicio,
-            dataFim,
-            urlPersonalizada,
-        }
-        try {
-            sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
-        } catch {
-            // ignore erro de armazenamento
-        }
-    }, [draftHydrated, titulo, duracao, dataInicio, dataFim, urlPersonalizada])
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -110,7 +91,23 @@ export default function NovoQuestionario() {
             })
 
             if (response?.success) {
-                setUrlPersonalizada(response?.data?.urlPersonalizada)
+                const novaUrl =
+                    typeof response?.data?.urlPersonalizada === 'string'
+                        ? response.data.urlPersonalizada
+                        : ''
+                setUrlPersonalizada(novaUrl)
+                const draft: NovoQuestionarioDraft = {
+                    titulo,
+                    duracao,
+                    dataInicio,
+                    dataFim,
+                    urlPersonalizada: novaUrl,
+                }
+                try {
+                    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
+                } catch {
+                    // ignore erro de armazenamento
+                }
                 toast.success('Questionário criado com sucesso!')
             }
         } catch (error) {

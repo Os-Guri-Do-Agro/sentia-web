@@ -10,6 +10,8 @@ export type PerguntaSentimentoHojeProps = {
   onChange: (alternativaId: string) => void
   centered?: boolean
   readOnly?: boolean
+  /** Quando true, não renderiza o legend (útil se o título já aparece acima do componente). */
+  hideLegend?: boolean
 }
 
 const MOOD_ICONS: LucideIcon[] = [Angry, Frown, Meh, Smile, Laugh]
@@ -21,17 +23,23 @@ export default function PerguntaSentimentoHoje({
   onChange,
   centered = false,
   readOnly = false,
+  hideLegend = false,
 }: PerguntaSentimentoHojeProps) {
   const name = `sentimento-${pergunta.id}`
 
   return (
-    <fieldset className="min-w-0 border-0 p-0 m-0">
-      <legend
-        className={`text-sm font-semibold mb-4 block w-full ${centered ? 'text-center' : 'text-center md:text-left'}`}
-        style={{ color: colors.black }}
-      >
-        {pergunta.descricao}
-      </legend>
+    <fieldset
+      className="min-w-0 border-0 p-0 m-0"
+      aria-label={hideLegend && pergunta.descricao ? pergunta.descricao : undefined}
+    >
+      {!hideLegend ? (
+        <legend
+          className={`text-sm font-semibold mb-4 block w-full ${centered ? 'text-center' : 'text-center md:text-left'}`}
+          style={{ color: colors.black }}
+        >
+          {pergunta.descricao}
+        </legend>
+      ) : null}
       <div
         className={`d-flex flex-wrap align-items-end gap-3 gap-md-4 ${centered ? 'justify-content-center' : 'justify-content-center justify-content-md-start'
           }`}
