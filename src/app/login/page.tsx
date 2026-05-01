@@ -58,6 +58,25 @@ function bodyLoginComPerfil(
   return body
 }
 
+function bodyGoogleLoginComPerfil(
+  item: Record<string, unknown>,
+  email: string,
+  googleAccessToken: string,
+): Record<string, string> | null {
+  const trimmedEmail = email.trim()
+  const token = googleAccessToken.trim()
+  if (!trimmedEmail || !token) return null
+  const body: Record<string, string> = { email: trimmedEmail, googleAccessToken: token }
+
+  const empresaId = typeof item.empresaId === 'string' ? item.empresaId.trim() : ''
+  const centroCustoId = typeof item.centroCustoId === 'string' ? item.centroCustoId.trim() : ''
+
+  if (empresaId) body.empresaId = empresaId
+  else if (centroCustoId) body.centroCustoId = centroCustoId
+
+  return body
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const [, setCookie] = useCookies(['token'])
@@ -68,6 +87,8 @@ export default function LoginPage() {
   const [forgotLoading, setForgotLoading] = useState(false)
   const [perfis, setPerfis] = useState<Record<string, unknown>[]>([])
   const [perfilKey, setPerfilKey] = useState<Key | null>(null)
+  const [perfilProvider, setPerfilProvider] = useState<'google' | null>(null)
+  const [googlePerfilAccessToken, setGooglePerfilAccessToken] = useState<string | null>(null)
   const [inactiveUserId, setInactiveUserId] = useState<string | null>(null)
   const [inactiveProvider, setInactiveProvider] = useState<'google' | null>(null)
   const [showInactiveModal, setShowInactiveModal] = useState(false)
@@ -96,6 +117,15 @@ export default function LoginPage() {
     setRedirecting(true)
   }
 
+  const hasExactlyOneAuthMethod = (
+    senha: string | null | undefined,
+    googleAccessToken: string | null | undefined,
+  ) => {
+    const hasSenha = Boolean(senha?.trim())
+    const hasGoogleToken = Boolean(googleAccessToken?.trim())
+    return Number(hasSenha) + Number(hasGoogleToken) === 1
+  }
+
   async function restartGoogleLogin() {
     const afterLogin = safePostLoginPathFromSearch(window.location.search)
     if (typeof document !== 'undefined') {
@@ -118,46 +148,65 @@ export default function LoginPage() {
       throw new Error(error?.message || 'Falha ao iniciar login com Google.')
     }
 
-    startRedirect('Entrando na sua conta...')
+    startRedirect('Reativando conta...')
     window.location.assign(data.url)
   }
 
-  async function runLoginWithCredentials() {
-    const res = await nextClient<LoginApiResponse>('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({ email: email.trim(), senha: password }),
-    })
-
-    const { accessToken, perfis: perfisResposta, ativo, userId } = normalizeAuthResponse(res)
-
-    if (ativo === false) {
-      openInactiveModal(userId)
-      return
+  async function runLoginWithCredentials(options?: {
+    showOverlay?: boolean
+    overlayText?: string
+  }) {
+    const shouldShowOverlay = options?.showOverlay === true
+    if (shouldShowOverlay) {
+      setRedirectingText(options?.overlayText ?? 'Carregando...')
+      setRedirecting(true)
     }
 
-    if (accessToken) {
-      if (!res.success || !accessToken) {
-        toast.danger('Login não retornou um token válido.')
+    let keepOverlayVisible = false
+    try {
+      const res = await nextClient<LoginApiResponse>('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email: email.trim(), senha: password }),
+      })
+
+      const { accessToken, perfis: perfisResposta, ativo, userId } = normalizeAuthResponse(res)
+
+      if (ativo === false) {
+        openInactiveModal(userId)
         return
       }
 
-      setCookie('token', accessToken, {
-        path: '/',
-        maxAge: COOKIE_MAX_AGE_SEG,
-        sameSite: 'lax',
-      })
+      if (accessToken) {
+        if (!res.success || !accessToken) {
+          toast.danger('Login não retornou um token válido.')
+          return
+        }
 
-      startRedirect('Entrando na sua conta...')
-      router.push(safePostLoginPath() ?? '/home')
-      return
+        setCookie('token', accessToken, {
+          path: '/',
+          maxAge: COOKIE_MAX_AGE_SEG,
+          sameSite: 'lax',
+        })
+
+        startRedirect('Entrando na sua conta...')
+        keepOverlayVisible = true
+        router.push(safePostLoginPath() ?? '/home')
+        return
+      }
+
+      if (perfisResposta.length > 0) {
+        setPerfis(perfisResposta)
+        setPerfilProvider(null)
+        setGooglePerfilAccessToken(null)
+        return
+      }
+
+      toast.danger('Erro no login. Contate o suporte.')
+    } finally {
+      if (shouldShowOverlay && !keepOverlayVisible) {
+        setRedirecting(false)
+      }
     }
-
-    if (perfisResposta.length > 0) {
-      setPerfis(perfisResposta)
-      return
-    }
-
-    toast.danger('Erro no login. Contate o suporte.')
   }
 
   useEffect(() => {
@@ -166,11 +215,37 @@ export default function LoginPage() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
-    const accountInactive = params.get('inativo') === '1'
-    if (!accountInactive) return
-    const userId = params.get('userId')
     const provider = params.get('provider') === 'google' ? 'google' : null
-    openInactiveModal(userId && userId.trim() ? userId.trim() : null, provider)
+    const accountInactive = params.get('inativo') === '1'
+    if (accountInactive) {
+      const userId = params.get('userId')
+      openInactiveModal(userId && userId.trim() ? userId.trim() : null, provider)
+    }
+
+    if (provider === 'google') {
+      const emailParam = params.get('email')
+      if (emailParam?.trim()) {
+        setEmail(emailParam.trim())
+      }
+
+      const googleAccessToken = params.get('googleAccessToken')
+      if (googleAccessToken?.trim()) {
+        setGooglePerfilAccessToken(googleAccessToken.trim())
+      }
+
+      const perfisParam = params.get('perfis')
+      if (perfisParam?.trim()) {
+        try {
+          const parsed = JSON.parse(perfisParam) as unknown
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            setPerfis(parsed as Record<string, unknown>[])
+            setPerfilProvider('google')
+          }
+        } catch {
+          toast.danger('Falha ao carregar perfis do login Google.')
+        }
+      }
+    }
   }, [])
 
   function handlePerfilSelectionChange(key: Key | null) {
@@ -192,10 +267,27 @@ export default function LoginPage() {
           return
         }
 
-        const body = bodyLoginComPerfil(item, email, password)
+        const isGooglePerfilFlow = perfilProvider === 'google'
+        const googleToken = googlePerfilAccessToken ?? ''
+        const body = isGooglePerfilFlow
+          ? bodyGoogleLoginComPerfil(item, email, googleToken)
+          : bodyLoginComPerfil(item, email, password)
 
         if (!body) {
-          toast.danger('Preencha email e senha.')
+          toast.danger(
+            isGooglePerfilFlow
+              ? 'Sessão do Google inválida. Tente entrar novamente com Google.'
+              : 'Preencha email e senha.',
+          )
+          return
+        }
+        if (
+          !hasExactlyOneAuthMethod(
+            isGooglePerfilFlow ? null : password,
+            isGooglePerfilFlow ? googleToken : null,
+          )
+        ) {
+          toast.danger('Informe apenas um método de autenticação.')
           return
         }
 
@@ -207,7 +299,7 @@ export default function LoginPage() {
         const { accessToken, ativo, userId } = normalizeAuthResponse(res)
 
         if (ativo === false) {
-          openInactiveModal(userId)
+          openInactiveModal(userId, isGooglePerfilFlow ? 'google' : null)
           return
         }
 
@@ -248,7 +340,10 @@ export default function LoginPage() {
         return
       }
       if (email.trim() && password) {
-        await runLoginWithCredentials()
+        await runLoginWithCredentials({
+          showOverlay: true,
+          overlayText: 'Reativando conta...',
+        })
       } else {
         toast.success('Conta reativada. Faça login novamente para continuar.')
       }
