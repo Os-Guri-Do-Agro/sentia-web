@@ -8,6 +8,7 @@ import { ArrowLeft, Check, Clock, Loader2, Pencil, Search, Trash2, X } from 'luc
 import { Avatar, toast } from '@heroui/react'
 import { useCookies } from 'react-cookie'
 import { getUserClaimsFromToken, initialsFromName } from '@/app/service/decodeJwtPayload'
+import { privateHomePathForToken } from '@/app/service/auth'
 import type { Secao } from '@/types/models/secao'
 import type { Pergunta } from '@/types/models/pergunta'
 import type { Alternativa } from '@/types/models/alternativa'
@@ -277,7 +278,7 @@ export default function QuestionarioPreviewPage() {
         // ignore erro de storage
       }
       toast.success('Questionário publicado com sucesso!')
-      router.push('/home')
+      router.push(privateHomePathForToken(cookies.token))
     } catch (e) {
       toast.danger(e instanceof Error ? e.message : 'Não foi possível publicar o questionário.')
     } finally {

@@ -3,6 +3,7 @@ export type JwtUserClaims = {
   name: string | null
   googleLogin: boolean
   needsInsertPassword: boolean
+  role: 'ADMIN' | 'USER' | null
 }
 
 function nestedUser(payload: Record<string, unknown>): Record<string, unknown> | null {
@@ -20,7 +21,14 @@ function decodePayloadSegment(b64: string): string {
   return new TextDecoder('utf-8', { fatal: false }).decode(bytes)
 }
 
-/** Lê claims do JWT (ex.: `user.nome`, `user.email`) para exibição (não valida assinatura). */
+function normalizeRole(rawRole: unknown): 'ADMIN' | 'USER' | null {
+  if (typeof rawRole !== 'string') return null
+  const role = rawRole.trim().toLowerCase()
+  if (role === 'admin') return 'ADMIN'
+  if (role === 'user') return 'USER'
+  return null
+}
+
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
   if (!token?.trim()) {
     return {
@@ -28,6 +36,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
       name: null,
       googleLogin: false,
       needsInsertPassword: false,
+      role: null,
     }
   }
   try {
@@ -38,6 +47,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
         name: null,
         googleLogin: false,
         needsInsertPassword: false,
+        role: null,
       }
     }
     const json = decodePayloadSegment(b64)
@@ -50,6 +60,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
 
     const googleLogin = payload.googleLogin === true
     const needsInsertPassword = payload.needsInsertPassword === true
+    const role = normalizeRole(payload.role)
 
     const resolvedName = name || null
 
@@ -58,6 +69,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
       name: resolvedName,
       googleLogin,
       needsInsertPassword,
+      role,
     }
   } catch {
     return {
@@ -65,8 +77,17 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
       name: null,
       googleLogin: false,
       needsInsertPassword: false,
+      role: null,
     }
   }
+}
+
+export function getRoleFromToken(token: string | undefined | null): 'ADMIN' | 'USER' | null {
+  return getUserClaimsFromToken(token).role
+}
+
+export function isAdminFromToken(token: string | undefined | null): boolean {
+  return getRoleFromToken(token) === 'ADMIN'
 }
 
 export function initialsFromName(name: string | null): string {

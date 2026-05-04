@@ -1,5 +1,12 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import {
+  ADMIN_HOME_PATH,
+  FORBIDDEN_PATH,
+  USER_DEFAULT_PATH,
+  isAdminRoute,
+  isUserHomeRoute,
+} from '@/app/service/auth'
 
 const LOGIN_PATH = '/login'
 
@@ -28,6 +35,19 @@ function isUsableSessionToken(token: string | undefined): boolean {
   }
 }
 
+function parseTokenRole(token: string | undefined): string | null {
+  if (!token?.trim()) return null
+  try {
+    const parts = token.split('.')
+    if (parts.length < 2) return null
+    const json = decodeJwtPayloadJson(parts[1]!)
+    const payload = JSON.parse(json) as { role?: unknown }
+    return typeof payload.role === 'string' ? payload.role.trim().toLowerCase() : null
+  } catch {
+    return null
+  }
+}
+
 export function proxy(request: NextRequest) {
   const token = request.cookies.get('token')?.value
 
@@ -43,6 +63,19 @@ export function proxy(request: NextRequest) {
     return res
   }
 
+  const pathname = request.nextUrl.pathname
+  const tokenRole = parseTokenRole(token)
+  if (pathname === ADMIN_HOME_PATH && tokenRole !== 'admin') {
+    return NextResponse.redirect(new URL(USER_DEFAULT_PATH, request.url))
+  }
+  if (isUserHomeRoute(pathname) && tokenRole === 'admin') {
+    return NextResponse.redirect(new URL(ADMIN_HOME_PATH, request.url))
+  }
+  const isAdminPath = isAdminRoute(pathname)
+  if (isAdminPath && tokenRole !== 'admin') {
+    return NextResponse.redirect(new URL(FORBIDDEN_PATH, request.url))
+  }
+
   return NextResponse.next()
 }
 
@@ -50,6 +83,7 @@ export const config = {
   matcher: [
     '/home/:path*',
     '/questionnaire/:path*',
+    '/forbidden',
     '/questionario/:path*',
     '/relatorio/:path*',
     '/settings',

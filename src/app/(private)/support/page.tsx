@@ -7,12 +7,15 @@ import Image from 'next/image'
 import AppButton from '@/app/components/ui/appButton'
 import { IconeSend } from '@/icons/icons'
 import { useRouter } from 'next/navigation'
+import { useCookies } from 'react-cookie'
+import { privateHomePathForToken } from '@/app/service/auth'
 import { nextClient } from '@/app/service/nextClient'
 import { toast } from '@heroui/react'
 
 export default function Support() {
     const MAX_LEN = 1000
     const router = useRouter()
+    const [cookies] = useCookies(['token'])
     const [message, setMessage] = useState('')
     const [modalOpen, setModalOpen] = useState(false)
     const [loading, setLoading] = useState(false)
@@ -41,7 +44,7 @@ export default function Support() {
 
     const onCloseModal = () => {
         setModalOpen(false)
-        router.push('/home')
+        router.push(privateHomePathForToken(cookies.token))
     }
 
     return (

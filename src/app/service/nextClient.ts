@@ -1,3 +1,13 @@
+export class NextClientError extends Error {
+  status: number
+
+  constructor(message: string, status: number) {
+    super(message)
+    this.name = 'NextClientError'
+    this.status = status
+  }
+}
+
 export async function nextClient<T>(
   path: string,
   init: RequestInit = {},
@@ -30,7 +40,13 @@ export async function nextClient<T>(
     } catch {
       message = text.trim() ? text.trim() : `Erro ${res.status}`
     }
-    throw new Error(message)
+    if (res.status === 401 && !message) {
+      throw new NextClientError('Sessao expirada. Faca login novamente.', 401)
+    }
+    if (res.status === 403 && !message) {
+      throw new NextClientError('Voce nao tem permissao para esta acao.', 403)
+    }
+    throw new NextClientError(message, res.status)
   }
 
   return res.json() as Promise<T>

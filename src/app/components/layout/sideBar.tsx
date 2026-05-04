@@ -3,7 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { FC, SVGProps } from 'react'
+import { useCookies } from 'react-cookie'
 import { colors } from '@/app/colors'
+import { USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
 import {
   IconeConfiguracoes,
   IconeHome,
@@ -13,15 +15,29 @@ import {
 
 type NavIcon = FC<SVGProps<SVGSVGElement>>
 
-const menu: { name: string; href: string; Icon: NavIcon }[] = [
-  { name: 'Home', href: '/home', Icon: IconeHome },
-  { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios },
+const menu: {
+  name: string
+  href: string
+  Icon: NavIcon
+  adminOnly?: boolean
+  userOnly?: boolean
+}[] = [
+  { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
+  { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
+  { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
   { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },
 ]
 
 export default function Sidebar() {
   const pathname = usePathname()
+  const [cookies] = useCookies(['token'])
+  const isAdmin = isAdminToken(cookies.token)
+  const visibleMenu = menu.filter((item) => {
+    if (item.adminOnly && !isAdmin) return false
+    if (item.userOnly && isAdmin) return false
+    return true
+  })
 
   return (
     <aside
@@ -37,7 +53,7 @@ export default function Sidebar() {
         </div>
 
         <nav className="flex w-full min-w-0 flex-col">
-          {menu.map((item) => {
+          {visibleMenu.map((item) => {
             const active = pathname === item.href
             const Icon = item.Icon
 

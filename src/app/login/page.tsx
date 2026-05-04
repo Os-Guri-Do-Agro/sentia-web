@@ -14,6 +14,7 @@ import {
   OAUTH_NEXT_COOKIE_NAME,
   safePostLoginPathFromSearch,
 } from '@/app/service/postLoginRedirect'
+import { privateHomePathForToken } from '@/app/service/auth'
 import { supabase } from '@/app/service/supabaseClient'
 
 const inputBorder = '#9ec5e8'
@@ -190,7 +191,7 @@ export default function LoginPage() {
 
         startRedirect('Entrando na sua conta...')
         keepOverlayVisible = true
-        router.push(safePostLoginPath() ?? '/home')
+        router.push(safePostLoginPath() ?? privateHomePathForToken(accessToken))
         return
       }
 
@@ -315,7 +316,7 @@ export default function LoginPage() {
         })
 
         startRedirect('Entrando na sua conta...')
-        router.push(safePostLoginPath() ?? '/home')
+        router.push(safePostLoginPath() ?? privateHomePathForToken(accessToken))
         return
       }
 

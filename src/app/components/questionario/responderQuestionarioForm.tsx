@@ -19,6 +19,7 @@ import {
   getUserClaimsFromToken,
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
+import { privateHomePathForToken } from '@/app/service/auth'
 import PerguntaField, { isPerguntaAnswered } from './perguntaField'
 import {
   materialIconClassName,
@@ -67,6 +68,11 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
 
   const { name: claimName, email: claimEmail } = useMemo(
     () => (userHydrated ? getUserClaimsFromToken(cookies.token) : { name: null, email: null }),
+    [userHydrated, cookies.token],
+  )
+
+  const homePath = useMemo(
+    () => (userHydrated ? privateHomePathForToken(cookies.token) : '/home'),
     [userHydrated, cookies.token],
   )
 
@@ -378,7 +384,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
           <p className="max-w-md text-center text-base leading-relaxed" style={{ color: colors.grayText }}>
             {semRespostasMessage}
           </p>
-          <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
+          <Link href={homePath} className="text-sm font-medium underline" style={{ color: colors.blue }}>
             Voltar ao início
           </Link>
         </main>
@@ -423,7 +429,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
         <p className="text-center max-w-md" style={{ color: colors.grayText }}>
           {loadError ?? 'Questionário indisponível.'}
         </p>
-        <Link href="/home" className="text-sm font-medium underline" style={{ color: colors.blue }}>
+        <Link href={homePath} className="text-sm font-medium underline" style={{ color: colors.blue }}>
           Voltar ao início
         </Link>
       </div>
@@ -527,7 +533,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
       >
         <button
           type="button"
-          onClick={() => router.push('/home')}
+          onClick={() => router.push(homePath)}
           className="justify-self-start inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
           style={{ color: colors.grayText }}
           aria-label="Voltar"

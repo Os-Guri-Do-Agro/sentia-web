@@ -9,6 +9,7 @@ import { nextClient } from '@/app/service/nextClient'
 import Button from '@/app/components/ui/appButton'
 import { toast } from '@heroui/react'
 import { useCookies } from 'react-cookie'
+import { USER_HOME_PATH, privateHomePathForToken } from '@/app/service/auth'
 
 const CODE_LENGTH = 5
 const MAX_DISPLAY_SECONDS = 5 * 60
@@ -123,7 +124,7 @@ function CadastroVerificacaoPageInner() {
   function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!isCodeComplete) return
-    router.push('/home')
+    router.push(USER_HOME_PATH)
   }
 
   if (!emailFromRoute) {
@@ -170,7 +171,7 @@ function CadastroVerificacaoPageInner() {
             maxAge: COOKIE_MAX_AGE_SEG,
             sameSite: 'lax',
           })
-          router.push('/home')
+          router.push(privateHomePathForToken(accessToken))
         }
       }).catch((e) => {
         setCodeInvalid(true)

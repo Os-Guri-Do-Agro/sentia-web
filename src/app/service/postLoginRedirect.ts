@@ -1,3 +1,4 @@
+/** Destino quando `next`/`from` não é permitido (servidor não conhece a role). O proxy ajusta `USER` de `/home` para `/home/usuario`. */
 const DEFAULT_POST_LOGIN = '/home'
 export const OAUTH_NEXT_COOKIE_NAME = 'sentia_oauth_next'
 

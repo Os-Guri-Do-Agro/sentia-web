@@ -11,6 +11,7 @@ import {
   getUserClaimsFromToken,
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
+import { ADMIN_HOME_PATH, USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
 import { IconeConfiguracoes, IconeHome, IconeLogout, IconeUser } from '@/icons/icons'
 import { supabase } from '@/app/service/supabaseClient'
 
@@ -40,6 +41,10 @@ export default function Appbar() {
     if (!hydrated) return null
     return getUserClaimsFromToken(cookies.token).name
   }, [hydrated, cookies.token])
+  const isAdmin = useMemo(() => {
+    if (!hydrated) return false
+    return isAdminToken(cookies.token)
+  }, [hydrated, cookies.token])
 
   const displayName = name ?? 'Usuário'
   const initials = hydrated ? initialsFromName(name) : '?'
@@ -53,7 +58,7 @@ export default function Appbar() {
 
   function handleMenuAction(key: string | number) {
     const k = String(key)
-    if (k === 'home') router.push('/home')
+    if (k === 'home') router.push(isAdmin ? ADMIN_HOME_PATH : USER_HOME_PATH)
     if (k === 'profile') router.push('/settings')
     if (k === 'settings') router.push('/settings')
     if (k === 'logout') setLogoutModalOpen(true)
