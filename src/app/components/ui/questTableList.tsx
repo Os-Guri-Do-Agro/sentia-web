@@ -46,11 +46,13 @@ export default function QuestTableList({
 
   function handleVerRelatorio(q: Questionario) {
     if (!q.isFinalizado) return
-    if (onVerRelatorio) {
-      onVerRelatorio(q)
-      return
-    }
-    router.push(`/relatorio/${q.id}`)
+    // if (onVerRelatorio) {
+    //   onVerRelatorio(q)
+    //   return
+    // }
+    // router.push(`/relatorio/${q.id}`)
+    onVerRelatorio?.(q)
+    router.push('/relatorio/laudo')
   }
 
   async function handleCopiarLink(q: Questionario) {
