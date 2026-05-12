@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useParams, useRouter } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { nextClient } from '@/app/service/nextClient'
 import { colors } from '@/app/colors'
 import { ArrowLeft, Check, Clock, Loader2, Pencil, Search, Trash2, X } from 'lucide-react'
@@ -13,6 +13,7 @@ import type { Secao } from '@/types/models/secao'
 import type { Pergunta } from '@/types/models/pergunta'
 import type { Alternativa } from '@/types/models/alternativa'
 import { sortAlternativas, sortByOrdem } from '@/app/components/questionario/questionarioRespostaUtils'
+import PerguntaField from '@/app/components/questionario/perguntaField'
 import Button from '@/app/components/ui/appButton'
 import PerguntaSentimentoHoje from '@/app/components/questionario/tipoPerguntas/perguntaSentimentoHoje'
 import Image from 'next/image'
@@ -24,8 +25,6 @@ import {
   parseReferenciaIconeMaterial,
   type MaterialIconStyleId,
 } from '@/app/components/questionario/secaoIconeMaterial'
-
-const DRAFT_STORAGE_KEY = 'sentia:questionnaire:new:draft'
 
 const MATERIAL_ICON_LIST = materialIconNames as string[]
 const MATERIAL_ICONS_PAGE_SIZE = 30
@@ -162,6 +161,8 @@ function normalizePreviewPayload(raw: unknown): { id: string | null; titulo: str
 export default function QuestionarioPreviewPage() {
   const params = useParams()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const readonlyMode = searchParams.get('readonly') === '1'
   const [cookies] = useCookies(['token'])
   const [titulo, setTitulo] = useState('Prévia questionário')
   const [questionarioId, setQuestionarioId] = useState<string | null>(null)
@@ -272,11 +273,6 @@ export default function QuestionarioPreviewPage() {
         method: 'PATCH',
         body: JSON.stringify({ status: 'publicado' }),
       })
-      try {
-        sessionStorage.removeItem(DRAFT_STORAGE_KEY)
-      } catch {
-        // ignore erro de storage
-      }
       toast.success('Questionário publicado com sucesso!')
       router.push(privateHomePathForToken(cookies.token))
     } catch (e) {
@@ -704,6 +700,175 @@ export default function QuestionarioPreviewPage() {
     )
   }
 
+  const totalSecoesReadonly = secoes.length
+  const showLoggedUserReadonly =
+    !!cookies.token?.trim() && (!!claimName?.trim() || !!claimEmail?.trim())
+
+  if (readonlyMode) {
+    return (
+      <div className="flex min-h-dvh flex-col" style={{ backgroundColor: colors.white }}>
+        <header
+          className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b pl-6 pr-4 sm:pl-8 sm:pr-6"
+          style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
+        >
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex cursor-pointer items-center gap-2 justify-self-start rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
+            style={{ color: colors.grayText }}
+            aria-label="Voltar"
+          >
+            <ArrowLeft size={22} aria-hidden />
+            Voltar
+          </button>
+          <div className="flex items-center justify-center gap-2 sm:gap-3">
+            <Image
+              src="/logoSentiaBlack.png"
+              alt="Sentia"
+              width={150}
+              height={48}
+              className="w-[80px] shrink-0 object-contain"
+              priority
+            />
+            <p
+              className="min-w-0 max-w-[45vw] truncate text-[16px] font-semibold leading-tight sm:max-w-none sm:text-[22px] md:text-[26px]"
+              style={{ color: colors.grayMuted }}
+            >
+              Prévia do questionário
+            </p>
+          </div>
+          <span className="hidden sm:block" aria-hidden />
+        </header>
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex w-full min-w-0 flex-1 flex-col justify-center px-3 py-4 md:px-4 md:py-6">
+            <div className="mx-auto w-full max-w-[min(100%,60vw)] min-w-0 sm:max-w-[60vw]">
+              <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                <h1 className="min-w-0 text-xl font-bold md:text-2xl" style={{ color: colors.black }}>
+                  {titulo}
+                </h1>
+                {showLoggedUserReadonly ? (
+                  <div
+                    className="flex shrink-0 items-center gap-3 sm:max-w-[min(100%,280px)]"
+                    aria-label="Usuário logado"
+                  >
+                    <Avatar size="sm" className="shrink-0">
+                      <Avatar.Fallback className="text-xs font-semibold" delayMs={0}>
+                        {initials}
+                      </Avatar.Fallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-bold" style={{ color: colors.black }}>
+                        {displayUserName}
+                      </p>
+                      {claimEmail?.trim() ? (
+                        <p
+                          className="truncate text-xs font-normal"
+                          style={{ color: colors.grayMuted }}
+                          title={claimEmail.trim()}
+                        >
+                          {claimEmail.trim()}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="flex flex-col gap-8">
+                {sortByOrdem(secoes).map((secao, secaoIdx) => {
+                  const perguntas = sortByOrdem(secao.perguntas ?? []).map((p) => ({
+                    ...p,
+                    alternativas:
+                      normalizeTipo(p.tipo) === 'sentimentohoje'
+                        ? alternativasSentimentoParaPreview(p)
+                        : sortAlternativas(p.alternativas ?? []),
+                  }))
+                  const secaoUmaPergunta = perguntas.length === 1
+                  const secaoDuasOuTresPerguntas =
+                    perguntas.length === 2 || perguntas.length === 3
+                  const justifyClass = secaoUmaPergunta
+                    ? ' justify-content-center'
+                    : secaoDuasOuTresPerguntas
+                      ? ' justify-content-between'
+                      : ''
+                  const secaoMaterialIcon = parseReferenciaIconeMaterial(secao.icone)
+                  const secaoIconeMarkup =
+                    secao.icone && !secaoMaterialIcon ? normalizeSvgMarkup(secao.icone) : ''
+                  const secaoIconeEhSvg = secaoIconeMarkup.toLowerCase().includes('<svg')
+
+                  return (
+                    <div
+                      key={secao.id || `${secao.nome}-${secaoIdx}`}
+                      className="rounded-2xl border p-5 shadow-sm md:p-5"
+                      style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
+                    >
+                      <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div
+                            className="flex size-10 shrink-0 items-center justify-center rounded-full"
+                            style={{ backgroundColor: colors.pinkLight }}
+                          >
+                            {secaoMaterialIcon ? (
+                              <i
+                                className={`${materialIconClassName(secaoMaterialIcon.style)} text-[20px] leading-none`}
+                                style={{ color: colors.pink }}
+                                aria-hidden
+                              >
+                                {secaoMaterialIcon.glyphName}
+                              </i>
+                            ) : secaoIconeEhSvg ? (
+                              <div
+                                className="size-5 [&>svg]:h-full [&>svg]:w-full"
+                                aria-hidden
+                                dangerouslySetInnerHTML={{ __html: secaoIconeMarkup }}
+                              />
+                            ) : (
+                              <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <h2 className="truncate text-lg font-semibold" style={{ color: colors.black }}>
+                              {secao.nome || `Seção ${secaoIdx + 1}`}
+                            </h2>
+                          </div>
+                        </div>
+                        <p className="shrink-0 text-sm font-medium" style={{ color: colors.grayMuted }}>
+                          {secaoIdx + 1} de {totalSecoesReadonly}
+                        </p>
+                      </div>
+
+                      <div className={`row gy-5 gx-3 gx-md-4${justifyClass}`}>
+                        {perguntas.map((p) => (
+                          <div
+                            key={p.id}
+                            className={
+                              secaoUmaPergunta
+                                ? 'col-12 col-md-10 col-lg-8'
+                                : `col-12 col-md-${p.colWidth ?? 6}`
+                            }
+                          >
+                            <PerguntaField
+                              pergunta={p}
+                              alternativas={p.alternativas ?? []}
+                              value=""
+                              onChange={() => {}}
+                              singleQuestionInSection={secaoUmaPergunta}
+                              readOnly
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-dvh bg-white">
       <header
@@ -719,10 +884,19 @@ export default function QuestionarioPreviewPage() {
           <ArrowLeft size={18} />
           Voltar
         </button>
-        <div className="flex items-center gap-2">
-          <Image src="/logoSentiaBlack.png" alt="Sentia" width={90} height={36} className="w-[90px] object-contain" />
-          <p className="text-[30px] font-semibold leading-none" style={{ color: colors.grayMuted }}>
-            Prévia questionário
+        <div className="flex items-center justify-center gap-2 sm:gap-3">
+          <Image
+            src="/logoSentiaBlack.png"
+            alt="Sentia"
+            width={90}
+            height={36}
+            className="w-[90px] shrink-0 object-contain"
+          />
+          <p
+            className="min-w-0 truncate text-[18px] font-semibold leading-tight sm:text-[22px] md:text-[28px]"
+            style={{ color: colors.grayMuted }}
+          >
+            Prévia do questionário
           </p>
         </div>
       </header>
@@ -805,45 +979,45 @@ export default function QuestionarioPreviewPage() {
                           ) : null}
                         </div>
                         <div className="flex shrink-0 items-center gap-1 pt-0.5">
-                          <button
-                            type="button"
-                            onClick={() => openEditSectionModal(secao, secaoIdx)}
-                            disabled={
-                              savingEdit ||
-                              deletingQuestionId !== null ||
-                              deletingAlternativeId !== null ||
-                              deletingSecaoId !== null ||
-                              savingQuestion ||
-                              savingSection ||
-                              publishing
-                            }
-                            className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
-                            aria-label="Editar seção"
-                          >
-                            <Pencil className="size-4" style={{ color: colors.grayText }} />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => void handleDeleteSecao(secao.id)}
-                            disabled={
-                              savingEdit ||
-                              deletingQuestionId !== null ||
-                              deletingAlternativeId !== null ||
-                              deletingSecaoId !== null ||
-                              savingQuestion ||
-                              savingSection ||
-                              publishing
-                            }
-                            className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
-                            aria-label="Excluir seção"
-                          >
-                            {deletingSecaoId === secao.id ? (
-                              <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
-                            ) : (
-                              <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
-                            )}
-                          </button>
-                        </div>
+                            <button
+                              type="button"
+                              onClick={() => openEditSectionModal(secao, secaoIdx)}
+                              disabled={
+                                savingEdit ||
+                                deletingQuestionId !== null ||
+                                deletingAlternativeId !== null ||
+                                deletingSecaoId !== null ||
+                                savingQuestion ||
+                                savingSection ||
+                                publishing
+                              }
+                              className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
+                              aria-label="Editar seção"
+                            >
+                              <Pencil className="size-4" style={{ color: colors.grayText }} />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => void handleDeleteSecao(secao.id)}
+                              disabled={
+                                savingEdit ||
+                                deletingQuestionId !== null ||
+                                deletingAlternativeId !== null ||
+                                deletingSecaoId !== null ||
+                                savingQuestion ||
+                                savingSection ||
+                                publishing
+                              }
+                              className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
+                              aria-label="Excluir seção"
+                            >
+                              {deletingSecaoId === secao.id ? (
+                                <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
+                              ) : (
+                                <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
+                              )}
+                            </button>
+                          </div>
                       </div>
                     </div>
                   </div>
@@ -879,29 +1053,29 @@ export default function QuestionarioPreviewPage() {
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openEditQuestionModal(secao.id, pergunta)}
-                              disabled={savingQuestion || deletingQuestionId !== null || deletingAlternativeId !== null || savingEdit || deletingSecaoId !== null}
-                              className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
-                              aria-label="Editar pergunta"
-                            >
-                              <Pencil className="size-4" style={{ color: colors.grayText }} />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleDeleteQuestion(secao.id, pergunta.id)}
-                              disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingQuestion || deletingSecaoId !== null}
-                              className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
-                              aria-label="Excluir pergunta"
-                            >
-                              {deletingQuestionId === pergunta.id ? (
-                                <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
-                              ) : (
-                                <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
-                              )}
-                            </button>
-                          </div>
+                              <button
+                                type="button"
+                                onClick={() => openEditQuestionModal(secao.id, pergunta)}
+                                disabled={savingQuestion || deletingQuestionId !== null || deletingAlternativeId !== null || savingEdit || deletingSecaoId !== null}
+                                className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
+                                aria-label="Editar pergunta"
+                              >
+                                <Pencil className="size-4" style={{ color: colors.grayText }} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDeleteQuestion(secao.id, pergunta.id)}
+                                disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingQuestion || deletingSecaoId !== null}
+                                className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
+                                aria-label="Excluir pergunta"
+                              >
+                                {deletingQuestionId === pergunta.id ? (
+                                  <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
+                                ) : (
+                                  <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
+                                )}
+                              </button>
+                            </div>
                         </div>
 
                         {normalizeTipo(pergunta.tipo) === 'sentimentohoje' ? (
@@ -923,92 +1097,93 @@ export default function QuestionarioPreviewPage() {
                           />
                         ) : (
                           <div className="space-y-2">
-                            {sortAlternativas(pergunta.alternativas ?? []).map((alternativa) => (
-                              <div key={alternativa.id} className="flex items-center justify-between gap-2">
-                                <div className="flex min-w-0 flex-1 items-center gap-2">
-                                  <span className="size-4 rounded-full border" style={{ borderColor: colors.grayLight }} />
-                                  {editTarget?.kind === 'alternativa' &&
-                                    editTarget.secaoId === secao.id &&
-                                    editTarget.perguntaId === pergunta.id &&
-                                    editTarget.alternativaId === alternativa.id ? (
-                                    <div className="flex w-full items-center gap-1">
-                                      <input
-                                        value={draftValue}
-                                        onChange={(e) => setDraftValue(e.target.value)}
-                                        disabled={savingEdit}
-                                        className="w-full rounded-md border px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-black/15 disabled:cursor-not-allowed disabled:opacity-60"
-                                        style={{ borderColor: colors.grayLight, color: colors.black }}
-                                      />
+                            {sortAlternativas(pergunta.alternativas ?? []).map((alternativa) => {
+                              const isEditingAlt =
+                                editTarget?.kind === 'alternativa' &&
+                                editTarget.secaoId === secao.id &&
+                                editTarget.perguntaId === pergunta.id &&
+                                editTarget.alternativaId === alternativa.id
+                              return (
+                                <div key={alternativa.id} className="flex items-center justify-between gap-2">
+                                  <div className="flex min-w-0 flex-1 items-center gap-2">
+                                    <span className="size-4 rounded-full border" style={{ borderColor: colors.grayLight }} />
+                                    {isEditingAlt ? (
+                                      <div className="flex w-full items-center gap-1">
+                                        <input
+                                          value={draftValue}
+                                          onChange={(e) => setDraftValue(e.target.value)}
+                                          disabled={savingEdit}
+                                          className="w-full rounded-md border px-2 py-1 text-sm outline-none focus-visible:ring-2 focus-visible:ring-black/15 disabled:cursor-not-allowed disabled:opacity-60"
+                                          style={{ borderColor: colors.grayLight, color: colors.black }}
+                                        />
+                                        <button
+                                          type="button"
+                                          onClick={() => void saveEdit()}
+                                          disabled={savingEdit}
+                                          className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-50"
+                                          aria-label="Salvar alternativa"
+                                        >
+                                          {savingEdit ? <Loader2 className="size-4 animate-spin" style={{ color: colors.black }} /> : <Check className="size-4" style={{ color: colors.black }} />}
+                                        </button>
+                                        <button type="button" onClick={cancelEdit} disabled={savingEdit} className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:opacity-50" aria-label="Cancelar edição da alternativa">
+                                          <X className="size-4" style={{ color: colors.grayText }} />
+                                        </button>
+                                      </div>
+                                    ) : (
+                                      <>
+                                        <span className="truncate text-sm" style={{ color: colors.grayText }}>
+                                          {alternativa.descricao}
+                                        </span>
+                                        <span
+                                          className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                                          style={{
+                                            color: colors.black,
+                                            backgroundColor: '#eef3fb',
+                                          }}
+                                        >
+                                          Score: {alternativa.score ?? 0}
+                                        </span>
+                                      </>
+                                    )}
+                                  </div>
+                                  {!isEditingAlt ? (
+                                    <div className="flex shrink-0 items-center gap-1">
                                       <button
                                         type="button"
-                                        onClick={() => void saveEdit()}
-                                        disabled={savingEdit}
-                                        className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-50"
-                                        aria-label="Salvar alternativa"
+                                        onClick={() =>
+                                          startEdit(
+                                            {
+                                              kind: 'alternativa',
+                                              secaoId: secao.id,
+                                              perguntaId: pergunta.id,
+                                              alternativaId: alternativa.id,
+                                            },
+                                            alternativa.descricao || '',
+                                          )}
+                                        disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingEdit || deletingSecaoId !== null}
+                                        className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
+                                        aria-label="Editar alternativa"
                                       >
-                                        {savingEdit ? <Loader2 className="size-4 animate-spin" style={{ color: colors.black }} /> : <Check className="size-4" style={{ color: colors.black }} />}
+                                        <Pencil className="size-4" style={{ color: colors.grayText }} />
                                       </button>
-                                      <button type="button" onClick={cancelEdit} disabled={savingEdit} className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:opacity-50" aria-label="Cancelar edição da alternativa">
-                                        <X className="size-4" style={{ color: colors.grayText }} />
+                                      <button
+                                        type="button"
+                                        onClick={() => void handleDeleteAlternative(secao.id, pergunta.id, alternativa.id)}
+                                        disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingQuestion || deletingSecaoId !== null}
+                                        className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
+                                        aria-label="Excluir alternativa"
+                                      >
+                                        {deletingAlternativeId === alternativa.id ? (
+                                          <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
+                                        ) : (
+                                          <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
+                                        )}
                                       </button>
                                     </div>
-                                  ) : (
-                                    <>
-                                      <span className="truncate text-sm" style={{ color: colors.grayText }}>
-                                        {alternativa.descricao}
-                                      </span>
-                                      <span
-                                        className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                                        style={{
-                                          color: colors.black,
-                                          backgroundColor: '#eef3fb',
-                                        }}
-                                      >
-                                        Score: {alternativa.score ?? 0}
-                                      </span>
-                                    </>
-                                  )}
+                                  ) : null}
                                 </div>
-                                {!(editTarget?.kind === 'alternativa' &&
-                                  editTarget.secaoId === secao.id &&
-                                  editTarget.perguntaId === pergunta.id &&
-                                  editTarget.alternativaId === alternativa.id) ? (
-                                  <div className="flex shrink-0 items-center gap-1">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        startEdit(
-                                          {
-                                            kind: 'alternativa',
-                                            secaoId: secao.id,
-                                            perguntaId: pergunta.id,
-                                            alternativaId: alternativa.id,
-                                          },
-                                          alternativa.descricao || '',
-                                        )}
-                                      disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingEdit || deletingSecaoId !== null}
-                                      className="cursor-pointer rounded p-1 hover:bg-black/5 disabled:pointer-events-none disabled:opacity-40"
-                                      aria-label="Editar alternativa"
-                                    >
-                                      <Pencil className="size-4" style={{ color: colors.grayText }} />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => void handleDeleteAlternative(secao.id, pergunta.id, alternativa.id)}
-                                      disabled={deletingQuestionId !== null || deletingAlternativeId !== null || savingQuestion || deletingSecaoId !== null}
-                                      className="cursor-pointer rounded p-1 hover:bg-red-50 disabled:pointer-events-none disabled:opacity-40"
-                                      aria-label="Excluir alternativa"
-                                    >
-                                      {deletingAlternativeId === alternativa.id ? (
-                                        <Loader2 className="size-4 animate-spin" style={{ color: '#b91c1c' }} />
-                                      ) : (
-                                        <Trash2 className="size-4" style={{ color: '#b91c1c' }} />
-                                      )}
-                                    </button>
-                                  </div>
-                                ) : null}
-                              </div>
-                            ))}
+                              )
+                            })}
                           </div>
                         )}
                       </div>

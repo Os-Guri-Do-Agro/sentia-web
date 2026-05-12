@@ -10,6 +10,8 @@ export type PerguntaFieldProps = {
   value: string
   onChange: (value: string) => void
   singleQuestionInSection?: boolean
+  /** Somente visualização (mesmo visual do respondente, sem interação). */
+  readOnly?: boolean
 }
 
 export function isPerguntaAnswered(
@@ -30,10 +32,12 @@ export default function PerguntaField({
   value,
   onChange,
   singleQuestionInSection = false,
+  readOnly = false,
 }: PerguntaFieldProps) {
 
   switch (pergunta.tipo) {
     case 'textarea':
+    case 'text':
     case 'sugestao':
       return (
         <PerguntaTextarea
@@ -41,6 +45,7 @@ export default function PerguntaField({
           value={value}
           onChange={onChange}
           centered={singleQuestionInSection}
+          readOnly={readOnly}
         />
       )
     case 'sentimentoHoje':
@@ -51,6 +56,7 @@ export default function PerguntaField({
           value={value}
           onChange={onChange}
           centered={singleQuestionInSection}
+          readOnly={readOnly}
         />
       )
     case 'radio':
@@ -62,6 +68,7 @@ export default function PerguntaField({
           value={value}
           onChange={onChange}
           centered={singleQuestionInSection}
+          readOnly={readOnly}
         />
       )
     default: {

@@ -1,7 +1,7 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
@@ -10,16 +10,6 @@ import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { Copy } from 'lucide-react'
 import { toast } from '@heroui/react'
 import { useRouter } from 'next/navigation'
-
-const DRAFT_STORAGE_KEY = 'sentia:questionnaire:new:draft'
-
-type NovoQuestionarioDraft = {
-    titulo: string
-    duracao: string
-    dataInicio: string | null
-    dataFim: string | null
-    urlPersonalizada: string
-}
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
     const y = d.year
@@ -38,21 +28,6 @@ export default function NovoQuestionario() {
     const [showTutorialModal, setShowTutorialModal] = useState(false)
     const [loading, setLoading] = useState(false)
     const [urlPersonalizada, setUrlPersonalizada] = useState('')
-
-    useEffect(() => {
-        try {
-            const raw = sessionStorage.getItem(DRAFT_STORAGE_KEY)
-            if (!raw) return
-            const parsed = JSON.parse(raw) as Partial<NovoQuestionarioDraft>
-            if (typeof parsed.titulo === 'string') setTitulo(parsed.titulo)
-            if (typeof parsed.duracao === 'string') setDuracao(parsed.duracao)
-            if (typeof parsed.dataInicio === 'string' || parsed.dataInicio === null) setDataInicio(parsed.dataInicio ?? null)
-            if (typeof parsed.dataFim === 'string' || parsed.dataFim === null) setDataFim(parsed.dataFim ?? null)
-            if (typeof parsed.urlPersonalizada === 'string') setUrlPersonalizada(parsed.urlPersonalizada)
-        } catch {
-            // ignora rascunho inválido
-        }
-    }, [])
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -96,18 +71,6 @@ export default function NovoQuestionario() {
                         ? response.data.urlPersonalizada
                         : ''
                 setUrlPersonalizada(novaUrl)
-                const draft: NovoQuestionarioDraft = {
-                    titulo,
-                    duracao,
-                    dataInicio,
-                    dataFim,
-                    urlPersonalizada: novaUrl,
-                }
-                try {
-                    sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft))
-                } catch {
-                    // ignore erro de armazenamento
-                }
                 toast.success('Questionário criado com sucesso!')
             }
         } catch (error) {
@@ -127,7 +90,7 @@ export default function NovoQuestionario() {
     function handleVisualizar() {
         const slug = getQuestionarioSlug(urlPersonalizada)
         if (!slug) return
-        router.push(`/questionario/preview/${encodeURIComponent(slug)}`)
+        router.push(`/questionario/preview/${encodeURIComponent(slug)}?readonly=1`)
     }
 
     return (
