@@ -78,11 +78,10 @@ export default function UsuarioHomeClient() {
         ) : null}
 
         <div
-          className={`w-full max-w-6xl ${
-            loading || listaVazia
+          className={`w-full max-w-6xl ${loading || listaVazia
               ? 'flex min-h-0 flex-1 flex-col items-center justify-center'
               : 'pb-[72px]'
-          }`}
+            }`}
         >
           {error ? (
             <p className="mb-4 text-sm" style={{ color: '#b91c1c' }}>
