@@ -16,6 +16,7 @@ import { sortAlternativas, sortByOrdem } from '@/app/components/questionario/que
 import PerguntaField from '@/app/components/questionario/perguntaField'
 import Button from '@/app/components/ui/appButton'
 import PerguntaSentimentoHoje from '@/app/components/questionario/tipoPerguntas/perguntaSentimentoHoje'
+import { SENTIMENTO_HOJE_LABELS } from '@/app/components/questionario/tipoPerguntas/sentimentoHoje'
 import Image from 'next/image'
 import materialIconNames from '@/icons/icones.json'
 import {
@@ -115,14 +116,13 @@ function sanitizeOrdemIntInput(raw: string): string {
   return String(parseInt(digits, 10))
 }
 
-/** 5 níveis alinhados aos ícones em PerguntaSentimentoHoje (Angry → Laugh). Obrigatório na API para renderizar as carinhas. */
-const SENTIMENTO_HOJE_ALTERNATIVAS_API: { descricao: string; score?: number | null; ordem: number }[] = [
-  { descricao: 'Muito mal', score: null, ordem: 1 },
-  { descricao: 'Mal', score: null, ordem: 2 },
-  { descricao: 'Médio', score: null, ordem: 3 },
-  { descricao: 'Bem', score: null, ordem: 4 },
-  { descricao: 'Muito Bem', score: null, ordem: 5 },
-]
+/** 5 níveis alinhados aos ícones em PerguntaSentimentoHoje (Angry → Laugh). */
+const SENTIMENTO_HOJE_ALTERNATIVAS_API: { descricao: string; score?: number | null; ordem: number }[] =
+  SENTIMENTO_HOJE_LABELS.map((descricao, i) => ({
+    descricao: i === 4 ? 'Muito Bem' : descricao,
+    score: null,
+    ordem: i + 1,
+  }))
 
 function alternativasSentimentoParaPreview(pergunta: Pergunta): Alternativa[] {
   const alts = pergunta.alternativas ?? []

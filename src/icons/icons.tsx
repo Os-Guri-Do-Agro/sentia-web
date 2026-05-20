@@ -276,3 +276,26 @@ export function IconeAguardandoFinalizar(props: SVGProps<SVGSVGElement>) {
 
     )
 }
+
+export function IconeExposicaoAoRisco(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M2.74414 7.81047C3.89039 6.37734 5.59477 5.46484 7.50102 5.46484C9.40727 5.46484 11.1116 6.37672 12.2579 7.81047" stroke="currentColor" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M4.71094 9.90281C5.34781 8.99469 6.35594 8.39844 7.50219 8.39844C8.64844 8.39844 9.65656 8.99469 10.2934 9.90281" stroke="currentColor" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M8.42134 11.8969L13.4138 6.58C13.8951 6.0675 13.857 5.26062 13.3357 4.78875C11.7626 3.36375 9.72884 2.5 7.50197 2.5C5.27509 2.5 3.24134 3.36375 1.66822 4.78875C1.14697 5.26062 1.10884 6.0675 1.59009 6.58L6.58259 11.8975C7.08822 12.435 7.91572 12.435 8.42134 11.8969Z" stroke="currentColor" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+    )
+}
+
+export function IconeAutuacao(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fillRule="evenodd" clipRule="evenodd" d="M12.5 11.875H2.5C1.80937 11.875 1.25 11.3156 1.25 10.625V4.375C1.25 3.68437 1.80937 3.125 2.5 3.125H12.5C13.1906 3.125 13.75 3.68437 13.75 4.375V10.625C13.75 11.3156 13.1906 11.875 12.5 11.875Z" stroke="currentColor" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8.60485 6.39515C9.21505 7.00534 9.21505 7.99466 8.60485 8.60485C7.99466 9.21505 7.00534 9.21505 6.39515 8.60485C5.78495 7.99466 5.78495 7.00534 6.39515 6.39515C7.00534 5.78495 7.99466 5.78495 8.60485 6.39515" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3.75 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M11.25 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}

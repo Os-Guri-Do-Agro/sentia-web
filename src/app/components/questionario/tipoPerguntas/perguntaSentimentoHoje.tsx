@@ -1,7 +1,8 @@
 import { colors } from '@/app/colors'
 import type { Alternativa } from '@/types/models/alternativa'
 import type { Pergunta } from '@/types/models/pergunta'
-import { Angry, Frown, Laugh, Meh, Smile, type LucideIcon } from 'lucide-react'
+import { Smile, type LucideIcon } from 'lucide-react'
+import { SENTIMENTO_HOJE_ICONES } from './sentimentoHoje'
 
 export type PerguntaSentimentoHojeProps = {
   pergunta: Pergunta
@@ -13,8 +14,6 @@ export type PerguntaSentimentoHojeProps = {
   /** Quando true, não renderiza o legend (útil se o título já aparece acima do componente). */
   hideLegend?: boolean
 }
-
-const MOOD_ICONS: LucideIcon[] = [Angry, Frown, Meh, Smile, Laugh]
 
 export default function PerguntaSentimentoHoje({
   pergunta,
@@ -46,7 +45,7 @@ export default function PerguntaSentimentoHoje({
         role="presentation"
       >
         {alternativas.map((a, i) => {
-          const Icon = MOOD_ICONS[Math.min(i, MOOD_ICONS.length - 1)] ?? Smile
+          const Icon = SENTIMENTO_HOJE_ICONES[Math.min(i, SENTIMENTO_HOJE_ICONES.length - 1)] ?? Smile
           const selected = value === a.id
           return (
             <label
