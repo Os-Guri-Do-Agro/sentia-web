@@ -350,6 +350,24 @@ export default function RelatorioInsightsComentariosPage() {
                   </div>
                 </div>
               </section>
+              <footer className="px-2 py-6 text-slate-800 sm:px-6 sm:py-7">
+                <div
+                  aria-hidden
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#BDBDBD] text-[8px] font-semibold tracking-[0.08em] text-white "
+                >
+                  SENTIA
+                </div>
+                <p className="mt-3 max-w-[320px] text-[12px] font-medium leading-snug sm:text-xs">
+                  Sentia é a sua plataforma especializada em adequação das empresas à normativa do Governo do Brasil NR-1 de modo simples e prático colhendo insights valiosos dos seus colaboradores.
+                </p>
+                <p className="mt-2 max-w-[350px] wrap-break-word text-[12px] leading-snug sm:text-xs">
+                  CNPJ 62.883.126/0001-09 | Rua Pais Leme, 215 - Pinheiros São Paulo - SP. 05424-150
+                </p>
+                <p className="mt-1 text-[12px] leading-snug sm:text-xs">© {new Date().getFullYear()} Sentia. Todos os direitos reservados.</p>
+                <p className="mt-1 text-[12px] leading-snug sm:text-xs">
+                  Criado com <span className="text-pink-500">♥</span> pelo time da Sentia
+                </p>
+              </footer>
             </>
           ) : null}
         </div>

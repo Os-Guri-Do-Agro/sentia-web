@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import Appbar from '@/app/components/layout/appBar'
 import LaudoRelatorioHeader from '@/app/components/layout/laudoRelatorioHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
+import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
 import Sidebar from '@/app/components/layout/sideBar'
 
@@ -13,6 +14,9 @@ const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
 
 const RELATORIO_COMPLETAR_PATH =
   /^\/relatorio\/[^/]+\/(completar-dados|completar-assinaturas)\/?$/
+
+const RELATORIO_INSIGHTS_COMENTARIOS_PATH =
+  /^\/relatorio\/[^/]+\/insights\/comentarios\/?$/
 
 function isRelatorioCompletarPath(pathname: string | null): boolean {
   if (!pathname) return false
@@ -24,9 +28,15 @@ function isLaudoSimpleHeaderPath(pathname: string | null): boolean {
   return isRelatorioCompletarPath(pathname)
 }
 
+function isRelatorioInsightsComentariosPath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return RELATORIO_INSIGHTS_COMENTARIOS_PATH.test(pathname)
+}
+
 function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
   if (!pathname) return false
   if (isLaudoSimpleHeaderPath(pathname)) return false
+  if (isRelatorioInsightsComentariosPath(pathname)) return false
   return PATHS_LAUDO_RELATORIO_HEADER.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -56,10 +66,13 @@ export default function PrivateAreaShell({
   const pathname = usePathname()
   const noSidebar = shouldHideSidebar(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
+  const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
 
   const topBar = laudoSimpleHeader ? (
     <LaudoSimpleHeader />
+  ) : relatorioInsightsComentariosHeader ? (
+    <RelatorioInsightsComentariosHeader />
   ) : laudoRelatorioHeader ? (
     <LaudoRelatorioHeader />
   ) : (

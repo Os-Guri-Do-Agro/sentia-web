@@ -292,9 +292,9 @@ export function IconeAutuacao(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
             <path fillRule="evenodd" clipRule="evenodd" d="M12.5 11.875H2.5C1.80937 11.875 1.25 11.3156 1.25 10.625V4.375C1.25 3.68437 1.80937 3.125 2.5 3.125H12.5C13.1906 3.125 13.75 3.68437 13.75 4.375V10.625C13.75 11.3156 13.1906 11.875 12.5 11.875Z" stroke="currentColor" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M8.60485 6.39515C9.21505 7.00534 9.21505 7.99466 8.60485 8.60485C7.99466 9.21505 7.00534 9.21505 6.39515 8.60485C5.78495 7.99466 5.78495 7.00534 6.39515 6.39515C7.00534 5.78495 7.99466 5.78495 8.60485 6.39515" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.75 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M11.25 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.60485 6.39515C9.21505 7.00534 9.21505 7.99466 8.60485 8.60485C7.99466 9.21505 7.00534 9.21505 6.39515 8.60485C5.78495 7.99466 5.78495 7.00534 6.39515 6.39515C7.00534 5.78495 7.99466 5.78495 8.60485 6.39515" stroke="#323232" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.75 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.25 5.9375V9.0625" stroke="#323232" strokeWidth="0.9375" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
     )
