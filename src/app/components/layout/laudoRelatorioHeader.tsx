@@ -4,24 +4,24 @@ import { useRouter, usePathname } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { colors } from '@/app/colors'
 import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
+import {
+  questionarioIdFromRelatorioPath,
+  relatorioAbaAtivaFromPath,
+  relatorioAbaHref,
+  type RelatorioAbaId,
+} from '@/app/(private)/relatorio/relatorioPaths'
 
-const ABAS = [
+const ABAS: { id: RelatorioAbaId; label: string }[] = [
   { id: 'laudo', label: 'Laudo NR-1' },
   { id: 'planos', label: 'Planos de ação' },
   { id: 'insights', label: 'Insights Relatório' },
-] as const
-
-function abaAtivaFromPath(pathname: string | null): (typeof ABAS)[number]['id'] {
-  if (!pathname) return 'laudo'
-  if (pathname.includes('/em-breve/planos')) return 'planos'
-  if (pathname.includes('/em-breve/insights')) return 'insights'
-  return 'laudo'
-}
+]
 
 export default function LaudoRelatorioHeader() {
   const router = useRouter()
   const pathname = usePathname()
-  const abaAtiva = abaAtivaFromPath(pathname)
+  const abaAtiva = relatorioAbaAtivaFromPath(pathname)
+  const questionarioId = questionarioIdFromRelatorioPath(pathname)
 
   return (
     <header
@@ -46,12 +46,12 @@ export default function LaudoRelatorioHeader() {
             <button
               key={aba.id}
               type="button"
+              disabled={!questionarioId}
               onClick={() => {
-                if (aba.id === 'laudo') router.push('/relatorio/laudo')
-                else if (aba.id === 'planos') router.push('/relatorio/laudo/em-breve/planos')
-                else router.push('/relatorio/laudo/em-breve/insights')
+                if (!questionarioId) return
+                router.push(relatorioAbaHref(questionarioId, aba.id))
               }}
-              className="rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors hover:cursor-pointer"
+              className="rounded-[6px] px-3 py-1.5 text-sm font-medium transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               style={
                 ativa
                   ? { backgroundColor: colors.blueButton, color: colors.white }

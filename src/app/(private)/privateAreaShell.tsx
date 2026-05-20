@@ -11,7 +11,6 @@ const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio']
 
 const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
 
-/** /relatorio/:questionarioId/completar-dados | completar-assinaturas */
 const RELATORIO_COMPLETAR_PATH =
   /^\/relatorio\/[^/]+\/(completar-dados|completar-assinaturas)\/?$/
 
