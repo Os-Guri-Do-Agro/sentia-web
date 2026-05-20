@@ -3,9 +3,8 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { FC, SVGProps } from 'react'
-import { useCookies } from 'react-cookie'
 import { colors } from '@/app/colors'
-import { USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
+import { USER_HOME_PATH } from '@/app/service/auth'
 import {
   IconeConfiguracoes,
   IconeHome,
@@ -29,10 +28,8 @@ const menu: {
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },
 ]
 
-export default function Sidebar() {
+export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname()
-  const [cookies] = useCookies(['token'])
-  const isAdmin = isAdminToken(cookies.token)
   const visibleMenu = menu.filter((item) => {
     if (item.adminOnly && !isAdmin) return false
     if (item.userOnly && isAdmin) return false
@@ -80,7 +77,7 @@ export default function Sidebar() {
         <div className="w-5 h-5 rounded-full flex items-center justify-center text-[5px]" style={{ backgroundColor: colors.grayMuted, color: colors.white }}>
           SENTIA
         </div>
-        © {new Date().getFullYear()} Sentia
+        <span suppressHydrationWarning>© {new Date().getFullYear()} Sentia</span>
       </div>
     </aside>
   )

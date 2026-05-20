@@ -46,7 +46,13 @@ function shouldHideSidebar(pathname: string | null): boolean {
   return false
 }
 
-export default function PrivateAreaShell({ children }: { children: React.ReactNode }) {
+export default function PrivateAreaShell({
+  children,
+  isAdmin,
+}: {
+  children: React.ReactNode
+  isAdmin: boolean
+}) {
   const pathname = usePathname()
   const noSidebar = shouldHideSidebar(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
@@ -70,7 +76,7 @@ export default function PrivateAreaShell({ children }: { children: React.ReactNo
         </div>
       ) : (
         <>
-          <Sidebar />
+          <Sidebar isAdmin={isAdmin} />
           <div className="ml-64 flex h-full min-h-0 flex-col">
             {topBar}
             <main className="min-h-0 flex-1 overflow-y-auto bg-white">{children}</main>
