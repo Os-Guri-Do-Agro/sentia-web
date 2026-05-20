@@ -12,9 +12,9 @@ import { maskCepBR } from '@/utils/cepMask'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
+import UfSelect from '@/app/components/ui/ufSelect'
 import type { Questionario } from '@/types/models/questionario'
-
-const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'] as const
+import { ufBrasilValida } from '@/utils/brasilUfs'
 
 type CompletarDadosCampos = {
   cnpj: string
@@ -95,7 +95,7 @@ function errosCamposObrigatorios(campos: CompletarDadosCampos): Partial<Record<k
   if (dCep.length === 0) e.cep = MSG_OBRIGATORIO
   else if (dCep.length !== 8) e.cep = 'Informe o CEP completo (8 dígitos).'
 
-  if (!campos.uf.trim() || !(UFS as readonly string[]).includes(campos.uf)) {
+  if (!campos.uf.trim() || !ufBrasilValida(campos.uf)) {
     e.uf = 'Selecione a UF.'
   }
 
@@ -415,7 +415,7 @@ export default function CompletarDadosRelatorioPage() {
 
   return (
     <div
-      className="min-h-full w-full overflow-auto px-4 py-8 sm:px-6 [color-scheme:light]"
+      className="min-h-full w-full min-w-0 px-4 py-8 sm:px-6 [color-scheme:light]"
       style={{ backgroundColor: colors.white }}
     >
       {carregando ? (
@@ -434,7 +434,7 @@ export default function CompletarDadosRelatorioPage() {
             </h1>
 
             <div
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:max-xl:grid-cols-4 xl:gap-x-3 xl:gap-y-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.5fr)_minmax(0,1.05fr)_minmax(0,0.88fr)_minmax(0,0.58fr)_minmax(0,1fr)_minmax(0,1fr)]"
+              className="grid grid-cols-1 gap-3 overflow-visible sm:grid-cols-2 md:grid-cols-3 lg:max-xl:grid-cols-4 xl:gap-x-3 xl:gap-y-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.5fr)_minmax(0,1.05fr)_minmax(0,0.88fr)_minmax(0,0.58fr)_minmax(0,1fr)_minmax(0,1fr)]"
             >
               <FieldWithPencil
                 id="cnpj"
@@ -468,45 +468,13 @@ export default function CompletarDadosRelatorioPage() {
                 erro={errosValidacao.cep}
                 placeholder="00000-000"
               />
-              <div className="min-w-0">
-                <label
-                  htmlFor="uf"
-                  className="mb-1 block cursor-pointer text-sm font-medium"
-                  style={{ color: colors.black }}
-                >
-                  UF
-                </label>
-                <div className="relative isolate">
-                  <select
-                    id="uf"
-                    value={campos.uf}
-                    onChange={(e) => atualizarCampos({ uf: e.target.value })}
-                    aria-invalid={Boolean(errosValidacao.uf)}
-                    aria-describedby={errosValidacao.uf ? 'uf-erro' : undefined}
-                    className={`w-full cursor-pointer appearance-none rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none focus:ring-2 ${errosValidacao.uf
-                        ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                        : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
-                      }`}
-                    style={{ color: campos.uf ? colors.black : colors.grayMuted }}
-                  >
-                    <option value="">Selecione a UF</option>
-                    {UFS.map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </select>
-                  <Pencil
-                    className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
-                    aria-hidden
-                  />
-                </div>
-                {errosValidacao.uf ? (
-                  <p id="uf-erro" className="mt-1 text-xs text-red-600" role="alert">
-                    {errosValidacao.uf}
-                  </p>
-                ) : null}
-              </div>
+              <UfSelect
+                id="uf"
+                label="UF"
+                value={campos.uf}
+                onChange={(uf) => atualizarCampos({ uf })}
+                erro={errosValidacao.uf}
+              />
               <FieldWithPencil
                 id="cnae"
                 label="CNAE principal"

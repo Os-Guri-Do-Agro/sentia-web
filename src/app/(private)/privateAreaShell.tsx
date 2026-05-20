@@ -85,14 +85,18 @@ export default function PrivateAreaShell({
       {noSidebar ? (
         <div className="flex h-full min-h-0 flex-col">
           {topBar}
-          <main className="min-h-0 flex-1 overflow-y-auto bg-white">{children}</main>
+          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white [scrollbar-gutter:stable]">
+            {children}
+          </main>
         </div>
       ) : (
         <>
           <Sidebar isAdmin={isAdmin} />
           <div className="ml-64 flex h-full min-h-0 flex-col">
             {topBar}
-            <main className="min-h-0 flex-1 overflow-y-auto bg-white">{children}</main>
+            <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white [scrollbar-gutter:stable]">
+              {children}
+            </main>
           </div>
         </>
       )}

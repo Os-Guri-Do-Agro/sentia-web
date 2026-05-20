@@ -1,8 +1,8 @@
 'use client'
 
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Info, Pencil, ArrowRight } from 'lucide-react'
+import { Info, Pencil, ArrowRight, ChevronDown } from 'lucide-react'
 import { toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { maskCpfBR } from '@/utils/cpfMask'
@@ -10,11 +10,11 @@ import { mensagemErroCpfCampo } from '@/utils/cpfValidar'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
+import UfSelect from '@/app/components/ui/ufSelect'
 import type { Questionario } from '@/types/models/questionario'
+import { ufBrasilValida } from '@/utils/brasilUfs'
 
 const TIPOS_DOCUMENTO = ['CREA', 'CRM'] as const
-
-const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'] as const
 
 type CompletarAssinaturasCampos = {
   profNome: string
@@ -65,7 +65,7 @@ function errosCamposObrigatorios(
     e.profTipoDoc = campos.profTipoDoc.trim() ? 'Selecione CREA ou CRM.' : MSG_OBRIGATORIO
   }
 
-  if (!campos.profUfDoc.trim() || !(UFS as readonly string[]).includes(campos.profUfDoc)) {
+  if (!campos.profUfDoc.trim() || !ufBrasilValida(campos.profUfDoc)) {
     e.profUfDoc = 'Selecione a UF.'
   }
 
@@ -195,6 +195,146 @@ function FieldWithPencil({
   )
 }
 
+function TipoDocumentoSelect({
+  value,
+  onChange,
+  erro,
+}: {
+  value: string
+  onChange: (tipo: (typeof TIPOS_DOCUMENTO)[number]) => void
+  erro?: string | null
+}) {
+  const [aberto, setAberto] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const comErro = Boolean(erro)
+
+  useEffect(() => {
+    if (!aberto) return
+
+    const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node | null
+      if (!target) return
+      if (!containerRef.current?.contains(target)) {
+        setAberto(false)
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
+  }, [aberto])
+
+  const selecionar = (tipo: (typeof TIPOS_DOCUMENTO)[number]) => {
+    onChange(tipo)
+    setAberto(false)
+  }
+
+  return (
+    <div ref={containerRef} className="relative min-w-0">
+      <label
+        htmlFor="prof-tipo-doc"
+        className="mb-1 block cursor-pointer text-sm font-medium"
+        style={{ color: colors.black }}
+      >
+        Tipo / Documento
+      </label>
+      <button
+        type="button"
+        id="prof-tipo-doc"
+        onClick={() => setAberto((prev) => !prev)}
+        aria-haspopup="listbox"
+        aria-expanded={aberto}
+        aria-controls="prof-tipo-doc-listbox"
+        aria-invalid={comErro}
+        aria-describedby={comErro ? 'prof-tipo-doc-erro' : undefined}
+        className={`flex w-full cursor-pointer items-center justify-between rounded-lg border bg-white py-2.5 pl-3 pr-3 text-left text-sm outline-none transition-shadow focus:ring-2 ${comErro
+            ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+            : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
+          }`}
+        style={{ color: value ? colors.black : colors.grayMuted }}
+      >
+        <span className="truncate">{value || 'Selecione'}</span>
+        <ChevronDown
+          className={`size-4 shrink-0 text-neutral-400 transition-transform ${aberto ? 'rotate-180' : ''}`}
+          aria-hidden
+        />
+      </button>
+
+      {aberto ? (
+        <div
+          id="prof-tipo-doc-listbox"
+          role="listbox"
+          aria-label="Tipo de documento"
+          className="absolute left-0 top-[calc(100%+0.5rem)] z-50 w-[320px] min-w-[280px] rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+        >
+          <div className="mb-2 flex items-start justify-between gap-3">
+            <h3 className="text-base font-semibold leading-tight" style={{ color: colors.black }}>
+              Tipo de documento
+            </h3>
+            <button
+              type="button"
+              onClick={() => setAberto(false)}
+              className="shrink-0 cursor-pointer text-sm transition-opacity hover:opacity-80"
+              style={{ color: colors.grayMuted }}
+            >
+              Fechar
+            </button>
+          </div>
+          <p className="mt-1 mb-4 text-xs leading-snug" style={{ color: colors.grayText }}>
+            Defina abaixo o tipo de documento do profissional habilitado.
+          </p>
+          <div className="flex flex-col gap-3" role="presentation">
+            {(['CRM', 'CREA'] as const).map((tipo) => {
+              const selected = value === tipo
+              const radioId = `prof-tipo-doc-${tipo}`
+              return (
+                <label
+                  key={tipo}
+                  htmlFor={radioId}
+                  role="option"
+                  aria-selected={selected}
+                  className="flex cursor-pointer items-center gap-2.5 text-sm leading-snug"
+                  style={{ color: selected ? colors.blue : colors.grayText }}
+                >
+                  <input
+                    id={radioId}
+                    type="radio"
+                    name="prof-tipo-doc-opcao"
+                    value={tipo}
+                    checked={selected}
+                    onChange={() => selecionar(tipo)}
+                    className="sr-only"
+                  />
+                  <span
+                    aria-hidden
+                    className={[
+                      'flex size-4 shrink-0 items-center justify-center rounded-full border',
+                      selected ? 'border-[#306ED0]' : 'border-gray-300',
+                    ].join(' ')}
+                  >
+                    {selected ? <span className="size-2 rounded-full bg-[#306ED0]" /> : null}
+                  </span>
+                  <span className="font-medium">{tipo}</span>
+                </label>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
+
+      {erro ? (
+        <p id="prof-tipo-doc-erro" className="mt-1 text-xs text-red-600" role="alert">
+          {erro}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export default function CompletarAssinaturasRelatorioPage() {
   const params = useParams()
   const router = useRouter()
@@ -248,7 +388,7 @@ export default function CompletarAssinaturasRelatorioPage() {
 
         const ufBruta =
           prof?.ufDocumento != null ? String(prof.ufDocumento).toUpperCase().slice(0, 2) : ''
-        const ufValida = (UFS as readonly string[]).includes(ufBruta) ? ufBruta : ''
+        const ufValida = ufBrasilValida(ufBruta) ? ufBruta : ''
 
         setCampos({
           ...CAMPOS_VAZIOS,
@@ -312,7 +452,7 @@ export default function CompletarAssinaturasRelatorioPage() {
 
   return (
     <div
-      className="min-h-full w-full overflow-auto px-4 py-8 sm:px-6 [color-scheme:light]"
+      className="min-h-full w-full min-w-0 px-4 py-8 sm:px-6 [color-scheme:light]"
       style={{ backgroundColor: colors.white }}
     >
       {carregando ? (
@@ -347,87 +487,20 @@ export default function CompletarAssinaturasRelatorioPage() {
                 placeholder="Especialidade"
                 erro={errosValidacao.profEspecialidade}
               />
-              <div className="min-w-0">
-                <label
-                  htmlFor="prof-tipo-doc"
-                  className="mb-1 block cursor-pointer text-sm font-medium"
-                  style={{ color: colors.black }}
-                >
-                  Tipo / Documento
-                </label>
-                <div className="relative isolate">
-                  <select
-                    id="prof-tipo-doc"
-                    value={campos.profTipoDoc}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      atualizarCampos(v === 'CREA' ? { profTipoDoc: v, profRqe: '' } : { profTipoDoc: v })
-                    }}
-                    aria-invalid={Boolean(errosValidacao.profTipoDoc)}
-                    aria-describedby={errosValidacao.profTipoDoc ? 'prof-tipo-doc-erro' : undefined}
-                    className={`w-full cursor-pointer appearance-none rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none focus:ring-2 ${errosValidacao.profTipoDoc
-                        ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                        : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
-                      }`}
-                    style={{ color: campos.profTipoDoc ? colors.black : colors.grayMuted }}
-                  >
-                    <option value="">Selecione</option>
-                    {TIPOS_DOCUMENTO.map((t) => (
-                      <option key={t} value={t}>
-                        {t}
-                      </option>
-                    ))}
-                  </select>
-                  <Pencil
-                    className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
-                    aria-hidden
-                  />
-                </div>
-                {errosValidacao.profTipoDoc ? (
-                  <p id="prof-tipo-doc-erro" className="mt-1 text-xs text-red-600" role="alert">
-                    {errosValidacao.profTipoDoc}
-                  </p>
-                ) : null}
-              </div>
-              <div className="min-w-0">
-                <label
-                  htmlFor="prof-uf-doc"
-                  className="mb-1 block cursor-pointer text-sm font-medium"
-                  style={{ color: colors.black }}
-                >
-                  UF / Documento
-                </label>
-                <div className="relative isolate">
-                  <select
-                    id="prof-uf-doc"
-                    value={campos.profUfDoc}
-                    onChange={(e) => atualizarCampos({ profUfDoc: e.target.value })}
-                    aria-invalid={Boolean(errosValidacao.profUfDoc)}
-                    aria-describedby={errosValidacao.profUfDoc ? 'prof-uf-doc-erro' : undefined}
-                    className={`w-full cursor-pointer appearance-none rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none focus:ring-2 ${errosValidacao.profUfDoc
-                        ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-                        : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
-                      }`}
-                    style={{ color: campos.profUfDoc ? colors.black : colors.grayMuted }}
-                  >
-                    <option value="">Selecione a UF</option>
-                    {UFS.map((u) => (
-                      <option key={u} value={u}>
-                        {u}
-                      </option>
-                    ))}
-                  </select>
-                  <Pencil
-                    className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
-                    aria-hidden
-                  />
-                </div>
-                {errosValidacao.profUfDoc ? (
-                  <p id="prof-uf-doc-erro" className="mt-1 text-xs text-red-600" role="alert">
-                    {errosValidacao.profUfDoc}
-                  </p>
-                ) : null}
-              </div>
+              <TipoDocumentoSelect
+                value={campos.profTipoDoc}
+                onChange={(v) =>
+                  atualizarCampos(v === 'CREA' ? { profTipoDoc: v, profRqe: '' } : { profTipoDoc: v })
+                }
+                erro={errosValidacao.profTipoDoc}
+              />
+              <UfSelect
+                id="prof-uf-doc"
+                label="UF / Documento"
+                value={campos.profUfDoc}
+                onChange={(uf) => atualizarCampos({ profUfDoc: uf })}
+                erro={errosValidacao.profUfDoc}
+              />
               <FieldWithPencil
                 id="prof-numero-doc"
                 label="Número / Documento"
