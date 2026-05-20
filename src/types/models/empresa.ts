@@ -1,6 +1,8 @@
 import type { CentroCusto } from "./centro-custo";
 import type { UsuarioEmpresa } from "./usuario-empresa";
 import type { Questionario } from "./questionario";
+import type { RepresentanteLegal } from "./representante-legal";
+import type { ProfissionalHabilitado } from "./profissional-habilitado";
 
 export interface Empresa {
   id: string;
@@ -9,6 +11,11 @@ export interface Empresa {
   nomeFantasia: string | null;
   matriz: boolean;
   ativo: boolean;
+  totalColaboradores: number | null;
+  cep: string | null;
+  uf: string | null;
+  cnaePrincipal: string | null;
+  grauRisco: string | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
@@ -17,4 +24,6 @@ export interface Empresa {
   centrosCusto?: CentroCusto[];
   usuariosEmpresa?: UsuarioEmpresa[];
   questionarios?: Questionario[];
+  representanteLegal?: RepresentanteLegal | null;
+  profissionalHabilitado?: ProfissionalHabilitado | null;
 }

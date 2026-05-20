@@ -1,0 +1,671 @@
+'use client'
+
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { Info, Pencil, ArrowRight } from 'lucide-react'
+import { toast } from '@heroui/react'
+import { colors } from '@/app/colors'
+import { maskCnpjBR } from '@/utils/cnpjMask'
+import { maskCpfBR } from '@/utils/cpfMask'
+import { mensagemErroCpfCampo } from '@/utils/cpfValidar'
+import { maskCepBR } from '@/utils/cepMask'
+import { nextClient } from '@/app/service/nextClient'
+import { extrairMensagemErro } from '@/app/service/error'
+import AppLoading from '@/app/components/ui/appLoading'
+import type { Questionario } from '@/types/models/questionario'
+
+const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'] as const
+
+type CompletarDadosCampos = {
+  cnpj: string
+  razaoSocial: string
+  nomeFantasia: string
+  cep: string
+  uf: string
+  cnae: string
+  grauRisco: string
+  totalColab: string
+  repNome: string
+  repCargo: string
+  repCpf: string
+  respNome: string
+  respEmail: string
+  abertura: string
+  encerramento: string
+}
+
+const CAMPOS_VAZIOS: CompletarDadosCampos = {
+  cnpj: '',
+  razaoSocial: '',
+  nomeFantasia: '',
+  cep: '',
+  uf: '',
+  cnae: '',
+  grauRisco: '',
+  totalColab: '',
+  repNome: '',
+  repCargo: '',
+  repCpf: '',
+  respNome: '',
+  respEmail: '',
+  abertura: '',
+  encerramento: '',
+}
+
+function extrairData<T>(payload: T | { data: T }): T {
+  if (payload && typeof payload === 'object' && 'data' in payload) {
+    return (payload as { data: T }).data
+  }
+  return payload as T
+}
+
+function formatDateInput(value: string | Date | null | undefined): string {
+  if (value == null || value === '') return ''
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10)
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) return trimmed.slice(0, 10)
+  }
+  return ''
+}
+
+function apenasDigitos(valor: string): string {
+  return valor.replace(/\D/g, '')
+}
+
+const MSG_OBRIGATORIO = 'Campo obrigatório.'
+
+function emailValidoBasico(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+}
+
+function errosCamposObrigatorios(campos: CompletarDadosCampos): Partial<Record<keyof CompletarDadosCampos, string>> {
+  const e: Partial<Record<keyof CompletarDadosCampos, string>> = {}
+
+  const dCnpj = apenasDigitos(campos.cnpj)
+  if (dCnpj.length === 0) e.cnpj = MSG_OBRIGATORIO
+  else if (dCnpj.length !== 14) e.cnpj = 'Informe o CNPJ completo (14 dígitos).'
+
+  if (!campos.razaoSocial.trim()) e.razaoSocial = MSG_OBRIGATORIO
+  if (!campos.nomeFantasia.trim()) e.nomeFantasia = MSG_OBRIGATORIO
+
+  const dCep = apenasDigitos(campos.cep)
+  if (dCep.length === 0) e.cep = MSG_OBRIGATORIO
+  else if (dCep.length !== 8) e.cep = 'Informe o CEP completo (8 dígitos).'
+
+  if (!campos.uf.trim() || !(UFS as readonly string[]).includes(campos.uf)) {
+    e.uf = 'Selecione a UF.'
+  }
+
+  if (!campos.cnae.trim()) e.cnae = MSG_OBRIGATORIO
+  if (!campos.grauRisco.trim()) e.grauRisco = MSG_OBRIGATORIO
+
+  const t = campos.totalColab.trim()
+  if (t === '') e.totalColab = MSG_OBRIGATORIO
+  else {
+    const n = Number.parseInt(t, 10)
+    if (!Number.isFinite(n) || n < 0) e.totalColab = 'Informe um número válido.'
+  }
+
+  if (!campos.repNome.trim()) e.repNome = MSG_OBRIGATORIO
+  if (!campos.repCargo.trim()) e.repCargo = MSG_OBRIGATORIO
+
+  const dCpf = apenasDigitos(campos.repCpf)
+  if (dCpf.length === 0) e.repCpf = MSG_OBRIGATORIO
+  else {
+    const m = mensagemErroCpfCampo(campos.repCpf)
+    if (m) e.repCpf = m
+  }
+
+  if (!campos.respNome.trim()) e.respNome = MSG_OBRIGATORIO
+  const em = campos.respEmail.trim()
+  if (!em) e.respEmail = MSG_OBRIGATORIO
+  else if (!emailValidoBasico(em)) e.respEmail = 'E-mail inválido.'
+
+  if (!campos.abertura.trim()) e.abertura = MSG_OBRIGATORIO
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(campos.abertura)) e.abertura = 'Data inválida.'
+
+  if (!campos.encerramento.trim()) e.encerramento = MSG_OBRIGATORIO
+  else if (!/^\d{4}-\d{2}-\d{2}$/.test(campos.encerramento)) e.encerramento = 'Data inválida.'
+
+  return e
+}
+
+function dataInputParaIsoFusoBr(data: string): string | null {
+  if (!data || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return null
+  return `${data}T00:00:00`
+}
+
+type CompletarDadosPayload = {
+  questionario: {
+    id: string
+    empresaId?: string | null
+    centroCustoId?: string | null
+    dataInicio?: string | null
+    dataFim?: string | null
+    nomeResponsavelInterno?: string | null
+    emailResponsavelInterno?: string | null
+    empresa: {
+      id: string
+      cnpj: string
+      razaoSocial: string
+      nomeFantasia: string | null
+      matriz: boolean
+      ativo: boolean
+      totalColaboradores: number | null
+      cep: string
+      uf: string
+      cnaePrincipal: string | null
+      grauRisco: string | null
+      representanteLegal: {
+        nome: string
+        cpf: string
+        cargo: string
+      }
+    }
+    centroCusto?: {
+      id: string
+      nome: string
+      cnpj: string | null
+      ativo: boolean
+    }
+  }
+}
+
+function montarPayloadCompletarDados(
+  q: Questionario,
+  campos: CompletarDadosCampos,
+): CompletarDadosPayload {
+  const emp = q.empresa
+  if (!emp?.id) {
+    throw new Error('Questionário sem empresa vinculada.')
+  }
+
+  const totalStr = campos.totalColab.trim()
+  const totalParsed = totalStr === '' ? NaN : Number.parseInt(totalStr, 10)
+  const totalColaboradores = Number.isFinite(totalParsed) ? totalParsed : null
+
+  const repNome = campos.repNome.trim()
+  const repCpf = apenasDigitos(campos.repCpf)
+  const repCargo = campos.repCargo.trim()
+
+  const empresa: CompletarDadosPayload['questionario']['empresa'] = {
+    id: emp.id,
+    cnpj: apenasDigitos(campos.cnpj),
+    razaoSocial: campos.razaoSocial.trim(),
+    nomeFantasia: campos.nomeFantasia.trim() || null,
+    matriz: emp.matriz,
+    ativo: emp.ativo,
+    totalColaboradores,
+    cep: apenasDigitos(campos.cep),
+    uf: campos.uf.trim().toUpperCase().slice(0, 2),
+    cnaePrincipal: campos.cnae.trim() || null,
+    grauRisco: campos.grauRisco.trim() || null,
+    representanteLegal: {
+      nome: repNome,
+      cpf: repCpf,
+      cargo: repCargo,
+    },
+  }
+
+  const dataInicio = dataInputParaIsoFusoBr(campos.abertura)
+  const dataFim = dataInputParaIsoFusoBr(campos.encerramento)
+
+  const questionario: CompletarDadosPayload['questionario'] = {
+    id: q.id,
+    nomeResponsavelInterno: campos.respNome.trim() || null,
+    emailResponsavelInterno: campos.respEmail.trim() || null,
+    empresa,
+  }
+
+  if (q.empresaId) questionario.empresaId = q.empresaId
+  if (q.centroCustoId) questionario.centroCustoId = q.centroCustoId
+  if (dataInicio) questionario.dataInicio = dataInicio
+  if (dataFim) questionario.dataFim = dataFim
+
+  const cc = q.centroCusto
+  if (cc?.id) {
+    questionario.centroCusto = {
+      id: cc.id,
+      nome: cc.nome,
+      cnpj: cc.cnpj != null && String(cc.cnpj).trim() !== '' ? apenasDigitos(String(cc.cnpj)) : null,
+      ativo: cc.ativo,
+    }
+  }
+
+  return { questionario }
+}
+
+function FieldWithPencil({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = 'text',
+  className,
+  erro,
+  onBlurCampo,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+  type?: string
+  className?: string
+  erro?: string | null
+  onBlurCampo?: (valorAtual: string) => void
+}) {
+  const comErro = Boolean(erro)
+  return (
+    <div className={className ?? 'min-w-0'}>
+      <label
+        htmlFor={id}
+        className="mb-1 block cursor-pointer text-sm font-medium"
+        style={{ color: colors.black }}
+      >
+        {label}
+      </label>
+      <div className="relative isolate">
+        <input
+          id={id}
+          type={type}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onBlur={(e) => onBlurCampo?.(e.target.value)}
+          placeholder={placeholder}
+          aria-invalid={comErro}
+          aria-describedby={comErro ? `${id}-erro` : undefined}
+          className={`w-full cursor-text rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 ${comErro
+              ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+              : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
+            }`}
+          style={{ color: colors.black }}
+        />
+        {type !== 'date' && (
+          <Pencil
+            className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
+            aria-hidden
+          />
+        )}
+      </div>
+      {erro ? (
+        <p id={`${id}-erro`} className="mt-1 text-xs text-red-600" role="alert">
+          {erro}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
+export default function CompletarDadosRelatorioPage() {
+  const params = useParams()
+  const router = useRouter()
+  const questionarioId = useMemo(
+    () => (typeof params.questionarioId === 'string' ? params.questionarioId : ''),
+    [params.questionarioId],
+  )
+
+  const [campos, setCampos] = useState<CompletarDadosCampos>(CAMPOS_VAZIOS)
+  const [carregando, setCarregando] = useState(true)
+  const [salvando, setSalvando] = useState(false)
+  const [questionarioBase, setQuestionarioBase] = useState<Questionario | null>(null)
+  const [mostrarErrosValidacao, setMostrarErrosValidacao] = useState(false)
+
+  const errosCalculados = useMemo(() => errosCamposObrigatorios(campos), [campos])
+  const errosValidacao = mostrarErrosValidacao ? errosCalculados : {}
+
+  const atualizarCampos = (patch: Partial<CompletarDadosCampos>) => {
+    setCampos((prev) => ({ ...prev, ...patch }))
+  }
+
+  useEffect(() => {
+    if (!questionarioId) {
+      setCarregando(false)
+      setQuestionarioBase(null)
+      setMostrarErrosValidacao(false)
+      return
+    }
+
+    let cancelado = false
+    setCarregando(true)
+    setQuestionarioBase(null)
+    setMostrarErrosValidacao(false)
+
+    void (async () => {
+      try {
+        const raw = await nextClient<Questionario | { data: Questionario }>(
+          `/api/questionario/${questionarioId}`,
+        )
+        if (cancelado) return
+        const q = extrairData(raw)
+        setQuestionarioBase(q)
+        const emp = q.empresa
+        const rep = emp?.representanteLegal
+        const total = emp?.totalColaboradores
+
+        setCampos({
+          ...CAMPOS_VAZIOS,
+          cnpj: emp?.cnpj ? maskCnpjBR(String(emp.cnpj)) : '',
+          razaoSocial: emp?.razaoSocial != null ? String(emp.razaoSocial) : '',
+          nomeFantasia: emp?.nomeFantasia != null ? String(emp.nomeFantasia) : '',
+          cep: emp?.cep ? maskCepBR(String(emp.cep)) : '',
+          uf: emp?.uf ? String(emp.uf).toUpperCase().slice(0, 2) : '',
+          cnae: emp?.cnaePrincipal != null ? String(emp.cnaePrincipal) : '',
+          grauRisco: emp?.grauRisco != null ? String(emp.grauRisco) : '',
+          totalColab: total != null && !Number.isNaN(Number(total)) ? String(total) : '',
+          repNome: rep?.nome != null ? String(rep.nome) : '',
+          repCargo: rep?.cargo != null ? String(rep.cargo) : '',
+          repCpf: rep?.cpf ? maskCpfBR(String(rep.cpf)) : '',
+          respNome: q.nomeResponsavelInterno != null ? String(q.nomeResponsavelInterno) : '',
+          respEmail: q.emailResponsavelInterno != null ? String(q.emailResponsavelInterno) : '',
+          abertura: formatDateInput(q.dataInicio),
+          encerramento: formatDateInput(q.dataFim),
+        })
+        setMostrarErrosValidacao(false)
+      } catch (e) {
+        if (!cancelado) {
+          toast.danger(extrairMensagemErro(e, 'Erro ao carregar questionário'))
+        }
+      } finally {
+        if (!cancelado) setCarregando(false)
+      }
+    })()
+
+    return () => {
+      cancelado = true
+    }
+  }, [questionarioId])
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!questionarioBase) {
+      toast.danger('Questionário não carregado.')
+      return
+    }
+    const erros = errosCamposObrigatorios(campos)
+    if (Object.keys(erros).length > 0) {
+      setMostrarErrosValidacao(true)
+      toast.danger('Preencha todos os campos obrigatórios corretamente.')
+      return
+    }
+    setMostrarErrosValidacao(false)
+    setSalvando(true)
+    try {
+      const payload = montarPayloadCompletarDados(questionarioBase, campos)
+      await nextClient('/api/questionario/completar-dados', {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      })
+      toast.success('Dados salvos com sucesso')
+      router.push(`/relatorio/${questionarioId}`)
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : extrairMensagemErro(err, 'Erro ao salvar dados')
+      toast.danger(msg)
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  return (
+    <div
+      className="min-h-full w-full overflow-auto px-4 py-8 sm:px-6 [color-scheme:light]"
+      style={{ backgroundColor: colors.white }}
+    >
+      {carregando ? (
+        <AppLoading
+          text="Carregando dados..."
+          className="flex w-full items-center justify-center gap-2 py-16"
+          iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
+        />
+      ) : null}
+
+      {!carregando ? (
+        <form onSubmit={handleSubmit} className="mx-auto max-w-[min(100%,1360px)] space-y-10 px-[30px]">
+          <section className="space-y-5">
+            <h1 className="text-lg font-semibold" style={{ color: colors.black }}>
+              Dados da empresa
+            </h1>
+
+            <div
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:max-xl:grid-cols-4 xl:gap-x-3 xl:gap-y-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.5fr)_minmax(0,1.05fr)_minmax(0,0.88fr)_minmax(0,0.58fr)_minmax(0,1fr)_minmax(0,1fr)]"
+            >
+              <FieldWithPencil
+                id="cnpj"
+                label="CNPJ"
+                value={campos.cnpj}
+                onChange={(v) => atualizarCampos({ cnpj: maskCnpjBR(v) })}
+                erro={errosValidacao.cnpj}
+                placeholder="00.000.000/0001-00"
+              />
+              <FieldWithPencil
+                id="razao"
+                label="Razão Social"
+                value={campos.razaoSocial}
+                onChange={(v) => atualizarCampos({ razaoSocial: v })}
+                erro={errosValidacao.razaoSocial}
+                placeholder="Razão social conforme contrato social"
+              />
+              <FieldWithPencil
+                id="fantasia"
+                label="Nome fantasia"
+                value={campos.nomeFantasia}
+                onChange={(v) => atualizarCampos({ nomeFantasia: v })}
+                erro={errosValidacao.nomeFantasia}
+                placeholder="Nome fantasia"
+              />
+              <FieldWithPencil
+                id="cep"
+                label="CEP"
+                value={campos.cep}
+                onChange={(v) => atualizarCampos({ cep: maskCepBR(v) })}
+                erro={errosValidacao.cep}
+                placeholder="00000-000"
+              />
+              <div className="min-w-0">
+                <label
+                  htmlFor="uf"
+                  className="mb-1 block cursor-pointer text-sm font-medium"
+                  style={{ color: colors.black }}
+                >
+                  UF
+                </label>
+                <div className="relative isolate">
+                  <select
+                    id="uf"
+                    value={campos.uf}
+                    onChange={(e) => atualizarCampos({ uf: e.target.value })}
+                    aria-invalid={Boolean(errosValidacao.uf)}
+                    aria-describedby={errosValidacao.uf ? 'uf-erro' : undefined}
+                    className={`w-full cursor-pointer appearance-none rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none focus:ring-2 ${errosValidacao.uf
+                        ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+                        : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
+                      }`}
+                    style={{ color: campos.uf ? colors.black : colors.grayMuted }}
+                  >
+                    <option value="">Selecione a UF</option>
+                    {UFS.map((u) => (
+                      <option key={u} value={u}>
+                        {u}
+                      </option>
+                    ))}
+                  </select>
+                  <Pencil
+                    className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
+                    aria-hidden
+                  />
+                </div>
+                {errosValidacao.uf ? (
+                  <p id="uf-erro" className="mt-1 text-xs text-red-600" role="alert">
+                    {errosValidacao.uf}
+                  </p>
+                ) : null}
+              </div>
+              <FieldWithPencil
+                id="cnae"
+                label="CNAE principal"
+                value={campos.cnae}
+                onChange={(v) => atualizarCampos({ cnae: v })}
+                erro={errosValidacao.cnae}
+                placeholder="CNAE principal"
+              />
+              <FieldWithPencil
+                id="grau"
+                label="Grau de Risco"
+                value={campos.grauRisco}
+                onChange={(v) => atualizarCampos({ grauRisco: v })}
+                erro={errosValidacao.grauRisco}
+                placeholder="Grau de Risco"
+              />
+            </div>
+
+            {/*
+            Linha 2: campo estreito (# colaboradores) + 3 campos do representante legal
+          */}
+            <div
+              className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-xl:grid-cols-4 xl:max-w-[900px] xl:gap-x-3 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1.15fr)_minmax(0,1.05fr)]"
+            >
+              <FieldWithPencil
+                id="colab"
+                label="# Total de Colaboradores"
+                value={campos.totalColab}
+                onChange={(v) => atualizarCampos({ totalColab: v })}
+                erro={errosValidacao.totalColab}
+                placeholder="00000"
+              />
+              <FieldWithPencil
+                id="repNome"
+                label="Nome / Representante Legal"
+                value={campos.repNome}
+                onChange={(v) => atualizarCampos({ repNome: v })}
+                erro={errosValidacao.repNome}
+                placeholder="Nome completo"
+              />
+              <FieldWithPencil
+                id="repCargo"
+                label="Cargo / Representante Legal"
+                value={campos.repCargo}
+                onChange={(v) => atualizarCampos({ repCargo: v })}
+                erro={errosValidacao.repCargo}
+                placeholder="Cargo na empresa"
+              />
+              <FieldWithPencil
+                id="repCpf"
+                label="CPF / Representante Legal"
+                value={campos.repCpf}
+                onChange={(v) => atualizarCampos({ repCpf: maskCpfBR(v) })}
+                erro={errosValidacao.repCpf}
+                placeholder="000.000.000-00"
+              />
+            </div>
+
+            <div
+              className="flex gap-2 rounded-lg mt-2 text-xs leading-relaxed flex-col"
+              style={{ color: colors.grayText }}
+            >
+              <p className="flex items-center gap-2">
+                <Info className="mt-0.5 size-4 shrink-0 text-neutral-500" aria-hidden />
+                Informações úteis
+              </p>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <p>
+                  <span className="font-semibold text-neutral-700">CNAE principal:</span> Obrigatório na abertura do CNPJ, é o código que identifica a atividade de maior faturamento ou foco central de uma empresa. Determina o enquadramento tributário, obrigações fiscais e sindicais.
+                </p>
+                <p>
+                  <span className="font-semibold text-neutral-700"># Colaboradores:</span>  Número total de colaboradores regularmente expostos ao ambiente e à organização do trabalho da empresa — independentemente do vínculo — CLT, PJ fixos e terceirizados permanentes.
+                </p>
+                <p>
+                  <span className="font-semibold text-neutral-700">Representante Legal:</span> O representante legal é a figura representativa da empresa e que assume a responsabilidade pela veracidade das informações e pela implementação das medidas de segurança.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <hr className="border-neutral-200" />
+
+          <section className="space-y-5">
+            <h2 className="text-lg font-semibold" style={{ color: colors.black }}>
+              Dados dos questionários
+            </h2>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-3 xl:max-w-[1000px] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.25fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]">
+              <FieldWithPencil
+                id="respNome"
+                label="Nome / Responsável interno"
+                value={campos.respNome}
+                onChange={(v) => atualizarCampos({ respNome: v })}
+                erro={errosValidacao.respNome}
+                placeholder="Nome completo"
+              />
+              <FieldWithPencil
+                id="respEmail"
+                label="Email / Responsável interno"
+                value={campos.respEmail}
+                onChange={(v) => atualizarCampos({ respEmail: v })}
+                erro={errosValidacao.respEmail}
+                placeholder="Email corporativo"
+                type="email"
+              />
+              <FieldWithPencil
+                id="abertura"
+                label="Abertura coleta"
+                value={campos.abertura}
+                onChange={(v) => atualizarCampos({ abertura: v })}
+                erro={errosValidacao.abertura}
+                placeholder="DD/MM/AAAA"
+                type="date"
+              />
+              <FieldWithPencil
+                id="encerramento"
+                label="Encerramento coleta"
+                value={campos.encerramento}
+                onChange={(v) => atualizarCampos({ encerramento: v })}
+                erro={errosValidacao.encerramento}
+                placeholder="DD/MM/AAAA"
+                type="date"
+              />
+            </div>
+
+            <div
+              className="flex gap-3 rounded-lgp-4 text-xs max-w-[700px] leading-relaxed flex-col"
+              style={{ color: colors.grayText }}
+            >
+              <p className="flex items-center gap-2">
+                <Info className="mt-0.5 size-4 shrink-0 text-neutral-500" aria-hidden />
+                Informações úteis
+              </p>
+              <p>
+                <span className="font-semibold text-neutral-700">Responsável interno:</span> A NR-1 não exige uma formação específica para o
+                elaborador do PGR, mas exige que quem assina tenha competência técnica para identificar perigos e avaliar riscos.
+                Cargos mais comuns: 1) Engenheiro de Segurança do Trabalho, 2) Técnico de Segurança do Trabalho, 3) Consultoria Externa
+                (foco em saúde e segurança do trabalho), 4) Psicólogo/Médico do Trabalho.
+              </p>
+            </div>
+          </section>
+
+          <div className="pt-2 space-y-2">
+            <button
+              type="submit"
+              disabled={salvando}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg px-8 py-3.5 bg-[#1DA1F2] text-sm font-bold uppercase tracking-wide text-white transition-colors hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {salvando ? 'Salvando…' : 'Salvar informações'}
+              <ArrowRight className="size-4" aria-hidden />
+            </button>
+            {mostrarErrosValidacao && Object.keys(errosCalculados).length > 0 ? (
+              <p className="text-xs text-neutral-500" style={{ color: colors.grayText }}>
+                Corrija os campos destacados em vermelho e salve novamente.
+              </p>
+            ) : null}
+          </div>
+        </form>
+      ) : null}
+    </div>
+  )
+}

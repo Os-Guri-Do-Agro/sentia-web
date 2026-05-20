@@ -1,4 +1,4 @@
-import type { Questionario as QuestionarioApi } from '@/types/models/questionario'
+import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
 import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
 import {
   formatTotalRespostas,
@@ -23,7 +23,7 @@ export type QuestionarioListRow = {
 export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioListRow {
   const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
   const status = getQuestionarioStatusDisplay(item)
-  const total = item.totalEnvios ?? 0
+  const total = item.totalEnvios ?? item.envios?.length ?? 0
   return {
     id: item.id,
     titulo: item.titulo,

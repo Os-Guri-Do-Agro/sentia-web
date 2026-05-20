@@ -3,30 +3,47 @@ import type { CentroCusto } from "./centro-custo";
 import type { Pergunta } from "./pergunta";
 import type { Secao } from "./secao";
 import type { Envio } from "./envio";
-import type { Usuario } from "./usuario";
 
 export interface Questionario {
   id: string;
   titulo: string;
-  descricao: string;
+  descricao: string | null;
   empresaId: string | null;
   centroCustoId: string | null;
   dataInicio: Date | string | null;
   dataFim: Date | string | null;
-  status?: string | null;
+  dataEmissaoRelatorio: Date | string | null;
+  status: string;
   ativo: boolean;
-  urlPersonalizada?: string | null;
-  totalEnvios?: number | null;
-  responsavelId: string | null;
+  urlPersonalizada: string | null;
+  maximoEnvios: number | null;
+  ehModelo: boolean;
+  resumoColaborador: string | null;
+  acoesRecomendadas: string | null;
+  resumoDepartamento: string | null;
+  nomeResponsavelInterno: string | null;
+  emailResponsavelInterno: string | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
   updatedBy: string | null;
-  
-  responsavel?: Usuario | null;
+
   empresa?: Empresa | null;
   centroCusto?: CentroCusto | null;
   perguntas?: Pergunta[];
   secaos?: Secao[];
   envios?: Envio[];
 }
+
+/** Campos agregados em listagens (não são colunas do modelo Prisma). */
+export type QuestionarioListagem = Questionario & {
+  totalEnvios?: number | null;
+};
+
+/**
+ * Detalhe do questionário na página de relatório (GET `/questionario/:id`):
+ * modelo de domínio + `totalEnvios` opcional + `responsavel` quando a API devolve nesse formato.
+ */
+export type QuestionarioRelatorioDetalhe = QuestionarioListagem & {
+  responsavel?: { nome?: string; email?: string } | null;
+};

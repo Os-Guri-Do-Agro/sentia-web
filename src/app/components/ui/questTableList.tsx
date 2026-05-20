@@ -46,13 +46,11 @@ export default function QuestTableList({
 
   function handleVerRelatorio(q: Questionario) {
     if (!q.isFinalizado) return
-    // if (onVerRelatorio) {
-    //   onVerRelatorio(q)
-    //   return
-    // }
-    // router.push(`/relatorio/${q.id}`)
-    onVerRelatorio?.(q)
-    router.push('/relatorio/laudo')
+    if (onVerRelatorio) {
+      onVerRelatorio(q)
+      return
+    }
+    router.push(`/relatorio/${q.id}`)
   }
 
   async function handleCopiarLink(q: Questionario) {
@@ -167,14 +165,14 @@ export default function QuestTableList({
                       </Dropdown.Item>
                     ) : null}
                     {q.ativo ? (
-                    <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
-                      <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
-                        <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                          <Trash2 className="size-4 shrink-0" />
+                      <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                        <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
+                          <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                            <Trash2 className="size-4 shrink-0" />
+                          </div>
+                          <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
                         </div>
-                        <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
-                      </div>
-                    </Dropdown.Item>
+                      </Dropdown.Item>
                     ) : null}
                     {!q.isFinalizado ? (
                       <Dropdown.Item id="finalizar" textValue="Finalizar questionário">

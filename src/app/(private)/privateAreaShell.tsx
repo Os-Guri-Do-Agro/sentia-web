@@ -7,18 +7,22 @@ import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
 import Sidebar from '@/app/components/layout/sideBar'
 
-const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio/laudo']
+const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio']
 
-const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio/laudo']
+const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
 
-const PATHS_LAUDO_SIMPLE_HEADER: readonly string[] = [
-  '/relatorio/laudo/completar-dados',
-  '/relatorio/laudo/completar-assinaturas',
-]
+/** /relatorio/:questionarioId/completar-dados | completar-assinaturas */
+const RELATORIO_COMPLETAR_PATH =
+  /^\/relatorio\/[^/]+\/(completar-dados|completar-assinaturas)\/?$/
+
+function isRelatorioCompletarPath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return RELATORIO_COMPLETAR_PATH.test(pathname)
+}
 
 function isLaudoSimpleHeaderPath(pathname: string | null): boolean {
   if (!pathname) return false
-  return PATHS_LAUDO_SIMPLE_HEADER.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  return isRelatorioCompletarPath(pathname)
 }
 
 function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
@@ -31,9 +35,16 @@ function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
 
 function shouldHideSidebar(pathname: string | null): boolean {
   if (!pathname) return false
-  return PATHS_WITHOUT_SIDEBAR.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  )
+  if (
+    PATHS_WITHOUT_SIDEBAR.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+    )
+  ) {
+    return true
+  }
+  if (/^\/relatorio\/[^/]+$/.test(pathname)) return true
+  if (isRelatorioCompletarPath(pathname)) return true
+  return false
 }
 
 export default function PrivateAreaShell({ children }: { children: React.ReactNode }) {

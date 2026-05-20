@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { ArrowLeft, Blocks, ChartNoAxesCombined, Download, Loader2, Paperclip, RefreshCw, Users } from 'lucide-react'
+import { Download, Loader2, Pencil, RefreshCw } from 'lucide-react'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
@@ -14,6 +14,10 @@ import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
+import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
+import type { ResumosRelatorioIa, ResumosRelatorioIaRaw } from '@/types/models/relatorio-resumos-ia'
+import { maskCnpjBR } from '@/utils/cnpjMask'
+import { maskCpfBR } from '@/utils/cpfMask'
 
 type InsightLinha = {
   dimensao?: string
@@ -21,10 +25,12 @@ type InsightLinha = {
   descricao?: string
   mediaScore?: number | string
   risco?: string
+  representacao?: number | string
+  probabilidade?: string
 }
 
 type DepartamentoLinha = {
-  departamento?: string
+  ghe?: string
   nome?: string
   totalRespostas?: number
   respondentes?: number
@@ -32,80 +38,124 @@ type DepartamentoLinha = {
   risco?: string
 }
 
-type OutroInsightOpcao = {
-  descricao?: string
-  total?: number
-  percentual?: number
-}
-
-type OutroInsight = {
-  perguntaId?: string
-  descricao?: string
-  totalRespostas?: number
-  opcoes?: OutroInsightOpcao[]
-}
-
 type Sugestao = {
   valor?: string
+}
+
+type InventarioRiscoGheLinha = {
+  riscoPsicossocial?: string
+  ghesAfetados?: string
+  probabilidade?: string
+  severidade?: string
+  riscoComposto?: string
 }
 
 type EstatisticasResponse = {
   questionarioId: string
   totalRespondentes: number
-  outrosInsights?: OutroInsight[] | Record<string, unknown>
   porSecao?: InsightLinha[]
   porDepartamento?: {
     departamentos?: DepartamentoLinha[]
     mediaGeral?: number | string
     riscoGeral?: string
   }
+  inventarioRiscosPsicossociaisPorGhe?: InventarioRiscoGheLinha[]
   sugestoes?: Sugestao[] | string[]
 }
 
-type QuestionarioDetalhe = {
-  id?: string
-  createdBy?: string
-  titulo?: string
-  status?: string | null
-  dataFim?: string | Date | null
-  totalEnvios?: number
-  empresa?: {
-    nomeFantasia?: string | null
-    razaoSocial?: string
-  } | null
-  responsavel?: {
-    nome?: string
-    email?: string
-  } | null
+const NOTA_CABECALHO_TITULO = 'Nota sobre grupos com menos de 5 respondentes:'
+const NOTA_CABECALHO =
+  'Os dados do Grupo Homogêneo de Exposição (GHE) que contenham 5 ou menos pessoas são agregados em outros GHEs para fins de análise, conforme critério de confidencialidade estatística do COPSOQ.'
+
+const NOTA_LEGAL_RELATORIO =
+  'Este relatório constitui um insumo técnico para identificação de perigos e avaliação de fatores de risco psicossociais relacionados ao trabalho, a ser integrado no Programa de Gerenciamento de Riscos (PGR) da contratante, nos termos do subitem 1.5.7.3.1 da NR-01. A responsabilidade pelo PGR, plano de ação (1.5.5.2), complementação com avaliação ergonômica preliminar nos termos da NR-17 e  implementação das medidas de prevenção é da total responsabilidade da organização contratante.'
+
+/** Mesmos textos da página de referência `relatorio/laudo/page.tsx` (MOCK). */
+const LAUDO_TIPO_ROTULO = 'Laudo técnico'
+const META_REFERENCIA_PGR = 'PGR-NR1 / Portaria MTE 1.419/2024'
+const NOTA_TABELA_GHE =
+  '*Apenas constam os departamentos que tiveram respostas aos questionários enviados 🙋‍♀️'
+const NOTA_TABELA_DIMENSAO =
+  '*Representação é a porcentagem de Colaboradores com respostas em zona de Risco (grave/crítico) para a Dimensão apontada.'
+
+function MiniField({
+  label,
+  value,
+  valueClassName = 'text-sm',
+}: {
+  label: string
+  value: string
+  valueClassName?: string
+}) {
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] font-medium tracking-wide" style={{ color: colors.grayText }}>
+        {label}
+      </p>
+      <p
+        className={`mt-0.5 whitespace-nowrap font-bold ${valueClassName}`}
+        style={{ color: colors.black }}
+        title={value}
+      >
+        {value}
+      </p>
+    </div>
+  )
 }
 
-type ResumosResponse = {
-  colaborador?: {
-    resumo?: string
-    acoesRecomendadas?: string[]
-  }
-  departamento?: {
-    resumo?: string
-  }
-}
-
-type RawResumosResponse = {
-  colaborador?: {
-    resumo?: string
-    acoesRecomendadas?: string[] | string
-  }
-  departamento?: {
-    resumo?: string
-  }
+/** Área fixa para assinatura no PDF; botões ficam por cima e são omitidos na exportação. */
+function EspacoAssinaturaComAcao({
+  dadosIncompletos,
+  onEditar,
+}: {
+  dadosIncompletos: boolean
+  onEditar: () => void
+}) {
+  return (
+    <div className="relative mt-5 min-h-[42px] w-full max-w-[330px]">
+      <div className="h-[42px] w-full shrink-0" aria-hidden />
+      {dadosIncompletos ? (
+        <button
+          type="button"
+          data-pdf-exclude
+          className="absolute left-0 top-0 inline-flex h-[42px] w-full items-center justify-center gap-2 rounded-md bg-rose-100 px-4 text-[11px] font-semibold uppercase tracking-wide text-rose-600 hover:cursor-pointer sm:text-xs"
+          onClick={onEditar}
+        >
+          DADOS INCOMPLETOS, COMPLETAR AGORA 👋
+        </button>
+      ) : (
+        <button
+          type="button"
+          data-pdf-exclude
+          className="absolute left-0 top-0 inline-flex h-[42px] w-[150px] items-center justify-center gap-2 rounded-md bg-[#F5F5F5] px-3 text-xs font-semibold uppercase tracking-wide text-black hover:cursor-pointer hover:bg-slate-50"
+          onClick={onEditar}
+        >
+          EDITAR DADOS
+          <Pencil className="size-4 shrink-0" aria-hidden />
+        </button>
+      )}
+    </div>
+  )
 }
 
 function riscoStyle(risco?: string) {
   const key = (risco ?? '').toLowerCase()
-  if (key.includes('baixo')) return 'bg-emerald-100 text-emerald-700'
-  if (key.includes('moderado')) return 'bg-amber-100 text-amber-700'
+  if (key.includes('baixo') || key.includes('baixa')) return 'bg-emerald-100 text-emerald-700'
+  if (key.includes('moderado') || key.includes('moderada') || key.includes('média') || key.includes('media') || key.includes('medio') || key.includes('médio')) return 'bg-amber-100 text-amber-700'
   if (key.includes('grave')) return 'bg-orange-100 text-orange-700'
-  if (key.includes('cr') || key.includes('alto')) return 'bg-rose-100 text-rose-700'
+  if (key.includes('cr')) return 'bg-rose-100 text-rose-700'
+  if (key.includes('alto') || key.includes('alta') || key.includes('elevado')) return 'bg-rose-100 text-rose-700'
   return 'bg-gray-100 text-gray-700'
+}
+
+function isRiscoCompostoCritico(riscoComposto?: string): boolean {
+  const key = (riscoComposto ?? '').toLowerCase().trim()
+  return (
+    key.includes('crítico') ||
+    key.includes('critico') ||
+    key.includes('crítica') ||
+    key.includes('critica')
+  )
 }
 
 function valorPercentual(valor: unknown): string {
@@ -170,7 +220,7 @@ function normalizarAcoes(acoes?: string[] | string): string[] {
   return []
 }
 
-function normalizarResumos(payload: RawResumosResponse): ResumosResponse {
+function normalizarResumos(payload: ResumosRelatorioIaRaw): ResumosRelatorioIa {
   return {
     colaborador: {
       resumo: payload.colaborador?.resumo,
@@ -202,31 +252,29 @@ function formatarDataCabecalho(valor?: string | Date | null): string {
     .toUpperCase()
 }
 
-/** Acima disso (ou muitas linhas) exibimos “Ver comentário completo”. */
-const SUGESTAO_PREVIEW_MAX_CHARS = 200
-const SUGESTAO_PREVIEW_MAX_LINHAS = 6
-
-function textoDaSugestao(s: Sugestao | string): string {
-  if (typeof s === 'string') return s.trim()
-  if (s && typeof s === 'object' && s !== null && typeof s.valor === 'string') return s.valor.trim()
-  return ''
+function textoCnpjExibicao(cnpj?: string | null): string {
+  if (!cnpj?.trim()) return '—'
+  const m = maskCnpjBR(cnpj)
+  return m || '—'
 }
 
-function previewSugestao(textoCompleto: string): { preview: string; expandir: boolean } {
-  const linhas = textoCompleto.split(/\r?\n/)
-  const muitoLongo =
-    textoCompleto.length > SUGESTAO_PREVIEW_MAX_CHARS || linhas.length > SUGESTAO_PREVIEW_MAX_LINHAS
-  if (!muitoLongo) {
-    return { preview: textoCompleto, expandir: false }
-  }
-  let preview: string
-  if (textoCompleto.length > SUGESTAO_PREVIEW_MAX_CHARS) {
-    const corte = textoCompleto.slice(0, SUGESTAO_PREVIEW_MAX_CHARS).trimEnd()
-    preview = `${corte.endsWith('…') ? corte.slice(0, -1) : corte}…`
-  } else {
-    preview = `${linhas.slice(0, SUGESTAO_PREVIEW_MAX_LINHAS).join('\n').trimEnd()}…`
-  }
-  return { preview, expandir: true }
+function textoCepUfExibicao(cep?: string | null, uf?: string | null): string {
+  const c = cep?.trim() || ''
+  const u = uf?.trim() || ''
+  if (!c && !u) return '—'
+  if (c && u) return `${c}, ${u}`
+  return c || u
+}
+
+function duracaoTextoColeta(dataInicio?: string | Date | null, dataFim?: string | Date | null): string {
+  if (!dataInicio || !dataFim) return '—'
+  const a = new Date(dataInicio)
+  const b = new Date(dataFim)
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return '—'
+  const dias = Math.max(0, Math.round((b.getTime() - a.getTime()) / 86400000))
+  if (dias === 0) return 'Menos de 1 dia'
+  if (dias === 1) return '1 dia'
+  return `${dias} dias`
 }
 
 function partesTituloCorpoSugestao(texto: string): { titulo: string | null; corpo: string } {
@@ -256,8 +304,8 @@ export default function RelatorioPage() {
   )
 
   const [dados, setDados] = useState<EstatisticasResponse | null>(null)
-  const [questionario, setQuestionario] = useState<QuestionarioDetalhe | null>(null)
-  const [resumos, setResumos] = useState<ResumosResponse | null>(null)
+  const [questionario, setQuestionario] = useState<QuestionarioRelatorioDetalhe | null>(null)
+  const [resumos, setResumos] = useState<ResumosRelatorioIa | null>(null)
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [loadingResumo, setLoadingResumo] = useState(false)
@@ -291,7 +339,7 @@ export default function RelatorioPage() {
         nextClient<EstatisticasResponse | { data: EstatisticasResponse }>(
           `/api/questionario/${questionarioId}/estatisticas`,
         ),
-        nextClient<QuestionarioDetalhe | { data: QuestionarioDetalhe }>(
+        nextClient<QuestionarioRelatorioDetalhe | { data: QuestionarioRelatorioDetalhe }>(
           `/api/questionario/${questionarioId}`,
         ),
       ])
@@ -309,11 +357,98 @@ export default function RelatorioPage() {
     }
   }
 
+  const dadosIncompletos = useMemo(() => {
+    if (!questionario) return false
+    const emp = questionario.empresa
+    const semCepUf = !emp?.cep?.trim() && !emp?.uf?.trim()
+    const semCnae = !emp?.cnaePrincipal?.trim()
+    const semGrauRisco = !emp?.grauRisco?.trim()
+    const nomeResp =
+      questionario.nomeResponsavelInterno?.trim() ||
+      questionario.responsavel?.nome?.trim() ||
+      ''
+    const emailResp =
+      questionario.emailResponsavelInterno?.trim() ||
+      questionario.responsavel?.email?.trim() ||
+      ''
+
+    const semUf = !emp?.uf?.trim()
+
+    const semRepresentanteLegal = !emp?.representanteLegal?.nome?.trim()
+    const semRepresentanteLegalCpf = !emp?.representanteLegal?.cpf?.trim()
+    const semRepresentanteLegalCargo = !emp?.representanteLegal?.cargo?.trim()
+
+    return semCepUf || semCnae || semGrauRisco || !nomeResp || !emailResp || semUf || semRepresentanteLegal || semRepresentanteLegalCpf || semRepresentanteLegalCargo
+  }, [questionario])
+
+  const representanteLegalAssinatura = useMemo(() => {
+    const rep = questionario?.empresa?.representanteLegal
+    const nome = rep?.nome?.trim() ?? ''
+    if (!nome) return null
+
+    const cargo = rep?.cargo?.trim() ?? ''
+    const cpfFormatado = rep?.cpf?.trim() ? maskCpfBR(String(rep.cpf)) : ''
+    const detalhePartes: string[] = []
+    if (cargo) detalhePartes.push(cargo)
+    if (cpfFormatado) detalhePartes.push(`CPF ${cpfFormatado}`)
+
+    return { nome, detalhe: detalhePartes.join(' | ') }
+  }, [questionario])
+
+  const profissionalHabilitadoAssinatura = useMemo(() => {
+    const prof = questionario?.empresa?.profissionalHabilitado
+    const nome = prof?.nome?.trim() ?? ''
+    if (!nome) return null
+
+    const especialidade = prof?.especialidade?.trim() ?? ''
+    const tipo = prof?.tipoDocumento != null ? String(prof.tipoDocumento).trim().toUpperCase() : ''
+    const uf = prof?.ufDocumento != null ? String(prof.ufDocumento).trim().toUpperCase().slice(0, 2) : ''
+    const numero = prof?.numeroDocumento != null ? String(prof.numeroDocumento).trim() : ''
+    const rqe = prof?.rqe != null ? String(prof.rqe).trim() : ''
+
+    let registro = ''
+    if (tipo && uf) registro = `${tipo}/${uf}`
+    else if (tipo) registro = tipo
+    else if (uf) registro = uf
+    if (numero) registro = registro ? `${registro} ${numero}` : numero
+    if (tipo === 'CRM' && rqe) {
+      registro = registro ? `${registro} · RQE ${rqe}` : `RQE ${rqe}`
+    }
+
+    const detalhePartes: string[] = []
+    if (especialidade) detalhePartes.push(especialidade)
+    if (registro) detalhePartes.push(registro)
+
+    return { nome, detalhe: detalhePartes.join(' | ') }
+  }, [questionario])
+
+  const assinaturaProfissionalIncompleta = useMemo(() => {
+    const prof = questionario?.empresa?.profissionalHabilitado
+    if (!prof?.nome?.trim()) return true
+    if (!prof.especialidade?.trim()) return true
+    if (!prof.tipoDocumento?.trim()) return true
+    if (!prof.ufDocumento?.trim()) return true
+    if (!prof.numeroDocumento?.trim()) return true
+    if (prof.tipoDocumento.trim().toUpperCase() === 'CRM' && !prof.rqe?.trim()) return true
+    return false
+  }, [questionario])
+
+  const assinaturaRepresentanteIncompleta = useMemo(() => {
+    const rep = questionario?.empresa?.representanteLegal
+    return !rep?.nome?.trim() || !rep?.cargo?.trim() || !rep?.cpf?.trim()
+  }, [questionario])
+
+  function irCompletarAssinaturas() {
+    if (questionarioId) {
+      void router.push(`/relatorio/${encodeURIComponent(questionarioId)}/completar-assinaturas`)
+    }
+  }
+
   async function carregarResumosIA() {
     if (!questionarioId) return
     setLoadingResumo(true)
     try {
-      const data = await nextClient<RawResumosResponse | { data: RawResumosResponse }>(
+      const data = await nextClient<ResumosRelatorioIaRaw | { data: ResumosRelatorioIaRaw }>(
         `/api/questionario/${questionarioId}/gerar-resumos-completos`,
         { method: 'POST' },
       )
@@ -331,6 +466,20 @@ export default function RelatorioPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionarioId])
 
+  const questionarioFinalizado = useMemo(
+    () => parseQuestionarioSituacao(questionario?.status) === QuestionarioSituacao.Finalizado,
+    [questionario?.status],
+  )
+
+  const precisaCarregarResumoIa = useMemo(() => {
+    if (!questionario) return false
+    if (parseQuestionarioSituacao(questionario.status) !== QuestionarioSituacao.Finalizado) return false
+    const faltaColab = !questionario.resumoColaborador?.trim()
+    const faltaDept = !questionario.resumoDepartamento?.trim()
+    const faltaAcoes = normalizarAcoes(questionario.acoesRecomendadas ?? undefined).length === 0
+    return faltaColab || faltaDept || faltaAcoes
+  }, [questionario])
+
   useEffect(() => {
     if (!dados?.questionarioId) return
     const situacao = parseQuestionarioSituacao(questionario?.status)
@@ -339,21 +488,14 @@ export default function RelatorioPage() {
       setLoadingResumo(false)
       return
     }
+    if (!precisaCarregarResumoIa) {
+      setResumos(null)
+      setLoadingResumo(false)
+      return
+    }
     void carregarResumosIA()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dados?.questionarioId, questionario?.status])
-
-  const outrosInsights = useMemo(() => {
-    const valor = dados?.outrosInsights
-    if (!valor) return [] as OutroInsight[]
-    if (Array.isArray(valor)) return valor
-    return []
-  }, [dados?.outrosInsights])
-
-  const questionarioFinalizado = useMemo(
-    () => parseQuestionarioSituacao(questionario?.status) === QuestionarioSituacao.Finalizado,
-    [questionario?.status],
-  )
+  }, [dados?.questionarioId, questionario?.status, precisaCarregarResumoIa])
 
   const bloquearRelatorioNaoFinalizado =
     !loading &&
@@ -372,6 +514,79 @@ export default function RelatorioPage() {
     [sugestaoModal.texto],
   )
 
+  const enviosPainel = useMemo(() => {
+    const convidadosRaw =
+      questionario?.totalEnvios ??
+      questionario?.maximoEnvios ??
+      questionario?.empresa?.totalColaboradores
+    const convidados =
+      typeof convidadosRaw === 'number' && !Number.isNaN(convidadosRaw) ? convidadosRaw : 0
+    const respondentes = dados?.totalRespondentes ?? 0
+    const naoRespondentes = convidados > 0 ? Math.max(0, convidados - respondentes) : 0
+    const taxaResposta =
+      convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
+    return { convidados, respondentes, naoRespondentes, taxaResposta }
+  }, [
+    questionario?.totalEnvios,
+    questionario?.maximoEnvios,
+    questionario?.empresa?.totalColaboradores,
+    dados?.totalRespondentes,
+  ])
+
+  const resumoColaboradorExibicao = useMemo(() => {
+    const api = questionario?.resumoColaborador?.trim()
+    if (api) return api
+    return resumos?.colaborador?.resumo?.trim() ?? ''
+  }, [questionario?.resumoColaborador, resumos?.colaborador?.resumo])
+
+  const acoesRecomendadasExibicao = useMemo(() => {
+    const daApi = normalizarAcoes(questionario?.acoesRecomendadas ?? undefined)
+    if (daApi.length > 0) return daApi
+    return resumos?.colaborador?.acoesRecomendadas ?? []
+  }, [questionario?.acoesRecomendadas, resumos?.colaborador?.acoesRecomendadas])
+
+  const resumoDepartamentoExibicao = useMemo(() => {
+    const api = questionario?.resumoDepartamento?.trim()
+    if (api) return api
+    return resumos?.departamento?.resumo?.trim() ?? ''
+  }, [questionario?.resumoDepartamento, resumos?.departamento?.resumo])
+
+  const inventarioRiscosPorGhe = useMemo(
+    () => dados?.inventarioRiscosPsicossociaisPorGhe ?? [],
+    [dados?.inventarioRiscosPsicossociaisPorGhe],
+  )
+
+  const prioridadeMaximaInventario = useMemo(
+    () =>
+      inventarioRiscosPorGhe.find((item) => isRiscoCompostoCritico(item.riscoComposto)) ?? null,
+    [inventarioRiscosPorGhe],
+  )
+
+  const totaisLinhaDepartamentos = useMemo(() => {
+    const deps = dados?.porDepartamento?.departamentos ?? []
+    const somaRespondentes = deps.reduce((acc, item) => {
+      const n = item.totalRespostas ?? item.respondentes ?? 0
+      return acc + (typeof n === 'number' ? n : Number(n) || 0)
+    }, 0)
+    return { somaRespondentes }
+  }, [dados?.porDepartamento?.departamentos])
+
+  const nomeResponsavelExibicao = useMemo(
+    () =>
+      questionario?.nomeResponsavelInterno?.trim() ||
+      questionario?.responsavel?.nome?.trim() ||
+      '',
+    [questionario?.nomeResponsavelInterno, questionario?.responsavel?.nome],
+  )
+
+  const emailResponsavelExibicao = useMemo(
+    () =>
+      questionario?.emailResponsavelInterno?.trim() ||
+      questionario?.responsavel?.email?.trim() ||
+      '',
+    [questionario?.emailResponsavelInterno, questionario?.responsavel?.email],
+  )
+
   const textoResumoIAAposFinalizar =
     'O resumo e as ações recomendadas geradas pela IA serão disponibilizados quando o questionário for finalizado.'
 
@@ -382,441 +597,659 @@ export default function RelatorioPage() {
   return (
     <div className="w-full min-w-0 h-full overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
       <div className="mx-auto w-full min-w-0 max-w-[1240px]">
-        <header className="mb-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-          <button
-            type="button"
-            className="justify-self-start inline-flex items-center gap-2 text-[18px] font-medium hover:opacity-80 hover:cursor-pointer"
-            onClick={() => router.back()}
-            style={{ color: colors.grayText }}
-          >
-            <ArrowLeft size={22} aria-hidden />
-            Voltar
-          </button>
-          <h1 className="col-start-2 text-center text-[30px] ">
-            <span className="font-bold" style={{ color: colors.black }}>
-              Sentia.
-            </span>
-            <span className="font-normal" style={{ color: colors.grayMuted }}>
-              {' '}
-              Relatório
-            </span>
-          </h1>
-          <span className="hidden sm:block" aria-hidden />
-        </header>
+        <div ref={relatorioPdfRef} className="min-w-0 space-y-4 pb-6">
+          {loading ? (
+            <AppLoading
+              text="Carregando relatório..."
+              className="flex w-full items-center justify-center gap-2 py-16"
+              iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
+            />
+          ) : null}
 
-        <div ref={relatorioPdfRef} className="min-w-0">
-        <div
-          className="mb-4 min-w-0 overflow-x-auto rounded-2xl p-5 sm:p-6"
-          style={{ backgroundColor: '#EDF3FD' }}
-        >
-          <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-center lg:gap-2">
-            <div className="grid min-w-0 flex-1 grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_minmax(0,1.6fr)_auto_auto] lg:items-start lg:gap-4 xl:gap-6">
-              <div className="min-w-0 lg:col-span-1">
-                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
-                  Título:
-                </p>
-                <p
-                  className="truncate text-base font-bold leading-snug sm:text-lg"
-                  style={{ color: colors.black }}
-                  title={!loading && questionario?.titulo ? questionario.titulo : undefined}
-                >
-                  {loading
-                    ? 'Carregando...'
-                    : questionario?.titulo
-                      ? `“${questionario.titulo}”`
-                      : '—'}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
-                  Empresa:
-                </p>
-                <div className="flex min-w-0 flex-nowrap items-center gap-2.5">
-                  <div
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-white"
-                    style={{ backgroundColor: colors.blue }}
-                    aria-hidden
-                  >
-                    {(questionario?.empresa?.nomeFantasia?.trim() ||
-                      questionario?.empresa?.razaoSocial?.trim() ||
-                      '?')
-                      .slice(0, 1)
-                      .toUpperCase()}
-                  </div>
-                  <p
-                    className="min-w-0 truncate font-bold leading-tight"
-                    style={{ color: colors.black }}
-                    title={
-                      questionario?.empresa?.nomeFantasia?.trim() ||
-                      questionario?.empresa?.razaoSocial?.trim() ||
-                      undefined
-                    }
-                  >
-                    {questionario?.empresa?.nomeFantasia?.trim() ||
-                      questionario?.empresa?.razaoSocial?.trim() ||
-                      '—'}
-                  </p>
-                </div>
-              </div>
-              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
-                  Responsável:
-                </p>
-                <div className="flex min-w-0 flex-nowrap items-center gap-2.5">
-                  <div
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
-                    style={{
-                      backgroundColor: colors.pinkLight,
-                      color: colors.pinkText,
-                    }}
-                  >
-                    {loading ? '…' : iniciaisNome(questionario?.responsavel?.nome) || '—'}
-                  </div>
-                  <div className="min-w-0 overflow-hidden">
-                    <p
-                      className="truncate font-bold leading-tight"
-                      style={{ color: colors.black }}
-                      title={!loading && questionario?.responsavel?.nome?.trim() ? questionario.responsavel.nome : undefined}
-                    >
-                      {loading ? 'Carregando...' : questionario?.responsavel?.nome ?? '—'}
-                    </p>
-                    <p
-                      className="mt-0.5 truncate text-xs whitespace-nowrap"
-                      style={{ color: colors.grayText }}
-                      title={
-                        !loading && questionario?.responsavel?.email?.trim()
-                          ? questionario.responsavel.email
-                          : undefined
-                      }
-                    >
-                      {loading ? '' : questionario?.responsavel?.email ?? ''}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
-                  Finalizado em:
-                </p>
-                <p className="truncate whitespace-nowrap font-bold" style={{ color: colors.black }}>
-                  {formatarDataCabecalho(questionario?.dataFim)}
-                </p>
-              </div>
-              <div className="min-w-0">
-                <p className="mb-1.5 whitespace-nowrap text-xs font-medium" style={{ color: colors.grayText }}>
-                  Respondentes:
-                </p>
-                <p className="truncate whitespace-nowrap font-bold" style={{ color: colors.black }}>
-                  {dados?.totalRespondentes ?? 0} respostas
-                </p>
-              </div>
-            </div>
+          {!loading && erro ? (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{erro}</div>
+          ) : null}
+
+          {!loading && !erro && !dados ? (
             <button
               type="button"
-              data-pdf-exclude
-              disabled={loading || !dados || gerandoPdf}
-              onClick={baixarPdf}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-full border bg-white text-slate-500 hover:bg-slate-50 disabled:pointer-events-none disabled:opacity-40 lg:self-center"
-              style={{ borderColor: colors.grayLight }}
-              title="Baixar relatório em PDF"
+              onClick={carregarTudo}
+              className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-black"
             >
-              {gerandoPdf ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+              <RefreshCw size={14} />
+              Tentar novamente
             </button>
-          </div>
-        </div>
+          ) : null}
 
-        {erro && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {erro}
-          </div>
-        )}
-
-        {loading ? (
-          <AppLoading
-            text="Carregando relatório..."
-            className="flex w-full items-center gap-2 py-2"
-            iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
-          />
-        ) : !dados ? (
-          <button
-            onClick={carregarTudo}
-            className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm text-black"
-          >
-            <RefreshCw size={14} />
-            Tentar novamente
-          </button>
-        ) : (
-          <div className="space-y-4 pb-6">
-            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
-              <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
-                  <Users size={16} />
-                </span>
+          {!loading && dados && (
+            <>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Insights por Colaborador</h2>
-                  <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação dos Colaboradores</p>
-                </div>
-              </div>
-              <div className="mt-3 grid min-w-0 items-start gap-4 lg:grid-cols-2">
-                <div className="min-w-0 max-w-full self-start overflow-x-auto rounded-lg border border-slate-200">
-                  <table className="w-full max-sm:min-w-[520px] text-sm">
-                    <thead>
-                      <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
-                        <th className="w-10 px-2 py-2"></th>
-                        <th className="px-3 py-2">Dimensão</th>
-                        <th className="w-24 px-3 py-2">Score</th>
-                        <th className="w-28 px-3 py-2">Risco</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(dados.porSecao ?? []).map((item, idx) => (
-                        <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b last:border-none">
-                          <td className="px-2 py-3 text-base font-medium text-slate-900 sm:px-3 sm:text-[17px]">{idx + 1}</td>
-                          <td className="min-w-0 px-2 py-2 sm:px-3">
-                            <p
-                              className="break-words text-sm font-medium leading-tight text-slate-900 sm:text-[17px]"
-                              title={item.nome?.trim() ? item.nome : undefined}
-                            >
-                              {item.nome}
-                            </p>
-                            <p
-                              className="break-words text-[12px] text-slate-500"
-                              title={item.descricao?.trim() ? item.descricao : undefined}
-                            >
-                              {item.descricao ?? ''}
-                            </p>
-                          </td>
-                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{valorNumero(item.mediaScore)}</td>
-                          <td className="px-2 py-2 sm:px-3">
-                            <span className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}>
-                              {item.risco}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="min-w-0 rounded-lg bg-[#EDF3FD] p-3 sm:p-4">
-                  <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
-                  <p className="whitespace-pre-wrap text-sm text-slate-700">
-                    {resumos?.colaborador?.resumo?.trim()
-                      ? renderResumoComNegrito(resumos.colaborador.resumo)
-                      : !questionarioFinalizado
-                        ? textoResumoIAAposFinalizar
-                        : loadingResumo
-                          ? 'Gerando resumo da IA...'
-                          : 'Resumo não disponível.'}
+                  <p className="text-[12px] font-medium" style={{ color: colors.grayText }}>
+                    Empresa
                   </p>
-
-                  <h4 className="mb-2 mt-4 text-base font-bold text-[#306ED0]">Ações recomendadas</h4>
-                  {(resumos?.colaborador?.acoesRecomendadas ?? []).length > 0 ? (
-                    <ul className="list-disc space-y-1 pl-5 text-sm text-slate-700">
-                      {(resumos?.colaborador?.acoesRecomendadas ?? []).map((acao, idx) => (
-                        <li key={`${acao}-${idx}`}>{acao}</li>
-                      ))}
-                    </ul>
-                  ) : !questionarioFinalizado ? (
-                    <p className="text-sm text-slate-700">{textoResumoIAAposFinalizar}</p>
-                  ) : loadingResumo ? (
-                    <p className="text-sm text-slate-700">Gerando ações recomendadas…</p>
-                  ) : (
-                    <p className="text-sm text-slate-500">Nenhuma ação recomendada disponível.</p>
-                  )}
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-xl border border-slate-200 p-3 sm:p-4">
-              <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
-                  <Blocks size={16} />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Insights por departamento</h2>
-                  <p className="mt-1 text-xs text-slate-500">Resultados por dimensão na segmentação por departamento</p>
-                </div>
-              </div>
-              <div className="mt-3 grid min-w-0 items-start gap-4 lg:grid-cols-2">
-                <div className="min-w-0 max-w-full self-start overflow-x-auto rounded-lg border border-slate-200">
-                  <table className="w-full max-sm:min-w-[480px] text-sm">
-                    <thead>
-                      <tr className="border-b bg-slate-50 text-left text-xs uppercase text-slate-500">
-                        <th className="px-3 py-2">Departamento</th>
-                        <th className="px-3 py-2">Respondentes</th>
-                        <th className="px-3 py-2">Score</th>
-                        <th className="px-3 py-2">Risco</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(dados.porDepartamento?.departamentos ?? []).map((item, idx) => (
-                        <tr key={`${item.departamento ?? item.nome ?? 'depto'}-${idx}`} className="border-b last:border-none">
-                          <td
-                            className="min-w-0 max-w-[200px] break-words px-2 py-2 text-sm font-medium text-slate-900 sm:max-w-none sm:px-3 sm:text-[15px]"
-                            title={(item.nome ?? item.departamento)?.trim() || undefined}
-                          >
-                            {item.nome}
-                          </td>
-                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{item.totalRespostas ?? item.respondentes ?? 0}</td>
-                          <td className="whitespace-nowrap px-2 py-2 text-sm text-black sm:px-3 sm:text-[15px]">{valorNumero(item.mediaScore)}</td>
-                          <td className="px-2 py-2 sm:px-3">
-                            <span className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}>
-                              {item.risco}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                <div className="min-w-0 rounded-lg bg-[#EDF3FD] p-3 sm:p-4">
-                  <h3 className="mb-2 text-lg font-bold text-[#306ED0]">Resumo</h3>
-                  <p className="whitespace-pre-wrap text-sm text-slate-700">
-                    {resumos?.departamento?.resumo?.trim()
-                      ? renderResumoComNegrito(resumos.departamento.resumo)
-                      : !questionarioFinalizado
-                        ? textoResumoIAAposFinalizar
-                        : loadingResumo
-                          ? 'Gerando resumo da IA...'
-                          : 'Resumo não disponível.'}
-                  </p>
-                  <p className="mt-4 text-sm text-slate-700">
-                    Média geral: <strong>{valorNumero(dados.porDepartamento?.mediaGeral)}</strong>
-                  </p>
-                  <p className="text-sm text-slate-700">
-                    Risco geral:{' '}
-                    <span className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(dados.porDepartamento?.riscoGeral)}`}>
-                      {dados.porDepartamento?.riscoGeral}
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </section>
-
-            <section className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 sm:p-6">
-              <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
-                  <ChartNoAxesCombined size={16}/>
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Outros Insights</h2>
-                  <p className="mt-1 text-xs text-slate-500">Distribuição por recortes relevantes</p>
-                </div>
-              </div>
-              <div className="mt-5 grid min-w-0 grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                {outrosInsights.length === 0 && (
-                  <p className="text-sm text-slate-500">Sem dados adicionais.</p>
-                )}
-                {outrosInsights.map((insight, idx) => (
-                  <div key={insight.perguntaId ?? `${insight.descricao}-${idx}`} className="min-w-0">
-                    <p
-                      className="truncate border-b border-slate-200 pb-2 text-base font-semibold text-slate-900"
-                      title={insight.descricao}
+                  <div className="mt-1 flex min-w-0 items-center gap-3">
+                    <div
+                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
+                      style={{ backgroundColor: colors.blue }}
+                      aria-hidden
                     >
-                      {insight.descricao}
+                      {(questionario?.empresa?.nomeFantasia?.trim() ||
+                        questionario?.empresa?.razaoSocial?.trim() ||
+                        '?')
+                        .slice(0, 1)
+                        .toUpperCase()}
+                    </div>
+                    <p className="truncate text-2xl font-bold leading-none sm:text-[28px]" style={{ color: colors.black }}>
+                      {questionario?.empresa?.nomeFantasia?.trim() ||
+                        questionario?.empresa?.razaoSocial?.trim() ||
+                        '—'}
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-                      {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
-                        <li
-                          key={`${insight.perguntaId ?? idx}-${opcao.descricao ?? opcaoIdx}`}
-                          className="min-w-0"
-                        >
-                          <div className="relative flex h-6 w-full min-w-0 items-center overflow-hidden rounded-[2px] ">
-                            <div
-                              className="pointer-events-none absolute inset-y-0 left-0 rounded-[2px] bg-[#EDF3FD]"
-                              style={{ width: `${percentualNumero(opcao.percentual)}%` }}
-                            />
-                            <span
-                              className="relative z-10 min-w-0 flex-1 truncate px-1.5 py-[2px] text-left text-xs font-medium text-slate-800"
-                              title={opcao.descricao?.trim() ? opcao.descricao : undefined}
-                            >
-                              {opcao.descricao}
-                            </span>
-                            <strong className="relative z-10 shrink-0 px-1.5 py-[2px] text-right text-xs font-semibold tabular-nums text-slate-700">
-                              {valorPercentual(opcao.percentual)}
-                            </strong>
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
                   </div>
-                ))}
+                </div>
+                {dadosIncompletos ? (
+                  <button
+                    type="button"
+                    data-pdf-exclude
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-rose-100 text-rose-600 px-4 py-2 text-xs font-semibold uppercase tracking-wide hover:cursor-pointer"
+                    onClick={() => {
+                      if (questionarioId) {
+                        void router.push(
+                          `/relatorio/${encodeURIComponent(questionarioId)}/completar-dados`,
+                        )
+                      }
+                    }}
+                  >
+                    DADOS INCOMPLETOS, COMPLETAR AGORA 👋
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    data-pdf-exclude
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-[#F5F5F5] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-black hover:cursor-pointer hover:bg-slate-50"
+                    onClick={() => {
+                      if (questionarioId) {
+                        void router.push(
+                          `/relatorio/${encodeURIComponent(questionarioId)}/completar-dados`,
+                        )
+                      }
+                    }}
+                  >
+                    EDITAR DADOS
+                    <Pencil className="size-4 shrink-0" aria-hidden />
+                  </button>
+                )}
               </div>
-            </section>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-              <div className="flex items-start gap-2">
-                <span className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-pink-50 text-pink-400">
-                  <Paperclip size={16}/>
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Sugestões</h2>
-                  <p className="mt-1 text-xs text-slate-500">Sugestões dos colaboradores</p>
+              <div className="rounded-xl border border-slate-200 bg-white">
+                <div className="space-y-2 px-4 pt-4 sm:px-5">
+                  <p className="text-[11px] font-medium" style={{ color: colors.grayText }}>
+                    {LAUDO_TIPO_ROTULO}
+                  </p>
+                  <div className="flex flex-row items-start justify-between gap-4">
+                    <h2 className="min-w-0 flex-1 text-2xl font-bold leading-tight text-slate-900 sm:text-[26px] xl:text-[28px]">
+                      {questionario?.titulo ?? 'Relatório'}
+                    </h2>
+                    <div
+                      className="flex shrink-0 flex-nowrap items-center divide-x divide-slate-200 text-[11px] font-medium mt-3"
+                      style={{ color: colors.grayText }}
+                    >
+                      <span className="whitespace-nowrap pr-3">{`LT-NR1-${new Date().getFullYear()}`}</span>
+                      <span className="whitespace-nowrap px-3">
+                        Emissão:{' '}
+                        {questionario?.dataEmissaoRelatorio
+                          ? formatarDataCabecalho(questionario.dataEmissaoRelatorio)
+                          : new Date().toLocaleDateString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                          })}
+                      </span>
+                      <span className="whitespace-nowrap pl-3">{META_REFERENCIA_PGR}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-1 flex w-full min-w-0 flex-wrap items-start justify-between gap-y-4 px-4 py-4 sm:px-5 *:shrink-0 [&>*:not(:last-child)]:pr-5 [&>*+*]:border-l [&>*+*]:border-slate-200 [&>*+*]:pl-5">
+                  <MiniField label="CNPJ" value={textoCnpjExibicao(questionario?.empresa?.cnpj)} />
+                  <MiniField label="Razão Social" value={questionario?.empresa?.razaoSocial?.trim() || '—'} />
+                  <MiniField label="Nome fantasia" value={questionario?.empresa?.nomeFantasia?.trim() || '—'} />
+                  <MiniField
+                    label="CEP"
+                    value={textoCepUfExibicao(questionario?.empresa?.cep, questionario?.empresa?.uf)}
+                  />
+                  <MiniField
+                    label="CNAE principal"
+                    value={questionario?.empresa?.cnaePrincipal?.trim() || '—'}
+                  />
+                  <MiniField label="Grau de Risco" value={questionario?.empresa?.grauRisco?.trim() || '—'} />
+                  <MiniField
+                    label="# Total Colaboradores"
+                    value={
+                      questionario?.empresa?.totalColaboradores != null
+                        ? String(questionario?.empresa?.totalColaboradores)
+                        : '—'
+                    }
+                  />
+                  <MiniField
+                    label="Representante Legal"
+                    value={questionario?.empresa?.representanteLegal?.nome?.trim() || '—'}
+                  />
                 </div>
               </div>
-              <div className="mt-4 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {(dados.sugestoes ?? []).map((sugestao, idx) => {
-                  const textoCompleto = textoDaSugestao(sugestao)
-                  const { titulo, corpo } = partesTituloCorpoSugestao(textoCompleto)
-                  const alvoPreview = titulo ? corpo : textoCompleto
-                  const { preview: previewCorpo, expandir } = previewSugestao(alvoPreview)
-                  return (
-                    <article
-                      key={`sugestao-${idx}`}
-                      className="flex h-full min-h-[190px] flex-col px-1 py-2"
-                    >
-                      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
-                        {titulo ? (
-                          <p className="shrink-0 text-sm font-bold leading-snug text-slate-900">{titulo}</p>
-                        ) : null}
-                        <p className="min-h-0 flex-1 line-clamp-6 whitespace-pre-wrap wrap-break-word text-sm leading-relaxed text-slate-700">
-                          {previewCorpo}
+
+              <div className="rounded-xl px-4 py-4 sm:px-5 sm:py-4" style={{ backgroundColor: '#EDF3FD' }}>
+                <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,auto)_minmax(0,1.2fr)_auto] lg:items-center lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium" style={{ color: colors.grayText }}>
+                      Responsável interno
+                    </p>
+                    <div className="mt-1 flex min-w-0 items-center gap-2">
+                      <div
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${nomeResponsavelExibicao
+                          ? ''
+                          : 'opacity-70 ring-1 ring-slate-200/80 bg-slate-100 text-slate-400'
+                          }`}
+                        style={
+                          nomeResponsavelExibicao
+                            ? { backgroundColor: colors.pinkLight, color: colors.pinkText }
+                            : undefined
+                        }
+                        aria-hidden
+                      >
+                        {iniciaisNome(nomeResponsavelExibicao) || '—'}
+                      </div>
+                      <div className="min-w-0">
+                        <p
+                          className={`truncate text-sm leading-tight ${nomeResponsavelExibicao
+                            ? 'font-bold text-slate-900'
+                            : 'font-medium text-slate-400'
+                            }`}
+                          style={nomeResponsavelExibicao ? { color: colors.black } : undefined}
+                        >
+                          {nomeResponsavelExibicao || 'Responsável interno'}
+                        </p>
+                        <p
+                          className={`truncate text-[11px] ${emailResponsavelExibicao ? '' : 'text-slate-400'
+                            }`}
+                          style={emailResponsavelExibicao ? { color: colors.grayText } : undefined}
+                        >
+                          {emailResponsavelExibicao || 'E-mail do responsável interno'}
                         </p>
                       </div>
-                      <div className="mt-2 border-t border-slate-200 pt-2">
-                        <div className="min-h-[1.25rem] flex items-end">
-                          {expandir ? (
-                            <button
-                              type="button"
-                              className="cursor-pointer text-left text-sm font-normal text-[#2563eb] hover:underline"
-                              onClick={() => setSugestaoModal({ open: true, texto: textoCompleto })}
+                    </div>
+                  </div>
+                  <MiniField label="Abertura coleta" value={formatarDataCabecalho(questionario?.dataInicio)} />
+                  <MiniField label="Encerramento coleta" value={formatarDataCabecalho(questionario?.dataFim)} />
+                  <MiniField
+                    label="Duração"
+                    value={duracaoTextoColeta(questionario?.dataInicio, questionario?.dataFim)}
+                  />
+                  <MiniField label="Anonimização dos dados" value="Respostas individuais inacessíveis" />
+                  <button
+                    type="button"
+                    data-pdf-exclude
+                    onClick={baixarPdf}
+                    disabled={gerandoPdf}
+                    className="inline-flex shrink-0 items-center gap-1.5 self-center justify-self-end text-sm font-semibold hover:underline disabled:pointer-events-none disabled:opacity-40"
+                    style={{ color: colors.blue }}
+                  >
+                    Baixar PDF
+                    {gerandoPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                  </button>
+                </div>
+
+                <div className="my-4 border-t border-black" />
+
+                <div className="grid grid-cols-2 gap-y-4 lg:grid-cols-[repeat(4,auto)_minmax(0,1fr)] lg:items-start lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5">
+                  <MiniField
+                    label="Colaboradores convidados"
+                    value={String(enviosPainel.convidados)}
+                    valueClassName="text-2xl sm:text-[22px] leading-none"
+                  />
+                  <MiniField
+                    label="Respondentes"
+                    value={String(enviosPainel.respondentes)}
+                    valueClassName="text-2xl sm:text-[22px] leading-none"
+                  />
+                  <MiniField
+                    label="Não respondentes"
+                    value={String(enviosPainel.naoRespondentes)}
+                    valueClassName="text-2xl sm:text-[22px] leading-none"
+                  />
+                  <MiniField
+                    label="Taxa de resposta"
+                    value={enviosPainel.taxaResposta}
+                    valueClassName="text-2xl sm:text-[22px] leading-none"
+                  />
+                  <p className="col-span-2 text-xs leading-relaxed text-slate-700 lg:col-span-1">
+                    <span className="font-bold text-slate-900">{NOTA_CABECALHO_TITULO}</span> {NOTA_CABECALHO}
+                  </p>
+                </div>
+              </div>
+
+
+
+              <section className="pt-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
+                    Grupos homogêneos de exposição (GHEs) avaliados
+                  </h2>
+                  <p className="mt-1 text-xs text-slate-500">Resultados obtidos na segmentação por departamento</p>
+
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full max-sm:min-w-[520px] text-sm">
+                      <thead>
+                        <tr className="border-b border-[#CCCCCC] bg-slate-50 text-[11px] uppercase text-slate-500">
+                          <th className="px-3 py-2 text-left font-medium">Departamento</th>
+                          <th className="px-3 py-2 text-left font-medium">Respondentes</th>
+                          <th className="px-3 py-2 text-left font-medium">Score</th>
+                          <th className="w-20 px-3 py-2 text-left font-medium">Risco</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(dados.porDepartamento?.departamentos ?? []).map((item, idx) => (
+                          <tr
+                            key={`${item.nome ?? 'depto'}-${idx}`}
+                            className="border-b border-[#CCCCCC] last:border-none"
+                          >
+                            <td
+                              className="min-w-0 max-w-[260px] wrap-break-word px-3 py-3 text-sm font-medium text-slate-900 sm:text-[15px]"
+                              title={(item.nome)?.trim() || undefined}
                             >
-                              Ver comentário completo
-                            </button>
-                          ) : null}
+                              <span className="inline-flex items-center gap-2">
+                                {item.ghe?.trim() ? (
+                                  <span
+                                    className="inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                                    style={{ backgroundColor: '#EDF3FD', color: '#000000' }}
+                                  >
+                                    {item.ghe.trim()}
+                                  </span>
+                                ) : null}
+                                {item.nome?.trim() || '—'}
+                              </span>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-sm text-black sm:text-[15px]">
+                              {item.totalRespostas ?? item.respondentes ?? 0}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-sm font-bold text-black sm:text-[15px]">
+                              {valorNumero(item.mediaScore)}
+                            </td>
+                            <td className="px-3 py-3">
+                              <span
+                                className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}
+                              >
+                                {item.risco}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                        <tr className="border-t border-[#CCCCCC] bg-slate-50">
+                          <td className="px-3 py-3 text-sm font-bold text-slate-900 sm:text-[15px]">TOTAL</td>
+                          <td className="whitespace-nowrap px-3 py-3 text-sm font-bold text-black sm:text-[15px]">
+                            {totaisLinhaDepartamentos.somaRespondentes}
+                          </td>
+                          <td className="whitespace-nowrap px-3 py-3 text-sm font-bold text-black sm:text-[15px]">
+                            {valorNumero(dados.porDepartamento?.mediaGeral)}
+                          </td>
+                          <td className="px-3 py-3">
+                            <span
+                              className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(dados.porDepartamento?.riscoGeral)}`}
+                            >
+                              {dados.porDepartamento?.riscoGeral}
+                            </span>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <p className="mt-3 text-[11px] text-slate-500">{NOTA_TABELA_GHE}</p>
+
+                  <div className="mt-4 rounded-lg bg-[#EDF3FD] p-4 sm:p-5">
+                    <p className="text-[19px] font-bold text-[#306ED0]">RESUMO:</p>
+                    <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                      {resumoDepartamentoExibicao
+                        ? renderResumoComNegrito(resumoDepartamentoExibicao)
+                        : !questionarioFinalizado
+                          ? textoResumoIAAposFinalizar
+                          : precisaCarregarResumoIa && loadingResumo
+                            ? 'Gerando resumo da IA...'
+                            : 'Resumo não disponível.'}
+                    </p>
+                  </div>
+                </div>
+              </section>
+
+              <section className="pt-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">Resultados por dimensão</h2>
+                  <p className="mt-1 text-xs text-slate-500">
+                    Resultados por dimensão na segmentação dos Colaboradores
+                  </p>
+
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full max-sm:min-w-[640px] text-sm">
+                      <thead>
+                        <tr className="border-b border-[#CCCCCC] bg-slate-50 text-[11px] uppercase text-slate-500">
+                          <th className="px-3 py-2 text-left font-medium">Dimensão</th>
+                          <th className="px-3 py-2 text-left font-medium">Representação</th>
+                          <th className="px-3 py-2 text-left font-medium">Score</th>
+                          <th className="px-3 py-2 text-left font-medium">Risco</th>
+                          <th className="w-20 px-3 py-2 text-left font-medium">Probabilidade</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {(dados.porSecao ?? []).map((item, idx) => (
+                          <tr key={`${item.descricao ?? 'item'}-${idx}`} className="border-b border-[#CCCCCC] last:border-none">
+                            <td className="min-w-0 px-3 py-3">
+                              <p
+                                className="wrap-break-word text-sm font-bold leading-tight text-slate-900 sm:text-[15px]"
+                                title={(item.dimensao ?? item.nome)?.trim() ? (item.dimensao ?? item.nome) : undefined}
+                              >
+                                {item.dimensao?.trim() || item.nome}
+                              </p>
+                              <p
+                                className="wrap-break-word text-[12px] text-slate-500"
+                                title={item.descricao?.trim() ? item.descricao : undefined}
+                              >
+                                {item.descricao ?? ''}
+                              </p>
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-sm text-black sm:text-[15px]">
+                              {item.representacao != null && item.representacao !== ''
+                                ? valorPercentual(item.representacao)
+                                : '—'}
+                            </td>
+                            <td className="whitespace-nowrap px-3 py-3 text-sm font-bold text-black sm:text-[15px]">
+                              {valorNumero(item.mediaScore)}
+                            </td>
+                            <td className="px-3 py-3">
+                              <span
+                                className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.risco)}`}
+                              >
+                                {item.risco}
+                              </span>
+                            </td>
+                            <td className="px-3 py-3">
+                              {item.probabilidade?.trim() ? (
+                                <span
+                                  className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(item.probabilidade)}`}
+                                >
+                                  {item.probabilidade}
+                                </span>
+                              ) : (
+                                <span className="text-sm text-slate-500">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <p className="mt-3 text-[11px] text-slate-500">{NOTA_TABELA_DIMENSAO}</p>
+
+                  <div className="mt-4 grid gap-6 rounded-lg bg-[#EDF3FD] p-4 sm:p-5 lg:grid-cols-2">
+                    <div className="min-w-0">
+                      <p className="text-[19px] font-bold text-[#306ED0]">RESUMO:</p>
+                      <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
+                        {resumoColaboradorExibicao
+                          ? renderResumoComNegrito(resumoColaboradorExibicao)
+                          : !questionarioFinalizado
+                            ? textoResumoIAAposFinalizar
+                            : precisaCarregarResumoIa && loadingResumo
+                              ? 'Gerando resumo da IA...'
+                              : 'Resumo não disponível.'}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[19px] font-bold text-[#306ED0]">AÇÕES RECOMENDADAS:</p>
+                      {acoesRecomendadasExibicao.length > 0 ? (
+                        <div className="mt-2 space-y-2 text-sm text-slate-700">
+                          {acoesRecomendadasExibicao.map((acao, idx) => (
+                            <div key={`${acao}-${idx}`}>{acao}</div>
+                          ))}
+                        </div>
+                      ) : !questionarioFinalizado ? (
+                        <p className="mt-2 text-sm text-slate-700">{textoResumoIAAposFinalizar}</p>
+                      ) : precisaCarregarResumoIa && loadingResumo ? (
+                        <p className="mt-2 text-sm text-slate-700">Gerando ações recomendadas…</p>
+                      ) : (
+                        <p className="mt-2 text-sm text-slate-500">Nenhuma ação recomendada disponível.</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="pt-4">
+                <div className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+                  <h2 className="text-xl font-semibold text-slate-900 sm:text-2xl">
+                    Inventário de Riscos psicossociais por GHE
+                  </h2>
+
+                  <div className="mt-4 overflow-x-auto">
+                    <table className="w-full max-sm:min-w-[720px] text-sm">
+                      <thead>
+                        <tr className="border-b border-[#CCCCCC] bg-slate-50 text-[11px] uppercase text-slate-500">
+                          <th className="px-3 py-2 text-left font-medium">Dimensão</th>
+                          <th className="px-3 py-2 text-left font-medium">GHE(S) afetados(s)</th>
+                          <th className="px-3 py-2 text-left font-medium">Probabilidade</th>
+                          <th className="px-3 py-2 text-left font-medium">Severidade</th>
+                          <th className="w-35 px-3 py-2 text-left font-medium">Risco Composto</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {inventarioRiscosPorGhe.length > 0 ? (
+                          inventarioRiscosPorGhe.map((row, idx) => (
+                            <tr
+                              key={`${row.riscoPsicossocial ?? 'risco'}-${idx}`}
+                              className="border-b border-[#CCCCCC] last:border-none"
+                            >
+                              <td className="min-w-0 px-3 py-3 text-sm font-bold text-slate-900 sm:text-[15px]">
+                                {row.riscoPsicossocial?.trim() || '—'}
+                              </td>
+                              <td className="min-w-0 px-3 py-3 text-sm text-slate-800 sm:text-[15px]">
+                                {row.ghesAfetados?.trim() || '—'}
+                              </td>
+                              <td className="px-3 py-3">
+                                {row.probabilidade?.trim() ? (
+                                  <span
+                                    className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(row.probabilidade)}`}
+                                  >
+                                    {row.probabilidade}
+                                  </span>
+                                ) : (
+                                  <span className="text-sm text-slate-500">—</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-3">
+                                {row.severidade?.trim() ? (
+                                  <span
+                                    className={`inline-flex min-w-[72px] justify-center rounded px-1.5 py-1 text-[9px] font-semibold uppercase sm:min-w-[88px] sm:px-2 sm:text-[10px] ${riscoStyle(row.severidade)}`}
+                                  >
+                                    {row.severidade}
+                                  </span>
+                                ) : (
+                                  <span className="text-sm text-slate-500">—</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-3">
+                                {row.riscoComposto?.trim() ? (
+                                  <span
+                                    className={`inline-flex min-w-[88px] justify-center rounded px-2 py-1 text-[10px] font-semibold uppercase ${riscoStyle(row.riscoComposto)}`}
+                                  >
+                                    {row.riscoComposto}
+                                  </span>
+                                ) : (
+                                  <span className="text-sm text-slate-500">—</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        ) : (
+                          <tr>
+                            <td colSpan={5} className="px-3 py-6 text-center text-sm text-slate-500">
+                              Nenhum item no inventário de riscos.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {prioridadeMaximaInventario ? (
+                    <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50/60 p-4 sm:p-5">
+                      <p className="text-lg font-bold text-rose-700">PRIORIDADE MÁXIMA:</p>
+                      <p className="mt-2 text-sm text-rose-800">
+                        Atenção, o risco{' '}
+                        <span className="font-semibold text-bold">
+                          {prioridadeMaximaInventario.riscoPsicossocial?.trim()}
+                        </span>{' '}
+                        atingiu o nível{' '}
+                        <span className="font-semibold uppercase text-bold">
+                          {prioridadeMaximaInventario.riscoComposto?.trim()}
+                        </span>{' '}
+                        (probabilidade {prioridadeMaximaInventario.probabilidade?.trim() ?? '—'} × severidade{' '}
+                        {prioridadeMaximaInventario.severidade?.trim() ?? '—'}). Ações corretivas imediatas devem
+                        ser incluídas no Plano de Ação do PGR, com cronograma, acompanhamento e responsáveis definidos,
+                        e os colaboradores devem ser informados sobre o risco e as medidas de prevenção adotadas.
+                      </p>
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+
+              <section className="pt-4">
+                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <div className="grid items-stretch lg:grid-cols-[minmax(0,330px)_2px_minmax(0,1fr)]">
+                    <div className="min-w-0 border-b flex flex-col justify-center border-[#CCCCCC] p-4 lg:border-b-0">
+                      <h3 className="text-base font-semibold text-slate-900">Metodologias da avaliação</h3>
+                      <div className="mt-2 grid grid-cols-2 gap-3">
+                        <div>
+                          <p className="text-[13px] uppercase text-slate-500">Instrumento</p>
+                          <p className="text-[16px] font-semibold text-slate-900">COPSOQ-BR</p>
+                        </div>
+                        <div>
+                          <p className="text-[13px] uppercase text-slate-500">Número de itens</p>
+                          <p className="text-[16px] font-semibold text-slate-900">28</p>
                         </div>
                       </div>
-                    </article>
-                  )
-                })}
-                {(dados.sugestoes ?? []).length === 0 && (
-                  <p className="text-sm text-slate-500">Nenhuma sugestão disponível.</p>
-                )}
-              </div>
-            </section>
+                    </div>
+                    <div className="hidden h-[115px] my-auto bg-[#CCCCCC] lg:block" aria-hidden />
+                    <div className="min-w-0 p-4">
+                      <h3 className="text-base font-semibold text-slate-900">Nota</h3>
+                      <p className="mt-2 text-sm leading-[1.1] text-slate-700 ">{NOTA_LEGAL_RELATORIO}</p>
+                    </div>
+                  </div>
+                </div>
+              </section>
 
-            <footer className="px-2 py-8 text-slate-800 sm:px-6 sm:py-10">
-              <h3 className="text-3xl font-bold leading-none sm:text-4xl">Sentia.</h3>
-              <p className="mt-4 max-w-4xl text-base font-semibold leading-relaxed sm:text-lg">
-                Sentia é a sua plataforma especializada em adequação das empresas à normativa do
-                Governo do Brasil NR-1 de modo simples e prático colhendo insights valiosos dos
-                seus colaboradores.
-              </p>
-              <p className="mt-4 break-words text-sm sm:text-base">
-                CNPJ 62.883.126/0001-09 | Rua Pais Leme, 215 - Pinheiros São Paulo - SP.
-                05424-150
-              </p>
-              <p className="mt-2 text-sm sm:text-base">
-                © {new Date().getFullYear()} Sentia. Todos os direitos reservados.
-              </p>
-              <p className="mt-1 text-sm sm:text-base">
-                Criado com <span className="text-pink-500">♥</span> pelo time da Sentia
-              </p>
-            </footer>
-          </div>
-        )}
+              <section className="pt-6">
+                <div className="rounded-xl  p-5 sm:p-6">
+                  <h3 className="text-xl font-semibold text-slate-900 sm:text-2xl">Assinaturas</h3>
+
+                  <div className="mt-5 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                    <div className="grid max-w-[760px] flex-1 gap-6 lg:grid-cols-2 lg:gap-9">
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-[13px]" style={{ color: colors.black }}>
+                          Assinatura do profissional habilitado
+                        </p>
+                        <EspacoAssinaturaComAcao
+                          dadosIncompletos={assinaturaProfissionalIncompleta}
+                          onEditar={irCompletarAssinaturas}
+                        />
+
+                        <div className="mt-7 border-t border-black/80" />
+
+                        {profissionalHabilitadoAssinatura ? (
+                          <>
+                            <p className="mt-3 text-[18px] font-medium leading-none text-slate-900">
+                              {profissionalHabilitadoAssinatura.nome}
+                            </p>
+                            {profissionalHabilitadoAssinatura.detalhe ? (
+                              <p className="mt-1.5 text-[13px] text-slate-700">
+                                {profissionalHabilitadoAssinatura.detalhe}
+                              </p>
+                            ) : null}
+                          </>
+                        ) : (
+                          <>
+                            <p className="mt-3 text-[18px] font-medium leading-none text-black/20">Nome completo</p>
+                            <p className="mt-1.5 text-[13px] text-black/20">Especialidade | Documento</p>
+                          </>
+                        )}
+                      </div>
+
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-[13px]" style={{ color: colors.black }}>
+                          Ciência do representante legal da empresa
+                        </p>
+                        <EspacoAssinaturaComAcao
+                          dadosIncompletos={assinaturaRepresentanteIncompleta}
+                          onEditar={irCompletarAssinaturas}
+                        />
+
+                        <div className="mt-7 border-t border-black/80" />
+
+                        {representanteLegalAssinatura ? (
+                          <>
+                            <p className="mt-3 text-[18px] font-medium leading-none text-slate-900">
+                              {representanteLegalAssinatura.nome}
+                            </p>
+                            {representanteLegalAssinatura.detalhe ? (
+                              <p className="mt-1.5 text-[13px] text-slate-700">
+                                {representanteLegalAssinatura.detalhe}
+                              </p>
+                            ) : null}
+                          </>
+                        ) : (
+                          <>
+                            <p className="mt-3 text-[18px] font-medium leading-none text-black/20">Nome completo</p>
+                            <p className="mt-1.5 text-[13px] text-black/20">Cargo | CPF 000.000.000-00</p>
+                          </>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-2 flex justify-end lg:mt-0 lg:shrink-0">
+                      <button
+                        type="button"
+                        data-pdf-exclude
+                        disabled={gerandoPdf}
+                        onClick={baixarPdf}
+                        className="inline-flex items-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold text-white disabled:pointer-events-none disabled:opacity-40"
+                        style={{ backgroundColor: colors.blue }}
+                      >
+                        {gerandoPdf ? <Loader2 size={18} className="animate-spin" /> : <Download size={18} />}
+                        BAIXAR PDF
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <footer className="px-2 py-6 text-slate-800 sm:px-6 sm:py-7">
+                <div
+                  aria-hidden
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-[#BDBDBD] text-[8px] font-semibold tracking-[0.08em] text-white "
+                >
+                  SENTIA
+                </div>
+                <p className="mt-3 max-w-[320px] text-[12px] font-medium leading-snug sm:text-xs">
+                  Sentia é a sua plataforma especializada em adequação das empresas à normativa do Governo do Brasil NR-1 de modo simples e prático colhendo insights valiosos dos seus colaboradores.
+                </p>
+                <p className="mt-2 max-w-[350px] wrap-break-word text-[12px] leading-snug sm:text-xs">
+                  CNPJ 62.883.126/0001-09 | Rua Pais Leme, 215 - Pinheiros São Paulo - SP. 05424-150
+                </p>
+                <p className="mt-1 text-[12px] leading-snug sm:text-xs">© {new Date().getFullYear()} Sentia. Todos os direitos reservados.</p>
+                <p className="mt-1 text-[12px] leading-snug sm:text-xs">
+                  Criado com <span className="text-pink-500">♥</span> pelo time da Sentia
+                </p>
+              </footer>
+            </>
+          )}
         </div>
 
         <Modal
