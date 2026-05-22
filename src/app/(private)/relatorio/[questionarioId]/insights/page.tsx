@@ -12,26 +12,18 @@ import {
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
-import { nextClient } from '@/app/service/nextClient'
+import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { extrairMensagemErro } from '@/app/service/error'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
-import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
-import type {
-  InsightsRelatorioData,
-  OutroInsight,
-  SugestaoInsight,
-} from '@/types/api/insights-relatorio'
+import type { OutroInsight } from '@/types/api/insights-relatorio'
 import { IconeAutuacao, IconeExposicaoAoRisco } from '@/icons/icons'
 import { ArrowRight } from 'lucide-react'
-import RelatorioInsightsCabecalho, {
-  type EstatisticasCabecalho,
-} from './relatorioInsightsCabecalho'
+import RelatorioInsightsCabecalho from './relatorioInsightsCabecalho'
 import {
-  extrairData,
   previewSugestao,
   textoDaSugestao,
 } from '@/app/(private)/relatorio/[questionarioId]/insights/insightsRelatorioShared'
@@ -109,11 +101,31 @@ export default function RelatorioInsightsPage() {
     [params.questionarioId],
   )
 
-  const [questionario, setQuestionario] = useState<QuestionarioRelatorioDetalhe | null>(null)
-  const [estatisticas, setEstatisticas] = useState<EstatisticasCabecalho | null>(null)
-  const [insights, setInsights] = useState<InsightsRelatorioData | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
+  const questionario = useRelatorioQuestionarioStore(
+    (s) => s.questionarioPorId[questionarioId] ?? null,
+  )
+  const estatisticas = useRelatorioQuestionarioStore(
+    (s) => s.estatisticasPorId[questionarioId] ?? null,
+  )
+  const insights = useRelatorioQuestionarioStore((s) => s.insightsPorId[questionarioId] ?? null)
+  const loadingQuestionario = useRelatorioQuestionarioStore(
+    (s) => s.loading[questionarioId]?.questionario === true,
+  )
+  const loadingEstatisticas = useRelatorioQuestionarioStore(
+    (s) => s.loading[questionarioId]?.estatisticas === true && !s.carregado[questionarioId]?.estatisticas,
+  )
+  const loadingInsights = useRelatorioQuestionarioStore(
+    (s) => s.loading[questionarioId]?.insights === true && !s.carregado[questionarioId]?.insights,
+  )
+  const erroQuestionario = useRelatorioQuestionarioStore(
+    (s) => s.erro[questionarioId]?.questionario ?? null,
+  )
+  const erroEstatisticas = useRelatorioQuestionarioStore(
+    (s) => s.erro[questionarioId]?.estatisticas ?? null,
+  )
+  const erroInsights = useRelatorioQuestionarioStore((s) => s.erro[questionarioId]?.insights ?? null)
+  const erro = erroQuestionario ?? erroEstatisticas ?? erroInsights
+  const loading = loadingQuestionario || loadingEstatisticas || loadingInsights
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [sugestaoModal, setSugestaoModal] = useState<{ open: boolean; texto: string }>({
     open: false,
@@ -190,38 +202,16 @@ export default function RelatorioInsightsPage() {
 
   async function carregarTudo() {
     if (!questionarioId) return
-    setLoading(true)
-    setErro(null)
-    try {
-      const [detalheQuestionario, dadosEstatisticas, dadosInsights] = await Promise.all([
-        nextClient<QuestionarioRelatorioDetalhe | { data: QuestionarioRelatorioDetalhe }>(
-          `/api/questionario/${questionarioId}`,
-        ),
-        nextClient<EstatisticasCabecalho | { data: EstatisticasCabecalho }>(
-          `/api/questionario/${questionarioId}/estatisticas`,
-        ),
-        nextClient<InsightsRelatorioData | { data: InsightsRelatorioData }>(
-          `/api/questionario/${questionarioId}/insights-relatorio`,
-        ),
-      ])
-
-      setQuestionario(extrairData(detalheQuestionario))
-      setEstatisticas(extrairData(dadosEstatisticas))
-      setInsights(extrairData(dadosInsights))
-    } catch (e) {
-      const msg = extrairMensagemErro(e, 'Erro ao carregar insights do relatório')
-      setErro(msg)
-      toast.danger(msg)
-      setQuestionario(null)
-      setEstatisticas(null)
-      setInsights(null)
-    } finally {
-      setLoading(false)
-    }
+    await useRelatorioQuestionarioStore.getState().recarregarPaginaInsights(questionarioId)
+    const errs = useRelatorioQuestionarioStore.getState().erro[questionarioId]
+    if (errs?.questionario) toast.danger(errs.questionario)
+    else if (errs?.estatisticas) toast.danger(errs.estatisticas)
+    else if (errs?.insights) toast.danger(errs.insights)
   }
 
   useEffect(() => {
-    carregarTudo()
+    if (!questionarioId) return
+    void carregarTudo()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionarioId])
 

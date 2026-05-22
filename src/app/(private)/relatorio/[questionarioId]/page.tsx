@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation'
 import { Download, Loader2, Pencil, RefreshCw } from 'lucide-react'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
+import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
@@ -303,11 +304,28 @@ export default function RelatorioPage() {
     [params.questionarioId],
   )
 
-  const [dados, setDados] = useState<EstatisticasResponse | null>(null)
-  const [questionario, setQuestionario] = useState<QuestionarioRelatorioDetalhe | null>(null)
+  const questionario = useRelatorioQuestionarioStore(
+    (s) => s.questionarioPorId[questionarioId] ?? null,
+  )
+  const dados = useRelatorioQuestionarioStore(
+    (s) => (s.estatisticasPorId[questionarioId] ?? null) as EstatisticasResponse | null,
+  )
+  const loadingQuestionario = useRelatorioQuestionarioStore(
+    (s) => s.loading[questionarioId]?.questionario === true,
+  )
+  const loadingEstatisticas = useRelatorioQuestionarioStore(
+    (s) => s.loading[questionarioId]?.estatisticas === true && !s.carregado[questionarioId]?.estatisticas,
+  )
+  const erroQuestionario = useRelatorioQuestionarioStore(
+    (s) => s.erro[questionarioId]?.questionario ?? null,
+  )
+  const erroEstatisticas = useRelatorioQuestionarioStore(
+    (s) => s.erro[questionarioId]?.estatisticas ?? null,
+  )
+  const erro = erroQuestionario ?? erroEstatisticas
+  const loading = loadingQuestionario || loadingEstatisticas
+
   const [resumos, setResumos] = useState<ResumosRelatorioIa | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [erro, setErro] = useState<string | null>(null)
   const [loadingResumo, setLoadingResumo] = useState(false)
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [sugestaoModal, setSugestaoModal] = useState<{ open: boolean; texto: string }>({
@@ -332,29 +350,11 @@ export default function RelatorioPage() {
 
   async function carregarTudo() {
     if (!questionarioId) return
-    setLoading(true)
-    setErro(null)
-    try {
-      const [estatisticas, detalheQuestionario] = await Promise.all([
-        nextClient<EstatisticasResponse | { data: EstatisticasResponse }>(
-          `/api/questionario/${questionarioId}/estatisticas`,
-        ),
-        nextClient<QuestionarioRelatorioDetalhe | { data: QuestionarioRelatorioDetalhe }>(
-          `/api/questionario/${questionarioId}`,
-        ),
-      ])
-
-      setDados(extrairData(estatisticas))
-      setQuestionario(extrairData(detalheQuestionario))
-    } catch (e) {
-      const msg = extrairMensagemErro(e, 'Erro ao carregar estatísticas')
-      setErro(msg)
-      toast.danger(msg)
-      setDados(null)
-      setQuestionario(null)
-    } finally {
-      setLoading(false)
-    }
+    const store = useRelatorioQuestionarioStore.getState()
+    await store.recarregarPaginaRelatorio(questionarioId)
+    const errs = useRelatorioQuestionarioStore.getState().erro[questionarioId]
+    if (errs?.questionario) toast.danger(errs.questionario)
+    else if (errs?.estatisticas) toast.danger(errs.estatisticas)
   }
 
   const dadosIncompletos = useMemo(() => {

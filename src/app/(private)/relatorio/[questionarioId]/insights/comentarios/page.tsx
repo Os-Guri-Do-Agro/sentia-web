@@ -13,11 +13,9 @@ import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
-import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
 import type { RespostasSugestaoPagina } from '@/types/api/respostas-sugestao'
-import RelatorioInsightsCabecalho, {
-  type EstatisticasCabecalho,
-} from '../relatorioInsightsCabecalho'
+import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
+import RelatorioInsightsCabecalho from '../relatorioInsightsCabecalho'
 import {
   extrairData,
   previewSugestao,
@@ -32,15 +30,28 @@ export default function RelatorioInsightsComentariosPage() {
     [params.questionarioId],
   )
 
-  const [questionario, setQuestionario] = useState<QuestionarioRelatorioDetalhe | null>(null)
-  const [estatisticas, setEstatisticas] = useState<EstatisticasCabecalho | null>(null)
+  const questionario = useRelatorioQuestionarioStore(
+    (s) => s.questionarioPorId[questionarioId] ?? null,
+  )
+  const estatisticas = useRelatorioQuestionarioStore(
+    (s) => s.estatisticasPorId[questionarioId] ?? null,
+  )
+  const loadingCabecalho = useRelatorioQuestionarioStore((s) => {
+    const loadingQ = s.loading[questionarioId]?.questionario === true
+    const loadingE =
+      s.loading[questionarioId]?.estatisticas === true && !s.carregado[questionarioId]?.estatisticas
+    return loadingQ || loadingE
+  })
+  const erroCabecalho = useRelatorioQuestionarioStore(
+    (s) => s.erro[questionarioId]?.questionario ?? s.erro[questionarioId]?.estatisticas ?? null,
+  )
+
   const [comentarios, setComentarios] = useState<string[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
-  const [loadingCabecalho, setLoadingCabecalho] = useState(true)
   const [loadingComentarios, setLoadingComentarios] = useState(true)
   const [carregandoMais, setCarregandoMais] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
+  const [erroComentarios, setErroComentarios] = useState<string | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [sugestaoModal, setSugestaoModal] = useState<{ open: boolean; texto: string }>({
     open: false,
@@ -112,7 +123,7 @@ export default function RelatorioInsightsComentariosPage() {
         setComentarios((prev) => (append ? [...prev, ...data.itens] : data.itens))
       } catch (e) {
         const msg = extrairMensagemErro(e, 'Erro ao carregar comentários')
-        setErro(msg)
+        setErroComentarios(msg)
         toast.danger(msg)
         if (!append) setComentarios([])
       } finally {
@@ -150,28 +161,12 @@ export default function RelatorioInsightsComentariosPage() {
 
   async function carregarCabecalho() {
     if (!questionarioId) return
-    setLoadingCabecalho(true)
-    setErro(null)
-    try {
-      const [detalheQuestionario, dadosEstatisticas] = await Promise.all([
-        nextClient<QuestionarioRelatorioDetalhe | { data: QuestionarioRelatorioDetalhe }>(
-          `/api/questionario/${questionarioId}`,
-        ),
-        nextClient<EstatisticasCabecalho | { data: EstatisticasCabecalho }>(
-          `/api/questionario/${questionarioId}/estatisticas`,
-        ),
-      ])
-      setQuestionario(extrairData(detalheQuestionario))
-      setEstatisticas(extrairData(dadosEstatisticas))
-    } catch (e) {
-      const msg = extrairMensagemErro(e, 'Erro ao carregar dados do relatório')
-      setErro(msg)
-      toast.danger(msg)
-      setQuestionario(null)
-      setEstatisticas(null)
-    } finally {
-      setLoadingCabecalho(false)
-    }
+    const store = useRelatorioQuestionarioStore.getState()
+    await store.fetchQuestionario(questionarioId)
+    await store.ensureEstatisticas(questionarioId)
+    const errs = useRelatorioQuestionarioStore.getState().erro[questionarioId]
+    if (errs?.questionario) toast.danger(errs.questionario)
+    else if (errs?.estatisticas) toast.danger(errs.estatisticas)
   }
 
   async function baixarPdf() {
@@ -242,7 +237,7 @@ export default function RelatorioInsightsComentariosPage() {
 
   const bloquearRelatorioNaoFinalizado =
     !loadingCabecalho &&
-    !erro &&
+    !erroCabecalho &&
     questionario != null &&
     parseQuestionarioSituacao(questionario.status) !== QuestionarioSituacao.Finalizado
 
@@ -273,11 +268,19 @@ export default function RelatorioInsightsComentariosPage() {
             />
           ) : null}
 
-          {!loading && erro && !questionario ? (
-            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{erro}</div>
+          {!loading && erroCabecalho && !questionario ? (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {erroCabecalho}
+            </div>
           ) : null}
 
-          {!loadingCabecalho && !questionario && !erro ? (
+          {!loading && erroComentarios && questionario ? (
+            <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {erroComentarios}
+            </div>
+          ) : null}
+
+          {!loadingCabecalho && !questionario && !erroCabecalho ? (
             <button
               type="button"
               onClick={carregarCabecalho}

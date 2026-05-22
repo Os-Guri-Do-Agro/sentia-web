@@ -8,6 +8,7 @@ import { colors } from '@/app/colors'
 import { maskCpfBR } from '@/utils/cpfMask'
 import { mensagemErroCpfCampo } from '@/utils/cpfValidar'
 import { nextClient } from '@/app/service/nextClient'
+import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
@@ -438,6 +439,7 @@ export default function CompletarAssinaturasRelatorioPage() {
         body: JSON.stringify(payload),
       })
       toast.success('Informações salvas com sucesso')
+      await useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
       router.push(`/relatorio/${encodeURIComponent(questionarioId)}`)
     } catch (err) {
       const msg =

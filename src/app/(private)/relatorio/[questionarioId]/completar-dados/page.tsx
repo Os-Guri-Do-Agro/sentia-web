@@ -10,6 +10,7 @@ import { maskCpfBR } from '@/utils/cpfMask'
 import { mensagemErroCpfCampo } from '@/utils/cpfValidar'
 import { maskCepBR } from '@/utils/cepMask'
 import { nextClient } from '@/app/service/nextClient'
+import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
@@ -401,6 +402,7 @@ export default function CompletarDadosRelatorioPage() {
         body: JSON.stringify(payload),
       })
       toast.success('Dados salvos com sucesso')
+      await useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
       router.push(`/relatorio/${questionarioId}`)
     } catch (err) {
       const msg =
