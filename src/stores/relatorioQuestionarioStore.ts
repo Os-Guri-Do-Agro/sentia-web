@@ -26,6 +26,7 @@ type RelatorioQuestionarioState = {
   loading: Record<string, Partial<Record<RecursoRelatorio, boolean>>>
   erro: Record<string, Partial<Record<RecursoRelatorio, string | null>>>
 
+  
   /** Sempre busca na API (dados editáveis: empresa, representante, assinaturas). */
   fetchQuestionario: (questionarioId: string) => Promise<QuestionarioRelatorioDetalhe | null>
   /** Busca uma vez por questionário; reutiliza em Laudo / Insights / Comentários. */
