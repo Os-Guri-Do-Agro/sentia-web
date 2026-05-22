@@ -159,6 +159,15 @@ function isRiscoCompostoCritico(riscoComposto?: string): boolean {
   )
 }
 
+function nomeRiscoPrioridadeMaxima(riscoPsicossocial?: string): string {
+  const nome = riscoPsicossocial?.trim()
+  if (!nome) return 'Risco'
+  if (/^risco(\s+de)?\b/i.test(nome)) {
+    return nome.charAt(0).toUpperCase() + nome.slice(1)
+  }
+  return `Risco de ${nome}`
+}
+
 function valorPercentual(valor: unknown): string {
   if (typeof valor === 'number') return `${Math.round(valor)}%`
   if (typeof valor === 'string') return valor
@@ -1103,18 +1112,16 @@ export default function RelatorioPage() {
                     <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50/60 p-4 sm:p-5">
                       <p className="text-lg font-bold text-rose-700">PRIORIDADE MÁXIMA:</p>
                       <p className="mt-2 text-sm text-rose-800">
-                        Atenção, o risco{' '}
-                        <span className="font-semibold text-bold">
-                          {prioridadeMaximaInventario.riscoPsicossocial?.trim()}
-                        </span>{' '}
-                        atingiu o nível{' '}
-                        <span className="font-semibold uppercase text-bold">
-                          {prioridadeMaximaInventario.riscoComposto?.trim()}
-                        </span>{' '}
-                        (probabilidade {prioridadeMaximaInventario.probabilidade?.trim() ?? '—'} × severidade{' '}
-                        {prioridadeMaximaInventario.severidade?.trim() ?? '—'}). Ações corretivas imediatas devem
-                        ser incluídas no Plano de Ação do PGR, com cronograma, acompanhamento e responsáveis definidos,
-                        e os colaboradores devem ser informados sobre o risco e as medidas de prevenção adotadas.
+                        Atenção, o{' '}
+                        <b>
+                          {nomeRiscoPrioridadeMaxima(prioridadeMaximaInventario?.riscoPsicossocial)}
+                        </b>{' '}
+                        atingiu o nível crítico{' '}
+                        (Alta probabilidade X Alta severidade), ações corretivas
+                        imediatas para eliminar ou reduzir o risco devem ser implementadas como; A) <b>incluir o Risco
+                          Crítico no Plano de Ação do PGR </b>definindo cronograma, formas de acompanhamento e responsáveis
+                        pela execução, e B) <b>informar imediatamente os colaboradores</b> sobre o risco, as medidas de
+                        prevenção adotadas e os procedimentos de emergência.
                       </p>
                     </div>
                   ) : null}
