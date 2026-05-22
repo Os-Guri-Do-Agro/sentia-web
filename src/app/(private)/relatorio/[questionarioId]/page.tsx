@@ -160,12 +160,14 @@ function isRiscoCompostoCritico(riscoComposto?: string): boolean {
 }
 
 function nomeRiscoPrioridadeMaxima(riscoPsicossocial?: string): string {
-  const nome = riscoPsicossocial?.trim()
-  if (!nome) return 'Risco'
-  if (/^risco(\s+de)?\b/i.test(nome)) {
-    return nome.charAt(0).toUpperCase() + nome.slice(1)
-  }
-  return `Risco de ${nome}`
+  const bruto = riscoPsicossocial?.trim()
+  if (!bruto) return '—'
+  const nome = bruto.replace(/^risco(\s+de)?\s+/i, '').trim() || bruto
+  return nome.toUpperCase()
+}
+
+function riscosCriticosDoInventario(itens: InventarioRiscoGheLinha[]): InventarioRiscoGheLinha[] {
+  return itens.filter((item) => isRiscoCompostoCritico(item.riscoComposto))
 }
 
 function valorPercentual(valor: unknown): string {
@@ -174,14 +176,6 @@ function valorPercentual(valor: unknown): string {
   return '—'
 }
 
-function percentualNumero(valor: unknown): number {
-  if (typeof valor === 'number') return Math.max(0, Math.min(100, valor))
-  if (typeof valor === 'string') {
-    const parsed = Number(valor.replace('%', '').replace(',', '.').trim())
-    if (!Number.isNaN(parsed)) return Math.max(0, Math.min(100, parsed))
-  }
-  return 0
-}
 
 function valorNumero(valor: unknown): string {
   if (typeof valor === 'number') return valor.toFixed(2).replace('.', ',')
@@ -565,9 +559,8 @@ export default function RelatorioPage() {
     [dados?.inventarioRiscosPsicossociaisPorGhe],
   )
 
-  const prioridadeMaximaInventario = useMemo(
-    () =>
-      inventarioRiscosPorGhe.find((item) => isRiscoCompostoCritico(item.riscoComposto)) ?? null,
+  const riscosCriticosInventario = useMemo(
+    () => riscosCriticosDoInventario(inventarioRiscosPorGhe),
     [inventarioRiscosPorGhe],
   )
 
@@ -1108,20 +1101,39 @@ export default function RelatorioPage() {
                     </table>
                   </div>
 
-                  {prioridadeMaximaInventario ? (
+                  {riscosCriticosInventario.length > 0 ? (
                     <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50/60 p-4 sm:p-5">
                       <p className="text-lg font-bold text-rose-700">PRIORIDADE MÁXIMA:</p>
                       <p className="mt-2 text-sm text-rose-800">
-                        Atenção, o{' '}
-                        <b>
-                          {nomeRiscoPrioridadeMaxima(prioridadeMaximaInventario?.riscoPsicossocial)}
-                        </b>{' '}
-                        atingiu o nível crítico{' '}
-                        (Alta probabilidade X Alta severidade), ações corretivas
-                        imediatas para eliminar ou reduzir o risco devem ser implementadas como; A) <b>incluir o Risco
-                          Crítico no Plano de Ação do PGR </b>definindo cronograma, formas de acompanhamento e responsáveis
-                        pela execução, e B) <b>informar imediatamente os colaboradores</b> sobre o risco, as medidas de
-                        prevenção adotadas e os procedimentos de emergência.
+                        Atenção,{' '}
+                        {riscosCriticosInventario.length === 1 ? 'o risco de ' : 'os riscos de '}
+                        {riscosCriticosInventario.map((item, idx) => {
+                          const nome = nomeRiscoPrioridadeMaxima(item.riscoPsicossocial)
+                          const ultimo = idx === riscosCriticosInventario.length - 1
+                          const penultimo = idx === riscosCriticosInventario.length - 2
+                          let separador = ''
+                          if (idx > 0) {
+                            separador =
+                              riscosCriticosInventario.length === 2 && penultimo
+                                ? ' e '
+                                : ultimo
+                                  ? ' e '
+                                  : ', '
+                          }
+                          return (
+                            <b key={`${item.riscoPsicossocial ?? 'risco'}-${idx}`}>
+                              {separador}
+                              <b>{nome}</b>
+                            </b>
+                          )
+                        })}{' '}
+                        {riscosCriticosInventario.length === 1 ? 'atingiu' : 'atingiram'} o nível crítico{' '}
+                        (Alta probabilidade X Alta severidade), ações corretivas imediatas para eliminar ou reduzir{' '}
+                        {riscosCriticosInventario.length === 1 ? 'o risco' : 'os riscos'} devem ser implementadas
+                        como; A) <b>incluir o Risco Crítico no Plano de Ação do PGR </b>definindo cronograma, formas
+                        de acompanhamento e responsáveis pela execução, e B){' '}
+                        <b>informar imediatamente os colaboradores</b> sobre o risco, as medidas de prevenção adotadas
+                        e os procedimentos de emergência.
                       </p>
                     </div>
                   ) : null}
