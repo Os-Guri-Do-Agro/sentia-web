@@ -62,10 +62,9 @@ export default function UsuarioHomeClient() {
 
   return (
     <div
-      className="flex h-full min-h-0 w-full flex-col overflow-hidden"
+      className="flex w-full flex-col items-center justify-start overflow-x-hidden p-15"
       style={{ backgroundColor: colors.white }}
     >
-      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden p-15">
         {!loading && !listaVazia ? (
           <div className="mb-8 w-full max-w-6xl shrink-0">
             <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
@@ -156,7 +155,6 @@ export default function UsuarioHomeClient() {
             </>
           )}
         </div>
-      </div>
     </div>
   )
 }

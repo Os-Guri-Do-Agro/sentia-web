@@ -80,12 +80,12 @@ export default function PrivateAreaShell({
   )
 
   return (
-    <div className="h-screen overflow-hidden">
+    <div className="private-area-shell h-screen overflow-hidden">
       <PrivateRoleGuard />
       {noSidebar ? (
         <div className="flex h-full min-h-0 flex-col">
           {topBar}
-          <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white [scrollbar-gutter:stable]">
+          <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
             {children}
           </main>
         </div>
@@ -94,7 +94,7 @@ export default function PrivateAreaShell({
           <Sidebar isAdmin={isAdmin} />
           <div className="ml-64 flex h-full min-h-0 flex-col">
             {topBar}
-            <main className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white [scrollbar-gutter:stable]">
+            <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
               {children}
             </main>
           </div>

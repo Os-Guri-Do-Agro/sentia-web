@@ -136,11 +136,10 @@ export default function Home() {
     }
 
     return (
-        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
-            <div
-                className={`flex min-h-0 flex-1 w-full justify-center overflow-y-auto overflow-x-hidden ${estadoVazioHome ? 'items-center py-8' : 'items-start pt-4'
-                    }`}
-            >
+        <div
+            className={`flex w-full justify-center overflow-x-hidden p-15 ${estadoVazioHome ? 'min-h-full items-center py-8' : 'items-start pt-4'}`}
+            style={{ backgroundColor: colors.white }}
+        >
                 <HeroCard className="rounded-[8px] p-7 font-bold w-full max-w-5xl shadow-none">
 
                     {fetchError && (
@@ -183,7 +182,6 @@ export default function Home() {
                     )}
 
                 </HeroCard>
-            </div>
 
             {showPasswordModal && (
                 <div className="fixed inset-0 z-60 flex items-center justify-center bg-[#000000]/30 p-4">

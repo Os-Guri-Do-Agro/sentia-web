@@ -95,8 +95,10 @@ export default function ListQuestionsClient() {
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full flex-col overflow-hidden" style={{ backgroundColor: colors.white }}>
-      <div className="flex min-h-0 flex-1 w-full flex-col items-center justify-start overflow-y-auto overflow-x-hidden p-15">
+    <div
+      className="flex w-full flex-col items-center justify-start overflow-x-hidden p-15"
+      style={{ backgroundColor: colors.white }}
+    >
         {mostrarTituloENovo ? (
           <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
             <div>
@@ -167,7 +169,6 @@ export default function ListQuestionsClient() {
             </>
           )}
         </div>
-      </div>
     </div>
   )
 }

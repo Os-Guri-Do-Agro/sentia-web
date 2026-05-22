@@ -28,6 +28,29 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Barra de rolagem fina — apenas espessura; cores padrão do sistema/navegador */
+*,
+html {
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar,
+html::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+/* Área privada: rolagem só no <main>, evita barra grossa duplicada no documento */
+html:has(.private-area-shell) {
+  overflow: hidden;
+  height: 100%;
+}
+
+html:has(.private-area-shell) body {
+  overflow: hidden;
+  height: 100%;
+}
+
 /* HeroUI Select / ListBox — popover em portal no body; com OS em dark, :root --foreground fica claro
    e o texto das opções some no fundo branco (mesmo padrão do DualCalendar). */
 [data-slot="list-box"] {

@@ -870,9 +870,9 @@ export default function QuestionarioPreviewPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-white">
+    <div className="flex min-h-dvh flex-col bg-white">
       <header
-        className="relative flex h-14 items-center justify-center border-b px-6"
+        className="relative flex h-14 shrink-0 items-center justify-center border-b px-6"
         style={{ borderColor: colors.grayLight }}
       >
         <button
@@ -901,7 +901,7 @@ export default function QuestionarioPreviewPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1220px] px-6 py-6">
+      <main className="mx-auto min-h-0 w-full max-w-[1220px] flex-1 overflow-y-auto px-6 py-6">
         <div className="mb-5 flex items-start justify-between gap-6">
           <div className="min-w-0">
             <h1 className="truncate text-3xl font-bold" style={{ color: colors.black }}>{titulo}</h1>

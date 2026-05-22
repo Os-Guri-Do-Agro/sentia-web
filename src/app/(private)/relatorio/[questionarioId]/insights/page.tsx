@@ -232,7 +232,7 @@ export default function RelatorioInsightsPage() {
   }
 
   return (
-    <div className="h-full w-full min-w-0 overflow-auto p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
+    <div className="w-full min-w-0 p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
       <div className="mx-auto w-full min-w-0 max-w-[1240px]">
         <div className="min-w-0 space-y-4 pb-6">
           {loading ? (
