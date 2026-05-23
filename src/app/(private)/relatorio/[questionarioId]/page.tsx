@@ -9,7 +9,7 @@ import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioSto
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
-import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
+import { formatQuestionarioDataDiaMesAnoPtBR, formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
 import AppLoading from '@/app/components/ui/appLoading'
 import {
   parseQuestionarioSituacao,
@@ -242,6 +242,18 @@ function iniciaisNome(nome?: string | null): string {
   if (partes.length === 0) return ''
   if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
+}
+
+function formatarDataEmissaoRelatorio(valor?: string | Date | null): string {
+  const opts: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
+  if (typeof valor === 'string' && valor.trim()) {
+    const formatada = formatQuestionarioDataDiaMesAnoPtBR(valor)
+    if (formatada) return formatada
+  }
+  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+    return valor.toLocaleDateString('pt-BR', opts)
+  }
+  return new Date().toLocaleDateString('pt-BR', opts)
 }
 
 function formatarDataCabecalho(valor?: string | Date | null): string {
@@ -699,13 +711,7 @@ export default function RelatorioPage() {
                       <span className="whitespace-nowrap pr-3">{`LT-NR1-${new Date().getFullYear()}`}</span>
                       <span className="whitespace-nowrap px-3">
                         Emissão:{' '}
-                        {questionario?.dataEmissaoRelatorio
-                          ? formatarDataCabecalho(questionario.dataEmissaoRelatorio)
-                          : new Date().toLocaleDateString('pt-BR', {
-                            day: '2-digit',
-                            month: '2-digit',
-                            year: 'numeric',
-                          })}
+                        {formatarDataEmissaoRelatorio(questionario?.dataEmissaoRelatorio)}
                       </span>
                       <span className="whitespace-nowrap pl-3">{META_REFERENCIA_PGR}</span>
                     </div>

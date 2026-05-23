@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import { extrairData } from '@/app/(private)/relatorio/[questionarioId]/insights/insightsRelatorioShared'
+import { dataEmissaoRelatorioHoje } from '@/app/service/questionarioDataFormat'
 import type { InsightsRelatorioData } from '@/types/api/insights-relatorio'
 import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
 
@@ -118,9 +119,12 @@ export const useRelatorioQuestionarioStore = create<RelatorioQuestionarioState>(
 
     const promise = (async () => {
       try {
+        const dataEmissaoRelatorio = encodeURIComponent(dataEmissaoRelatorioHoje())
         const raw = await nextClient<
           QuestionarioRelatorioDetalhe | { data: QuestionarioRelatorioDetalhe }
-        >(`/api/questionario/${questionarioId}`)
+        >(
+          `/api/questionario/${questionarioId}?dataEmissaoRelatorio=${dataEmissaoRelatorio}`,
+        )
         const data = extrairData(raw)
         set((s) => ({
           questionarioPorId: { ...s.questionarioPorId, [questionarioId]: data },

@@ -24,6 +24,15 @@ function parseQuestionarioDataCalendario(value: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d
 }
 
+/** Data de hoje (fuso local) à meia-noite, no formato enviado à API de questionário. */
+export function dataEmissaoRelatorioHoje(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${day}T00:00:00`
+}
+
 export function formatQuestionarioDataListaPtBR(value: string | null | undefined): string {
   if (value == null || !String(value).trim()) return '—'
   const d = parseQuestionarioDataCalendario(String(value))
@@ -31,6 +40,13 @@ export function formatQuestionarioDataListaPtBR(value: string | null | undefined
   return d
     .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
     .toUpperCase()
+}
+
+export function formatQuestionarioDataDiaMesAnoPtBR(value: string | null | undefined): string {
+  if (value == null || !String(value).trim()) return ''
+  const d = parseQuestionarioDataCalendario(String(value))
+  if (!d) return ''
+  return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })
 }
 
 export function formatQuestionarioDataCurtaPtBR(value: string | null | undefined): string {
