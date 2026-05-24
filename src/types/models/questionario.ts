@@ -23,6 +23,7 @@ export interface Questionario {
   resumoDepartamento: string | null;
   nomeResponsavelInterno: string | null;
   emailResponsavelInterno: string | null;
+  colaboradoresConvidados: number | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

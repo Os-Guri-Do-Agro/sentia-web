@@ -15,7 +15,6 @@ import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
-import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
 import type { ResumosRelatorioIa, ResumosRelatorioIaRaw } from '@/types/models/relatorio-resumos-ia'
 import { maskCnpjBR } from '@/utils/cnpjMask'
 import { maskCpfBR } from '@/utils/cpfMask'
@@ -389,11 +388,13 @@ export default function RelatorioPage() {
 
     const semUf = !emp?.uf?.trim()
 
+    const semColaboradoresConvidados = !questionario.colaboradoresConvidados
+
     const semRepresentanteLegal = !emp?.representanteLegal?.nome?.trim()
     const semRepresentanteLegalCpf = !emp?.representanteLegal?.cpf?.trim()
     const semRepresentanteLegalCargo = !emp?.representanteLegal?.cargo?.trim()
 
-    return semCepUf || semCnae || semGrauRisco || !nomeResp || !emailResp || semUf || semRepresentanteLegal || semRepresentanteLegalCpf || semRepresentanteLegalCargo
+    return semCepUf || semCnae || semGrauRisco || !nomeResp || !emailResp || semUf || semRepresentanteLegal || semRepresentanteLegalCpf || semRepresentanteLegalCargo || semColaboradoresConvidados
   }, [questionario])
 
   const representanteLegalAssinatura = useMemo(() => {
@@ -530,16 +531,16 @@ export default function RelatorioPage() {
   )
 
   const enviosPainel = useMemo(() => {
-    const convidadosRaw =
-      questionario?.totalEnvios ??
-      questionario?.maximoEnvios ??
-      questionario?.empresa?.totalColaboradores
-    const convidados =
-      typeof convidadosRaw === 'number' && !Number.isNaN(convidadosRaw) ? convidadosRaw : 0
+    const convidadosRaw = questionario?.colaboradoresConvidados
+
+    const convidados = typeof convidadosRaw === 'number' && !Number.isNaN(convidadosRaw) ? convidadosRaw : 0
+
     const respondentes = dados?.totalRespondentes ?? 0
+
     const naoRespondentes = convidados > 0 ? Math.max(0, convidados - respondentes) : 0
-    const taxaResposta =
-      convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
+
+    const taxaResposta = convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
+
     return { convidados, respondentes, naoRespondentes, taxaResposta }
   }, [
     questionario?.totalEnvios,

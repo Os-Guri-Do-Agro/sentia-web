@@ -14,7 +14,7 @@ import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioSto
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
-import type { Questionario } from '@/types/models/questionario'
+import type { Questionario, QuestionarioListagem } from '@/types/models/questionario'
 import { ufBrasilValida } from '@/utils/brasilUfs'
 
 type CompletarDadosCampos = {
@@ -26,6 +26,7 @@ type CompletarDadosCampos = {
   cnae: string
   grauRisco: string
   totalColab: string
+  colabConvidados: string
   repNome: string
   repCargo: string
   repCpf: string
@@ -44,6 +45,7 @@ const CAMPOS_VAZIOS: CompletarDadosCampos = {
   cnae: '',
   grauRisco: '',
   totalColab: '',
+  colabConvidados: '',
   repNome: '',
   repCargo: '',
   repCpf: '',
@@ -110,6 +112,13 @@ function errosCamposObrigatorios(campos: CompletarDadosCampos): Partial<Record<k
     if (!Number.isFinite(n) || n < 0) e.totalColab = 'Informe um número válido.'
   }
 
+  const c = campos.colabConvidados.trim()
+  if (c === '') e.colabConvidados = MSG_OBRIGATORIO
+  else {
+    const n = Number.parseInt(c, 10)
+    if (!Number.isFinite(n) || n < 0) e.colabConvidados = 'Informe um número válido.'
+  }
+
   if (!campos.repNome.trim()) e.repNome = MSG_OBRIGATORIO
   if (!campos.repCargo.trim()) e.repCargo = MSG_OBRIGATORIO
 
@@ -146,6 +155,8 @@ type CompletarDadosPayload = {
     centroCustoId?: string | null
     dataInicio?: string | null
     dataFim?: string | null
+    maximoEnvios?: number | null
+    colaboradoresConvidados?: number | null
     nomeResponsavelInterno?: string | null
     emailResponsavelInterno?: string | null
     empresa: {
@@ -188,6 +199,10 @@ function montarPayloadCompletarDados(
   const totalParsed = totalStr === '' ? NaN : Number.parseInt(totalStr, 10)
   const totalColaboradores = Number.isFinite(totalParsed) ? totalParsed : null
 
+  const colaboradoresConvidadosStr = campos.colabConvidados.trim()
+  const colaboradoresConvidadosParsed = colaboradoresConvidadosStr === '' ? NaN : Number.parseInt(colaboradoresConvidadosStr, 10)
+  const colaboradoresConvidados = Number.isFinite(colaboradoresConvidadosParsed) ? colaboradoresConvidadosParsed : null
+
   const repNome = campos.repNome.trim()
   const repCpf = apenasDigitos(campos.repCpf)
   const repCargo = campos.repCargo.trim()
@@ -218,6 +233,7 @@ function montarPayloadCompletarDados(
     id: q.id,
     nomeResponsavelInterno: campos.respNome.trim() || null,
     emailResponsavelInterno: campos.respEmail.trim() || null,
+    colaboradoresConvidados,
     empresa,
   }
 
@@ -281,8 +297,8 @@ function FieldWithPencil({
           aria-invalid={comErro}
           aria-describedby={comErro ? `${id}-erro` : undefined}
           className={`w-full cursor-text rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 ${comErro
-              ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-              : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
+            ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+            : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
             }`}
           style={{ color: colors.black }}
         />
@@ -338,7 +354,7 @@ export default function CompletarDadosRelatorioPage() {
 
     void (async () => {
       try {
-        const raw = await nextClient<Questionario | { data: Questionario }>(
+        const raw = await nextClient<QuestionarioListagem | { data: QuestionarioListagem }>(
           `/api/questionario/${questionarioId}`,
         )
         if (cancelado) return
@@ -347,6 +363,7 @@ export default function CompletarDadosRelatorioPage() {
         const emp = q.empresa
         const rep = emp?.representanteLegal
         const total = emp?.totalColaboradores
+        const convidados = q.colaboradoresConvidados
 
         setCampos({
           ...CAMPOS_VAZIOS,
@@ -358,6 +375,7 @@ export default function CompletarDadosRelatorioPage() {
           cnae: emp?.cnaePrincipal != null ? String(emp.cnaePrincipal) : '',
           grauRisco: emp?.grauRisco != null ? String(emp.grauRisco) : '',
           totalColab: total != null && !Number.isNaN(Number(total)) ? String(total) : '',
+          colabConvidados: convidados != null && !Number.isNaN(Number(convidados)) ? String(convidados) : '',
           repNome: rep?.nome != null ? String(rep.nome) : '',
           repCargo: rep?.cargo != null ? String(rep.cargo) : '',
           repCpf: rep?.cpf ? maskCpfBR(String(rep.cpf)) : '',
@@ -561,10 +579,10 @@ export default function CompletarDadosRelatorioPage() {
 
           <section className="space-y-5">
             <h2 className="text-lg font-semibold" style={{ color: colors.black }}>
-              Dados dos questionários
+              Dados do questionário
             </h2>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-3 xl:max-w-[1000px] xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1.25fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:items-start xl:gap-x-3 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1.15fr)_minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(0,0.75fr)]">
               <FieldWithPencil
                 id="respNome"
                 label="Nome / Responsável interno"
@@ -599,6 +617,14 @@ export default function CompletarDadosRelatorioPage() {
                 erro={errosValidacao.encerramento}
                 placeholder="DD/MM/AAAA"
                 type="date"
+              />
+              <FieldWithPencil
+                id="colabConvidados"
+                label="# Colaboradores convidados"
+                value={campos.colabConvidados}
+                onChange={(v) => atualizarCampos({ colabConvidados: v })}
+                erro={errosValidacao.colabConvidados}
+                placeholder="00000"
               />
             </div>
 
