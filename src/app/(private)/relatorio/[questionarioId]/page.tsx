@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Download, Loader2, Pencil, RefreshCw } from 'lucide-react'
+import { Download, Info, Loader2, Pencil, RefreshCw } from 'lucide-react'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
@@ -82,15 +82,25 @@ function MiniField({
   label,
   value,
   valueClassName = 'text-sm',
+  hint,
 }: {
   label: string
   value: string
   valueClassName?: string
+  hint?: string
 }) {
   return (
     <div className="min-w-0">
-      <p className="text-[11px] font-medium tracking-wide" style={{ color: colors.grayText }}>
+      <p className="flex items-center gap-1 text-[11px] font-medium tracking-wide" style={{ color: colors.grayText }}>
         {label}
+        {hint && (
+          <span className="group relative">
+            <Info className="size-3 text-neutral-400" aria-hidden />
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-800 px-2.5 py-1.5 text-xs font-normal text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+              {hint}
+            </span>
+          </span>
+        )}
       </p>
       <p
         className={`mt-0.5 whitespace-nowrap font-bold ${valueClassName}`}
@@ -815,6 +825,7 @@ export default function RelatorioPage() {
                     label="Colaboradores convidados"
                     value={String(enviosPainel.convidados)}
                     valueClassName="text-2xl sm:text-[22px] leading-none"
+                    hint="Quantidade de pessoas esperadas para responder o questionário"
                   />
                   <MiniField
                     label="Respondentes"

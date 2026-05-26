@@ -265,6 +265,7 @@ function FieldWithPencil({
   className,
   erro,
   onBlurCampo,
+  hint,
 }: {
   id: string
   label: string
@@ -275,16 +276,25 @@ function FieldWithPencil({
   className?: string
   erro?: string | null
   onBlurCampo?: (valorAtual: string) => void
+  hint?: string
 }) {
   const comErro = Boolean(erro)
   return (
     <div className={className ?? 'min-w-0'}>
       <label
         htmlFor={id}
-        className="mb-1 block cursor-pointer text-sm font-medium"
+        className="mb-1 flex items-center gap-1.5 cursor-pointer text-sm font-medium"
         style={{ color: colors.black }}
       >
         {label}
+        {hint && (
+          <span className="group relative">
+            <Info className="size-3.5 text-neutral-400" aria-hidden />
+            <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-800 px-2.5 py-1.5 text-xs font-normal text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
+              {hint}
+            </span>
+          </span>
+        )}
       </label>
       <div className="relative isolate">
         <input
@@ -576,7 +586,6 @@ export default function CompletarDadosRelatorioPage() {
           </section>
 
           <hr className="border-neutral-200" />
-
           <section className="space-y-5">
             <h2 className="text-lg font-semibold" style={{ color: colors.black }}>
               Dados do questionário
@@ -601,6 +610,15 @@ export default function CompletarDadosRelatorioPage() {
                 type="email"
               />
               <FieldWithPencil
+                id="colabConvidados"
+                label="# Colaboradores convidados"
+                value={campos.colabConvidados}
+                onChange={(v) => atualizarCampos({ colabConvidados: v })}
+                erro={errosValidacao.colabConvidados}
+                placeholder="00000"
+                hint="Quantidade de pessoas esperadas para responder o questionário"
+              />
+              <FieldWithPencil
                 id="abertura"
                 label="Abertura coleta"
                 value={campos.abertura}
@@ -617,14 +635,6 @@ export default function CompletarDadosRelatorioPage() {
                 erro={errosValidacao.encerramento}
                 placeholder="DD/MM/AAAA"
                 type="date"
-              />
-              <FieldWithPencil
-                id="colabConvidados"
-                label="# Colaboradores convidados"
-                value={campos.colabConvidados}
-                onChange={(v) => atualizarCampos({ colabConvidados: v })}
-                erro={errosValidacao.colabConvidados}
-                placeholder="00000"
               />
             </div>
 
