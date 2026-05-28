@@ -3,12 +3,13 @@
 import { usePathname } from 'next/navigation'
 import Appbar from '@/app/components/layout/appBar'
 import LaudoRelatorioHeader from '@/app/components/layout/laudoRelatorioHeader'
+import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
 import Sidebar from '@/app/components/layout/sideBar'
 
-const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio']
+const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio', '/questionnaire/new/modelo', '/questionnaire/new/preview']
 
 const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
 
@@ -21,6 +22,10 @@ const RELATORIO_INSIGHTS_COMENTARIOS_PATH =
 function isRelatorioCompletarPath(pathname: string | null): boolean {
   if (!pathname) return false
   return RELATORIO_COMPLETAR_PATH.test(pathname)
+}
+
+function isQuestionnaireModeloPath(pathname: string | null): boolean {
+  return pathname === '/questionnaire/new/modelo' || pathname === '/questionnaire/new/preview'
 }
 
 function isLaudoSimpleHeaderPath(pathname: string | null): boolean {
@@ -65,11 +70,14 @@ export default function PrivateAreaShell({
 }) {
   const pathname = usePathname()
   const noSidebar = shouldHideSidebar(pathname)
+  const questionnaireModeloHeader = isQuestionnaireModeloPath(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
 
-  const topBar = laudoSimpleHeader ? (
+  const topBar = questionnaireModeloHeader ? (
+    <BackOnlyHeader />
+  ) : laudoSimpleHeader ? (
     <LaudoSimpleHeader />
   ) : relatorioInsightsComentariosHeader ? (
     <RelatorioInsightsComentariosHeader />

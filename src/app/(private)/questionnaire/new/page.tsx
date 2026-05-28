@@ -1,15 +1,21 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Button from '@/app/components/ui/appButton'
+import {
+  QUESTIONNAIRE_NEW_DRAFT_KEY,
+  QUESTIONNAIRE_NEW_MODELO_KEY,
+  type ModeloSelecionado,
+  type QuestionnaireNewDraft,
+} from './constants'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
 import { nextClient } from '@/app/service/nextClient'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { Copy } from 'lucide-react'
 import { toast } from '@heroui/react'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
     const y = d.year
@@ -18,8 +24,22 @@ function dataCalendarioMeiaNoite(d: DateValue): string {
     return `${y}-${m}-${day}T00:00:00`
 }
 
+function readStoredModeloLabel(): string {
+    try {
+        const modeloRaw = sessionStorage.getItem(QUESTIONNAIRE_NEW_MODELO_KEY)
+        if (!modeloRaw) return ''
+        const modelo = JSON.parse(modeloRaw) as ModeloSelecionado
+        return modelo.subTemplateNome
+            ? `${modelo.templateNome} — ${modelo.subTemplateNome}`
+            : modelo.templateNome
+    } catch {
+        return ''
+    }
+}
+
 export default function NovoQuestionario() {
     const router = useRouter()
+    const pathname = usePathname()
     const [titulo, setTitulo] = useState('')
     const [duracao, setDuracao] = useState('')
     const [dataInicio, setDataInicio] = useState<string | null>(null)
@@ -28,6 +48,42 @@ export default function NovoQuestionario() {
     const [showTutorialModal, setShowTutorialModal] = useState(false)
     const [loading, setLoading] = useState(false)
     const [urlPersonalizada, setUrlPersonalizada] = useState('')
+    const [modeloLabel, setModeloLabel] = useState('')
+
+    useEffect(() => {
+        if (pathname !== '/questionnaire/new') return
+        try {
+            const draftRaw = sessionStorage.getItem(QUESTIONNAIRE_NEW_DRAFT_KEY)
+            if (draftRaw) {
+                const draft = JSON.parse(draftRaw) as QuestionnaireNewDraft
+                if (draft.titulo) setTitulo(draft.titulo)
+                if (draft.duracao) setDuracao(draft.duracao)
+                if (draft.dataInicio) setDataInicio(draft.dataInicio)
+                if (draft.dataFim) setDataFim(draft.dataFim)
+                if (draft.urlPersonalizada) setUrlPersonalizada(draft.urlPersonalizada)
+            }
+            setModeloLabel(readStoredModeloLabel())
+        } catch {
+            // ignora storage inválido
+        }
+    }, [pathname])
+
+    function saveDraft() {
+        const draft: QuestionnaireNewDraft = {
+            titulo,
+            duracao,
+            dataInicio,
+            dataFim,
+            urlPersonalizada,
+        }
+        sessionStorage.setItem(QUESTIONNAIRE_NEW_DRAFT_KEY, JSON.stringify(draft))
+    }
+
+    function handleAbrirModelo() {
+        if (!duracao || !titulo.trim()) return
+        saveDraft()
+        router.push('/questionnaire/new/modelo')
+    }
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
         const tz = getLocalTimeZone()
@@ -169,6 +225,23 @@ export default function NovoQuestionario() {
                                     onClose={() => setCalendarOpen(false)}
                                     onSelect={handleDateSelect}
                                 />
+                            </div>
+                            <div className="space-y-1.5">
+                                <label className="block text-[14px] font-medium" style={{ color: colors.black }}>
+                                    Modelo
+                                </label>
+                                <button
+                                    type="button"
+                                    onClick={handleAbrirModelo}
+                                    disabled={!duracao || !titulo.trim()}
+                                    className={`${inputBaseClasses} text-left disabled:cursor-not-allowed`}
+                                    style={{
+                                        borderColor: '#d7dbe1',
+                                        color: modeloLabel ? colors.black : colors.grayMuted,
+                                    }}
+                                >
+                                    {modeloLabel || 'Modelo'}
+                                </button>
                             </div>
                             <div className="flex justify-center">
                                 {urlPersonalizada ?
