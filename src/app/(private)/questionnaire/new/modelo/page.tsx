@@ -10,6 +10,7 @@ import type {
   TemplateDepartamentoListResponse,
   TemplateDepartamentoOpcao,
 } from '@/types/api/template-departamento'
+import { toast } from '@heroui/react'
 import { ArrowRight, Check, Plus, X } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -393,6 +394,11 @@ export default function EscolherModeloPage() {
   function handleConfirmar() {
     if (!templateAtivo) return
 
+    if (selectedOpcaoIds.size === 0) {
+      toast.warning('Selecione pelo menos um departamento.')
+      return
+    }
+
     const sub =
       subTemplatesOrdenados.find((s) => s.id === subTemplateId) ?? null
 
@@ -489,6 +495,7 @@ export default function EscolherModeloPage() {
 
     setShowAddModal(false)
     setNovoDepartamento('')
+    toast.success('Departamento adicionado com sucesso')
   }
 
   return (
@@ -617,8 +624,7 @@ export default function EscolherModeloPage() {
                   icon={ArrowRight}
                   iconPosition="right"
                   onPress={handleConfirmar}
-                  isDisabled={!templateAtivo}
-                  className={`mt-5 h-[46px] min-w-[180px] px-6 ${FONT_PANEL} cursor-pointer`}
+                  className={`mt-3 h-[46px] min-w-[180px] px-6 ${FONT_PANEL} cursor-pointer`}
                   style={{ backgroundColor: colors.blueButton }}
                 />
               </div>

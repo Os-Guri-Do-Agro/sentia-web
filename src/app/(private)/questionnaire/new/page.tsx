@@ -4,10 +4,12 @@ import { colors } from '@/app/colors'
 import { useEffect, useState } from 'react'
 import Button from '@/app/components/ui/appButton'
 import {
-  QUESTIONNAIRE_NEW_DRAFT_KEY,
-  QUESTIONNAIRE_NEW_MODELO_KEY,
-  type ModeloSelecionado,
-  type QuestionnaireNewDraft,
+    QUESTIONNAIRE_NEW_DRAFT_KEY,
+    QUESTIONNAIRE_NEW_HYDRATE_KEY,
+    QUESTIONNAIRE_NEW_MODELO_KEY,
+    formatModeloSelecionadoLabel,
+    type ModeloSelecionado,
+    type QuestionnaireNewDraft,
 } from './constants'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
@@ -29,9 +31,7 @@ function readStoredModeloLabel(): string {
         const modeloRaw = sessionStorage.getItem(QUESTIONNAIRE_NEW_MODELO_KEY)
         if (!modeloRaw) return ''
         const modelo = JSON.parse(modeloRaw) as ModeloSelecionado
-        return modelo.subTemplateNome
-            ? `${modelo.templateNome} — ${modelo.subTemplateNome}`
-            : modelo.templateNome
+        return formatModeloSelecionadoLabel(modelo)
     } catch {
         return ''
     }
@@ -53,6 +53,9 @@ export default function NovoQuestionario() {
     useEffect(() => {
         if (pathname !== '/questionnaire/new') return
         try {
+            const deveHidratarEClear =
+                sessionStorage.getItem(QUESTIONNAIRE_NEW_HYDRATE_KEY) === '1'
+
             const draftRaw = sessionStorage.getItem(QUESTIONNAIRE_NEW_DRAFT_KEY)
             if (draftRaw) {
                 const draft = JSON.parse(draftRaw) as QuestionnaireNewDraft
@@ -61,8 +64,18 @@ export default function NovoQuestionario() {
                 if (draft.dataInicio) setDataInicio(draft.dataInicio)
                 if (draft.dataFim) setDataFim(draft.dataFim)
                 if (draft.urlPersonalizada) setUrlPersonalizada(draft.urlPersonalizada)
+                const labelModelo = draft.modeloLabel || readStoredModeloLabel()
+                if (labelModelo) setModeloLabel(labelModelo)
+            } else {
+                const labelModelo = readStoredModeloLabel()
+                if (labelModelo) setModeloLabel(labelModelo)
             }
-            setModeloLabel(readStoredModeloLabel())
+
+            if (deveHidratarEClear) {
+                sessionStorage.removeItem(QUESTIONNAIRE_NEW_DRAFT_KEY)
+                sessionStorage.removeItem(QUESTIONNAIRE_NEW_MODELO_KEY)
+                sessionStorage.removeItem(QUESTIONNAIRE_NEW_HYDRATE_KEY)
+            }
         } catch {
             // ignora storage inválido
         }
@@ -75,6 +88,7 @@ export default function NovoQuestionario() {
             dataInicio,
             dataFim,
             urlPersonalizada,
+            ...(modeloLabel ? { modeloLabel } : {}),
         }
         sessionStorage.setItem(QUESTIONNAIRE_NEW_DRAFT_KEY, JSON.stringify(draft))
     }
@@ -244,7 +258,7 @@ export default function NovoQuestionario() {
                                 </button>
                             </div>
                             <div className="flex justify-center">
-                                {urlPersonalizada ?
+                                {urlPersonalizada && (
                                     <Button
                                         icon={Copy}
                                         iconPosition='right'
@@ -253,14 +267,7 @@ export default function NovoQuestionario() {
                                         style={{ backgroundColor: colors.blueButton }}
                                         onPress={handleCopyLink}
                                     />
-                                    :
-                                    <Button
-                                        text="Salvar"
-                                        loading={loading}
-                                        onPress={handleSave}
-                                        className="mt-3 h-[46px] w-[200px] text-[16px] font-medium cursor-pointer"
-                                    />
-                                }
+                                )}
                             </div>
                         </div>
                     </div>
