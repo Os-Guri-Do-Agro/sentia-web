@@ -62,7 +62,7 @@ function createAlternativas(
   }))
 }
 
-const noopOnChange = () => {}
+const noopOnChange = () => { }
 
 type CreateQuestionarioResponse = {
   success?: boolean
@@ -234,46 +234,46 @@ export default function PreviewSecaoPage() {
             </div>
 
             <div className="grid gap-10 lg:grid-cols-3">
-            <div>
-              {departamentos.length ? (
+              <div>
+                {departamentos.length ? (
+                  <PerguntaRadio
+                    pergunta={perguntaDepartamento}
+                    alternativas={createAlternativas('preview-departamento', departamentos)}
+                    value=""
+                    onChange={noopOnChange}
+                    readOnly
+                  />
+                ) : (
+                  <>
+                    <p className="mb-3 block w-full text-sm font-semibold" style={{ color: colors.black }}>
+                      Em qual departamento você trabalha?
+                    </p>
+                    <p className="text-sm" style={{ color: colors.grayMuted }}>
+                      Nenhum departamento selecionado.
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div>
                 <PerguntaRadio
-                  pergunta={perguntaDepartamento}
-                  alternativas={createAlternativas('preview-departamento', departamentos)}
+                  pergunta={perguntaFaixa}
+                  alternativas={createAlternativas('preview-faixa', faixaSalarial)}
                   value=""
                   onChange={noopOnChange}
                   readOnly
                 />
-              ) : (
-                <>
-                  <p className="mb-3 block w-full text-sm font-semibold" style={{ color: colors.black }}>
-                    Em qual departamento você trabalha?
-                  </p>
-                  <p className="text-sm" style={{ color: colors.grayMuted }}>
-                    Nenhum departamento selecionado.
-                  </p>
-                </>
-              )}
-            </div>
+              </div>
 
-            <div>
-              <PerguntaRadio
-                pergunta={perguntaFaixa}
-                alternativas={createAlternativas('preview-faixa', faixaSalarial)}
-                value=""
-                onChange={noopOnChange}
-                readOnly
-              />
-            </div>
-
-            <div>
-              <PerguntaRadio
-                pergunta={perguntaContrato}
-                alternativas={createAlternativas('preview-contrato', tipoContrato)}
-                value=""
-                onChange={noopOnChange}
-                readOnly
-              />
-            </div>
+              <div>
+                <PerguntaRadio
+                  pergunta={perguntaContrato}
+                  alternativas={createAlternativas('preview-contrato', tipoContrato)}
+                  value=""
+                  onChange={noopOnChange}
+                  readOnly
+                />
+              </div>
             </div>
           </div>
 
