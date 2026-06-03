@@ -93,8 +93,12 @@ export default function NovoQuestionario() {
         sessionStorage.setItem(QUESTIONNAIRE_NEW_DRAFT_KEY, JSON.stringify(draft))
     }
 
+    const questionarioCriado = Boolean(titulo.trim() && dataInicio && dataFim)
+    const podeVisualizar = Boolean(urlPersonalizada?.trim())
+    const formularioBloqueado = podeVisualizar
+
     function handleAbrirModelo() {
-        if (!duracao || !titulo.trim()) return
+        if (formularioBloqueado || !duracao || !titulo.trim()) return
         saveDraft()
         router.push('/questionnaire/new/modelo')
     }
@@ -107,9 +111,12 @@ export default function NovoQuestionario() {
         setDataFim(dataCalendarioMeiaNoite(end))
         setCalendarOpen(false)
     }
-    const questionarioCriado = Boolean(titulo.trim() && dataInicio && dataFim)
-    const podeVisualizar = Boolean(urlPersonalizada?.trim())
+
+    useEffect(() => {
+        if (formularioBloqueado) setCalendarOpen(false)
+    }, [formularioBloqueado])
     const inputBaseClasses = 'h-11 font-bold w-full rounded-[10px] border bg-white px-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
+    const inputBloqueadoClasses = `${inputBaseClasses} cursor-not-allowed opacity-70 focus-visible:border-[#d7dbe1] focus-visible:ring-0`
 
     function getQuestionarioSlug(value: string): string {
         const raw = value.trim()
@@ -214,7 +221,9 @@ export default function NovoQuestionario() {
                                     value={titulo}
                                     onChange={(e) => setTitulo(e.target.value)}
                                     placeholder="Título aqui"
-                                    className={inputBaseClasses}
+                                    disabled={formularioBloqueado}
+                                    readOnly={formularioBloqueado}
+                                    className={formularioBloqueado ? inputBloqueadoClasses : inputBaseClasses}
                                     style={{ borderColor: '#d7dbe1', color: colors.black }}
                                 />
                             </div>
@@ -225,8 +234,12 @@ export default function NovoQuestionario() {
                                 </label>
                                 <button
                                     type="button"
-                                    onClick={() => setCalendarOpen(!calendarOpen)}
-                                    className={`${inputBaseClasses} text-left`}
+                                    disabled={formularioBloqueado}
+                                    onClick={() => {
+                                        if (formularioBloqueado) return
+                                        setCalendarOpen(!calendarOpen)
+                                    }}
+                                    className={`${formularioBloqueado ? inputBloqueadoClasses : inputBaseClasses} text-left disabled:pointer-events-none`}
                                     style={{
                                         borderColor: '#d7dbe1',
                                         color: duracao ? colors.black : colors.grayMuted,
@@ -234,11 +247,13 @@ export default function NovoQuestionario() {
                                 >
                                     {duracao || 'Duração aqui'}
                                 </button>
-                                <DualCalendar
-                                    isOpen={calendarOpen}
-                                    onClose={() => setCalendarOpen(false)}
-                                    onSelect={handleDateSelect}
-                                />
+                                {!formularioBloqueado ? (
+                                    <DualCalendar
+                                        isOpen={calendarOpen}
+                                        onClose={() => setCalendarOpen(false)}
+                                        onSelect={handleDateSelect}
+                                    />
+                                ) : null}
                             </div>
                             <div className="space-y-1.5">
                                 <label className="block text-[14px] font-medium" style={{ color: colors.black }}>
@@ -247,8 +262,8 @@ export default function NovoQuestionario() {
                                 <button
                                     type="button"
                                     onClick={handleAbrirModelo}
-                                    disabled={!duracao || !titulo.trim()}
-                                    className={`${inputBaseClasses} text-left disabled:cursor-not-allowed`}
+                                    disabled={formularioBloqueado || !duracao || !titulo.trim()}
+                                    className={`${formularioBloqueado ? inputBloqueadoClasses : inputBaseClasses} text-left disabled:cursor-not-allowed disabled:pointer-events-none`}
                                     style={{
                                         borderColor: '#d7dbe1',
                                         color: modeloLabel ? colors.black : colors.grayMuted,
