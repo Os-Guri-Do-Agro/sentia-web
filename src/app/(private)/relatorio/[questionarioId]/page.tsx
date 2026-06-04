@@ -502,8 +502,7 @@ export default function RelatorioPage() {
     if (parseQuestionarioSituacao(questionario.status) !== QuestionarioSituacao.Finalizado) return false
     const faltaColab = !questionario.resumoColaborador?.trim()
     const faltaDept = !questionario.resumoDepartamento?.trim()
-    const faltaAcoes = normalizarAcoes(questionario.acoesRecomendadas ?? undefined).length === 0
-    return faltaColab || faltaDept || faltaAcoes
+    return faltaColab || faltaDept
   }, [questionario])
 
   useEffect(() => {
@@ -564,12 +563,6 @@ export default function RelatorioPage() {
     if (api) return api
     return resumos?.colaborador?.resumo?.trim() ?? ''
   }, [questionario?.resumoColaborador, resumos?.colaborador?.resumo])
-
-  const acoesRecomendadasExibicao = useMemo(() => {
-    const daApi = normalizarAcoes(questionario?.acoesRecomendadas ?? undefined)
-    if (daApi.length > 0) return daApi
-    return resumos?.colaborador?.acoesRecomendadas ?? []
-  }, [questionario?.acoesRecomendadas, resumos?.colaborador?.acoesRecomendadas])
 
   const resumoDepartamentoExibicao = useMemo(() => {
     const api = questionario?.resumoDepartamento?.trim()
@@ -1010,7 +1003,7 @@ export default function RelatorioPage() {
 
                   <p className="mt-3 text-[11px] text-slate-500">{NOTA_TABELA_DIMENSAO}</p>
 
-                  <div className="mt-4 grid gap-6 rounded-lg bg-[#EDF3FD] p-4 sm:p-5 lg:grid-cols-2">
+                  <div className="mt-4 grid gap-6 rounded-lg bg-[#EDF3FD] p-4 sm:p-5">
                     <div className="min-w-0">
                       <p className="text-[19px] font-bold text-[#306ED0]">RESUMO:</p>
                       <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
@@ -1022,22 +1015,6 @@ export default function RelatorioPage() {
                               ? 'Gerando resumo da IA...'
                               : 'Resumo não disponível.'}
                       </p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[19px] font-bold text-[#306ED0]">AÇÕES RECOMENDADAS:</p>
-                      {acoesRecomendadasExibicao.length > 0 ? (
-                        <div className="mt-2 space-y-2 text-sm text-slate-700">
-                          {acoesRecomendadasExibicao.map((acao, idx) => (
-                            <div key={`${acao}-${idx}`}>{acao}</div>
-                          ))}
-                        </div>
-                      ) : !questionarioFinalizado ? (
-                        <p className="mt-2 text-sm text-slate-700">{textoResumoIAAposFinalizar}</p>
-                      ) : precisaCarregarResumoIa && loadingResumo ? (
-                        <p className="mt-2 text-sm text-slate-700">Gerando ações recomendadas…</p>
-                      ) : (
-                        <p className="mt-2 text-sm text-slate-500">Nenhuma ação recomendada disponível.</p>
-                      )}
                     </div>
                   </div>
                 </div>

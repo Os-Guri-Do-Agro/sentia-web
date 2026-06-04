@@ -3,6 +3,7 @@ import type { CentroCusto } from "./centro-custo";
 import type { Pergunta } from "./pergunta";
 import type { Secao } from "./secao";
 import type { Envio } from "./envio";
+import { PlanoAcao } from "./plano-acao";
 
 export interface Questionario {
   id: string;
@@ -19,7 +20,6 @@ export interface Questionario {
   maximoEnvios: number | null;
   ehModelo: boolean;
   resumoColaborador: string | null;
-  acoesRecomendadas: string | null;
   resumoDepartamento: string | null;
   nomeResponsavelInterno: string | null;
   emailResponsavelInterno: string | null;
@@ -34,6 +34,7 @@ export interface Questionario {
   perguntas?: Pergunta[];
   secaos?: Secao[];
   envios?: Envio[];
+  planoAcao?: PlanoAcao | null;
 }
 
 /** Campos agregados em listagens (não são colunas do modelo Prisma). */
