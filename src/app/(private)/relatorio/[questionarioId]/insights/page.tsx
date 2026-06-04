@@ -13,17 +13,19 @@ import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
 import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
+import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { extrairMensagemErro } from '@/app/service/error'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
-import type { OutroInsight } from '@/types/api/insights-relatorio'
+import type { InsightsRelatorioData, OutroInsight } from '@/types/api/insights-relatorio'
 import { IconeAutuacao, IconeExposicaoAoRisco } from '@/icons/icons'
 import { ArrowRight } from 'lucide-react'
 import RelatorioInsightsCabecalho from './relatorioInsightsCabecalho'
 import {
+  extrairData,
   previewSugestao,
   textoDaSugestao,
 } from '@/app/(private)/relatorio/[questionarioId]/insights/insightsRelatorioShared'
@@ -107,15 +109,11 @@ export default function RelatorioInsightsPage() {
   const estatisticas = useRelatorioQuestionarioStore(
     (s) => s.estatisticasPorId[questionarioId] ?? null,
   )
-  const insights = useRelatorioQuestionarioStore((s) => s.insightsPorId[questionarioId] ?? null)
   const loadingQuestionario = useRelatorioQuestionarioStore(
     (s) => s.loading[questionarioId]?.questionario === true,
   )
   const loadingEstatisticas = useRelatorioQuestionarioStore(
     (s) => s.loading[questionarioId]?.estatisticas === true && !s.carregado[questionarioId]?.estatisticas,
-  )
-  const loadingInsights = useRelatorioQuestionarioStore(
-    (s) => s.loading[questionarioId]?.insights === true && !s.carregado[questionarioId]?.insights,
   )
   const erroQuestionario = useRelatorioQuestionarioStore(
     (s) => s.erro[questionarioId]?.questionario ?? null,
@@ -123,7 +121,9 @@ export default function RelatorioInsightsPage() {
   const erroEstatisticas = useRelatorioQuestionarioStore(
     (s) => s.erro[questionarioId]?.estatisticas ?? null,
   )
-  const erroInsights = useRelatorioQuestionarioStore((s) => s.erro[questionarioId]?.insights ?? null)
+  const [insights, setInsights] = useState<InsightsRelatorioData | null>(null)
+  const [loadingInsights, setLoadingInsights] = useState(false)
+  const [erroInsights, setErroInsights] = useState<string | null>(null)
   const erro = erroQuestionario ?? erroEstatisticas ?? erroInsights
   const loading = loadingQuestionario || loadingEstatisticas || loadingInsights
   const [gerandoPdf, setGerandoPdf] = useState(false)
@@ -200,17 +200,47 @@ export default function RelatorioInsightsPage() {
     }
   }
 
+  async function carregarInsights(): Promise<string | null> {
+    if (!questionarioId) return null
+    setLoadingInsights(true)
+    setErroInsights(null)
+    try {
+      const raw = await nextClient<InsightsRelatorioData | { data: InsightsRelatorioData }>(
+        `/api/questionario/${questionarioId}/insights-relatorio`,
+      )
+      setInsights(extrairData(raw))
+      return null
+    } catch (e) {
+      const msg = extrairMensagemErro(e, 'Erro ao carregar insights do relatório')
+      setErroInsights(msg)
+      setInsights(null)
+      return msg
+    } finally {
+      setLoadingInsights(false)
+    }
+  }
+
   async function carregarTudo() {
     if (!questionarioId) return
-    await useRelatorioQuestionarioStore.getState().recarregarPaginaInsights(questionarioId)
-    const errs = useRelatorioQuestionarioStore.getState().erro[questionarioId]
-    if (errs?.questionario) toast.danger(errs.questionario)
-    else if (errs?.estatisticas) toast.danger(errs.estatisticas)
-    else if (errs?.insights) toast.danger(errs.insights)
+    const store = useRelatorioQuestionarioStore.getState()
+    await store.recarregarPaginaRelatorio(questionarioId)
+    const errs = store.erro[questionarioId]
+    if (errs?.questionario) {
+      toast.danger(errs.questionario)
+      return
+    }
+    if (errs?.estatisticas) {
+      toast.danger(errs.estatisticas)
+      return
+    }
+    const msgInsights = await carregarInsights()
+    if (msgInsights) toast.danger(msgInsights)
   }
 
   useEffect(() => {
     if (!questionarioId) return
+    setInsights(null)
+    setErroInsights(null)
     void carregarTudo()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [questionarioId])
