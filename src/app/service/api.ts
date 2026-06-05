@@ -1,7 +1,6 @@
 import { cookies } from 'next/headers'
 
-// const BASE_URL = process.env.API_URL
-const BASE_URL = "http://localhost:5555"
+const BASE_URL = process.env.API_URL
 
 type ApiErrorBody = {
   message?: string

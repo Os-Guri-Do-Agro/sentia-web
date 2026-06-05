@@ -1,5 +1,1230 @@
-import EmBrevePlaceholder from '@/app/components/laudo/emBrevePlaceholder'
+'use client'
 
-export default function RelatorioEmBrevePlanosPage() {
-  return <EmBrevePlaceholder />
+import Image from 'next/image'
+import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Modal, toast } from '@heroui/react'
+import { colors } from '@/app/colors'
+import AppLoading from '@/app/components/ui/appLoading'
+import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
+import CampoDataDiaMesAno from './campoDataDiaMesAno'
+import { nextClient } from '@/app/service/nextClient'
+import { extrairMensagemErro } from '@/app/service/error'
+import {
+  parseQuestionarioSituacao,
+  QuestionarioSituacao,
+} from '@/types/questionario-situacao'
+import type {
+  PlanoAcaoAcaoPatchBody,
+  PlanoAcaoAcaoPostBody,
+  PlanoAcaoAcaoStatusPatchBody,
+  PlanoAcaoComunicacaoPostBody,
+  PlanoAcaoGetResponse,
+  PlanoAcaoRevisaoPatchBody,
+} from '@/types/api/plano-acao'
+import type { CanalComunicacaoPlanoAcao } from '@/types/models/canal-comunicacao-plano-acao'
+import type { PeriodicidadeRevisaoPlano } from '@/types/models/periodicidade-revisao-plano'
+import type { PlanoAcaoAcao } from '@/types/models/plano-acao-acao'
+import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
+import {
+  calcularProximaRevisaoIso,
+  dataDiaMesAnoParaIso,
+  dataInputParaIso,
+  dataRevisaoValida,
+  extrairData,
+  formatarDataPtBR,
+  formatarTimestamp,
+  formatDateInput,
+  isoParaDataDiaMesAno,
+  classesBadgeOrigem,
+  classesBadgeStatus,
+  labelBadgeStatus,
+  labelPeriodicidade,
+  OPCOES_PERIODICIDADE_REVISAO,
+  OPCOES_STATUS_ACAO,
+} from './planosUtils'
+
+const cardClass =
+  'rounded-xl border border-slate-200/80 bg-[#F5F5F5] shadow-[0_1px_2px_rgba(15,23,42,0.04)]'
+
+function BotaoPrimario({
+  children,
+  onClick,
+  disabled,
+  type = 'button',
+}: {
+  children: React.ReactNode
+  onClick?: () => void
+  disabled?: boolean
+  type?: 'button' | 'submit'
+}) {
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className="inline-flex shrink-0 items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+      style={{ backgroundColor: colors.blueButton }}
+    >
+      {children}
+    </button>
+  )
+}
+
+const MAX_DESC_COMUNICACAO = 1000
+
+const modalComunicacaoInputClass =
+  'w-full rounded-lg border border-[#1DA1F2]/70 bg-white py-2.5 pl-3 pr-10 text-sm text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-[#1DA1F2] focus:ring-2 focus:ring-[#1DA1F2]/15'
+
+export default function RelatorioPlanosPage() {
+  const params = useParams()
+  const router = useRouter()
+  const questionarioId = useMemo(
+    () => (typeof params.questionarioId === 'string' ? params.questionarioId : ''),
+    [params.questionarioId],
+  )
+
+  const [dados, setDados] = useState<PlanoAcaoGetResponse | null>(null)
+  const [loadingPlano, setLoadingPlano] = useState(false)
+  const [erro, setErro] = useState<string | null>(null)
+  const [semPlano, setSemPlano] = useState(false)
+  const [canais, setCanais] = useState<CanalComunicacaoPlanoAcao[]>([])
+  const [salvando, setSalvando] = useState(false)
+
+  const [modalComunicacao, setModalComunicacao] = useState(false)
+  const [modalRevisao, setModalRevisao] = useState(false)
+  const [modalAcao, setModalAcao] = useState<{ open: boolean; acao: PlanoAcaoAcao | null }>({
+    open: false,
+    acao: null,
+  })
+
+  const [comunicacaoForm, setComunicacaoForm] = useState({
+    dataComunicacao: '',
+    canalComunicacaoPlanoAcaoId: '',
+    descricao: '',
+  })
+  const [comunicacaoConfirmada, setComunicacaoConfirmada] = useState(false)
+  const [canalSelectAberto, setCanalSelectAberto] = useState(false)
+  const [revisaoForm, setRevisaoForm] = useState<{
+    periodicidadeRevisao: PeriodicidadeRevisaoPlano | ''
+    proximaRevisao: string
+  }>({ periodicidadeRevisao: '', proximaRevisao: '' })
+  const [acaoForm, setAcaoForm] = useState({
+    descricao: '',
+    origem: 'MANUAL' as 'AUTO' | 'MANUAL',
+    responsavel: '',
+    prazo: '',
+    status: 'PENDENTE' as StatusPlanoAcaoAcao,
+  })
+
+  const planoId = dados?.plano?.id ?? null
+  const loading = loadingPlano
+
+  const podeSalvarComunicacao = useMemo(
+    () =>
+      Boolean(
+        dataRevisaoValida(comunicacaoForm.dataComunicacao) &&
+        comunicacaoForm.canalComunicacaoPlanoAcaoId &&
+        comunicacaoForm.descricao.trim() &&
+        comunicacaoConfirmada,
+      ),
+    [comunicacaoForm, comunicacaoConfirmada],
+  )
+
+  const podeSalvarAcao = useMemo(
+    () =>
+      Boolean(
+        acaoForm.descricao.trim() &&
+        acaoForm.responsavel.trim() &&
+        dataRevisaoValida(acaoForm.prazo),
+      ),
+    [acaoForm],
+  )
+
+  useEffect(() => {
+    if (!modalComunicacao) return
+    setComunicacaoConfirmada(false)
+    setComunicacaoForm({ dataComunicacao: '', canalComunicacaoPlanoAcaoId: '', descricao: '' })
+  }, [modalComunicacao])
+
+  const carregarPlano = useCallback(async () => {
+    if (!questionarioId) return
+    setLoadingPlano(true)
+    setErro(null)
+    setSemPlano(false)
+    try {
+      const raw = await nextClient<PlanoAcaoGetResponse | { data: PlanoAcaoGetResponse }>(
+        `/api/plano-acao/questionario/${encodeURIComponent(questionarioId)}`,
+      )
+      const payload = extrairData(raw)
+      if (!payload?.plano?.id) {
+        setSemPlano(true)
+        setDados(null)
+        return
+      }
+      setDados(payload)
+      setRevisaoForm({
+        periodicidadeRevisao: payload.plano.periodicidadeRevisao ?? '',
+        proximaRevisao: formatDateInput(payload.plano.proximaRevisao),
+      })
+    } catch (e) {
+      const msg = extrairMensagemErro(e, 'Erro ao carregar plano de ação')
+      if (msg.toLowerCase().includes('não encontrado') || msg.toLowerCase().includes('nao encontrado')) {
+        setSemPlano(true)
+        setErro(null)
+      } else {
+        setErro(msg)
+      }
+      setDados(null)
+    } finally {
+      setLoadingPlano(false)
+    }
+  }, [questionarioId])
+
+  const carregarCanais = useCallback(async () => {
+    try {
+      const raw = await nextClient<
+        CanalComunicacaoPlanoAcao[] | { data: CanalComunicacaoPlanoAcao[] }
+      >('/api/plano-acao/canais-comunicacao')
+      const lista = extrairData(raw)
+      setCanais(Array.isArray(lista) ? lista.filter((c) => c.ativo !== false) : [])
+    } catch {
+      setCanais([])
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!questionarioId) return
+    void carregarCanais()
+    void carregarPlano()
+  }, [questionarioId, carregarPlano, carregarCanais])
+
+  const statusQuestionario = dados?.questionario?.status
+
+  const bloquearNaoFinalizado =
+    !loading &&
+    !erro &&
+    !semPlano &&
+    statusQuestionario != null &&
+    parseQuestionarioSituacao(statusQuestionario) !== QuestionarioSituacao.Finalizado
+
+  useEffect(() => {
+    if (!bloquearNaoFinalizado) return
+    toast.warning('O relatório só fica disponível após o questionário ser finalizado.')
+    router.replace('/home')
+  }, [bloquearNaoFinalizado, router])
+
+  async function recarregarAposMutacao() {
+    await carregarPlano()
+  }
+
+  async function submitComunicacao(e: FormEvent) {
+    e.preventDefault()
+    if (!planoId) return
+    if (!podeSalvarComunicacao) {
+      toast.warning('Preencha todos os campos e confirme o registro.')
+      return
+    }
+    const dataComunicacaoIso = dataDiaMesAnoParaIso(comunicacaoForm.dataComunicacao)
+    if (!dataComunicacaoIso) {
+      toast.warning('Informe uma data válida no formato DD/MM/AAAA.')
+      return
+    }
+    setSalvando(true)
+    try {
+      const body: PlanoAcaoComunicacaoPostBody = {
+        dataComunicacao: dataComunicacaoIso,
+        canalComunicacaoPlanoAcaoId: comunicacaoForm.canalComunicacaoPlanoAcaoId,
+        descricao: comunicacaoForm.descricao.trim(),
+      }
+      await nextClient(`/api/plano-acao/${encodeURIComponent(planoId)}/comunicacao`, {
+        method: 'POST',
+        body: JSON.stringify(body),
+      })
+      toast.success('Comunicação registrada.')
+      setModalComunicacao(false)
+      setComunicacaoConfirmada(false)
+      setComunicacaoForm({ dataComunicacao: '', canalComunicacaoPlanoAcaoId: '', descricao: '' })
+      await recarregarAposMutacao()
+    } catch (err) {
+      toast.danger(extrairMensagemErro(err, 'Erro ao registrar comunicação'))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  function abrirModalRevisao() {
+    const periodicidadeSalva = dados?.plano?.periodicidadeRevisao
+    setRevisaoForm({
+      periodicidadeRevisao: periodicidadeSalva ?? 'ANUAL',
+      proximaRevisao:
+        periodicidadeSalva === 'PERSONALIZADA'
+          ? isoParaDataDiaMesAno(dados?.plano?.proximaRevisao)
+          : '',
+    })
+    setModalRevisao(true)
+  }
+
+  async function submitRevisao(e: FormEvent) {
+    e.preventDefault()
+    if (!planoId) return
+    if (revisaoForm.periodicidadeRevisao === 'PERSONALIZADA') {
+      if (!revisaoForm.proximaRevisao.trim()) {
+        toast.warning('Informe a data da próxima revisão.')
+        return
+      }
+      if (!dataRevisaoValida(revisaoForm.proximaRevisao)) {
+        toast.warning('Informe uma data válida no formato DD/MM/AAAA.')
+        return
+      }
+    }
+    setSalvando(true)
+    try {
+      const proximaRevisaoIso =
+        revisaoForm.periodicidadeRevisao === 'PERSONALIZADA'
+          ? dataDiaMesAnoParaIso(revisaoForm.proximaRevisao)
+          : revisaoForm.periodicidadeRevisao
+            ? calcularProximaRevisaoIso(revisaoForm.periodicidadeRevisao)
+            : null
+      const body: PlanoAcaoRevisaoPatchBody = {
+        periodicidadeRevisao: revisaoForm.periodicidadeRevisao || null,
+        proximaRevisao: proximaRevisaoIso,
+      }
+      await nextClient(`/api/plano-acao/${encodeURIComponent(planoId)}/revisao`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      })
+      toast.success('Revisão configurada.')
+      setModalRevisao(false)
+      await recarregarAposMutacao()
+    } catch (err) {
+      toast.danger(extrairMensagemErro(err, 'Erro ao configurar revisão'))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  function abrirNovaAcao() {
+    setAcaoForm({
+      descricao: '',
+      origem: 'MANUAL',
+      responsavel: '',
+      prazo: '',
+      status: 'PENDENTE',
+    })
+    setModalAcao({ open: true, acao: null })
+  }
+
+  function abrirEditarAcao(acao: PlanoAcaoAcao) {
+    setAcaoForm({
+      descricao: acao.descricao?.trim() ?? '',
+      origem: acao.origem,
+      responsavel: acao.responsavel?.trim() ?? '',
+      prazo: isoParaDataDiaMesAno(acao.prazo),
+      status: acao.status === 'ATRASADA' ? 'EM_CURSO' : acao.status,
+    })
+    setModalAcao({ open: true, acao })
+  }
+
+  async function submitAcao(e: FormEvent) {
+    e.preventDefault()
+    if (!planoId) return
+    if (!acaoForm.descricao.trim() || !acaoForm.responsavel.trim() || !acaoForm.prazo) {
+      toast.warning('Preencha descrição, responsável e prazo.')
+      return
+    }
+    setSalvando(true)
+    try {
+      const prazoIso = dataInputParaIso(acaoForm.prazo)
+      if (modalAcao.acao) {
+        const acaoId = modalAcao.acao.id
+        const body: PlanoAcaoAcaoPatchBody = {
+          descricao: acaoForm.descricao.trim(),
+          responsavel: acaoForm.responsavel.trim(),
+          prazo: prazoIso,
+        }
+        await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoId)}`, {
+          method: 'PATCH',
+          body: JSON.stringify(body),
+        })
+        if (acaoForm.status !== modalAcao.acao.status) {
+          const statusBody: PlanoAcaoAcaoStatusPatchBody = { status: acaoForm.status }
+          await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoId)}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify(statusBody),
+          })
+        }
+        toast.success('Ação atualizada.')
+      } else {
+        const body: PlanoAcaoAcaoPostBody = {
+          descricao: acaoForm.descricao.trim(),
+          origem: acaoForm.origem,
+          responsavel: acaoForm.responsavel.trim(),
+          prazo: prazoIso,
+        }
+        await nextClient(`/api/plano-acao/${encodeURIComponent(planoId)}/acoes`, {
+          method: 'POST',
+          body: JSON.stringify(body),
+        })
+        toast.success('Ação criada.')
+      }
+      setModalAcao({ open: false, acao: null })
+      await recarregarAposMutacao()
+    } catch (err) {
+      toast.danger(extrairMensagemErro(err, 'Erro ao salvar ação'))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  async function excluirAcao(acao: PlanoAcaoAcao) {
+    if (!window.confirm('Remover esta ação?')) return
+    setSalvando(true)
+    try {
+      await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acao.id)}`, {
+        method: 'DELETE',
+      })
+      toast.success('Ação removida.')
+      setModalAcao({ open: false, acao: null })
+      await recarregarAposMutacao()
+    } catch (err) {
+      toast.danger(extrairMensagemErro(err, 'Erro ao remover ação'))
+    } finally {
+      setSalvando(false)
+    }
+  }
+
+  const comunicacao = dados?.plano?.comunicacao ?? null
+
+  const canaisSelect = useMemo(() => {
+    const map = new Map<string, CanalComunicacaoPlanoAcao>()
+    for (const c of canais) map.set(c.id, c)
+    const ch = comunicacao?.canalComunicacaoPlanoAcao
+    if (ch?.id && !map.has(ch.id)) {
+      map.set(ch.id, {
+        id: ch.id,
+        nome: ch.nome,
+        ativo: true,
+        ordem: null,
+        createdAt: new Date(),
+        updatedAt: null,
+        createdBy: null,
+        updatedBy: null,
+      })
+    }
+    return [...map.values()]
+  }, [canais, comunicacao])
+
+  if (bloquearNaoFinalizado) {
+    return <div className="min-h-dvh w-full bg-white" aria-hidden />
+  }
+
+  const plano = dados?.plano
+  const resumo = dados?.resumo
+  const acoes = plano?.acoes ?? []
+
+  return (
+    <div className="w-full min-w-0 bg-white p-4 sm:p-6">
+      <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
+        {loading ? (
+          <>
+            <AppLoading
+              text="Carregando plano de ação..."
+              className="flex w-full items-center justify-center gap-2 py-16"
+              iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
+            />
+          </>
+        ) : (
+          <>
+            <CabecalhoPlanos />
+
+            {erro ? (
+              <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+                {erro}
+                <button
+                  type="button"
+                  className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-red-800 underline"
+                  onClick={() => void carregarPlano()}
+                >
+                  <RefreshCw size={14} />
+                  Tentar novamente
+                </button>
+              </div>
+            ) : null}
+
+            {semPlano && !erro ? (
+              <p className="text-sm text-slate-600">
+                Nenhum plano de ação vinculado a este questionário.
+              </p>
+            ) : null}
+
+            {!erro && dados && plano && resumo ? (
+              <>
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch">
+                  <section className={`${cardClass} flex flex-col sm:p-6 lg:h-full`}>
+                    <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
+                      <PainelCabecalho
+                        titulo="Comunicação aos colaboradores"
+                        descricao="A NR1 exige que os resultados da avaliação de Riscos sejam comunicados aos colaboradores. Registre como e quando essa comunicação foi feita."
+                        botaoLabel="Registrar"
+                        botaoDisabled={!!comunicacao}
+                        onAcao={() => setModalComunicacao(true)}
+                      />
+                    </div>
+                    <div className="border-t border-slate-200/90 pt-3">
+                      {!comunicacao ? (
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+                          <CampoPainel label="Data" valor="DD/MM/AAAA" vazio />
+                          <CampoPainel label="Canal" valor="Canal da comunicação" vazio />
+                          <CampoPainel label="Registrado por" valor="Nome" vazio />
+                          <CampoPainel label="Timestamp" valor="AAAA-MM-DDT**-**" vazio />
+                        </div>
+                      ) : (
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                          <CampoPainel
+                            label="Data"
+                            valor={formatarDataPtBR(comunicacao.dataComunicacao)}
+                          />
+                          <CampoPainel
+                            label="Canal"
+                            valor={comunicacao.canalComunicacaoPlanoAcao?.nome ?? '—'}
+                          />
+                          <CampoPainel
+                            label="Registrado por"
+                            valor={comunicacao.createdBy?.trim() || '—'}
+                          />
+                          <CampoPainel
+                            label="Timestamp"
+                            valor={formatarTimestamp(comunicacao.createdAt)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  <section className={`${cardClass} flex flex-col sm:p-6 lg:h-full`}>
+                    <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
+                      <PainelCabecalho
+                        titulo="Próxima revisão"
+                        descricao="Na data ou em caso de mudança significativa no ambiente de trabalho."
+                        botaoLabel="Configurar"
+                        onAcao={abrirModalRevisao}
+                      />
+                    </div>
+                    <div className="border-t border-slate-200/90 pt-3">
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <CampoPainel
+                          label="Periodicidade"
+                          valor={labelPeriodicidade(plano.periodicidadeRevisao)}
+                          vazio={!plano.periodicidadeRevisao}
+                          placeholderValor="Periodicidade"
+                        />
+                        <CampoPainel
+                          label="Próxima revisão"
+                          valor={formatarDataPtBR(plano.proximaRevisao)}
+                          vazio={!plano.proximaRevisao}
+                          placeholderValor="DD/MM/AAAA"
+                        />
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <section className={`${cardClass} grid grid-cols-2 sm:grid-cols-5`}>
+                  <ResumoItem valor={resumo.totalAcoes} label="Total de ações" destacado />
+                  <ResumoItem
+                    valor={resumo.acoesEmCurso}
+                    label="Ações em curso"
+                    divisorMobile
+                    divisorDesktop
+                  />
+                  <ResumoItem
+                    valor={resumo.acoesConcluidas}
+                    label="Ações concluídas"
+                    divisorDesktop
+                  />
+                  <ResumoItem
+                    valor={resumo.acoesAtrasadas}
+                    label="Ações atrasadas"
+                    divisorMobile
+                    divisorDesktop
+                  />
+                  <ResumoItem
+                    valor={`${Math.round(resumo.progressoGeralPercentual)}%`}
+                    label="Progresso geral do Plano"
+                    destacado={resumo.progressoGeralPercentual > 0}
+                    divisorDesktop
+                    className="col-span-2 sm:col-span-1"
+                  />
+                </section>
+
+                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <div className="overflow-x-auto">
+                    <table className="w-full table-fixed min-w-[720px] text-sm">
+                      <colgroup>
+                        <col className="w-[38%]" />
+                        <col className="w-[10%]" />
+                        <col className="w-[22%]" />
+                        <col className="w-[12%]" />
+                        <col className="w-[18%]" />
+                      </colgroup>
+                      <thead>
+                        <tr className="border-b border-slate-200 bg-white text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <th className="px-4 py-3 sm:px-5">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <span>Ação</span>
+                              <button
+                                type="button"
+                                onClick={abrirNovaAcao}
+                                disabled={salvando}
+                                className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-bold uppercase text-white hover:cursor-pointer disabled:opacity-50"
+                                style={{ backgroundColor: colors.blueButton }}
+                              >
+                                Criar nova
+                                <Plus className="size-3.5" aria-hidden />
+                              </button>
+                            </div>
+                          </th>
+                          <th className="px-3 py-3 text-center">Origem</th>
+                          <th className="px-3 py-3">Responsável</th>
+                          <th className="px-3 py-3">Prazo</th>
+                          <th className="px-4 py-3 sm:px-5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {acoes.length === 0 ? (
+                          <tr>
+                            <td colSpan={5} className="px-5 py-8 text-center text-slate-500">
+                              Nenhuma ação cadastrada.
+                            </td>
+                          </tr>
+                        ) : (
+                          acoes.map((acao) => (
+                            <tr key={acao.id} className="border-b border-slate-100 last:border-0">
+                              <td className="px-4 py-4 font-medium text-slate-900 sm:px-5">
+                                {acao.descricao?.trim() || '—'}
+                              </td>
+                              <td className="px-3 py-4 text-center">
+                                <span className={classesBadgeOrigem(acao.origem)}>
+                                  {acao.origem}
+                                </span>
+                              </td>
+                              <td className="px-3 py-4 text-slate-700">
+                                {acao.responsavel?.trim() || '—'}
+                              </td>
+                              <td className="px-3 py-4 text-slate-700">
+                                {formatarDataPtBR(acao.prazo)}
+                              </td>
+                              <td className="px-4 py-4 sm:px-5">
+                                <div className="flex items-center gap-2">
+                                  <span className={classesBadgeStatus(acao.status)}>
+                                    {labelBadgeStatus(acao.status)}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    aria-label="Editar ação"
+                                    disabled={salvando}
+                                    onClick={() => abrirEditarAcao(acao)}
+                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:cursor-pointer disabled:opacity-50"
+                                  >
+                                    <Pencil className="size-4" aria-hidden />
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      <Modal
+        isOpen={modalComunicacao}
+        onOpenChange={(open) => {
+          if (!open && !salvando) setModalComunicacao(false)
+        }}
+      >
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog className="w-full max-w-lg overflow-visible rounded-xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.12)] sm:p-7">
+              <div className="flex items-start mb-1">
+                <Image
+                  src="/betaProfileMan2.png"
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="mt-0.5 h-11 w-11 shrink-0 object-contain sm:h-10 sm:w-10"
+                />
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="text-[20px] font-bold leading-snug text-slate-900 ">
+                  Registrar comunicação aos colaboradores
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
+                  <span className="font-bold">Atenção:</span> Este registro gera um timestamp que
+                  serve como prova de cumprimento do dever de informação (NR1 1.5.3.3).{' '}
+                  <span className="font-semibold uppercase tracking-wide">
+                    NÃO PODERÁ SER EDITADO DEPOIS.
+                  </span>
+                </p>
+              </div>
+
+              <form className="mt-3 space-y-4" onSubmit={submitComunicacao}>
+                <div>
+                  <label htmlFor="comunicacao-data" className="text-sm font-medium text-slate-900">
+                    Data da comunicação <span className="text-red-500"> *</span>
+                  </label>
+                  <div className="mt-1.5">
+                    <CampoDataDiaMesAno
+                      id="comunicacao-data"
+                      required
+                      className={modalComunicacaoInputClass}
+                      value={comunicacaoForm.dataComunicacao}
+                      onChange={(dataComunicacao) =>
+                        setComunicacaoForm((f) => ({ ...f, dataComunicacao }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <RadioPopoverSelect
+                  id="comunicacao-canal"
+                  label="Canal utilizado"
+                  obrigatorio
+                  value={comunicacaoForm.canalComunicacaoPlanoAcaoId}
+                  onOpenChange={setCanalSelectAberto}
+                  onChange={(canalComunicacaoPlanoAcaoId) =>
+                    setComunicacaoForm((f) => ({ ...f, canalComunicacaoPlanoAcaoId }))
+                  }
+                  options={canaisSelect.map((c) => ({ value: c.id, label: c.nome }))}
+                  placeholder="Canal utilizado"
+                  popoverTitle="Canal utilizado"
+                  popoverHint="Defina abaixo o Canal utilizado."
+                  triggerClassName={modalComunicacaoInputClass}
+                  emptyMessage="Nenhum canal de comunicação disponível."
+                />
+
+                <div>
+                  <label
+                    htmlFor="comunicacao-descricao"
+                    className="text-sm font-medium text-slate-900"
+                  >
+                    Descrição do que foi comunicado <span className="text-red-500">*</span>
+                  </label>
+                  <div className="relative mt-1.5">
+                    <textarea
+                      id="comunicacao-descricao"
+                      required
+                      rows={5}
+                      maxLength={MAX_DESC_COMUNICACAO}
+                      tabIndex={canalSelectAberto ? -1 : 0}
+                      {...(canalSelectAberto ? { 'aria-hidden': true as const } : {})}
+                      placeholder="Ex: Apresentação dos resultados do PGR 2026, principais riscos identificados e planos de ação em reunião geral com 87 colaboradores presentes."
+                      className={`w-full resize-y rounded-lg border border-slate-200 bg-white px-3 py-2.5 pb-8 text-sm text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-slate-300 focus:ring-2 focus:ring-slate-100 ${canalSelectAberto ? 'pointer-events-none' : ''}`}
+                      value={comunicacaoForm.descricao}
+                      onChange={(e) =>
+                        setComunicacaoForm((f) => ({
+                          ...f,
+                          descricao: e.target.value.slice(0, MAX_DESC_COMUNICACAO),
+                        }))
+                      }
+                    />
+                    <span
+                      className="pointer-events-none absolute bottom-2.5 right-3 text-xs tabular-nums text-slate-400"
+                      aria-live="polite"
+                    >
+                      {comunicacaoForm.descricao.length}/{MAX_DESC_COMUNICACAO}
+                    </span>
+                  </div>
+                </div>
+
+                <label className="flex cursor-pointer items-start gap-2.5 pt-1">
+                  <input
+                    type="checkbox"
+                    checked={comunicacaoConfirmada}
+                    onChange={(e) => setComunicacaoConfirmada(e.target.checked)}
+                    className="mt-0.5 size-4 shrink-0 rounded border-slate-300 text-[#1DA1F2] focus:ring-[#1DA1F2]/30"
+                  />
+                  <span className="text-[13px] leading-tight text-slate-700 sm:text-sm">
+                    Confirmo que a comunicação foi efetivamente realizada e os dados acima são
+                    verdadeiros. Estou igualmente ciente de que este registro é imutável.
+                  </span>
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={!podeSalvarComunicacao || salvando}
+                  className="mt-2 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-[#c4c4c4] disabled:text-white"
+                  style={
+                    podeSalvarComunicacao && !salvando
+                      ? { backgroundColor: colors.blueButton }
+                      : undefined
+                  }
+                >
+                  {salvando ? 'Salvando…' : 'Salvar'}
+                </button>
+              </form>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+
+      <Modal
+        isOpen={modalRevisao}
+        onOpenChange={(open) => {
+          if (!open && !salvando) setModalRevisao(false)
+        }}
+      >
+        <Modal.Backdrop>
+          <Modal.Container placement="center" scroll="outside">
+            <Modal.Dialog className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-4 shadow-[0_8px_30px_rgba(15,23,42,0.12)] sm:p-6">
+              <div className="flex items-start mb-2">
+                <Image
+                  src="/betaProfileMan2.png"
+                  alt=""
+                  width={44}
+                  height={44}
+                  className="h-10 w-10 shrink-0 object-contain"
+                />
+              </div>
+
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold leading-snug text-slate-900 sm:text-xl">
+                  Periodicidade da próxima revisão
+                </h3>
+                <p className="mt-2 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
+                  A NR1 sugere reavaliação anual, porém riscos mais elevados ou mudanças no ambiente
+                  de trabalho podem exigir periodicidade menor. Defina abaixo a sua.
+                </p>
+              </div>
+
+              <form className="mt-3 space-y-3" onSubmit={submitRevisao}>
+                <div className="space-y-2.5" role="radiogroup" aria-label="Periodicidade da revisão">
+                  {OPCOES_PERIODICIDADE_REVISAO.map((opcao) => {
+                    const selecionada = revisaoForm.periodicidadeRevisao === opcao.valor
+                    return (
+                      <OpcaoPeriodicidadeRevisao
+                        key={opcao.valor}
+                        titulo={opcao.titulo}
+                        descricao={opcao.descricao}
+                        selecionada={selecionada}
+                        onSelecionar={() =>
+                          setRevisaoForm((f) => ({
+                            periodicidadeRevisao: opcao.valor,
+                            proximaRevisao:
+                              opcao.valor === 'PERSONALIZADA' ? f.proximaRevisao : '',
+                          }))
+                        }
+                      >
+                        {opcao.valor === 'PERSONALIZADA' && selecionada ? (
+                          <div className="mt-3">
+                            <CampoDataDiaMesAno
+                              id="revisao-data-personalizada"
+                              required
+                              className={modalComunicacaoInputClass}
+                              value={revisaoForm.proximaRevisao}
+                              onChange={(proximaRevisao) =>
+                                setRevisaoForm((f) => ({ ...f, proximaRevisao }))
+                              }
+                            />
+                          </div>
+                        ) : null}
+                      </OpcaoPeriodicidadeRevisao>
+                    )
+                  })}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={salvando}
+                  className="mt-4 w-full rounded-lg bg-black py-3.5 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {salvando ? 'Salvando…' : 'Salvar'}
+                </button>
+              </form>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+
+      <Modal
+        isOpen={modalAcao.open}
+        onOpenChange={(open) => {
+          if (!open && !salvando) setModalAcao({ open: false, acao: null })
+        }}
+      >
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog className="w-full max-w-lg overflow-visible rounded-xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.12)] sm:p-7">
+              {!modalAcao.acao ? (
+                <>
+                  <div className="flex items-start">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-100">
+                      <Plus className="size-5 text-slate-500" aria-hidden />
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 mt-2">
+                    <h3 className="text-[20px] font-bold leading-snug text-slate-900">
+                      Criar ação 👋
+                    </h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
+                      Crie agora uma ação adicional que complementa as recomendadas.
+                    </p>
+                  </div>
+
+                  <form className="mt-4 space-y-4" onSubmit={submitAcao}>
+                    <div>
+                      <label htmlFor="acao-descricao" className="text-sm font-medium text-slate-900">
+                        Descrição da ação <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="acao-descricao"
+                        required
+                        placeholder="Descrição da ação"
+                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
+                        value={acaoForm.descricao}
+                        onChange={(e) =>
+                          setAcaoForm((f) => ({ ...f, descricao: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="acao-responsavel" className="text-sm font-medium text-slate-900">
+                        Responsável <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="acao-responsavel"
+                        required
+                        placeholder="Nome ou cargo do responsável"
+                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
+                        value={acaoForm.responsavel}
+                        onChange={(e) =>
+                          setAcaoForm((f) => ({ ...f, responsavel: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="acao-prazo" className="text-sm font-medium text-slate-900">
+                        Prazo <span className="text-red-500">*</span>
+                      </label>
+                      <div className="mt-1.5">
+                        <CampoDataDiaMesAno
+                          id="acao-prazo"
+                          required
+                          className={modalComunicacaoInputClass}
+                          value={acaoForm.prazo}
+                          onChange={(prazo) => setAcaoForm((f) => ({ ...f, prazo }))}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={!podeSalvarAcao || salvando}
+                      className="mt-2 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-[#c4c4c4] disabled:text-white"
+                      style={podeSalvarAcao && !salvando ? { backgroundColor: '#000000' } : undefined}
+                    >
+                      {salvando ? 'Salvando…' : 'Salvar'}
+                    </button>
+                  </form>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start">
+                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-100">
+                      <Pencil className="size-5 text-slate-500" aria-hidden />
+                    </div>
+                  </div>
+
+                  <div className="min-w-0 mt-2">
+                    <h3 className="text-[20px] font-bold leading-snug text-slate-900">
+                      Editar ação
+                    </h3>
+                    <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
+                      Atualize as informações desta ação do plano.
+                    </p>
+                  </div>
+
+                  <form className="mt-4 space-y-4" onSubmit={submitAcao}>
+                    <div>
+                      <label
+                        htmlFor="acao-descricao-editar"
+                        className="text-sm font-medium text-slate-900"
+                      >
+                        Descrição da ação <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="acao-descricao-editar"
+                        required
+                        placeholder="Descrição da ação"
+                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
+                        value={acaoForm.descricao}
+                        onChange={(e) =>
+                          setAcaoForm((f) => ({ ...f, descricao: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="acao-responsavel-editar"
+                        className="text-sm font-medium text-slate-900"
+                      >
+                        Responsável <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="acao-responsavel-editar"
+                        required
+                        placeholder="Nome ou cargo do responsável"
+                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
+                        value={acaoForm.responsavel}
+                        onChange={(e) =>
+                          setAcaoForm((f) => ({ ...f, responsavel: e.target.value }))
+                        }
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="acao-prazo-editar" className="text-sm font-medium text-slate-900">
+                        Prazo <span className="text-red-500">*</span>
+                      </label>
+                      <div className="mt-1.5">
+                        <CampoDataDiaMesAno
+                          id="acao-prazo-editar"
+                          required
+                          className={modalComunicacaoInputClass}
+                          value={acaoForm.prazo}
+                          onChange={(prazo) => setAcaoForm((f) => ({ ...f, prazo }))}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="acao-status-editar" className="text-sm font-medium text-slate-900">
+                        Status <span className="text-red-500">*</span>
+                      </label>
+                      <select
+                        id="acao-status-editar"
+                        required
+                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
+                        value={acaoForm.status}
+                        onChange={(e) =>
+                          setAcaoForm((f) => ({
+                            ...f,
+                            status: e.target.value as StatusPlanoAcaoAcao,
+                          }))
+                        }
+                      >
+                        {OPCOES_STATUS_ACAO.map((opcao) => (
+                          <option key={opcao.valor} value={opcao.valor}>
+                            {opcao.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={!podeSalvarAcao || salvando}
+                      className="mt-2 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-[#c4c4c4] disabled:text-white"
+                      style={podeSalvarAcao && !salvando ? { backgroundColor: '#000000' } : undefined}
+                    >
+                      {salvando ? 'Salvando…' : 'Salvar'}
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={salvando}
+                      onClick={() => void excluirAcao(modalAcao.acao!)}
+                      className="mx-auto flex items-center gap-1.5 text-sm font-medium text-red-600 hover:cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                      Excluir ação
+                    </button>
+                  </form>
+                </>
+              )}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    </div>
+  )
+}
+
+function CabecalhoPlanos() {
+  return (
+    <>
+      <div className="flex items-start gap-4">
+        <Image
+          src="/betaProfileMan2.png"
+          alt=""
+          width={46}
+          height={46}
+          className="shrink-0 object-contain"
+        />
+      </div>
+
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Planos de Ação</h1>
+        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+          Réguas de acompanhamento formais com rastreabilidade dos planos de ação estabelecidos
+          através da análise dos pontos verificados no laudo.
+        </p>
+      </div>
+    </>
+  )
+}
+
+function OpcaoPeriodicidadeRevisao({
+  titulo,
+  descricao,
+  selecionada,
+  onSelecionar,
+  children,
+}: {
+  titulo: string
+  descricao: string
+  selecionada: boolean
+  onSelecionar: () => void
+  children?: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selecionada}
+      onClick={onSelecionar}
+      className={`w-full rounded-xl border p-3 text-left transition-colors hover:cursor-pointer ${selecionada
+        ? 'border-[#1DA1F2] bg-[#E8F4FD]'
+        : 'border-slate-200 bg-white hover:border-slate-300'
+        }`}
+    >
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className={[
+            'mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border',
+            selecionada ? 'border-[#306ED0]' : 'border-slate-300',
+          ].join(' ')}
+        >
+          {selecionada ? <span className="size-2 rounded-full bg-[#306ED0]" /> : null}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p
+            className={`text-sm font-semibold ${selecionada ? 'text-[#306ED0]' : 'text-slate-900'}`}
+          >
+            {titulo}
+          </p>
+          <p className="mt-1 text-[13px] leading-snug text-slate-600">{descricao}</p>
+          {children}
+        </div>
+      </div>
+    </button>
+  )
+}
+
+function PainelCabecalho({
+  titulo,
+  descricao,
+  botaoLabel,
+  onAcao,
+  botaoDisabled,
+}: {
+  titulo: string
+  descricao: string
+  botaoLabel: string
+  onAcao: () => void
+  botaoDisabled?: boolean
+}) {
+  return (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="min-w-0 flex-1 pr-0 sm:pr-4">
+        <h2 className="text-[16px] font-bold leading-snug text-slate-900 sm:text-base">{titulo}</h2>
+        <p className="text-[13px] leading-relaxed text-slate-800 sm:text-sm">{descricao}</p>
+      </div>
+      <BotaoPrimario onClick={onAcao} disabled={botaoDisabled}>
+        {botaoLabel}
+      </BotaoPrimario>
+    </div>
+  )
+}
+
+function CampoPainel({
+  label,
+  valor,
+  vazio = false,
+  placeholderValor,
+}: {
+  label: string
+  valor: string
+  vazio?: boolean
+  placeholderValor?: string
+}) {
+  const exibir = vazio ? (placeholderValor ?? valor) : valor
+  return (
+    <div className="min-w-0">
+      <p className="text-[11px] font-medium text-slate-400 sm:text-xs">{label}</p>
+      <p
+        className={`mt-1 text-sm leading-snug ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
+      >
+        {exibir}
+      </p>
+    </div>
+  )
+}
+
+function ResumoItem({
+  valor,
+  label,
+  destacado = false,
+  divisorMobile = false,
+  divisorDesktop = false,
+  className = '',
+}: {
+  valor: number | string
+  label: string
+  destacado?: boolean
+  divisorMobile?: boolean
+  divisorDesktop?: boolean
+  className?: string
+}) {
+  const numero = typeof valor === 'number' ? valor : parseInt(String(valor), 10)
+  const ativo = destacado || (typeof valor === 'number' ? valor > 0 : numero > 0)
+  return (
+    <div
+      className={`relative flex flex-col items-center justify-center px-3 py-6 text-center sm:py-7 ${className}`}
+    >
+      {divisorMobile ? (
+        <span
+          className="pointer-events-none absolute left-0 top-5 bottom-5 w-px bg-slate-200/90 sm:hidden"
+          aria-hidden
+        />
+      ) : null}
+      {divisorDesktop ? (
+        <span
+          className="pointer-events-none absolute left-0 top-5 bottom-5 hidden w-px bg-slate-200/90 sm:block"
+          aria-hidden
+        />
+      ) : null}
+      <p
+        className={`text-2xl font-bold leading-none sm:text-[28px] ${ativo ? 'text-slate-900' : 'text-slate-300'
+          }`}
+      >
+        {valor}
+      </p>
+      <p className="mt-2 text-[11px] leading-tight text-slate-500 sm:text-xs">{label}</p>
+    </div>
+  )
 }

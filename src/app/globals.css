@@ -51,6 +51,29 @@ html:has(.private-area-shell) body {
   height: 100%;
 }
 
+/* HeroUI Modal: na área privada o backdrop usa --visual-viewport-height da página interna
+   (ex.: 768px) em vez da viewport real, o que desloca a centralização vertical. */
+html:has(.private-area-shell) [data-slot="modal-backdrop"] {
+  --visual-viewport-height: 100dvh;
+  --page-height: 100dvh;
+  height: 100dvh !important;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+
+html:has(.private-area-shell) [data-slot="modal-container"] {
+  --visual-viewport-height: 100dvh;
+  height: 100dvh !important;
+  max-height: 100dvh;
+  justify-content: center;
+}
+
+html:has(.private-area-shell) [data-slot="modal-dialog"] {
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+
 /* HeroUI Select / ListBox — popover em portal no body; com OS em dark, :root --foreground fica claro
    e o texto das opções some no fundo branco (mesmo padrão do DualCalendar). */
 [data-slot="list-box"] {
