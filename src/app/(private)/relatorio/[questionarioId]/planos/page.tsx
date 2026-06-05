@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
@@ -470,7 +470,7 @@ export default function RelatorioPlanosPage() {
                         titulo="Comunicação aos colaboradores"
                         descricao="A NR1 exige que os resultados da avaliação de Riscos sejam comunicados aos colaboradores. Registre como e quando essa comunicação foi feita."
                         botaoLabel="Registrar"
-                        botaoDisabled={!!comunicacao}
+                        botaoRegistrado={!!comunicacao}
                         onAcao={() => setModalComunicacao(true)}
                       />
                     </div>
@@ -1166,12 +1166,14 @@ function PainelCabecalho({
   botaoLabel,
   onAcao,
   botaoDisabled,
+  botaoRegistrado,
 }: {
   titulo: string
   descricao: string
   botaoLabel: string
   onAcao: () => void
   botaoDisabled?: boolean
+  botaoRegistrado?: boolean
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
@@ -1179,9 +1181,19 @@ function PainelCabecalho({
         <h2 className="text-[16px] font-bold leading-snug text-slate-900 sm:text-base">{titulo}</h2>
         <p className="text-[13px] leading-relaxed text-slate-800 sm:text-sm">{descricao}</p>
       </div>
-      <BotaoPrimario onClick={onAcao} disabled={botaoDisabled}>
-        {botaoLabel}
-      </BotaoPrimario>
+      {botaoRegistrado ? (
+        <span
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-white"
+          style={{ backgroundColor: '#047857' }}
+        >
+          Registrada
+          <Check className="size-4" aria-hidden />
+        </span>
+      ) : (
+        <BotaoPrimario onClick={onAcao} disabled={botaoDisabled}>
+          {botaoLabel}
+        </BotaoPrimario>
+      )}
     </div>
   )
 }
