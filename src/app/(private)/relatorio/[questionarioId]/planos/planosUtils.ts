@@ -230,16 +230,17 @@ export function labelBadgeStatus(status: StatusPlanoAcaoAcao): string {
   return 'CONCLUÍDA'
 }
 
+const BASE_BADGE_TABELA =
+  'inline-flex h-8 shrink-0 items-center justify-center rounded px-3 py-1 text-center text-xs font-bold uppercase tracking-wide'
+
 export function classesBadgeOrigem(origem: 'AUTO' | 'MANUAL'): string {
-  const base =
-    'inline-flex h-6 w-20 shrink-0 items-center justify-center rounded text-center text-xs font-semibold uppercase'
+  const base = `${BASE_BADGE_TABELA} w-20`
   if (origem === 'MANUAL') return `${base} bg-[#D2ECFC] text-[#1DA1F2]`
   return `${base} bg-slate-100 text-slate-600`
 }
 
 export function classesBadgeStatus(status: StatusPlanoAcaoAcao): string {
-  const base =
-    'inline-flex h-8 w-32 shrink-0 items-center justify-center rounded text-center text-xs font-bold uppercase tracking-wide'
+  const base = `${BASE_BADGE_TABELA} w-32`
   if (status === 'CONCLUIDA') return `${base} bg-[#A7F3D0] text-[#047857]`
   if (status === 'EM_CURSO') return `${base} bg-[#D2ECFC] text-[#1DA1F2]`
   if (status === 'ATRASADA') return `${base} bg-[#FBDCEA] text-[#E21571]`

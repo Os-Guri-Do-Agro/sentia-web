@@ -3,9 +3,10 @@
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Pencil, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
+import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
 import CampoDataDiaMesAno from './campoDataDiaMesAno'
@@ -98,6 +99,7 @@ export default function RelatorioPlanosPage() {
     open: false,
     acao: null,
   })
+  const [acaoParaExcluir, setAcaoParaExcluir] = useState<PlanoAcaoAcao | null>(null)
 
   const [comunicacaoForm, setComunicacaoForm] = useState({
     dataComunicacao: '',
@@ -378,20 +380,20 @@ export default function RelatorioPlanosPage() {
     }
   }
 
-  async function excluirAcao(acao: PlanoAcaoAcao) {
-    if (!window.confirm('Remover esta ação?')) return
-    setSalvando(true)
+  async function confirmarExclusaoAcao() {
+    if (!acaoParaExcluir) return
     try {
-      await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acao.id)}`, {
+      await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoParaExcluir.id)}`, {
         method: 'DELETE',
       })
-      toast.success('Ação removida.')
-      setModalAcao({ open: false, acao: null })
+      toast.success('Tarefa removida.')
+      if (modalAcao.acao?.id === acaoParaExcluir.id) {
+        setModalAcao({ open: false, acao: null })
+      }
       await recarregarAposMutacao()
     } catch (err) {
       toast.danger(extrairMensagemErro(err, 'Erro ao remover ação'))
-    } finally {
-      setSalvando(false)
+      throw err
     }
   }
 
@@ -629,6 +631,15 @@ export default function RelatorioPlanosPage() {
                                     className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:cursor-pointer disabled:opacity-50"
                                   >
                                     <Pencil className="size-4" aria-hidden />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    aria-label="Excluir ação"
+                                    disabled={salvando}
+                                    onClick={() => setAcaoParaExcluir(acao)}
+                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:cursor-pointer disabled:opacity-50"
+                                  >
+                                    <Trash2 className="size-4" aria-hidden />
                                   </button>
                                 </div>
                               </td>
@@ -1042,16 +1053,6 @@ export default function RelatorioPlanosPage() {
                     >
                       {salvando ? 'Salvando…' : 'Salvar'}
                     </button>
-
-                    <button
-                      type="button"
-                      disabled={salvando}
-                      onClick={() => void excluirAcao(modalAcao.acao!)}
-                      className="mx-auto flex items-center gap-1.5 text-sm font-medium text-red-600 hover:cursor-pointer disabled:opacity-50"
-                    >
-                      <Trash2 className="size-4" aria-hidden />
-                      Excluir ação
-                    </button>
                   </form>
                 </>
               )}
@@ -1059,6 +1060,30 @@ export default function RelatorioPlanosPage() {
           </Modal.Container>
         </Modal.Backdrop>
       </Modal>
+
+      <AppConfirmModal
+        isOpen={!!acaoParaExcluir}
+        onOpenChange={(open) => {
+          if (!open) setAcaoParaExcluir(null)
+        }}
+        icon={TriangleAlert}
+        title="Apagar tarefa"
+        description={
+          <>
+            Deseja mesmo apagar esta tarefa?
+            <br />
+            Esta ação é permanente.
+          </>
+        }
+        confirmText="Apagar tarefa"
+        pendingText="Apagando…"
+        confirmStyle={{
+          backgroundColor: '#000000',
+          padding: '24px 24px',
+          fontWeight: '600',
+        }}
+        onConfirm={confirmarExclusaoAcao}
+      />
     </div>
   )
 }
