@@ -480,7 +480,12 @@ export default function RelatorioPlanosPage() {
                           <CampoPainel label="Data" valor="DD/MM/AAAA" vazio />
                           <CampoPainel label="Canal" valor="Canal da comunicação" vazio />
                           <CampoPainel label="Registrado por" valor="Nome" vazio />
-                          <CampoPainel label="Timestamp" valor="AAAA-MM-DDT**-**" vazio />
+                          <CampoPainel
+                            label="Timestamp"
+                            valor="AAAA-MM-DDTHH:MM:SS-03:00"
+                            vazio
+                            valorUmaLinha
+                          />
                         </div>
                       ) : (
                         <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
@@ -498,7 +503,8 @@ export default function RelatorioPlanosPage() {
                           />
                           <CampoPainel
                             label="Timestamp"
-                            valor={formatarTimestamp(comunicacao.createdAt)}
+                            valor={formatarTimestamp(comunicacao.timestamp)}
+                            valorUmaLinha
                           />
                         </div>
                       )}
@@ -1203,18 +1209,24 @@ function CampoPainel({
   valor,
   vazio = false,
   placeholderValor,
+  valorUmaLinha = false,
 }: {
   label: string
   valor: string
   vazio?: boolean
   placeholderValor?: string
+  valorUmaLinha?: boolean
 }) {
   const exibir = vazio ? (placeholderValor ?? valor) : valor
   return (
-    <div className="min-w-0">
+    <div className={valorUmaLinha ? 'min-w-0 overflow-x-auto' : 'min-w-0'}>
       <p className="text-[11px] font-medium text-slate-400 sm:text-xs">{label}</p>
       <p
-        className={`mt-1 text-sm leading-snug ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
+        className={`mt-1 leading-snug ${
+          valorUmaLinha
+            ? 'whitespace-nowrap text-xs tabular-nums'
+            : 'text-sm'
+        } ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
       >
         {exibir}
       </p>

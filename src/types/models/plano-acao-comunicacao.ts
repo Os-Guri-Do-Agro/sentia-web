@@ -6,6 +6,7 @@ export interface PlanoAcaoComunicacao {
   dataComunicacao: Date | string;
   canalComunicacaoPlanoAcaoId: string;
   descricao: string | null;
+  timestamp: Date | string;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

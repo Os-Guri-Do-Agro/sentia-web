@@ -38,20 +38,25 @@ export function formatarDataHoraPtBR(valor?: string | Date | null): string {
   })
 }
 
-/** Exibe o timestamp ISO do registro (ex.: 2026-06-01T14:30:00). */
+/** Exibe o timestamp da API trocando o sufixo UTC (Z) por -03:00. */
 export function formatarTimestamp(valor?: string | Date | null): string {
   if (valor == null || valor === '') return '—'
-  if (typeof valor === 'string') {
-    const t = valor.trim()
-    if (!t) return '—'
-    if (/^\d{4}-\d{2}-\d{2}T/.test(t)) return t.slice(0, 19)
-    const d = new Date(t)
-    return Number.isNaN(d.getTime()) ? t : d.toISOString().slice(0, 19)
+
+  const bruto =
+    typeof valor === 'string'
+      ? valor.trim()
+      : valor instanceof Date && !Number.isNaN(valor.getTime())
+        ? valor.toISOString()
+        : ''
+
+  if (!bruto) return '—'
+
+  const semMilissegundos = bruto.replace(/\.\d{1,9}/, '')
+  if (semMilissegundos.endsWith('Z')) {
+    return `${semMilissegundos.slice(0, -1)}-03:00`
   }
-  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
-    return valor.toISOString().slice(0, 19)
-  }
-  return '—'
+
+  return semMilissegundos
 }
 
 export const ANO_DATA_MIN = 1900
