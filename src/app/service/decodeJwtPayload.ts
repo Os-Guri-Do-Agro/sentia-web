@@ -29,6 +29,23 @@ function normalizeRole(rawRole: unknown): 'ADMIN' | 'USER' | null {
   return null
 }
 
+function readTruthyClaim(
+  payload: Record<string, unknown>,
+  user: Record<string, unknown> | null,
+  ...keys: string[]
+): boolean {
+  for (const source of [payload, user]) {
+    if (!source) continue
+    for (const key of keys) {
+      const value = source[key]
+      if (value === true || value === 1 || value === 'true' || value === 'True') {
+        return true
+      }
+    }
+  }
+  return false
+}
+
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
   if (!token?.trim()) {
     return {
@@ -58,8 +75,14 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
 
     const name = (typeof user?.nome === 'string' && user.nome.trim()) || null
 
-    const googleLogin = payload.googleLogin === true
-    const needsInsertPassword = payload.needsInsertPassword === true
+    const googleLogin = readTruthyClaim(payload, user, 'googleLogin', 'GoogleLogin')
+    const needsInsertPassword = readTruthyClaim(
+      payload,
+      user,
+      'needsInsertPassword',
+      'NeedsInsertPassword',
+      'needs_insert_password',
+    )
     const role = normalizeRole(payload.role)
 
     const resolvedName = name || null

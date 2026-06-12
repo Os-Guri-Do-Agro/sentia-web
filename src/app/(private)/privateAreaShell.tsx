@@ -8,6 +8,7 @@ import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
 import InsightsDreHeader from '@/app/components/layout/insightsDreHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
+import ProfileSetupModals from '@/app/components/auth/profileSetupModals'
 import Sidebar from '@/app/components/layout/sideBar'
 
 const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
@@ -105,6 +106,7 @@ export default function PrivateAreaShell({
   return (
     <div className="private-area-shell h-screen overflow-hidden">
       <PrivateRoleGuard />
+      <ProfileSetupModals />
       {noSidebar ? (
         <div className="flex h-full min-h-0 flex-col">
           {topBar}
