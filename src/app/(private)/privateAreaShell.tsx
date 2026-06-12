@@ -6,10 +6,16 @@ import LaudoRelatorioHeader from '@/app/components/layout/laudoRelatorioHeader'
 import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
+import InsightsDreHeader from '@/app/components/layout/insightsDreHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
 import Sidebar from '@/app/components/layout/sideBar'
 
-const PATHS_WITHOUT_SIDEBAR: readonly string[] = ['/relatorio', '/questionnaire/new/modelo', '/questionnaire/new/preview']
+const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
+  '/relatorio',
+  '/insights-dre',
+  '/questionnaire/new/modelo',
+  '/questionnaire/new/preview',
+]
 
 const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
 
@@ -38,10 +44,16 @@ function isRelatorioInsightsComentariosPath(pathname: string | null): boolean {
   return RELATORIO_INSIGHTS_COMENTARIOS_PATH.test(pathname)
 }
 
+function isInsightsDrePath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return pathname === '/insights-dre' || pathname.startsWith('/insights-dre/')
+}
+
 function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
   if (!pathname) return false
   if (isLaudoSimpleHeaderPath(pathname)) return false
   if (isRelatorioInsightsComentariosPath(pathname)) return false
+  if (isInsightsDrePath(pathname)) return false
   return PATHS_LAUDO_RELATORIO_HEADER.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -73,6 +85,7 @@ export default function PrivateAreaShell({
   const questionnaireModeloHeader = isQuestionnaireModeloPath(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
+  const insightsDreHeader = isInsightsDrePath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
 
   const topBar = questionnaireModeloHeader ? (
@@ -81,6 +94,8 @@ export default function PrivateAreaShell({
     <LaudoSimpleHeader />
   ) : relatorioInsightsComentariosHeader ? (
     <RelatorioInsightsComentariosHeader />
+  ) : insightsDreHeader ? (
+    <InsightsDreHeader />
   ) : laudoRelatorioHeader ? (
     <LaudoRelatorioHeader />
   ) : (
