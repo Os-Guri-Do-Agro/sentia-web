@@ -225,44 +225,12 @@ function CardCustoEvitavel({ custo }: { custo: ImpactoFinanceiroCustoEvitavel })
   )
 }
 
-type AcaoDimensoesPendente =
-  | { tipo: 'questionario' }
-  | { tipo: 'laudo'; questionarioId: string }
-
-function hrefAcaoDimensoes(acao: AcaoDimensoesPendente): string {
-  if (acao.tipo === 'questionario') return HREF_NOVO_QUESTIONARIO
-  return `/relatorio/${encodeURIComponent(acao.questionarioId)}`
-}
-
-function labelBotaoAcaoDimensoes(acao: AcaoDimensoesPendente): string {
-  if (acao.tipo === 'questionario') return 'NOVO QUESTIONÁRIO'
-  return 'EMITIR LAUDO NR-1'
-}
-
-function acaoDimensoesPendente(
-  data: Extract<
-    ImpactoFinanceiroData,
-    { estado: 'sem_questionario_finalizado' } | { estado: 'sem_laudo' }
-  >,
-): AcaoDimensoesPendente {
-  if (data.estado === 'sem_laudo') {
-    return { tipo: 'laudo', questionarioId: data.questionarioId }
-  }
-  return { tipo: 'questionario' }
-}
-
-function BotaoAcaoDimensoes({
-  acao,
-  className = '',
-}: {
-  acao: AcaoDimensoesPendente
-  className?: string
-}) {
+function BotaoAcaoDimensoes({ className = '' }: { className?: string }) {
   return (
-    <Link href={hrefAcaoDimensoes(acao)}>
+    <Link href={HREF_NOVO_QUESTIONARIO}>
       <Button
-        text={labelBotaoAcaoDimensoes(acao)}
-        icon={acao.tipo === 'questionario' ? Plus : undefined}
+        text="NOVO QUESTIONÁRIO"
+        icon={Plus}
         className={`text-xs font-bold uppercase tracking-wide ${className}`}
         style={{ backgroundColor: colors.blueButton }}
       />
@@ -414,9 +382,9 @@ function CardExposicaoMapeadaSemCorrelacao() {
 }
 
 function CardExposicaoMapeadaPlaceholder({
-  acaoDimensoes,
+  exibirBotaoNovoQuestionario = false,
 }: {
-  acaoDimensoes: AcaoDimensoesPendente
+  exibirBotaoNovoQuestionario?: boolean
 }) {
   return (
     <div className="rounded-2xl bg-white p-6 shadow-sm">
@@ -438,7 +406,7 @@ function CardExposicaoMapeadaPlaceholder({
           <p className={`text-slate-900 ${VALOR_PRINCIPAL}`}>
             R$ ?<span className="text-2xl font-normal text-slate-600 sm:text-3xl">/ano</span>
           </p>
-          <BotaoAcaoDimensoes acao={acaoDimensoes} className="p-2" />
+          {exibirBotaoNovoQuestionario ? <BotaoAcaoDimensoes className="p-2" /> : null}
         </div>
       </div>
     </div>
@@ -667,14 +635,16 @@ function CardRisco({ card }: { card: ImpactoFinanceiroRiscoCard }) {
 
 function SecaoOndeEstaRisco({
   ondeEstaRisco,
-  acaoDimensoes,
+  exibirPlaceholderDimensoes,
+  exibirBotaoNovoQuestionario = false,
   mensagemDimensoes,
 }: {
   ondeEstaRisco: ImpactoFinanceiroOndeEstaRisco | null
-  acaoDimensoes?: AcaoDimensoesPendente
+  exibirPlaceholderDimensoes?: boolean
+  exibirBotaoNovoQuestionario?: boolean
   mensagemDimensoes?: string
 }) {
-  if (!ondeEstaRisco && !acaoDimensoes && !mensagemDimensoes) {
+  if (!ondeEstaRisco && !exibirPlaceholderDimensoes && !mensagemDimensoes) {
     return null
   }
 
@@ -695,7 +665,7 @@ function SecaoOndeEstaRisco({
             <CardRisco key={card.secaoId} card={card} />
           ))}
         </div>
-      ) : acaoDimensoes ? (
+      ) : exibirPlaceholderDimensoes ? (
         <div className="rounded-2xl bg-[#F5F5F5] p-6 max-w-3xl">
           <IconeOndeEstaRisco className="mb-4 size-8" aria-hidden />
           <p className={`text-black ${VALOR_PRINCIPAL}`}>
@@ -709,9 +679,11 @@ function SecaoOndeEstaRisco({
               fazendo um questionário, experimente agora!
             </span>
           </p>
-          <div className="mt-2">
-            <BotaoAcaoDimensoes acao={acaoDimensoes} className="p-2" />
-          </div>
+          {exibirBotaoNovoQuestionario ? (
+            <div className="mt-2">
+              <BotaoAcaoDimensoes className="p-2" />
+            </div>
+          ) : null}
         </div>
       ) : mensagemDimensoes ? (
         <div className="rounded-xl border border-slate-200/80 bg-white p-5 text-sm text-slate-600 shadow-sm">
@@ -734,10 +706,9 @@ function ConteudoImpactoFinanceiro({
   >
 }) {
   const { custoEvitavel, protecaoSentia, decomposicao, banner } = data
-  const acaoDimensoes =
+  const exibirPlaceholderDimensoes =
     data.estado === 'sem_questionario_finalizado' || data.estado === 'sem_laudo'
-      ? acaoDimensoesPendente(data)
-      : undefined
+  const exibirBotaoNovoQuestionario = data.estado === 'sem_questionario_finalizado'
   const ondeEstaRisco = data.estado === 'ok' ? data.ondeEstaRisco : null
   const mensagemDimensoes =
     data.estado === 'ok' || data.estado === 'sem_laudo' || data.estado === 'sem_questionario_finalizado'
@@ -792,8 +763,10 @@ function ConteudoImpactoFinanceiro({
 
           {ondeEstaRisco?.exposicaoMapeada ? (
             <CardExposicaoMapeada exposicao={ondeEstaRisco.exposicaoMapeada} />
-          ) : acaoDimensoes ? (
-            <CardExposicaoMapeadaPlaceholder acaoDimensoes={acaoDimensoes} />
+          ) : exibirPlaceholderDimensoes ? (
+            <CardExposicaoMapeadaPlaceholder
+              exibirBotaoNovoQuestionario={exibirBotaoNovoQuestionario}
+            />
           ) : (
             <CardExposicaoMapeadaSemCorrelacao />
           )}
@@ -812,7 +785,8 @@ function ConteudoImpactoFinanceiro({
 
           <SecaoOndeEstaRisco
             ondeEstaRisco={ondeEstaRisco}
-            acaoDimensoes={acaoDimensoes}
+            exibirPlaceholderDimensoes={exibirPlaceholderDimensoes}
+            exibirBotaoNovoQuestionario={exibirBotaoNovoQuestionario}
             mensagemDimensoes={mensagemDimensoes}
           />
         </div>
