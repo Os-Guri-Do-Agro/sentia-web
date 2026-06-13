@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Check, Info, Sparkles } from 'lucide-react'
+import { Check, Info, Plus, Sparkles, X } from 'lucide-react'
+import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
 import Button from '@/app/components/ui/appButton'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
-import { IconeInsightsDRE } from '@/icons/icons'
+import { IconeInsightsDRE, IconeOndeEstaRisco } from '@/icons/icons'
+import { relatorioAbaHref } from '@/app/(private)/relatorio/relatorioPaths'
 import { formatarMoedaCompacta } from '@/utils/formatarMoedaCompacta'
 import type {
   ImpactoFinanceiroBanner,
@@ -26,19 +28,48 @@ const ORDEM_MARCOS_PROTECAO: ImpactoFinanceiroMarco['id'][] = [
   'comunicacao_registrada',
 ]
 
+const HREF_NOVO_QUESTIONARIO = '/questionnaire/new'
+
 function ordenarMarcosProtecao(marcos: ImpactoFinanceiroMarco[]): ImpactoFinanceiroMarco[] {
   return [...marcos].sort(
     (a, b) => ORDEM_MARCOS_PROTECAO.indexOf(a.id) - ORDEM_MARCOS_PROTECAO.indexOf(b.id),
   )
 }
 
+function temMarcosPendentes(marcos: ImpactoFinanceiroMarco[]): boolean {
+  return marcos.some((marco) => !marco.atendido)
+}
+
+function hrefTomarAcaoProtecao(
+  marcos: ImpactoFinanceiroMarco[],
+  questionarioId?: string,
+): string | null {
+  const primeiroPendente = ordenarMarcosProtecao(marcos).find((marco) => !marco.atendido)
+  if (!primeiroPendente) return null
+
+  if (primeiroPendente.id === 'laudo_emitido') {
+    if (questionarioId) return relatorioAbaHref(questionarioId, 'laudo')
+    return HREF_NOVO_QUESTIONARIO
+  }
+
+  if (
+    primeiroPendente.id === 'plano_acao_ativo' ||
+    primeiroPendente.id === 'comunicacao_registrada'
+  ) {
+    if (!questionarioId) return null
+    return relatorioAbaHref(questionarioId, 'planos')
+  }
+
+  return null
+}
+
 const DRE_CORES = {
   heroBg: '#CCCCCC',
   multaNr1Bg: '#FFEDD5',
-  multaNr1Text: '#C2410C',
-  impactoBg: '#FCE7F3',
-  impactoText: '#DB2777',
-  residual: '#7F1D1D',
+  multaNr1Text: '#EA580C',
+  impactoBg: '#FBDCEA',
+  impactoText: '#E21571',
+  residual: '#8A2523',
   critico: '#7F1D1D',
   criticoText: '#FFFFFF',
   elevadoBg: '#FCE7F3',
@@ -47,7 +78,7 @@ const DRE_CORES = {
   blindagemText: '#16A34A',
 } as const
 
-const ALTURA_BARRA = 'h-[50px]'
+const ALTURA_BARRA_CARD = 'min-h-[64px]'
 const VALOR_PRINCIPAL = 'text-[2.75rem] font-bold leading-none tracking-tight sm:text-5xl'
 
 function formatarDataHoje(): string {
@@ -133,40 +164,42 @@ function BarraComposicao({
 }) {
   const pctMulta = composicao.multaNr1.percentual
   const pctImpacto = composicao.impactoTrabalhista.percentual
+  const valorMulta = formatarMoedaCompacta(composicao.multaNr1.valor, { sufixo: '/ano' })
+  const valorImpacto = formatarMoedaCompacta(composicao.impactoTrabalhista.valor, {
+    sufixo: '/ano',
+  })
 
   return (
     <div className="mt-6 space-y-2">
       <div className="flex items-center justify-between text-xs text-slate-500">
         <span className="font-semibold text-slate-700">Composição</span>
-        <span>{formatarMoedaCompacta(total, { sufixo: '/ano' })}</span>
+        <span className="font-bold text-slate-700">
+          {formatarMoedaCompacta(total, { sufixo: '/ano' })}
+        </span>
       </div>
 
-      <div className={`flex overflow-hidden rounded-xl ${ALTURA_BARRA}`}>
+      <div className={`flex ${ALTURA_BARRA_CARD}`}>
         <div
-          className="flex min-w-0 flex-col justify-center px-3 leading-tight"
+          className="flex min-w-28 shrink-0 flex-col justify-center gap-0.5 rounded-l-xl px-3 py-2 leading-tight"
           style={{
-            width: `${pctMulta}%`,
+            flexGrow: pctMulta,
             backgroundColor: DRE_CORES.multaNr1Bg,
             color: DRE_CORES.multaNr1Text,
           }}
         >
-          <span className="truncate text-[11px] font-semibold">Multas NR-1</span>
-          <span className="truncate text-xs font-bold">
-            {formatarMoedaCompacta(composicao.multaNr1.valor, { sufixo: '/ano' })}
-          </span>
+          <span className="whitespace-nowrap text-[13px] font-semibold">Multas NR-1</span>
+          <span className="whitespace-nowrap text-base font-extrabold">{valorMulta}</span>
         </div>
         <div
-          className="flex min-w-0 flex-col items-end justify-center px-3 text-right leading-tight"
+          className="flex min-w-42 shrink-0 flex-col justify-center gap-0.5 rounded-r-xl px-3 py-2 leading-tight"
           style={{
-            width: `${pctImpacto}%`,
+            flexGrow: pctImpacto,
             backgroundColor: DRE_CORES.impactoBg,
             color: DRE_CORES.impactoText,
           }}
         >
-          <span className="truncate text-[11px] font-semibold">Impacto trabalhista</span>
-          <span className="truncate text-xs font-bold">
-            {formatarMoedaCompacta(composicao.impactoTrabalhista.valor, { sufixo: '/ano' })}
-          </span>
+          <span className="whitespace-nowrap text-[13px] font-semibold">Impacto trabalhista</span>
+          <span className="whitespace-nowrap text-base font-extrabold">{valorImpacto}</span>
         </div>
       </div>
     </div>
@@ -176,27 +209,78 @@ function BarraComposicao({
 function CardCustoEvitavel({ custo }: { custo: ImpactoFinanceiroCustoEvitavel }) {
   return (
     <div className="flex flex-1 flex-col rounded-2xl bg-white p-6 shadow-sm">
-      <p className="text-xs font-bold uppercase tracking-wide text-slate-900">
-        Custo evitável ESTIMADO
-      </p>
-      <p className={`mt-4 text-slate-900 ${VALOR_PRINCIPAL}`}>
+      <p className="text-xs font-bold text-slate-900">Custo evitável ESTIMADO</p>
+      <p className={`mt-3 text-slate-900 ${VALOR_PRINCIPAL}`}>
         {formatarMoedaCompacta(custo.totalAnual, { sufixo: '/ano' })}
       </p>
-      <p className="mt-4 text-sm leading-relaxed text-slate-500">
+      <p className="mt-3 text-sm leading-relaxed text-slate-600">
         Projeção do potencial de perda evitável para uma empresa do seu setor e porte. Soma a
         exposição regulatória NR-1 (já calculada pelo Laudo) com o impacto trabalhista estimado a
         partir de médias setoriais.
       </p>
-      <div className="mt-auto">
+      <div className="mt-auto pt-6">
         <BarraComposicao composicao={custo.composicao} total={custo.totalAnual} />
       </div>
     </div>
   )
 }
 
-function CardProtecaoSentia({ protecao }: { protecao: ImpactoFinanceiroProtecaoSentia }) {
+type AcaoDimensoesPendente =
+  | { tipo: 'questionario' }
+  | { tipo: 'laudo'; questionarioId: string }
+
+function hrefAcaoDimensoes(acao: AcaoDimensoesPendente): string {
+  if (acao.tipo === 'questionario') return HREF_NOVO_QUESTIONARIO
+  return `/relatorio/${encodeURIComponent(acao.questionarioId)}`
+}
+
+function labelBotaoAcaoDimensoes(acao: AcaoDimensoesPendente): string {
+  if (acao.tipo === 'questionario') return 'NOVO QUESTIONÁRIO'
+  return 'EMITIR LAUDO NR-1'
+}
+
+function acaoDimensoesPendente(
+  data: Extract<
+    ImpactoFinanceiroData,
+    { estado: 'sem_questionario_finalizado' } | { estado: 'sem_laudo' }
+  >,
+): AcaoDimensoesPendente {
+  if (data.estado === 'sem_laudo') {
+    return { tipo: 'laudo', questionarioId: data.questionarioId }
+  }
+  return { tipo: 'questionario' }
+}
+
+function BotaoAcaoDimensoes({
+  acao,
+  className = '',
+}: {
+  acao: AcaoDimensoesPendente
+  className?: string
+}) {
+  return (
+    <Link href={hrefAcaoDimensoes(acao)}>
+      <Button
+        text={labelBotaoAcaoDimensoes(acao)}
+        icon={acao.tipo === 'questionario' ? Plus : undefined}
+        className={`text-xs font-bold uppercase tracking-wide ${className}`}
+        style={{ backgroundColor: colors.blueButton }}
+      />
+    </Link>
+  )
+}
+
+function CardProtecaoSentia({
+  protecao,
+  questionarioId,
+}: {
+  protecao: ImpactoFinanceiroProtecaoSentia
+  questionarioId?: string
+}) {
   const valorExibido = protecao.ativa ? protecao.valor : 0
   const pctBlindagem = Math.round(protecao.percentualProtecao * 100)
+  const hrefTomarAcao = hrefTomarAcaoProtecao(protecao.marcos, questionarioId)
+  const exibirAcaoProtecao = !protecao.ativa && temMarcosPendentes(protecao.marcos) && hrefTomarAcao
 
   return (
     <div className="flex flex-1 flex-col rounded-2xl bg-white p-6 shadow-sm">
@@ -215,11 +299,33 @@ function CardProtecaoSentia({ protecao }: { protecao: ImpactoFinanceiroProtecaoS
         ) : null}
       </div>
 
-      <p className={`mt-4 text-slate-900 ${VALOR_PRINCIPAL}`}>
-        {formatarMoedaCompacta(valorExibido)}
-      </p>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <p className={`text-slate-900 ${VALOR_PRINCIPAL}`}>
+          {formatarMoedaCompacta(valorExibido)}
+        </p>
+        {exibirAcaoProtecao ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            <span
+              className="inline-flex items-center rounded-md px-2 py-1 text-[12px] font-semibold leading-tight"
+              style={{
+                backgroundColor: DRE_CORES.multaNr1Bg,
+                color: DRE_CORES.multaNr1Text,
+              }}
+            >
+              Marcos pendentes
+            </span>
+            <Link
+              href={hrefTomarAcao}
+              className="inline-flex items-center rounded-md px-2 py-1 text-[12px] font-semibold leading-tight text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: colors.blueButton }}
+            >
+              Tomar ação
+            </Link>
+          </div>
+        ) : null}
+      </div>
 
-      <ul className="mt-5 space-y-2.5">
+      <ul className="mt-4 space-y-2">
         {ordenarMarcosProtecao(protecao.marcos).map((marco) => (
           <li key={marco.id} className="flex items-center gap-2.5 text-sm text-slate-700">
             <span
@@ -229,7 +335,11 @@ function CardProtecaoSentia({ protecao }: { protecao: ImpactoFinanceiroProtecaoS
                 color: marco.atendido ? DRE_CORES.blindagemText : '#94A3B8',
               }}
             >
-              <Check size={12} strokeWidth={3} aria-hidden />
+              {marco.atendido ? (
+                <Check size={12} strokeWidth={3} aria-hidden />
+              ) : (
+                <X size={12} strokeWidth={2.5} aria-hidden />
+              )}
             </span>
             {marco.label}
           </li>
@@ -237,11 +347,11 @@ function CardProtecaoSentia({ protecao }: { protecao: ImpactoFinanceiroProtecaoS
       </ul>
 
       <div
-        className={`mt-auto flex flex-col justify-center rounded-xl px-4 text-white ${ALTURA_BARRA}`}
+        className={`mt-auto flex flex-col justify-center rounded-[7px] px-3 py-2 text-[#F19C9C] ${ALTURA_BARRA_CARD}`}
         style={{ backgroundColor: DRE_CORES.residual }}
       >
-        <p className="text-[11px] font-medium leading-tight opacity-90">Exposição residual</p>
-        <p className="text-base font-bold leading-tight">
+        <p className="text-[12px] font-medium leading-tight opacity-90">Exposição residual</p>
+        <p className="text-base font-extrabold leading-tight">
           {formatarMoedaCompacta(protecao.exposicaoResidual, { sufixo: '/ano' })}
         </p>
       </div>
@@ -252,28 +362,84 @@ function CardProtecaoSentia({ protecao }: { protecao: ImpactoFinanceiroProtecaoS
 function CardExposicaoMapeada({
   exposicao,
 }: {
-  exposicao: ImpactoFinanceiroOndeEstaRisco['exposicaoMapeada']
+  exposicao: NonNullable<ImpactoFinanceiroOndeEstaRisco['exposicaoMapeada']>
 }) {
   return (
     <div className="rounded-2xl bg-white p-6 shadow-sm">
-      <h2 className="text-sm font-bold text-slate-900">
-        Exposição mapeada por dimensão crítica
-      </h2>
-      <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="max-w-2xl text-sm leading-relaxed text-slate-500">
-          <strong className="font-semibold text-slate-700">
-            {formatarMoedaCompacta(exposicao.totalMapeado)}
-          </strong>{' '}
-          de{' '}
-          <strong className="font-semibold text-slate-700">
-            {formatarMoedaCompacta(exposicao.exposicaoResidual)}
-          </strong>{' '}
-          de exposição residual têm correlação direta identificada com dimensões em risco no seu
-          Laudo.
-        </p>
-        <p className={`shrink-0 text-slate-900 ${VALOR_PRINCIPAL}`}>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[20px] font-bold text-slate-900">
+            Exposição mapeada por dimensão crítica
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-500">
+            <strong className="font-semibold text-slate-700">
+              {formatarMoedaCompacta(exposicao.totalMapeado)}
+            </strong>{' '}
+            de{' '}
+            <strong className="font-semibold text-slate-700">
+              {formatarMoedaCompacta(exposicao.exposicaoResidual)}
+            </strong>{' '}
+            de exposição residual têm correlação direta identificada com dimensões em risco no seu
+            Laudo.
+          </p>
+        </div>
+        <p className={`shrink-0 self-center text-slate-900 ${VALOR_PRINCIPAL}`}>
           {formatarMoedaCompacta(exposicao.totalMapeado, { sufixo: '/ano' })}
         </p>
+      </div>
+    </div>
+  )
+}
+
+function CardExposicaoMapeadaSemCorrelacao() {
+  return (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[20px] font-bold text-slate-900">
+            Exposição mapeada por dimensão crítica
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-900">
+            Ao momento não existe exposição residual com correlação direta identificada com dimensões
+            em risco no seu Laudo.
+          </p>
+        </div>
+        <p className={`shrink-0 self-center text-slate-900 ${VALOR_PRINCIPAL}`}>
+          {formatarMoedaCompacta(0)}
+          <span className="text-2xl font-normal text-slate-600 sm:text-3xl">/ano</span>
+        </p>
+      </div>
+    </div>
+  )
+}
+
+function CardExposicaoMapeadaPlaceholder({
+  acaoDimensoes,
+}: {
+  acaoDimensoes: AcaoDimensoesPendente
+}) {
+  return (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-[20px] font-bold text-slate-900">
+            Exposição mapeada por dimensão crítica
+          </h2>
+          <p className="mt-2 max-w-2xl text-[14px] leading-relaxed tracking-wide text-black">
+            <span className="font-bold uppercase">Descubra agora </span>
+            <span className="uppercase">os valores de exposição residual</span>{' '}
+            <span className="font-normal normal-case">
+              e sua correlação direta com dimensões em risco na sua empresa fazendo um questionário,
+              experimente agora!
+            </span>
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-3 self-center">
+          <p className={`text-slate-900 ${VALOR_PRINCIPAL}`}>
+            R$ ?<span className="text-2xl font-normal text-slate-600 sm:text-3xl">/ano</span>
+          </p>
+          <BotaoAcaoDimensoes acao={acaoDimensoes} className="p-2" />
+        </div>
       </div>
     </div>
   )
@@ -390,20 +556,20 @@ function CelulaDupla({
 
 function TabelaDecomposicao({ itens }: { itens: ImpactoFinanceiroDecomposicaoItem[] }) {
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-sm">
+    <section className="rounded-2xl bg-white ">
       <div className="mb-6 space-y-3">
         <img
-          className="mb-2 h-10 w-10"
+          className="mb-2 h-12 w-12"
           src="/betaProfileMan2.png"
           alt=""
           aria-hidden
         />
-        <h2 className="text-xl font-bold text-slate-900">Decomposição da Exposição</h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-500">
+        <h2 className="text-xl font-bold text-black mb-0">Decomposição da Exposição</h2>
+        <p className="max-w-2xl text-sm leading-[1.2] text-black">
           Quebra do Custo Evitável Estimado nos quatro vetores que mais pesam na DRE de empresas do
           seu setor. Cada valor é calculado como (taxa setorial × headcount) × multiplicador Sentia.
         </p>
-        <p className="flex items-start gap-2 text-xs text-slate-400">
+        <p className="flex items-start gap-2 text-[10px] text-black">
           <Info size={14} className="mt-0.5 shrink-0" aria-hidden />
           <span>
             O indicador &quot;Multas NR-1&quot; é calculado automaticamente via Laudo, os demais
@@ -421,7 +587,7 @@ function TabelaDecomposicao({ itens }: { itens: ImpactoFinanceiroDecomposicaoIte
           <col className="w-[16%]" />
         </colgroup>
         <thead>
-          <tr className="bg-slate-50 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+          <tr className="bg-[#F5F5F5] text-[11px] font-semibold uppercase tracking-wider text-[#222222]">
             <th className="px-3 py-2.5 font-semibold">Indicador</th>
             <th className="px-3 py-2.5 font-semibold">Volume est./ano</th>
             <th className="px-3 py-2.5 font-semibold">Taxa setorial</th>
@@ -501,35 +667,57 @@ function CardRisco({ card }: { card: ImpactoFinanceiroRiscoCard }) {
 
 function SecaoOndeEstaRisco({
   ondeEstaRisco,
+  acaoDimensoes,
   mensagemDimensoes,
 }: {
   ondeEstaRisco: ImpactoFinanceiroOndeEstaRisco | null
+  acaoDimensoes?: AcaoDimensoesPendente
   mensagemDimensoes?: string
 }) {
-  if (!ondeEstaRisco) {
-    if (!mensagemDimensoes) return null
-    return (
-      <section className="rounded-xl border border-slate-200/80 bg-white p-5 text-sm text-slate-600 shadow-sm">
-        {mensagemDimensoes}
-      </section>
-    )
+  if (!ondeEstaRisco && !acaoDimensoes && !mensagemDimensoes) {
+    return null
   }
 
   return (
     <section className="space-y-6">
       <div className="space-y-2">
-        <h2 className="text-xl font-bold text-slate-900">Onde está o Risco?</h2>
-        <p className="max-w-3xl text-sm leading-relaxed text-slate-700">
+        <h2 className="text-xl font-bold text-slate-900 mb-0">Onde está o Risco?</h2>
+        <p className="max-w-3xl text-[14px] leading-[1.2] text-black">
           Leitura cruzada entre as dimensões críticas identificadas no Laudo NR-1 e os indicadores
-           financeiros estimados. Aponta onde concentrar ação para reduzir a exposição residual 
-           com maior eficiência.
+          financeiros estimados. Aponta onde concentrar ação para reduzir a exposição residual com
+          maior eficiência.
         </p>
       </div>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {ondeEstaRisco.cards.map((card) => (
-          <CardRisco key={card.secaoId} card={card} />
-        ))}
-      </div>
+
+      {ondeEstaRisco ? (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {ondeEstaRisco.cards.map((card) => (
+            <CardRisco key={card.secaoId} card={card} />
+          ))}
+        </div>
+      ) : acaoDimensoes ? (
+        <div className="rounded-2xl bg-[#F5F5F5] p-6 max-w-3xl">
+          <IconeOndeEstaRisco className="mb-4 size-8" aria-hidden />
+          <p className={`text-black ${VALOR_PRINCIPAL}`}>
+            R$ ??<span className="text-2xl font-normal text-black sm:text-3xl">/ano</span>
+          </p>
+          <p className="mt-2 max-w-3xl text-[14px] leading-relaxed tracking-wide text-black">
+            <span className="font-bold uppercase">Descubra agora </span>
+            <span className="uppercase">onde estão os riscos na sua empresa,</span>{' '}
+            <span className="font-normal normal-case">
+              qual o nível, dimensões e <span className="uppercase">GHEs</span> mais afetados
+              fazendo um questionário, experimente agora!
+            </span>
+          </p>
+          <div className="mt-2">
+            <BotaoAcaoDimensoes acao={acaoDimensoes} className="p-2" />
+          </div>
+        </div>
+      ) : mensagemDimensoes ? (
+        <div className="rounded-xl border border-slate-200/80 bg-white p-5 text-sm text-slate-600 shadow-sm">
+          {mensagemDimensoes}
+        </div>
+      ) : null}
     </section>
   )
 }
@@ -539,13 +727,27 @@ function ConteudoImpactoFinanceiro({
 }: {
   data: Extract<
     ImpactoFinanceiroData,
-    { estado: 'ok' } | { estado: 'sem_headcount' }
+    | { estado: 'ok' }
+    | { estado: 'sem_headcount' }
+    | { estado: 'sem_questionario_finalizado' }
+    | { estado: 'sem_laudo' }
   >
 }) {
   const { custoEvitavel, protecaoSentia, decomposicao, banner } = data
+  const acaoDimensoes =
+    data.estado === 'sem_questionario_finalizado' || data.estado === 'sem_laudo'
+      ? acaoDimensoesPendente(data)
+      : undefined
   const ondeEstaRisco = data.estado === 'ok' ? data.ondeEstaRisco : null
-  const mensagemDimensoes = data.estado === 'ok' ? data.mensagemDimensoes : undefined
+  const mensagemDimensoes =
+    data.estado === 'ok' || data.estado === 'sem_laudo' || data.estado === 'sem_questionario_finalizado'
+      ? data.mensagemDimensoes
+      : undefined
   const avisoHeadcount = data.estado === 'sem_headcount' ? data.mensagem : null
+  const questionarioId =
+    data.estado === 'ok' || data.estado === 'sem_headcount' || data.estado === 'sem_laudo'
+      ? data.questionarioId
+      : undefined
 
   const valorProtegido = protecaoSentia.ativa ? protecaoSentia.valor : 0
   const textoBanner = formatarBanner(banner)
@@ -569,7 +771,7 @@ function ConteudoImpactoFinanceiro({
               <span className="font-extrabold">
                 {formatarMoedaCompacta(custoEvitavel.totalAnual)}
               </span>{' '}
-              em Riscos evitáveis. A Sentia já protegeu{' '}
+              em Riscos evitáveis. <br/> A Sentia já protegeu{' '}
               <span className="font-extrabold">{formatarMoedaCompacta(valorProtegido)}</span> desse
               valor.
             </h1>
@@ -585,15 +787,19 @@ function ConteudoImpactoFinanceiro({
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-stretch">
             <CardCustoEvitavel custo={custoEvitavel} />
-            <CardProtecaoSentia protecao={protecaoSentia} />
+            <CardProtecaoSentia protecao={protecaoSentia} questionarioId={questionarioId} />
           </div>
 
           {ondeEstaRisco?.exposicaoMapeada ? (
             <CardExposicaoMapeada exposicao={ondeEstaRisco.exposicaoMapeada} />
-          ) : null}
+          ) : acaoDimensoes ? (
+            <CardExposicaoMapeadaPlaceholder acaoDimensoes={acaoDimensoes} />
+          ) : (
+            <CardExposicaoMapeadaSemCorrelacao />
+          )}
 
           {textoBanner ? (
-            <p className="text-xs italic text-white/75">
+            <p className="text-xs italic text-white">
               *Estimativas calculadas a partir do perfil setorial da sua empresa. {textoBanner}
             </p>
           ) : null}
@@ -606,6 +812,7 @@ function ConteudoImpactoFinanceiro({
 
           <SecaoOndeEstaRisco
             ondeEstaRisco={ondeEstaRisco}
+            acaoDimensoes={acaoDimensoes}
             mensagemDimensoes={mensagemDimensoes}
           />
         </div>
@@ -658,36 +865,18 @@ export default function InsightsDrePage() {
 
   if (!dados) return null
 
-  if (dados.estado === 'sem_questionario_finalizado') {
+  if (
+    dados.estado === 'ok' ||
+    dados.estado === 'sem_headcount' ||
+    dados.estado === 'sem_questionario_finalizado' ||
+    dados.estado === 'sem_laudo'
+  ) {
     return (
       <div className="bg-white">
-        <EstadoVazio
-          titulo="Insights DRE"
-          mensagem={dados.mensagem}
-          acao={{ label: 'Ir para questionários', href: '/questionnaire/list' }}
-        />
+        <ConteudoImpactoFinanceiro data={dados} />
       </div>
     )
   }
 
-  if (dados.estado === 'sem_laudo') {
-    return (
-      <div className="bg-white">
-        <EstadoVazio
-          titulo="Insights DRE"
-          mensagem={dados.mensagem}
-          acao={{
-            label: 'Emitir Laudo NR-1',
-            href: `/relatorio/${encodeURIComponent(dados.questionarioId)}`,
-          }}
-        />
-      </div>
-    )
-  }
-
-  return (
-    <div className="bg-white">
-      <ConteudoImpactoFinanceiro data={dados} />
-    </div>
-  )
+  return null
 }

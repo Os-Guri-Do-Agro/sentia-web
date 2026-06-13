@@ -463,8 +463,8 @@ export default function RelatorioPlanosPage() {
 
             {!erro && dados && plano && resumo ? (
               <>
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch">
-                  <section className={`${cardClass} flex flex-col sm:p-6 lg:h-full`}>
+                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch">
+                  <section className={`${cardClass} flex min-w-0 flex-col sm:p-6 lg:h-full`}>
                     <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
                       <PainelCabecalho
                         titulo="Comunicação aos colaboradores"
@@ -474,9 +474,9 @@ export default function RelatorioPlanosPage() {
                         onAcao={() => setModalComunicacao(true)}
                       />
                     </div>
-                    <div className="border-t border-slate-200/90 pt-3">
+                    <div className="min-w-0 border-t border-slate-200/90 pt-3">
                       {!comunicacao ? (
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
+                        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4">
                           <CampoPainel label="Data" valor="DD/MM/AAAA" vazio />
                           <CampoPainel label="Canal" valor="Canal da comunicação" vazio />
                           <CampoPainel label="Registrado por" valor="Nome" vazio />
@@ -488,7 +488,7 @@ export default function RelatorioPlanosPage() {
                           />
                         </div>
                       ) : (
-                        <div className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
                           <CampoPainel
                             label="Data"
                             valor={formatarDataPtBR(comunicacao.dataComunicacao)}
@@ -511,7 +511,7 @@ export default function RelatorioPlanosPage() {
                     </div>
                   </section>
 
-                  <section className={`${cardClass} flex flex-col sm:p-6 lg:h-full`}>
+                  <section className={`${cardClass} flex min-w-0 flex-col sm:p-6 lg:h-full`}>
                     <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
                       <PainelCabecalho
                         titulo="Próxima revisão"
@@ -539,7 +539,7 @@ export default function RelatorioPlanosPage() {
                   </section>
                 </div>
 
-                <section className={`${cardClass} grid grid-cols-2 sm:grid-cols-5`}>
+                <section className={`${cardClass} grid min-w-0 grid-cols-2 sm:grid-cols-5`}>
                   <ResumoItem valor={resumo.totalAcoes} label="Total de ações" destacado />
                   <ResumoItem
                     valor={resumo.acoesEmCurso}
@@ -567,8 +567,8 @@ export default function RelatorioPlanosPage() {
                   />
                 </section>
 
-                <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                  <div className="overflow-x-auto">
+                <section className="max-w-full overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <div className="max-w-full overflow-x-auto">
                     <table className="w-full table-fixed min-w-[720px] text-sm">
                       <colgroup>
                         <col className="w-[38%]" />
@@ -1219,14 +1219,13 @@ function CampoPainel({
 }) {
   const exibir = vazio ? (placeholderValor ?? valor) : valor
   return (
-    <div className={valorUmaLinha ? 'min-w-0 overflow-x-auto' : 'min-w-0'}>
+    <div className="min-w-0">
       <p className="text-[11px] font-medium text-slate-400 sm:text-xs">{label}</p>
       <p
-        className={`mt-1 leading-snug ${
-          valorUmaLinha
-            ? 'whitespace-nowrap text-xs tabular-nums'
-            : 'text-sm'
+        className={`mt-1 min-w-0 leading-snug ${
+          valorUmaLinha ? 'truncate text-xs tabular-nums' : 'text-sm'
         } ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
+        title={valorUmaLinha ? exibir : undefined}
       >
         {exibir}
       </p>

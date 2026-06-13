@@ -25,7 +25,7 @@ const menu: {
   { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
   { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
   { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
-  // { name: 'Insights DRE', href: '/insights-dre', Icon: IconeInsightsDRE, adminOnly: true },
+  { name: 'Insights DRE', href: '/insights-dre', Icon: IconeInsightsDRE, adminOnly: true },
   { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },
 ]

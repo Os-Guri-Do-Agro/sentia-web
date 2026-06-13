@@ -70,7 +70,7 @@ export type ImpactoFinanceiroRiscoCard = {
 
 export type ImpactoFinanceiroOndeEstaRisco = {
   cards: ImpactoFinanceiroRiscoCard[]
-  exposicaoMapeada: {
+  exposicaoMapeada?: {
     totalMapeado: number
     exposicaoResidual: number
     naoMapeado: number
@@ -91,12 +91,24 @@ export type ImpactoFinanceiroOk = {
 export type ImpactoFinanceiroSemQuestionario = {
   estado: 'sem_questionario_finalizado'
   mensagem: string
+  banner: ImpactoFinanceiroBanner
+  custoEvitavel: ImpactoFinanceiroCustoEvitavel
+  protecaoSentia: ImpactoFinanceiroProtecaoSentia
+  decomposicao: ImpactoFinanceiroDecomposicaoItem[]
+  ondeEstaRisco: null
+  mensagemDimensoes?: string
 }
 
 export type ImpactoFinanceiroSemLaudo = {
   estado: 'sem_laudo'
   mensagem: string
   questionarioId: string
+  banner: ImpactoFinanceiroBanner
+  custoEvitavel: ImpactoFinanceiroCustoEvitavel
+  protecaoSentia: ImpactoFinanceiroProtecaoSentia
+  decomposicao: ImpactoFinanceiroDecomposicaoItem[]
+  ondeEstaRisco: null
+  mensagemDimensoes?: string
 }
 
 export type ImpactoFinanceiroSemHeadcount = {
