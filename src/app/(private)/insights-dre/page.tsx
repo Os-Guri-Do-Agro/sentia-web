@@ -742,7 +742,7 @@ function ConteudoImpactoFinanceiro({
               <span className="font-extrabold">
                 {formatarMoedaCompacta(custoEvitavel.totalAnual)}
               </span>{' '}
-              em Riscos evitáveis. <br/> A Sentia já protegeu{' '}
+              em Riscos evitáveis. <br /> A Sentia já protegeu{' '}
               <span className="font-extrabold">{formatarMoedaCompacta(valorProtegido)}</span> desse
               valor.
             </h1>
