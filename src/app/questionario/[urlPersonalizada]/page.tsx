@@ -332,20 +332,28 @@ export default function ResponderQuestionarioPage() {
                   sem identificação, sem rastreamento, sem julgamento.</p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    sessionStorage.setItem(startKey, '1')
-                  } catch {
-                  }
-                  setIniciado(true)
-                }}
-                className="inline-flex shrink-0 items-center gap-2 rounded-[8px] bg-black px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-opacity hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
-              >
-                Avançar
-                <ArrowRight className="size-5 shrink-0" aria-hidden />
-              </button>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link
+                  href={`/questionario/${encodeURIComponent(urlPersonalizada)}/privacidade`}
+                  className="inline-flex shrink-0 items-center rounded-[8px] bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-opacity cursor-pointer hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
+                >
+                  Privacidade das respostas
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      sessionStorage.setItem(startKey, '1')
+                    } catch {
+                    }
+                    setIniciado(true)
+                  }}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-[8px] bg-black px-4 py-2.5 text-sm font-semibold cursor-pointer text-white shadow-sm transition-opacity hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
+                >
+                  Avançar
+                  <ArrowRight className="size-5 shrink-0" aria-hidden />
+                </button>
+              </div>
             </div>
           </main>
 
