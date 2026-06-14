@@ -152,6 +152,17 @@ export const IconeInsightsDRE = (props: SVGProps<SVGSVGElement>) => {
     )
 }
 
+export const IconeGuiasProduto = (props: SVGProps<SVGSVGElement>) => {
+    return (
+        <svg {...defaultSvg} {...props}>
+            <path fillRule="evenodd" clipRule="evenodd" d="M15.632 4.211L19.632 5.544C20.449 5.816 21 6.581 21 7.442V18.382C21 19.125 20.218 19.609 19.553 19.276L15.895 17.447C15.332 17.165 14.669 17.165 14.106 17.447L9.895 19.553C9.332 19.835 8.669 19.835 8.106 19.553L4.106 17.553C3.428 17.214 3 16.521 3 15.764V5.387C3 4.704 3.669 4.222 4.316 4.438L8.367 5.788C8.778 5.925 9.221 5.925 9.632 5.788L14.368 4.211C14.778 4.074 15.222 4.074 15.632 4.211V4.211Z" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9 9.53V15.47" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M15 7.53V13.47" stroke="black" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+    )
+}
+
 export const IconeOndeEstaRisco = (props: SVGProps<SVGSVGElement>) => {
     return (
         <svg {...defaultSvg} {...props}>

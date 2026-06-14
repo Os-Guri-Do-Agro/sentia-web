@@ -7,6 +7,7 @@ import { colors } from '@/app/colors'
 import { USER_HOME_PATH } from '@/app/service/auth'
 import {
   IconeConfiguracoes,
+  IconeGuiasProduto,
   IconeHome,
   IconeInsightsDRE,
   IconeRelatorios,
@@ -26,6 +27,7 @@ const menu: {
   { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
   { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
   { name: 'Insights DRE', href: '/insights-dre', Icon: IconeInsightsDRE, adminOnly: true },
+  { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
   { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },
 ]
