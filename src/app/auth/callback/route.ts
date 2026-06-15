@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { privateHomePathForToken, tokenNeedsProfileSetup } from '@/app/service/auth'
 import {
   OAUTH_NEXT_COOKIE_NAME,
+  POST_AUTH_REDIRECT_COOKIE_NAME,
+  finalizePostAuthRedirectPath,
+  readPostAuthRedirectFromCookieHeader,
   sanitizePostLoginRedirect,
 } from '@/app/service/postLoginRedirect'
 
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
+const REDIRECT_COOKIE_MAX_AGE_SEC = 600
 
 export async function GET(request: Request) {
   const requestUrl = new URL(request.url)
@@ -14,22 +19,24 @@ export async function GET(request: Request) {
   const cookieStore = await cookies()
   let nextRaw: string | null = requestUrl.searchParams.get('next')
   if (!nextRaw?.trim()) {
-    const raw = cookieStore.get(OAUTH_NEXT_COOKIE_NAME)?.value
-    if (typeof raw === 'string' && raw.trim()) {
-      try {
-        nextRaw = decodeURIComponent(raw.trim())
-      } catch {
-        nextRaw = raw.trim()
-      }
-    }
+    const oauthRaw = cookieStore.get(OAUTH_NEXT_COOKIE_NAME)?.value
+    nextRaw =
+      readPostAuthRedirectFromCookieHeader(oauthRaw) ??
+      readPostAuthRedirectFromCookieHeader(cookieStore.get(POST_AUTH_REDIRECT_COOKIE_NAME)?.value)
   }
   const next = sanitizePostLoginRedirect(nextRaw)
   const cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }> = []
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
-  const applySupabaseCookies = (response: NextResponse) => {
+  const applySupabaseCookies = (
+    response: NextResponse,
+    options?: { keepPostAuthRedirect?: boolean },
+  ) => {
     response.cookies.delete(OAUTH_NEXT_COOKIE_NAME)
+    if (!options?.keepPostAuthRedirect) {
+      response.cookies.delete(POST_AUTH_REDIRECT_COOKIE_NAME)
+    }
     for (const cookie of cookiesToSet) {
       response.cookies.set(cookie.name, cookie.value, cookie.options)
     }
@@ -140,13 +147,27 @@ export async function GET(request: Request) {
       return redirectToLoginWithError()
     }
 
-    const response = NextResponse.redirect(new URL(next, requestUrl.origin))
+    const pendingDestination = next
+    const needsSetup = tokenNeedsProfileSetup(accessToken)
+    const redirectPath = needsSetup
+      ? privateHomePathForToken(accessToken)
+      : finalizePostAuthRedirectPath(pendingDestination)
+
+    const response = NextResponse.redirect(new URL(redirectPath, requestUrl.origin))
     response.cookies.set('token', accessToken, {
       path: '/',
       maxAge: COOKIE_MAX_AGE_SEG,
       sameSite: 'lax',
     })
-    return applySupabaseCookies(response)
+    const preservePostAuthRedirect = needsSetup && pendingDestination !== redirectPath
+    if (preservePostAuthRedirect) {
+      response.cookies.set(POST_AUTH_REDIRECT_COOKIE_NAME, pendingDestination, {
+        path: '/',
+        maxAge: REDIRECT_COOKIE_MAX_AGE_SEC,
+        sameSite: 'lax',
+      })
+    }
+    return applySupabaseCookies(response, { keepPostAuthRedirect: preservePostAuthRedirect })
   }
 
   return redirectToLoginWithError()

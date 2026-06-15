@@ -12,8 +12,29 @@ export type StoredProgress = {
   answers: Record<string, string>
 }
 
-export function storageKeyForUrl(url: string) {
-  return `sentia-questionario:${url}`
+export function storageKeyForUrl(url: string, userScope?: string | null) {
+  const scope = userScope?.trim()
+  if (!scope) return `sentia-questionario:${url}`
+  return `sentia-questionario:${scope}:${url}`
+}
+
+export function questionarioStartedSessionKey(url: string, userScope?: string | null) {
+  const scope = userScope?.trim()
+  if (!scope) return `sentia-questionario-started:${url}`
+  return `sentia-questionario-started:${scope}:${url}`
+}
+
+export const QUESTIONARIO_FORCE_INTRO_PARAM = 'intro'
+
+export function clearQuestionarioClientState(url: string, userScope?: string | null) {
+  try {
+    sessionStorage.removeItem(questionarioStartedSessionKey(url, userScope))
+    localStorage.removeItem(storageKeyForUrl(url, userScope))
+    sessionStorage.removeItem(questionarioStartedSessionKey(url))
+    localStorage.removeItem(storageKeyForUrl(url))
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function normalizeSecoesPayload(data: unknown): Secao[] {

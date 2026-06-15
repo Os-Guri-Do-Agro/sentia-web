@@ -1,4 +1,4 @@
-import { getRoleFromToken } from '@/app/service/decodeJwtPayload'
+import { getRoleFromToken, getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 
 export const ADMIN_ONLY_PATH_PREFIXES = ['/questionnaire', '/relatorio', '/insights-dre', '/guias-produto'] as const
 export const ADMIN_HOME_PATH = '/home'
@@ -22,4 +22,10 @@ export function privateHomePathForToken(token: string | undefined | null): strin
 
 export function isUserHomeRoute(pathname: string): boolean {
   return pathname === USER_HOME_PATH || pathname.startsWith(`${USER_HOME_PATH}/`)
+}
+
+export function tokenNeedsProfileSetup(token: string | undefined | null): boolean {
+  if (!token?.trim()) return false
+  const claims = getUserClaimsFromToken(token)
+  return claims.needsInsertPassword || !claims.name
 }

@@ -40,6 +40,7 @@ import Image from 'next/image'
 
 type ResponderQuestionarioFormProps = {
   urlPersonalizada: string
+  userScope?: string | null
 }
 
 function sanitizeSvg(svg: string) {
@@ -57,7 +58,10 @@ function normalizeSvgMarkup(svg: string) {
     .trim()
 }
 
-export default function ResponderQuestionarioForm({ urlPersonalizada }: ResponderQuestionarioFormProps) {
+export default function ResponderQuestionarioForm({
+  urlPersonalizada,
+  userScope = null,
+}: ResponderQuestionarioFormProps) {
   const router = useRouter()
   const [cookies] = useCookies(['token'])
   const [userHydrated, setUserHydrated] = useState(false)
@@ -113,7 +117,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
       answers,
     }
     try {
-      localStorage.setItem(storageKeyForUrl(urlPersonalizada), JSON.stringify(payload))
+      localStorage.setItem(storageKeyForUrl(urlPersonalizada, userScope), JSON.stringify(payload))
     } catch {
     }
   }, [
@@ -123,6 +127,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
     questionarioTitulo,
     sections,
     urlPersonalizada,
+    userScope,
     semRespostasBloqueado,
   ])
 
@@ -178,7 +183,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
         let nextIndex = 0
 
         try {
-          const storedRaw = localStorage.getItem(storageKeyForUrl(urlPersonalizada))
+          const storedRaw = localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
           if (storedRaw) {
             const parsed = JSON.parse(storedRaw) as Partial<StoredProgress>
             if (
@@ -320,7 +325,7 @@ export default function ResponderQuestionarioForm({ urlPersonalizada }: Responde
           })
 
           try {
-            localStorage.removeItem(storageKeyForUrl(urlPersonalizada))
+            localStorage.removeItem(storageKeyForUrl(urlPersonalizada, userScope))
           } catch {
             // ignore
           }

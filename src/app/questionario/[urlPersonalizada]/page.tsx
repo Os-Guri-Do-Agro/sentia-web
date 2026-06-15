@@ -2,12 +2,16 @@
 
 import ResponderQuestionarioForm from '@/app/components/questionario/responderQuestionarioForm'
 import {
+  clearQuestionarioClientState,
   normalizeSecoesPayload,
+  QUESTIONARIO_FORCE_INTRO_PARAM,
+  questionarioStartedSessionKey,
   sortByOrdem,
   storageKeyForUrl,
 } from '@/app/components/questionario/questionarioRespostaUtils'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
+import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 import {
   parseQuestionarioSituacao,
@@ -17,6 +21,7 @@ import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCookies } from 'react-cookie'
 import Image from 'next/image'
 
 const INTRO_BG = '#84D8FC'
@@ -144,12 +149,22 @@ function TelaBloqueioQuestionario({
 
 export default function ResponderQuestionarioPage() {
   const params = useParams()
+  const [cookies] = useCookies(['token'])
   const urlPersonalizada = useMemo(
     () =>
       decodeURIComponent(typeof params.urlPersonalizada === 'string' ? params.urlPersonalizada : ''),
     [params.urlPersonalizada],
   )
 
+  const userScope = useMemo(() => {
+    const email = getUserClaimsFromToken(cookies.token).email?.trim()
+    return email || null
+  }, [cookies.token])
+
+  const [forceIntro, setForceIntro] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return new URLSearchParams(window.location.search).get(QUESTIONARIO_FORCE_INTRO_PARAM) === '1'
+  })
   const [verificando, setVerificando] = useState(true)
   const [jaRespondeu, setJaRespondeu] = useState(false)
   const [limiteEnviosAtingido, setLimiteEnviosAtingido] = useState(false)
@@ -162,9 +177,24 @@ export default function ResponderQuestionarioPage() {
   }, [urlPersonalizada])
 
   const startKey = useMemo(
-    () => (urlPersonalizada ? `sentia-questionario-started:${urlPersonalizada}` : ''),
-    [urlPersonalizada],
+    () => (urlPersonalizada ? questionarioStartedSessionKey(urlPersonalizada, userScope) : ''),
+    [urlPersonalizada, userScope],
   )
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !urlPersonalizada) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get(QUESTIONARIO_FORCE_INTRO_PARAM) !== '1') return
+    clearQuestionarioClientState(urlPersonalizada, userScope)
+    params.delete(QUESTIONARIO_FORCE_INTRO_PARAM)
+    const nextSearch = params.toString()
+    const nextUrl = nextSearch
+      ? `${window.location.pathname}?${nextSearch}`
+      : window.location.pathname
+    window.history.replaceState({}, '', nextUrl)
+    setForceIntro(true)
+    setIniciado(false)
+  }, [urlPersonalizada, userScope])
 
   useEffect(() => {
     if (!limiteEnviosAtingido || jaRespondeu || verificando) return
@@ -227,20 +257,30 @@ export default function ResponderQuestionarioPage() {
         const tituloApi = first?.questionario?.titulo?.trim()
         setIntroTitulo(tituloApi || 'Questionário')
 
+        if (forceIntro) {
+          setIniciado(false)
+          setVerificando(false)
+          return
+        }
+
         try {
           const started = sessionStorage.getItem(startKey) === '1'
-          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
+          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
           setIniciado(started || hasProgress)
         } catch {
           setIniciado(false)
         }
       } catch {
-        try {
-          const started = sessionStorage.getItem(startKey) === '1'
-          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada))
-          setIniciado(started || hasProgress)
-        } catch {
+        if (forceIntro) {
           setIniciado(false)
+        } else {
+          try {
+            const started = sessionStorage.getItem(startKey) === '1'
+            const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
+            setIniciado(started || hasProgress)
+          } catch {
+            setIniciado(false)
+          }
         }
         setIntroTitulo('Questionário')
       }
@@ -252,7 +292,7 @@ export default function ResponderQuestionarioPage() {
     return () => {
       cancelled = true
     }
-  }, [urlPersonalizada, startKey])
+  }, [urlPersonalizada, startKey, userScope, forceIntro])
 
   if (verificando) {
     return <div className="min-h-dvh bg-white" />
@@ -387,5 +427,5 @@ export default function ResponderQuestionarioPage() {
     )
   }
 
-  return <ResponderQuestionarioForm urlPersonalizada={urlPersonalizada} />
+  return <ResponderQuestionarioForm urlPersonalizada={urlPersonalizada} userScope={userScope} />
 }

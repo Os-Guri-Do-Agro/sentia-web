@@ -1,23 +1,24 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Check, Eye, EyeOff } from 'lucide-react'
 import { useCookies } from 'react-cookie'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
+import { tokenNeedsProfileSetup } from '@/app/service/auth'
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { nextClient } from '@/app/service/nextClient'
+import {
+  clearPostAuthRedirectClient,
+  finalizePostAuthRedirectPath,
+  resolvePostAuthDestination,
+} from '@/app/service/postLoginRedirect'
 import { IconeUser } from '@/icons/icons'
 
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
 
 type SetupStep = 'auto' | 'name' | 'done'
-
-function needsProfileSetup(token: string | undefined): boolean {
-  if (!token) return false
-  const claims = getUserClaimsFromToken(token)
-  return claims.needsInsertPassword || !claims.name
-}
 
 function extractAccessToken(resp: unknown): string | null {
   if (!resp || typeof resp !== 'object') return null
@@ -33,6 +34,7 @@ function extractAccessToken(resp: unknown): string | null {
 }
 
 export default function ProfileSetupModals() {
+  const router = useRouter()
   const [cookies, setCookie] = useCookies(['token'])
   const token = cookies.token
   const [setupStep, setSetupStep] = useState<SetupStep>('auto')
@@ -43,6 +45,7 @@ export default function ProfileSetupModals() {
   const [savingName, setSavingName] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const needsNameAfterPassword = useRef(false)
+  const hadActiveSetupRef = useRef(false)
 
   const claims = useMemo(() => getUserClaimsFromToken(token), [token])
 
@@ -55,9 +58,23 @@ export default function ProfileSetupModals() {
     if (setupStep === 'done') return 'done' as const
     if (setupStep === 'name') return 'name' as const
     if (!token) return 'checking' as const
-    if (needsProfileSetup(token)) return 'password' as const
+    if (tokenNeedsProfileSetup(token)) return 'password' as const
     return 'done' as const
   }, [token, setupStep])
+
+  useEffect(() => {
+    if (phase === 'password' || phase === 'name') {
+      hadActiveSetupRef.current = true
+    }
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'done' || !hadActiveSetupRef.current) return
+    hadActiveSetupRef.current = false
+    const dest = resolvePostAuthDestination('')
+    clearPostAuthRedirectClient()
+    if (dest) router.push(finalizePostAuthRedirectPath(dest))
+  }, [phase, router])
 
   const hasMinLength = password.length >= 6
   const hasUppercase = /[A-Z]/.test(password)

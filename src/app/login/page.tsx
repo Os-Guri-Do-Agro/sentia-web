@@ -10,11 +10,7 @@ import type { Key } from '@heroui/react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
-import {
-  OAUTH_NEXT_COOKIE_NAME,
-  safePostLoginPathFromSearch,
-} from '@/app/service/postLoginRedirect'
-import { privateHomePathForToken } from '@/app/service/auth'
+import { choosePostAuthNavigation, clearPostAuthRedirectClient, hrefWithPostAuthRedirect, prepareOAuthRedirectFromBrowser, syncPostAuthRedirectFromSearch } from '@/app/service/postLoginRedirect'
 import { supabase } from '@/app/service/supabaseClient'
 
 const inputBorder = '#9ec5e8'
@@ -34,9 +30,18 @@ type LoginApiResponse = {
   userId?: string
 }
 
-function safePostLoginPath(): string | null {
-  if (typeof window === 'undefined') return null
-  return safePostLoginPathFromSearch(window.location.search)
+function navigateAfterAuth(
+  accessToken: string,
+  router: ReturnType<typeof useRouter>,
+  startRedirect: (text?: string) => void,
+) {
+  const { path, clearRedirectCookie } = choosePostAuthNavigation(
+    accessToken,
+    window.location.search,
+  )
+  if (clearRedirectCookie) clearPostAuthRedirectClient()
+  startRedirect('Entrando na sua conta...')
+  router.push(path)
 }
 
 function bodyLoginComPerfil(
@@ -128,14 +133,7 @@ export default function LoginPage() {
   }
 
   async function restartGoogleLogin() {
-    const afterLogin = safePostLoginPathFromSearch(window.location.search)
-    if (typeof document !== 'undefined') {
-      if (afterLogin) {
-        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=${encodeURIComponent(afterLogin)}; Path=/; Max-Age=600; SameSite=Lax`
-      } else {
-        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=; Path=/; Max-Age=0`
-      }
-    }
+    prepareOAuthRedirectFromBrowser()
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -191,7 +189,7 @@ export default function LoginPage() {
 
         startRedirect('Entrando na sua conta...')
         keepOverlayVisible = true
-        router.push(safePostLoginPath() ?? privateHomePathForToken(accessToken))
+        navigateAfterAuth(accessToken, router, startRedirect)
         return
       }
 
@@ -209,6 +207,10 @@ export default function LoginPage() {
       }
     }
   }
+
+  useEffect(() => {
+    syncPostAuthRedirectFromSearch(window.location.search)
+  }, [])
 
   useEffect(() => {
     setPerfilKey(null)
@@ -316,7 +318,7 @@ export default function LoginPage() {
         })
 
         startRedirect('Entrando na sua conta...')
-        router.push(safePostLoginPath() ?? privateHomePathForToken(accessToken))
+        navigateAfterAuth(accessToken, router, startRedirect)
         return
       }
 
@@ -542,7 +544,7 @@ export default function LoginPage() {
           </p>
           <p className="mt-1 text-left text-[14px] w-full" style={{ color: colors.gray }}>
             Ainda não tem conta? Crie uma {' '}
-            <Link href="/cadastro" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
+            <Link href={hrefWithPostAuthRedirect('/cadastro')} className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
               AQUI
             </Link>
           </p>

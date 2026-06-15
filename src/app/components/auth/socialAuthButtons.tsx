@@ -3,10 +3,7 @@
 import { useState } from 'react'
 import { colors } from '@/app/colors'
 import { supabase } from '@/app/service/supabaseClient'
-import {
-  OAUTH_NEXT_COOKIE_NAME,
-  safePostLoginPathFromSearch,
-} from '@/app/service/postLoginRedirect'
+import { prepareOAuthRedirectFromBrowser } from '@/app/service/postLoginRedirect'
 
 export function SocialAuthButtons() {
   const [loadingGoogle, setLoadingGoogle] = useState(false)
@@ -19,15 +16,7 @@ export function SocialAuthButtons() {
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => resolve())
     })
-    const afterLogin = safePostLoginPathFromSearch(window.location.search)
-    // Evita query em redirect_to (Supabase pode rejeitar e cair no Site URL).
-    if (typeof document !== 'undefined') {
-      if (afterLogin) {
-        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=${encodeURIComponent(afterLogin)}; Path=/; Max-Age=600; SameSite=Lax`
-      } else {
-        document.cookie = `${OAUTH_NEXT_COOKIE_NAME}=; Path=/; Max-Age=0`
-      }
-    }
+    prepareOAuthRedirectFromBrowser()
 
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -45,7 +34,7 @@ export function SocialAuthButtons() {
       setLoadingGoogle(false)
       return
     }
-    
+
     window.location.assign(data.url)
   }
 

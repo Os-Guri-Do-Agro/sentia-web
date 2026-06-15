@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Check } from 'lucide-react'
-import { FormEvent, useState } from 'react'
+import { FormEvent, useEffect, useState } from 'react'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '../service/nextClient'
 import { toast } from '@heroui/react'
 import Button from '../components/ui/appButton'
+import { hrefWithPostAuthRedirect, syncPostAuthRedirectFromSearch } from '@/app/service/postLoginRedirect'
 
 const inputBorder = '#9ec5e8'
 
@@ -17,6 +18,11 @@ export default function CadastroPage() {
   const [email, setEmail] = useState('')
   const [acceptedTerms, setAcceptedTerms] = useState(false)
   const [loading, setLoading] = useState(false)
+  const loginHref = hrefWithPostAuthRedirect('/login')
+
+  useEffect(() => {
+    syncPostAuthRedirectFromSearch(window.location.search)
+  }, [])
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -30,7 +36,12 @@ export default function CadastroPage() {
     setLoading(true)
     await nextClient<any>(`/api/auth/enviar-codigo-verificacao/${trimmed}`, { method: 'POST' }).then((resp) => {
       if (resp.success) {
-        router.push(`/cadastro/verificacao?email=${encodeURIComponent(trimmed)}`)
+        router.push(
+          hrefWithPostAuthRedirect(
+            `/cadastro/verificacao?email=${encodeURIComponent(trimmed)}`,
+            window.location.search,
+          ),
+        )
       }
     }).catch((e) => {
       toast.danger(e instanceof Error ? e.message : 'Erro ao enviar código de verificação.')
@@ -122,7 +133,7 @@ export default function CadastroPage() {
           </label>
           <p className="mt-2 text-start w-full text-[14px]" style={{ color: colors.gray }}>
             Já possui uma conta? Faça{' '}
-            <Link href="/login" className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
+            <Link href={loginHref} className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
               LOGIN
             </Link>
           </p>

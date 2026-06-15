@@ -9,7 +9,12 @@ import { nextClient } from '@/app/service/nextClient'
 import Button from '@/app/components/ui/appButton'
 import { toast } from '@heroui/react'
 import { useCookies } from 'react-cookie'
-import { USER_HOME_PATH, privateHomePathForToken } from '@/app/service/auth'
+import { USER_HOME_PATH } from '@/app/service/auth'
+import {
+  choosePostAuthNavigation,
+  clearPostAuthRedirectClient,
+  syncPostAuthRedirectFromSearch,
+} from '@/app/service/postLoginRedirect'
 
 const CODE_LENGTH = 5
 const MAX_DISPLAY_SECONDS = 5 * 60
@@ -53,6 +58,7 @@ function CadastroVerificacaoPageInner() {
   const isCodeComplete = useMemo(() => code.every((digit) => digit !== ''), [code])
 
   useEffect(() => {
+    syncPostAuthRedirectFromSearch(window.location.search)
     if (!emailFromRoute) {
       router.replace('/cadastro')
     }
@@ -171,7 +177,12 @@ function CadastroVerificacaoPageInner() {
             maxAge: COOKIE_MAX_AGE_SEG,
             sameSite: 'lax',
           })
-          router.push(privateHomePathForToken(accessToken))
+          const { path, clearRedirectCookie } = choosePostAuthNavigation(
+            accessToken,
+            window.location.search,
+          )
+          if (clearRedirectCookie) clearPostAuthRedirectClient()
+          router.push(path)
         }
       }).catch((e) => {
         setCodeInvalid(true)
