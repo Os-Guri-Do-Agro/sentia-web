@@ -15,12 +15,16 @@ function isAllowedInternalPath(pathWithQuery: string): boolean {
   )
 }
 
-/** Valida `?from=` da URL atual (client). */
+/** Valida destino pós-login na URL atual (client): `from` (proxy) ou `next` (OAuth). */
 export function safePostLoginPathFromSearch(search: string): string | null {
-  const from = new URLSearchParams(search).get('from')
-  if (!from?.trim()) return null
-  const trimmed = from.trim()
-  return isAllowedInternalPath(trimmed) ? trimmed : null
+  const params = new URLSearchParams(search)
+  for (const key of ['from', 'next'] as const) {
+    const raw = params.get(key)
+    if (!raw?.trim()) continue
+    const trimmed = raw.trim()
+    if (isAllowedInternalPath(trimmed)) return trimmed
+  }
+  return null
 }
 
 /** Valida `next` após OAuth (server + client). Evita open redirect. */
