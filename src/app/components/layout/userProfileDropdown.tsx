@@ -52,7 +52,7 @@ export default function UserProfileDropdown() {
   async function handleLogout() {
     await supabase.auth.signOut()
     removeCookie('token', { path: '/', sameSite: 'lax' })
-    router.push('/login')
+    router.push('/')
     router.refresh()
   }
 

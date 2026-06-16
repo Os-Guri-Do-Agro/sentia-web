@@ -12,6 +12,7 @@ import {
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
+import { privateHomePathForToken } from '@/app/service/auth'
 import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 import {
   parseQuestionarioSituacao,
@@ -19,14 +20,16 @@ import {
 } from '@/types/questionario-situacao'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import { useParams } from 'next/navigation'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useParams, useRouter } from 'next/navigation'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import Image from 'next/image'
 
 const INTRO_BG = '#84D8FC'
 
-function TelaJaRespondeuQuestionario() {
+function TelaJaRespondeuQuestionario({ homePath }: { homePath: string }) {
+  const router = useRouter()
+
   return (
     <div className="flex min-h-dvh flex-col bg-[#D8D8D8]">
       <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)] ">
@@ -37,6 +40,7 @@ function TelaJaRespondeuQuestionario() {
           height={90}
           className="w-[90px] object-contain"
           priority
+          onClick={() => router.push(homePath)}
         />
       </header>
       <main className="flex flex-1 flex-col justify-center px-6 py-12">
@@ -89,10 +93,14 @@ function TelaJaRespondeuQuestionario() {
 function TelaBloqueioQuestionario({
   titulo,
   descricao,
+  homePath,
 }: {
   titulo: string
   descricao: string
+  homePath: string
 }) {
+  const router = useRouter()
+
   return (
     <div className="flex min-h-dvh flex-col bg-[#D8D8D8]">
       <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
@@ -103,6 +111,7 @@ function TelaBloqueioQuestionario({
           height={90}
           className="w-[90px] object-contain"
           priority
+          onClick={() => router.push(homePath)}
         />
       </header>
       <main className="flex flex-1 flex-col items-center justify-center px-6 py-10">
@@ -150,6 +159,16 @@ function TelaBloqueioQuestionario({
 export default function ResponderQuestionarioPage() {
   const params = useParams()
   const [cookies] = useCookies(['token'])
+  const [userHydrated, setUserHydrated] = useState(false)
+
+  useLayoutEffect(() => {
+    setUserHydrated(true)
+  }, [])
+
+  const homePath = useMemo(
+    () => (userHydrated ? privateHomePathForToken(cookies.token) : '/home'),
+    [userHydrated, cookies.token],
+  )
   const urlPersonalizada = useMemo(
     () =>
       decodeURIComponent(typeof params.urlPersonalizada === 'string' ? params.urlPersonalizada : ''),
@@ -299,7 +318,7 @@ export default function ResponderQuestionarioPage() {
   }
 
   if (jaRespondeu) {
-    return <TelaJaRespondeuQuestionario />
+    return <TelaJaRespondeuQuestionario homePath={homePath} />
   }
 
   if (limiteEnviosAtingido) {
@@ -307,6 +326,7 @@ export default function ResponderQuestionarioPage() {
       <TelaBloqueioQuestionario
         titulo="Limite de respostas atingido"
         descricao="Este questionário já recebeu o número máximo de respostas previstas. Não é possível enviar novas respostas no momento."
+        homePath={homePath}
       />
     )
   }

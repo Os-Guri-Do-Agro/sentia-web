@@ -376,6 +376,7 @@ export default function ResponderQuestionarioForm({
             height={48}
             className="w-[90px] object-contain"
             priority
+            onClick={() => router.push(homePath)}
           />
         </header>
 
@@ -455,6 +456,7 @@ export default function ResponderQuestionarioForm({
             height={48}
             className="w-[90px] object-contain"
             priority
+            onClick={() => router.push(homePath)}
           />
         </header>
 
@@ -469,6 +471,12 @@ export default function ResponderQuestionarioForm({
             Parabéns, questionário concluído
             e respostas enviadas com sucesso!
           </p>
+          <Button
+            text="Voltar ao início"
+            onPress={() => router.push(homePath)}
+            style={{ backgroundColor: colors.black, color: colors.white }}
+            className="mt-2 min-w-[200px] text-white p-3"
+          />
         </main>
 
         <footer className="shrink-0 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">

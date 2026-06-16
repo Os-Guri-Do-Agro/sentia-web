@@ -1,9 +1,14 @@
+'use client'
+
 import { Avatar } from '@heroui/react'
 import Link from 'next/link'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
+import { useLandingSession } from '@/app/components/landing/useLandingSession'
 
 export default function SectionHero() {
+  const { isLoggedIn, homePath } = useLandingSession()
+
   return (
     <div className="relative z-10 flex w-full max-w-[650px] flex-col">
       <div className="mb-4 w-full">
@@ -22,8 +27,11 @@ export default function SectionHero() {
       </p>
 
       <div className="mt-[30px] w-full">
-        <Link href="/login">
-          <Button text="Entrar na minha conta" className="text-[16px]" />
+        <Link href={isLoggedIn ? homePath : '/login'}>
+          <Button
+            text={isLoggedIn ? 'Acessar minha conta' : 'Entrar na minha conta'}
+            className="text-[16px]"
+          />
         </Link>
       </div>
     </div>

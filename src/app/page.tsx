@@ -7,6 +7,7 @@ import SectionPricing from '@/app/components/landing/sectionPricing'
 import SectionSobre from '@/app/components/landing/sectionSobre'
 import SectionSolucoes from '@/app/components/landing/sectionSolucoes'
 import SectionSuporte from '@/app/components/landing/sectionSuporte'
+import LandingHeaderAuth from '@/app/components/landing/landingHeaderAuth'
 import Image from 'next/image'
 import { useState } from 'react'
 import { IconInstagram, IconLinkedIn } from "@/icons/icons";
@@ -86,22 +87,7 @@ export default function Beta() {
 
           </nav>
 
-          <div className="flex min-w-0 shrink-0 items-center justify-end gap-2 justify-self-end">
-            <Link
-              href="/login"
-              className="text-sm font-normal whitespace-nowrap border border-black rounded-[10px] px-4 py-2 sm:text-base"
-              style={{ color: colors.black }}
-            >
-              Entrar
-            </Link>
-            <Link
-              href="/cadastro"
-              className="inline-flex items-center justify-center rounded-[10px] px-4 py-2.5 text-sm font-medium whitespace-nowrap text-white transition-opacity hover:opacity-90"
-              style={{ backgroundColor: colors.black }}
-            >
-              Criar conta
-            </Link>
-          </div>
+          <LandingHeaderAuth />
         </div>
       </header>
       <img
