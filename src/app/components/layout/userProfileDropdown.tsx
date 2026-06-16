@@ -12,6 +12,7 @@ import {
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
 import { ADMIN_HOME_PATH, USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
+import { clearPostAuthRedirectClient } from '@/app/service/postLoginRedirect'
 import { IconeConfiguracoes, IconeHome, IconeLogout, IconeUser } from '@/icons/icons'
 import { supabase } from '@/app/service/supabaseClient'
 
@@ -52,8 +53,8 @@ export default function UserProfileDropdown() {
   async function handleLogout() {
     await supabase.auth.signOut()
     removeCookie('token', { path: '/', sameSite: 'lax' })
-    router.push('/')
-    router.refresh()
+    clearPostAuthRedirectClient()
+    window.location.assign('/')
   }
 
   function handleMenuAction(key: string | number) {
