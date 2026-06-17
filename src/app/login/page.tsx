@@ -12,6 +12,7 @@ import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
 import { choosePostAuthNavigation, clearPostAuthRedirectClient, hrefWithPostAuthRedirect, prepareOAuthRedirectFromBrowser, syncPostAuthRedirectFromSearch } from '@/app/service/postLoginRedirect'
 import { supabase } from '@/app/service/supabaseClient'
+import Button from '../components/ui/appButton'
 
 const inputBorder = '#9ec5e8'
 const COOKIE_MAX_AGE_SEG = 60 * 60 * 24 * 7
@@ -524,7 +525,7 @@ export default function LoginPage() {
 
           </form>
 
-          <p className="mt-7 text-left text-[14px] w-full" style={{ color: colors.gray }}>
+          <p className="mt-3 text-left text-[14px] w-full" style={{ color: colors.gray }}>
             Esqueceu sua senha? Redefinir acesso{' '}
             {canOpenForgotPassword ? (
               <button
@@ -542,12 +543,9 @@ export default function LoginPage() {
               </span>
             )}
           </p>
-          <p className="mt-1 text-left text-[14px] w-full" style={{ color: colors.gray }}>
-            Ainda não tem conta? Crie uma {' '}
-            <Link href={hrefWithPostAuthRedirect('/cadastro')} className="font-semibold underline underline-offset-2" style={{ color: '#1DA1F2' }}>
-              AQUI
-            </Link>
-          </p>
+          <Button text="Não tem conta? Clique aqui 👋"
+            onPress={() => router.push('/cadastro')}
+            className={"mt-2 w-full"} style={{ backgroundColor: colors.blueButton }} />
         </div>
       </div>
 
