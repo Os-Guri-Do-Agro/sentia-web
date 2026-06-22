@@ -63,10 +63,21 @@ Para usar **domínio próprio no Auth** em vez de `*.supabase.co`, siga o guia e
 ## Estrutura (visão geral)
 
 - `src/app/` — rotas, layouts e API routes (`src/app/api/...`)
+- `src/app/(private)/` — grupo de layout (`PrivateAreaShell`); não implica auth
 - `src/app/components/` — componentes React reutilizáveis
+- `src/app/service/` — `api.ts`, `nextClient.ts`, auth, mapeamentos
 - `src/types/` — tipos e enums compartilhados
 
-Fluxos principais incluem área autenticada (questionários, perfil), rotas públicas de questionário (`/questionario/[urlPersonalizada]`), e callback OAuth em `src/app/auth/callback`.
+Fluxos principais: área logada (`/home`, `/questionnaire`, `/relatorio`), questionário público (`/questionario/[urlPersonalizada]`), OAuth em `/auth/callback`.
+
+## Documentação
+
+| Tema | Arquivo |
+|------|---------|
+| Ponte Browser → API | [docs/api-routes-guide.md](docs/api-routes-guide.md) |
+| Auth e OAuth | [docs/auth-api-frontend.md](docs/auth-api-frontend.md) |
+| Google OAuth (resumo) | [docs/GOOGLE_LOGIN_FRONT.md](docs/GOOGLE_LOGIN_FRONT.md) |
+| Domínio Supabase | [docs/custom-domain-supabase.md](docs/custom-domain-supabase.md) |
 
 
 
