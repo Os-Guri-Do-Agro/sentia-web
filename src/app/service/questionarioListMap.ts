@@ -18,6 +18,8 @@ export type QuestionarioListRow = {
   isFinalizado: boolean
   urlPersonalizada: string
   ativo: boolean
+  createdBy: string | null
+  createdAt: string | null
 }
 
 export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioListRow {
@@ -34,6 +36,8 @@ export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioLis
     isFinalizado: status.isFinalizado,
     urlPersonalizada: item.urlPersonalizada?.trim() ?? '',
     ativo: item.ativo,
+    createdBy: item.createdBy?.trim() || null,
+    createdAt: item.createdAt != null ? String(item.createdAt) : null,
   }
 }
 
@@ -48,6 +52,8 @@ export function listRowToQuestListItem(row: QuestionarioListRow): QuestListItem 
     isFinalizado: row.isFinalizado,
     urlPersonalizada: row.urlPersonalizada,
     ativo: row.ativo,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
   }
 }
 
@@ -62,6 +68,8 @@ export function listRowToQuestTableRow(row: QuestionarioListRow): QuestTableRow 
     isFinalizado: row.isFinalizado,
     urlPersonalizada: row.urlPersonalizada,
     ativo: row.ativo,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
   }
 }
 
