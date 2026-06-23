@@ -1,7 +1,7 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus, User } from "lucide-react"
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus, User, Check } from "lucide-react"
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
@@ -30,10 +30,26 @@ interface QuestListProps {
     ativoTab?: boolean
     onAtivoTabChange?: (ativo: boolean) => void
     hideTabBar?: boolean
+    showVerTodosLink?: boolean
     onVerRelatorio?: (q: QuestListItem) => void
     onApagarRelatorio?: (q: QuestListItem) => Promise<void> | void
     onFinalizar?: (q: QuestListItem) => void | Promise<void>
     onCopiarLink?: (q: QuestListItem) => void
+}
+
+function TabAtivoCheckIcon() {
+    return (
+        <span
+            className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border"
+            style={{
+                borderColor: '#047857',
+                backgroundColor: '#047857',
+            }}
+            aria-hidden
+        >
+            <Check className="h-3 w-3 text-white" strokeWidth={3} />
+        </span>
+    )
 }
 
 export function QuestionarioAtivoTabBar({
@@ -45,7 +61,8 @@ export function QuestionarioAtivoTabBar({
     onChange: (ativo: boolean) => void
     className?: string
 }) {
-    const tabBase = 'relative pb-3 pt-1 text-sm transition-colors border-b-2 -mb-px bg-transparent cursor-pointer'
+    const tabBase =
+        'relative inline-flex items-center gap-2 pb-3 pt-1 text-sm transition-colors border-b-2 -mb-px bg-transparent cursor-pointer'
     return (
         <div className={`w-full ${className}`}>
             <div
@@ -62,7 +79,8 @@ export function QuestionarioAtivoTabBar({
                     }}
                     onClick={() => onChange(true)}
                 >
-                    Ativos
+                    {ativo ? <TabAtivoCheckIcon /> : null}
+                    Relatórios ativos
                 </button>
                 <button
                     type="button"
@@ -74,7 +92,8 @@ export function QuestionarioAtivoTabBar({
                     }}
                     onClick={() => onChange(false)}
                 >
-                    Inativos
+                    {!ativo ? <TabAtivoCheckIcon /> : null}
+                    Relatórios inativos
                 </button>
             </div>
         </div>
@@ -89,15 +108,20 @@ const rowBorderTransparent = '1px solid transparent'
 const rowHighlightBlue = '#306ED0'
 const rowTriggerOpenBg = 'rgba(48, 110, 208, 0.15)'
 
+/** Grade compartilhada entre todas as linhas (subgrid) para alinhar data, respostas e status. */
+const QUEST_LIST_GRID_CLASS =
+    'grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,11.25rem)_minmax(0,1fr)_minmax(0,1fr)_auto_auto]'
+
 /** Título | data/lançamento | respostas | status | menu — mesma grade nas linhas finalizadas e em edição */
 const QUEST_ROW_GRID_CLASS =
-    'grid w-full grid-cols-1 gap-y-3 px-5 py-6 rounded-xl sm:grid-cols-[minmax(0,11.25rem)_minmax(0,1fr)_minmax(0,1fr)_auto_auto] sm:items-center sm:gap-x-4 sm:gap-y-0'
+    'col-span-full grid grid-cols-1 gap-y-3 px-5 py-6 rounded-xl sm:grid-cols-subgrid sm:items-center sm:gap-x-4 sm:gap-y-0'
 
 export default function QuestList({
     quests,
     ativoTab = true,
     onAtivoTabChange,
     hideTabBar = false,
+    showVerTodosLink = false,
     onVerRelatorio,
     onApagarRelatorio,
     onFinalizar,
@@ -156,7 +180,7 @@ export default function QuestList({
                 <QuestionarioAtivoTabBar
                     ativo={ativoTab}
                     onChange={onAtivoTabChange!}
-                    className="mb-6"
+                    className="mb-2"
                 />
             ) : null}
 
@@ -182,10 +206,22 @@ export default function QuestList({
                 )
             ) : (
                 <>
-                    <p className="text-sm font-medium mb-2" style={{ color: colors.black }}>
-                        {ativoTab ? 'Últimos questionários lançados:' : 'Questionários inativos:'}
-                    </p>
-                    <div className="flex flex-col gap-3">
+                    <div className="mb-2 flex items-center justify-between gap-3">
+                        <p className="text-sm font-medium" style={{ color: colors.black }}>
+                            {ativoTab ? 'Últimos questionários lançados:' : 'Questionários inativos:'}
+                        </p>
+                        {showVerTodosLink ? (
+                            <button
+                                type="button"
+                                className="shrink-0 text-sm font-medium hover:cursor-pointer"
+                                style={{ color: colors.blueButton }}
+                                onClick={() => router.push('/questionnaire/list')}
+                            >
+                                Ver todos 👋
+                            </button>
+                        ) : null}
+                    </div>
+                    <div className={QUEST_LIST_GRID_CLASS}>
                         {quests.map((q) => {
                             const menuOpen = menuOpenId === q.id
                             const rowTextColor = menuOpen ? rowHighlightBlue : colors.black
@@ -212,12 +248,16 @@ export default function QuestList({
                                             &ldquo;{q.title}&rdquo;
                                         </span>
 
-                                        <div className="flex min-w-0 items-center justify-center gap-2 text-center text-sm sm:col-span-2">
+                                        <div className="flex min-w-0 items-center justify-center gap-2 text-center text-sm">
                                             <IconeAguardandoFinalizar className="size-5 shrink-0" style={{ color: subtleColor }} aria-hidden />
                                             <span className="min-w-0 font-normal leading-snug" style={{ color: subtleColor }}>
                                                 Aguardando finalizar questionário...
                                             </span>
                                         </div>
+
+                                        <span className="min-w-0 text-sm text-center" style={{ color: subtleColor }}>
+                                            {q.respostasLabel}
+                                        </span>
 
                                         <span className="whitespace-nowrap text-sm font-normal sm:justify-self-start" style={{ color: subtleColor }}>
                                             {q.statusLabel}
@@ -247,16 +287,14 @@ export default function QuestList({
                                                     className="max-h-none! overflow-y-visible!"
                                                 >
                                                     <Dropdown.Menu>
-                                                        {q.ativo ? (
-                                                            <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
-                                                                <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
-                                                                    <div className="rounded-full p-2" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                        <Trash2 className="size-4 shrink-0" />
-                                                                    </div>
-                                                                    <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
+                                                        <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
+                                                            <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
+                                                                <div className="rounded-full p-2" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                    <Copy className="size-4 shrink-0" />
                                                                 </div>
-                                                            </Dropdown.Item>
-                                                        ) : null}
+                                                                <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
+                                                            </div>
+                                                        </Dropdown.Item>
                                                         <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
                                                             <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
                                                                 <div className="rounded-full p-2" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
@@ -270,14 +308,19 @@ export default function QuestList({
                                                                 </div>
                                                             </div>
                                                         </Dropdown.Item>
-                                                        <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                                                            <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
-                                                                <div className="rounded-full p-2" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                    <Copy className="size-4 shrink-0" />
+                                                        {q.ativo ? (
+                                                            <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                                                                <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
+                                                                    <div className="rounded-full p-2" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                        <Trash2 className="size-4 shrink-0" />
+                                                                    </div>
+                                                                    <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
                                                                 </div>
-                                                                <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
-                                                            </div>
-                                                        </Dropdown.Item>
+                                                            </Dropdown.Item>
+                                                        ) : null}
+
+
+
                                                     </Dropdown.Menu>
                                                 </Dropdown.Popover>
                                             </Dropdown>
@@ -309,75 +352,76 @@ export default function QuestList({
                                     </span>
 
                                     <div className="flex justify-end justify-self-end">
-                                    <Dropdown
-                                        onOpenChange={(open) => {
-                                            setMenuOpenId((prev) => {
-                                                if (open) return q.id
-                                                if (prev === q.id) return null
-                                                return prev
-                                            })
-                                        }}
-                                    >
-                                        <Dropdown.Trigger className="rounded-full">
-                                            <div
-                                                className={`p-1 rounded cursor-pointer ${menuOpen ? '' : 'hover:bg-black/10'}`}
-                                                style={menuOpen ? { backgroundColor: rowTriggerOpenBg } : undefined}
-                                            >
-                                                <MoreVertical size={16} color={menuOpen ? rowHighlightBlue : colors.gray} />
-                                            </div>
-                                        </Dropdown.Trigger>
-                                        <Dropdown.Popover
-                                            placement="bottom end"
-                                            shouldFlip
-                                            className="max-h-none! overflow-y-visible!"
+                                        <Dropdown
+                                            onOpenChange={(open) => {
+                                                setMenuOpenId((prev) => {
+                                                    if (open) return q.id
+                                                    if (prev === q.id) return null
+                                                    return prev
+                                                })
+                                            }}
                                         >
-                                            <Dropdown.Menu>
-                                                {q.isFinalizado ? (
-                                                    <Dropdown.Item id="ver" textValue="Ver relatório">
-                                                        <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
-                                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                <Eye className="size-4 shrink-0" />
+                                            <Dropdown.Trigger className="rounded-full">
+                                                <div
+                                                    className={`p-1 rounded cursor-pointer ${menuOpen ? '' : 'hover:bg-black/10'}`}
+                                                    style={menuOpen ? { backgroundColor: rowTriggerOpenBg } : undefined}
+                                                >
+                                                    <MoreVertical size={16} color={menuOpen ? rowHighlightBlue : colors.gray} />
+                                                </div>
+                                            </Dropdown.Trigger>
+                                            <Dropdown.Popover
+                                                placement="bottom end"
+                                                shouldFlip
+                                                className="max-h-none! overflow-y-visible!"
+                                            >
+                                                <Dropdown.Menu>
+                                                    {q.isFinalizado ? (
+                                                        <Dropdown.Item id="ver" textValue="Ver relatório">
+                                                            <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
+                                                                <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                    <Eye className="size-4 shrink-0" />
+                                                                </div>
+                                                                <Label className='font-medium' style={{ color: colors.black }}>Ver relatório</Label>
                                                             </div>
-                                                            <Label className='font-medium' style={{ color: colors.black }}>Ver relatório</Label>
+                                                        </Dropdown.Item>
+                                                    ) : null}
+                                                    <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
+                                                        <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
+                                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                <Copy className="size-4 shrink-0" />
+                                                            </div>
+                                                            <Label className='font-medium' style={{ color: colors.black }}>Copiar link do questionário</Label>
                                                         </div>
                                                     </Dropdown.Item>
-                                                ) : null}
-                                                {q.ativo ? (
-                                                    <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
-                                                        <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
-                                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                <Trash2 className="size-4 shrink-0" />
+                                                    {q.ativo ? (
+                                                        <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                                                            <div className="flex items-center gap-2" onClick={() => setConfirmTarget(q)}>
+                                                                <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                    <Trash2 className="size-4 shrink-0" />
+                                                                </div>
+                                                                <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
                                                             </div>
-                                                            <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
-                                                        </div>
-                                                    </Dropdown.Item>
-                                                ) : null}
-                                                {!q.isFinalizado ? (
-                                                    <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
-                                                        <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
-                                                            <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                                                        </Dropdown.Item>
+                                                    ) : null}
+                                                    {!q.isFinalizado ? (
+                                                        <Dropdown.Item id="finalizar" textValue="Finalizar questionário">
+                                                            <div className="flex items-start gap-2" onClick={() => void handleFinalizar(q)}>
+                                                                <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                                                                    <CheckCircle className="size-4 shrink-0 mt-0.5" />
+                                                                </div>
+                                                                <div className="flex flex-col">
+                                                                    <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
+                                                                    <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
+                                                                        *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
+                                                                    </span>
+                                                                </div>
                                                             </div>
-                                                            <div className="flex flex-col">
-                                                                <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
-                                                                <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
-                                                                    *Após finalizado o questionário não aceita mais respostas dos colaboradores (mas os dados ficam)
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    </Dropdown.Item>
-                                                ) : null}
-                                                <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                                                    <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
-                                                        <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                            <Copy className="size-4 shrink-0" />
-                                                        </div>
-                                                        <Label className='font-medium' style={{ color: colors.black }}>Copiar link do questionário</Label>
-                                                    </div>
-                                                </Dropdown.Item>
-                                            </Dropdown.Menu>
-                                        </Dropdown.Popover>
-                                    </Dropdown>
+                                                        </Dropdown.Item>
+                                                    ) : null}
+                                                    
+                                                </Dropdown.Menu>
+                                            </Dropdown.Popover>
+                                        </Dropdown>
                                     </div>
                                 </div>
                             )

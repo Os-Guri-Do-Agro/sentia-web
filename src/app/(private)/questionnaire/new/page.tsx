@@ -290,33 +290,46 @@ export default function NovoQuestionario() {
             </div>
 
             {showTutorialModal ? (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4">
-                    <div className="w-full max-w-[490px] rounded-md bg-white px-6 pb-4 pt-4 shadow-xl">
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-4"
+                    onClick={() => setShowTutorialModal(false)}
+                >
+                    <div
+                        className="w-full max-w-[490px] rounded-md bg-white px-6 pb-4 pt-4 shadow-xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
                         <div className="mb-2 flex justify-end">
                             <button
                                 type="button"
                                 onClick={() => setShowTutorialModal(false)}
-                                className="text-[16px] transition-opacity hover:opacity-80 cursor-pointer"
+                                className="text-[14px] transition-opacity hover:opacity-80 cursor-pointer"
                                 style={{ color: colors.grayMuted }}
                             >
                                 Fechar
                             </button>
                         </div>
 
-                        <h2 className="text-center text-[28px] font-semibold leading-none" style={{ color: colors.black }}>
+                        <h2 className="text-center text-[24px] font-semibold leading-none" style={{ color: colors.black }}>
                             Como fazer
                         </h2>
-                        <p className="mb-4 text-center text-[28px] font-semibold leading-none" style={{ color: colors.black }}>
+                        <p className="mb-4 text-center text-[24px] font-semibold leading-none" style={{ color: colors.black }}>
                             o seu Questionário:
                         </p>
 
-                        <div className="space-y-1 text-[18px] text-black" >
-                            <p>1) Crie um <span className="font-bold">título</span> para o seu Questionário</p>
-                            <p>2) Defina uma <span className="font-bold">duração</span> (início e fim) para respostas</p>
-                            <p>3) <span className="font-bold">Copie o link</span> / URL do seu Questionário</p>
-                            <p>4) <span className="font-bold">Envie</span> para os Emails do time desejado, já está :)</p>
+                        <div className="space-y-1 text-[16px] text-black">
+                            <p><span className="font-bold"> 1) Crie um título</span> para o seu Questionário</p>
+                            <p><span className="font-bold">2) Defina uma janela de duração</span> de início e fim para respostas (pode deixar programado)</p>
+                            <p><span className="font-bold"> 3) Defina seu modelo</span> (pode editar e ajustar à realidade da sua empresa)</p>
+                            <p>4) <span className="font-bold">Copie o link</span> para questionário fornecido no botão abaixo &ldquo;Copiar link&rdquo;</p>
+                            <p>5) <span className="font-bold">Envie o link</span> para os seus colaboradores</p>
+                            <p>6) Já está 💪</p>
                         </div>
 
+                        <Button
+                            text="Ok, entendi"
+                            className="mt-4 w-full text-[15px]"
+                            onPress={() => setShowTutorialModal(false)}
+                        />
                     </div>
                 </div>
             ) : null}

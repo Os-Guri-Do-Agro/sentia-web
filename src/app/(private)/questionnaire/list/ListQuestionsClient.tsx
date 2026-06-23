@@ -6,7 +6,10 @@ import { useRouter } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { colors } from '../../../colors'
 import Button from '../../../components/ui/appButton'
-import QuestTableList, { type Questionario as QuestTableRow } from '../../../components/ui/questTableList'
+import QuestTableList, {
+  QuestTableEmptyState,
+  type Questionario as QuestTableRow,
+} from '../../../components/ui/questTableList'
 import { QuestionarioAtivoTabBar } from '@/app/components/ui/questList'
 import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
 import { nextClient } from '../../../service/nextClient'
@@ -41,7 +44,7 @@ export default function ListQuestionsClient() {
     setError(null)
     try {
       const res = await nextClient<PaginatedResponse<QuestionarioApi>>(
-        `/api/questionario/paginado?ativo=${ativo}&page=${page}&pageSize=${PAGE_SIZE}&situacao=finalizado`,
+        `/api/questionario/paginado?ativo=${ativo}&page=${page}&pageSize=${PAGE_SIZE}`,
       )
       const itens = res.data.itens ?? []
       const total = typeof res.data.total === 'number' ? res.data.total : itens.length
@@ -54,10 +57,10 @@ export default function ListQuestionsClient() {
       } else {
         const [rAtivo, rInativo] = await Promise.all([
           nextClient<PaginatedResponse<QuestionarioApi>>(
-            `/api/questionario/paginado?ativo=true&page=1&pageSize=1&situacao=finalizado`,
+            `/api/questionario/paginado?ativo=true&page=1&pageSize=1`,
           ),
           nextClient<PaginatedResponse<QuestionarioApi>>(
-            `/api/questionario/paginado?ativo=false&page=1&pageSize=1&situacao=finalizado`,
+            `/api/questionario/paginado?ativo=false&page=1&pageSize=1`,
           ),
         ])
         const sum =
@@ -81,8 +84,8 @@ export default function ListQuestionsClient() {
   }, [load])
 
   const listaVaziaReal = !loading && !error && totalCount === 0
-  const mostrarTituloENovo = !loading && hasAnyQuestionarioFinalizado === true
-  const mostrarAbasFiltro = !loading && hasAnyQuestionarioFinalizado === true
+  const mostrarTituloENovo = hasAnyQuestionarioFinalizado === true
+  const mostrarAbasFiltro = hasAnyQuestionarioFinalizado === true
 
   async function handleDelete(q: QuestTableRow) {
     setDeleting(true)
@@ -99,76 +102,84 @@ export default function ListQuestionsClient() {
       className="flex w-full flex-col items-center justify-start overflow-x-hidden p-15"
       style={{ backgroundColor: colors.white }}
     >
-        {mostrarTituloENovo ? (
-          <div className="mb-8 flex w-full max-w-6xl items-start justify-between gap-2">
+      {mostrarTituloENovo ? (
+        <div className="mb-8 w-full max-w-6xl">
+          <img className="mb-3 h-[44px] w-[44px]" src="/betaProfileMan2.png" alt="" aria-hidden />
+          <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
-                Seus Relatórios
+                Seus relatórios
               </h2>
-              <span style={{ color: colors.gray }}>Lista completa dos seus relatórios 😌</span>
+              <span className=" block text-sm font-medium" style={{ color: colors.gray }}>
+                Lista completa dos seus relatórios
+              </span>
             </div>
-            <Link href="/questionnaire/new">
+            <Link href="/questionnaire/new" className="shrink-0">
               <Button text="Novo questionário" style={{ backgroundColor: colors.blueButton }} />
             </Link>
           </div>
-        ) : null}
-        {mostrarAbasFiltro ? (
-          <QuestionarioAtivoTabBar
-            ativo={ativo}
-            onChange={setAtivoTab}
-            className="w-full max-w-6xl mb-6"
-          />
-        ) : null}
-
-        <div className={`w-full max-w-6xl ${listaVaziaReal ? '' : 'pb-[72px]'}`}>
-          {error && (
-            <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
-          )}
-          {loading ? (
-            <AppLoading text="Carregando relatórios..." />
-          ) : listaVaziaReal ? (
-            ativo ? (
-              <div className="flex flex-col items-center py-12">
-                <div className="flex flex-col items-center text-center">
-                  <img className="w-[64px] h-[64px] mb-4" src="/betaProfileMan2.png" />
-
-                  <h3 className="text-black font-bold text-2xl text-center">Ainda sem <br /> Questionários</h3>
-                  <p className="text-[#888888] text-sm font-medium mt-1">Vamos criar agora? É super simples!</p>
-
-                </div>
-                <Button
-                  className="mt-4"
-                  text="Novo questionário"
-                  icon={Plus}
-                  onPress={() => router.push('/questionnaire/new')}
-                  style={{ backgroundColor: colors.blueButton, color: colors.white }}
-                />
-              </div>
-            ) : (
-              <p className="w-full py-8 text-sm font-medium text-start" style={{ color: colors.grayMuted }}>
-                Nenhum questionário inativo.
-              </p>
-            )
-          ) : (
-            <>
-              <QuestTableList
-                quests={quests}
-                onApagarRelatorio={handleDelete}
-                onFinalizar={() => {
-                  void load()
-                }}
-              />
-
-              {totalPages > 1 && (
-                <PaginationControls
-                  page={page}
-                  totalPages={totalPages}
-                  onPageChange={setPage}
-                />
-              )}
-            </>
-          )}
         </div>
+      ) : null}
+      {mostrarAbasFiltro ? (
+        <QuestionarioAtivoTabBar
+          ativo={ativo}
+          onChange={setAtivoTab}
+          className="w-full max-w-6xl mb-2"
+        />
+      ) : null}
+
+      <div className={`w-full max-w-6xl ${listaVaziaReal && !loading ? '' : 'pb-[72px]'}`}>
+        {error && (
+          <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
+        )}
+        {loading && hasAnyQuestionarioFinalizado !== true ? (
+          <AppLoading text="Carregando relatórios..." />
+        ) : loading ? (
+          <AppLoading
+            text="Carregando relatórios..."
+            className="flex w-full flex-col items-center justify-center gap-3 py-24"
+          />
+        ) : listaVaziaReal ? (
+          mostrarAbasFiltro ? (
+            <QuestTableEmptyState />
+          ) : (
+            <div className="flex flex-col items-center py-12">
+              <div className="flex flex-col items-center text-center">
+                <img className="w-[64px] h-[64px] mb-4" src="/betaProfileMan2.png" />
+
+                <h3 className="text-black font-bold text-2xl text-center">Ainda sem <br /> Questionários</h3>
+                <p className="text-[#888888] text-sm font-medium mt-1">Vamos criar agora? É super simples!</p>
+
+              </div>
+              <Button
+                className="mt-4"
+                text="Novo questionário"
+                icon={Plus}
+                onPress={() => router.push('/questionnaire/new')}
+                style={{ backgroundColor: colors.blueButton, color: colors.white }}
+              />
+            </div>
+          )
+        ) : (
+          <>
+            <QuestTableList
+              quests={quests}
+              onApagarRelatorio={handleDelete}
+              onFinalizar={() => {
+                void load()
+              }}
+            />
+
+            {totalPages > 1 && (
+              <PaginationControls
+                page={page}
+                totalPages={totalPages}
+                onPageChange={setPage}
+              />
+            )}
+          </>
+        )}
+      </div>
     </div>
   )
 }

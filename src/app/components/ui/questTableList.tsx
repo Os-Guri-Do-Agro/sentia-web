@@ -10,6 +10,7 @@ import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { nextClient } from '@/app/service/nextClient'
 import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
 import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
+import { IconeOndeEstaRisco } from '@/icons/icons'
 
 export type Questionario = {
   id: string
@@ -32,6 +33,52 @@ interface QuestTableListProps {
 }
 
 const rowMenuOpenBg = '#e8f0fe'
+
+const QUEST_TABLE_GRID_COLUMNS =
+  'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto'
+
+function QuestTableHeader() {
+  return (
+    <div
+      className="grid items-center gap-3 px-4 py-3"
+      style={{
+        gridTemplateColumns: QUEST_TABLE_GRID_COLUMNS,
+        color: colors.grayMuted,
+      }}
+    >
+      <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
+      <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
+      <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
+      <span className="text-xs font-medium uppercase tracking-wide">Status</span>
+      <span className="w-6 shrink-0" aria-hidden />
+    </div>
+  )
+}
+
+export function QuestTableEmptyState() {
+  return (
+    <>
+      <QuestTableHeader />
+      <div
+        className="flex flex-col items-center justify-center border-t px-4 py-20 text-center"
+        style={{ borderColor: colors.grayLight }}
+      >
+        <div
+          className="mb-2 flex h-[50px] w-[50px] items-center justify-center rounded-full"
+          style={{ backgroundColor: '#f3f4f6' }}
+        >
+          <IconeOndeEstaRisco className="size-6" aria-hidden />
+        </div>
+        <h3 className="text-xl font-bold" style={{ color: colors.black }}>
+          Nenhum resultado
+        </h3>
+        <p className="mt-1 text-sm font-medium" style={{ color: colors.grayMuted }}>
+          Ops.. parece que não tem nada aqui
+        </p>
+      </div>
+    </>
+  )
+}
 
 export default function QuestTableList({
   quests,
@@ -88,20 +135,7 @@ export default function QuestTableList({
 
   return (
     <>
-      {/* Header */}
-      <div
-        className="grid items-center gap-3 px-4 py-3 mb-1"
-        style={{
-          gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto',
-          color: colors.grayMuted,
-        }}
-      >
-        <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
-        <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
-        <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
-        <span className="text-xs font-medium uppercase tracking-wide">Status</span>
-        <span className="w-6 shrink-0" aria-hidden />
-      </div>
+      <QuestTableHeader />
 
       <div className="flex flex-col">
         {quests.map((q, i) => {
@@ -112,7 +146,7 @@ export default function QuestTableList({
               key={q.id}
               className="grid items-center gap-3 px-4 py-4 transition-colors duration-150"
               style={{
-                gridTemplateColumns: 'minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr) auto',
+                gridTemplateColumns: QUEST_TABLE_GRID_COLUMNS,
                 backgroundColor: menuOpen ? rowMenuOpenBg : 'transparent',
                 borderTop: `1px solid ${colors.grayLight}`,
                 borderBottom: i === quests.length - 1 ? `1px solid ${colors.grayLight}` : undefined,
@@ -154,6 +188,14 @@ export default function QuestTableList({
                   className="max-h-none! overflow-y-visible!"
                 >
                   <Dropdown.Menu>
+                  <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
+                      <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
+                        <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                          <Copy className="size-4 shrink-0" />
+                        </div>
+                        <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
+                      </div>
+                    </Dropdown.Item>
                     {q.isFinalizado ? (
                       <Dropdown.Item id="ver" textValue="Ver relatório">
                         <div className="flex items-center gap-2" onClick={() => handleVerRelatorio(q)}>
@@ -189,14 +231,7 @@ export default function QuestTableList({
                         </div>
                       </Dropdown.Item>
                     ) : null}
-                    <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                      <div className="flex items-center gap-2" onClick={() => void handleCopiarLink(q)}>
-                        <div className="p-2 rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                          <Copy className="size-4 shrink-0" />
-                        </div>
-                        <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
-                      </div>
-                    </Dropdown.Item>
+                    
                   </Dropdown.Menu>
                 </Dropdown.Popover>
               </Dropdown>

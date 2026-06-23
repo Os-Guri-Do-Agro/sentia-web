@@ -550,8 +550,14 @@ export default function LoginPage() {
       </div>
 
       {showInactiveModal ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div className="w-full max-w-[400px] rounded-xl bg-white p-6 shadow-xl">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4"
+          onClick={() => { if (!reactivating) setShowInactiveModal(false) }}
+        >
+          <div
+            className="w-full max-w-[400px] rounded-xl bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="mb-4 flex justify-start">
               <img
                 src="/betaProfileManSad.png"

@@ -12,6 +12,7 @@ export default function ModalEnviado({ onClose }: ModalEnviadoProps) {
     <div
       className="fixed inset-0 z-200 flex h-dvh w-full items-center justify-center"
       role="presentation"
+      onClick={onClose}
     >
       <div
         className="w-full max-w-[360px] rounded-[6px] bg-white px-8 pb-9 pt-10 "

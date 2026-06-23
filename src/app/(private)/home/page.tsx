@@ -21,14 +21,13 @@ export default function Home() {
     const [quests, setQuests] = useState<QuestListItem[]>([])
     const [loading, setLoading] = useState(true)
     const [fetchError, setFetchError] = useState<string | null>(null)
-    const [ativoFiltro, setAtivoFiltro] = useState(true)
 
     const load = useCallback(() => {
         let cancelled = false
         setLoading(true)
         setFetchError(null)
         nextClient<PaginatedResponse<QuestionarioApi>>(
-            `/api/questionario/paginado?ativo=${ativoFiltro}&page=1&pageSize=${HOME_LIST_SIZE}`,
+            `/api/questionario/paginado?ativo=true&page=1&pageSize=${HOME_LIST_SIZE}`,
         )
             .then((data) => { if (!cancelled) setQuests(data.data.itens.map(mapQuestionarioToQuestListItem)) })
             .catch((e) => {
@@ -39,7 +38,7 @@ export default function Home() {
             })
             .finally(() => { if (!cancelled) setLoading(false) })
         return () => { cancelled = true }
-    }, [ativoFiltro])
+    }, [])
 
     useEffect(() => load(), [load])
 
@@ -48,9 +47,8 @@ export default function Home() {
         load()
     }
 
-    const vazioAbaAtivos = !loading && quests.length === 0 && ativoFiltro
-    const estadoVazioHome = !loading && quests.length === 0 && ativoFiltro
-    const mostrarTopoHome = !loading && (!ativoFiltro || quests.length > 0)
+    const estadoVazioHome = !loading && quests.length === 0
+    const mostrarTopoHome = !loading && quests.length > 0
 
     return (
         <div
@@ -86,9 +84,7 @@ export default function Home() {
                             <div className={estadoVazioHome ? '' : 'pb-[72px]'}>
                                 <QuestList
                                     quests={quests}
-                                    ativoTab={ativoFiltro}
-                                    onAtivoTabChange={setAtivoFiltro}
-                                    hideTabBar={vazioAbaAtivos}
+                                    showVerTodosLink
                                     onApagarRelatorio={handleDelete}
                                     onFinalizar={() => {
                                         load()

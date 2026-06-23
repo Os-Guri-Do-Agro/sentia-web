@@ -2,7 +2,7 @@
 
 import { RangeCalendar } from '@heroui/react'
 import { getLocalTimeZone, today, type DateValue } from '@internationalized/date'
-import React, { useRef, useEffect } from 'react'
+import React from 'react'
 import { RangeCalendarStateContext, useLocale } from 'react-aria-components'
 import { colors } from '@/app/colors'
 
@@ -25,15 +25,6 @@ interface DualCalendarProps {
 
 export default function DualCalendar({ isOpen, onClose, onSelect }: DualCalendarProps) {
     const [value, setValue] = React.useState<{ start: DateValue; end: DateValue } | null>(null)
-    const ref = useRef<HTMLDivElement>(null)
-
-    useEffect(() => {
-        function handleClickOutside(e: MouseEvent) {
-            if (ref.current && !ref.current.contains(e.target as Node)) onClose()
-        }
-        if (isOpen) document.addEventListener('mousedown', handleClickOutside)
-        return () => document.removeEventListener('mousedown', handleClickOutside)
-    }, [isOpen, onClose])
 
     if (!isOpen) return null
 
@@ -46,8 +37,14 @@ export default function DualCalendar({ isOpen, onClose, onSelect }: DualCalendar
     }
 
     return (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/20 p-4">
-            <div ref={ref} className="dual-calendar rounded-2xl border border-gray-200 bg-white p-4 shadow-xl flex flex-col gap-4">
+        <div
+            className="fixed inset-0 z-60 flex items-center justify-center bg-black/20 p-4"
+            onClick={onClose}
+        >
+            <div
+                className="dual-calendar rounded-2xl border border-gray-200 bg-white p-4 shadow-xl flex flex-col gap-4"
+                onClick={(e) => e.stopPropagation()}
+            >
                 <RangeCalendar
                     aria-label="Selecionar duração"
                     className="@container-normal w-auto overflow-x-auto"

@@ -1208,8 +1208,14 @@ export default function QuestionarioPreviewPage() {
       </main>
 
       {showCreateSectionModal ? (
-        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/35 p-4 sm:p-6">
-          <div className="flex max-h-[min(94vh,920px)] w-full max-w-[880px] flex-col overflow-hidden rounded-xl bg-white px-7 py-7 shadow-xl sm:px-10 sm:py-8">
+        <div
+          className="fixed inset-0 z-70 flex items-center justify-center bg-black/35 p-4 sm:p-6"
+          onClick={() => { if (!savingSection) closeSectionModal() }}
+        >
+          <div
+            className="flex max-h-[min(94vh,920px)] w-full max-w-[880px] flex-col overflow-hidden rounded-xl bg-white px-7 py-7 shadow-xl sm:px-10 sm:py-8"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-xl font-semibold shrink-0" style={{ color: colors.black }}>
               {sectionModalMode === 'edit' ? 'Editar seção' : 'Criar seção'}
             </h3>
@@ -1400,8 +1406,14 @@ export default function QuestionarioPreviewPage() {
       ) : null}
 
       {showCreateQuestionModal ? (
-        <div className="fixed inset-0 z-70 flex items-center justify-center bg-black/35 p-4">
-          <div className="w-full max-w-[540px] rounded-xl bg-white p-5 shadow-xl">
+        <div
+          className="fixed inset-0 z-70 flex items-center justify-center bg-black/35 p-4"
+          onClick={() => { if (!savingQuestion) setShowCreateQuestionModal(false) }}
+        >
+          <div
+            className="w-full max-w-[540px] rounded-xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <h3 className="text-xl font-semibold" style={{ color: colors.black }}>
               {questionModalMode === 'edit' ? 'Editar pergunta' : 'Criar pergunta'}
             </h3>
