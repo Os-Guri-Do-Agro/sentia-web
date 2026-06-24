@@ -320,9 +320,9 @@ export default function NovoQuestionario() {
                             <p><span className="font-bold"> 1) Crie um título</span> para o seu Questionário</p>
                             <p><span className="font-bold">2) Defina uma janela de duração</span> de início e fim para respostas (pode deixar programado)</p>
                             <p><span className="font-bold"> 3) Defina seu modelo</span> (pode editar e ajustar à realidade da sua empresa)</p>
-                            <p>4) <span className="font-bold">Copie o link</span> para questionário fornecido no botão abaixo &ldquo;Copiar link&rdquo;</p>
-                            <p>5) <span className="font-bold">Envie o link</span> para os seus colaboradores</p>
-                            <p>6) Já está 💪</p>
+                            <p><span className="font-bold">4) Copie o link</span> para questionário fornecido no botão abaixo &ldquo;Copiar link&rdquo;</p>
+                            <p><span className="font-bold">5) Envie o link</span> para os seus colaboradores</p>
+                            <p><span className="font-bold">6)</span> Já está 💪</p>
                         </div>
 
                         <Button

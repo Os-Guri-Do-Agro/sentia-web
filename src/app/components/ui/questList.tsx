@@ -1,7 +1,7 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus, User, Check } from "lucide-react"
+import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus, User, Check, EyeOff } from "lucide-react"
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
@@ -309,21 +309,21 @@ export default function QuestList({
                                                                 <div className="flex flex-col">
                                                                     <Label className="font-medium" style={{ color: colors.black }}>Finalizar questionário</Label>
                                                                     <span className="w-50 text-xs" style={{ color: colors.grayMuted }}>
-                                                                        *Após finalizado o questionário não aceita mais respostas dos colaboradores
+                                                                        Após finalizado o questionário não aceita mais respostas dos colaboradores
                                                                     </span>
                                                                 </div>
                                                             </div>
                                                         </Dropdown.Item>
                                                         {q.ativo ? (
-                                                            <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                                                            <Dropdown.Item id="apagar" textValue="Arquivar questionário" variant="danger">
                                                                 <div className="flex min-w-0 items-center gap-2" onClick={() => setConfirmTarget(q)}>
                                                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                        <Trash2 className="size-4 shrink-0" />
+                                                                        <EyeOff className="size-4 shrink-0" />
                                                                     </div>
                                                                     <div className="flex flex-col">
-                                                                        <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                        <Label className="font-medium" style={{ color: colors.black }}>Arquivar questionário</Label>
                                                                         <span className="w-50 text-xs" style={{ color: colors.grayMuted }}>
-                                                                            Apaga o relatório de forma permanente
+                                                                            Coloca questionários na seção inativados, este passo não apaga o questionário
                                                                         </span>
                                                                     </div>
 
@@ -404,6 +404,7 @@ export default function QuestList({
                                                             </div>
                                                         </Dropdown.Item>
                                                     ) : null}
+                                                    {!q.isFinalizado ? (
                                                     <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
                                                         <div className="flex min-w-0 items-center gap-2" onClick={() => void handleCopiarLink(q)}>
                                                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
@@ -412,16 +413,17 @@ export default function QuestList({
                                                             <Label className='font-medium' style={{ color: colors.black }}>Copiar link do questionário</Label>
                                                         </div>
                                                     </Dropdown.Item>
+                                                    ) : null}
                                                     {q.ativo ? (
-                                                        <Dropdown.Item id="apagar" textValue="Apagar relatório" variant="danger">
+                                                        <Dropdown.Item id="apagar" textValue="Arquivar questionário" variant="danger">
                                                             <div className="flex min-w-0 items-center gap-2" onClick={() => setConfirmTarget(q)}>
                                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                                                                    <Trash2 className="size-4 shrink-0" />
+                                                                    <EyeOff className="size-4 shrink-0" />
                                                                 </div>
                                                                 <div className="flex flex-col">
-                                                                    <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                    <Label className='font-medium' style={{ color: colors.black }}>Arquivar questionário</Label>
                                                                     <span className="w-50 text-xs" style={{ color: colors.grayMuted }}>
-                                                                        Apaga o relatório de forma permanente
+                                                                        Coloca questionários na seção inativados, este passo não apaga o questionário
                                                                     </span>
                                                                 </div>
 
@@ -437,7 +439,7 @@ export default function QuestList({
                                                                 <div className="flex flex-col">
                                                                     <Label className='font-medium' style={{ color: colors.black }}>Finalizar questionário</Label>
                                                                     <span className="text-xs w-50" style={{ color: colors.grayMuted }}>
-                                                                        *Após finalizado o questionário não aceita mais respostas dos colaboradores
+                                                                        Após finalizado o questionário não aceita mais respostas dos colaboradores
                                                                     </span>
                                                                 </div>
                                                             </div>

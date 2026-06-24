@@ -19,6 +19,9 @@ export function isPerguntaAnswered(
   alternativas: Alternativa[],
   raw: string | undefined,
 ): boolean {
+  if (pergunta.tipo === 'sugestao') {
+    return true
+  }
   const v = raw ?? ''
   if (pergunta.tipo === 'textarea') {
     return v.trim().length > 0
