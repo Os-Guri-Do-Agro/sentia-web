@@ -1,7 +1,7 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, Trash2, CheckCircle, Copy, Plus, User, Check, EyeOff } from "lucide-react"
+import { MoreVertical, Eye, CheckCircle, Copy, Plus, User, Check, EyeOff } from "lucide-react"
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
@@ -464,17 +464,24 @@ export default function QuestList({
             <AppConfirmModal
                 isOpen={!!confirmTarget}
                 onOpenChange={(open) => { if (!open) setConfirmTarget(null) }}
-                icon={Trash2}
-                title="Deletar relatório!"
-                description={<>Atenção! Deletar um relatório é uma ação permanente, isso resulta que todos os dados associados serão excluídos.</>}
-                confirmText="Deletar relatório"
+                icon={EyeOff}
+                title="Arquivar questionário!"
+                description={<>O questionário será movido para a seção de inativados. Esta ação não apaga os dados — você poderá consultá-lo posteriormente.</>}
+                confirmText="Arquivar questionário"
+                pendingText="Arquivando..."
+                confirmStyle={{
+                    backgroundColor: colors.black,
+                    padding: '25px 20px',
+                    fontWeight: '400',
+                    width: '100%',
+                }}
                 onConfirm={async () => {
                     try {
                         if (confirmTarget) await onApagarRelatorio?.(confirmTarget)
                         setConfirmTarget(null)
-                        toast.success('Relatório excluído.')
+                        toast.success('Questionário arquivado.')
                     } catch (e) {
-                        toast.danger(e instanceof Error ? e.message : 'Falha ao excluir relatório')
+                        toast.danger(e instanceof Error ? e.message : 'Falha ao arquivar questionário')
                     }
                 }}
             />
