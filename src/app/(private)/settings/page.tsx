@@ -1,14 +1,153 @@
 "use client"
 
-import { TriangleAlert, Pencil } from "lucide-react"
+import { TriangleAlert, Pencil, X, Check } from "lucide-react"
 import Button from "@/app/components/ui/appButton"
 import { colors } from '@/app/colors'
-import { useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useCookies } from "react-cookie"
 import { getUserClaimsFromToken, initialsFromName } from "@/app/service/decodeJwtPayload"
 import { nextClient } from "@/app/service/nextClient"
 import { toast } from "@heroui/react"
+import { getPasswordRules, isPasswordValid } from "@/utils/passwordRules"
+import type { ReactNode } from "react"
+
+type EditableSettingsFieldProps = {
+  label: string
+  value: string
+  onSave: (value: string) => Promise<void>
+  saving?: boolean
+  type?: 'text' | 'email' | 'password'
+  placeholder?: string
+  validate?: (value: string) => boolean
+  renderBelowInputWhenEditing?: (draft: string) => ReactNode
+}
+
+function EditableSettingsField({
+  label,
+  value,
+  onSave,
+  saving = false,
+  type = 'text',
+  placeholder,
+  validate,
+  renderBelowInputWhenEditing,
+}: EditableSettingsFieldProps) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState(value)
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (editing) {
+      inputRef.current?.focus()
+    }
+  }, [editing])
+
+  function startEditing() {
+    setDraft(type === 'password' ? '' : value)
+    setEditing(true)
+  }
+
+  function cancelEditing() {
+    setDraft(value)
+    setEditing(false)
+  }
+
+  async function handleSave() {
+    const trimmed = draft.trim()
+    if (!trimmed || saving || (validate && !validate(trimmed))) return
+    await onSave(trimmed)
+    setEditing(false)
+  }
+
+  const canSave = Boolean(draft.trim()) && (!validate || validate(draft.trim()))
+
+  const inputType = editing && type === 'password' ? 'text' : type
+  const showMaskedPassword = type === 'password' && !editing
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium text-black">{label}</label>
+      <div className="relative">
+        <input
+          ref={inputRef}
+          readOnly={!editing}
+          type={inputType}
+          value={showMaskedPassword ? '' : editing ? draft : value}
+          placeholder={showMaskedPassword ? (placeholder ?? '••••••••') : placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onFocus={editing ? undefined : (e) => e.target.blur()}
+          className={`w-full rounded-xl border px-4 py-3 text-base font-medium text-black outline-none transition placeholder:text-neutral-400 ${
+            editing
+              ? 'border-[#4E8CEB] pr-24 focus-visible:border-[#4E8CEB] focus-visible:ring-2 focus-visible:ring-[#4E8CEB]/30'
+              : 'border-neutral-300 pr-10 cursor-default focus-visible:border-neutral-300 focus-visible:ring-0'
+          }`}
+        />
+        {editing ? (
+          <>
+            <button
+              type="button"
+              onClick={cancelEditing}
+              disabled={saving}
+              className="absolute right-14 top-1/2 flex size-5 -translate-y-1/2 items-center justify-center rounded-full bg-neutral-200 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={`Cancelar edição de ${label.toLowerCase()}`}
+            >
+              <X className="size-3 text-neutral-500" />
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={saving || !canSave}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+              style={{ color: colors.blue }}
+              aria-label={`Salvar ${label.toLowerCase()}`}
+            >
+              {saving ? (
+                <span
+                  className="inline-block size-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent"
+                  aria-hidden="true"
+                />
+              ) : (
+                'Salvar'
+              )}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={startEditing}
+            className="absolute right-3 top-1/2 -translate-y-1/2"
+            aria-label={`Editar ${label.toLowerCase()}`}
+          >
+            <Pencil className="size-4 text-neutral-500" />
+          </button>
+        )}
+      </div>
+      {editing && renderBelowInputWhenEditing ? renderBelowInputWhenEditing(draft) : null}
+    </div>
+  )
+}
+
+function PasswordRulesHint({ password }: { password: string }) {
+  const rules = getPasswordRules(password)
+
+  return (
+    <ul className="mt-2 space-y-1 text-sm leading-tight text-[#666666]">
+      {rules.map((rule) => (
+        <li key={rule.label} className="flex items-center gap-2">
+          <span
+            className={`inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border-2 transition-colors ${rule.ok ? 'border-[#047857]' : 'border-[#CCCCCC]'}`}
+            style={{ backgroundColor: rule.ok ? '#047857' : colors.white }}
+            aria-hidden
+          >
+            {rule.ok ? <Check className="size-3 text-white" strokeWidth={3} /> : null}
+          </span>
+          <span>{rule.label}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
 
 export default function Settings() {
   const router = useRouter()
@@ -18,58 +157,11 @@ export default function Settings() {
   const displayEmail = claims.email || 'email@exemplo.com'
   const initials = initialsFromName(displayName)
   const [name, setName] = useState(displayName)
-  const [email, setEmail] = useState(displayEmail)
+  const email = displayEmail
   const [password, setPassword] = useState('')
   const [savingName, setSavingName] = useState(false)
   const [savingPassword, setSavingPassword] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-
-  async function handleSaveName() {
-    const trimmed = name.trim()
-    if (!trimmed || savingName) return
-    setSavingName(true)
-    setSaveError(null)
-    try {
-      const resp = await nextClient<any>('/api/usuario/completar-cadastro/nome', {
-        method: 'PATCH',
-        body: JSON.stringify({ nome: trimmed }),
-      })
-
-      const newAccessToken = resp?.data?.accessToken
-      if (newAccessToken) {
-        setCookie('token', newAccessToken, {
-          path: '/',
-          maxAge: 60 * 60 * 24 * 7,
-          sameSite: 'lax',
-        })
-      }
-      setName(trimmed)
-      toast.success('Nome atualizado com sucesso!')
-    } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Não foi possível atualizar o nome.')
-    } finally {
-      setSavingName(false)
-    }
-  }
-
-  async function handleSavePassword() {
-    const trimmed = password.trim()
-    if (!trimmed || savingPassword) return
-    setSavingPassword(true)
-    setSaveError(null)
-    try {
-      await nextClient('/api/usuario/completar-cadastro/senha', {
-        method: 'PATCH',
-        body: JSON.stringify({ senha: trimmed }),
-      })
-      setPassword('')
-      toast.success('Senha atualizada com sucesso!')
-    } catch (e) {
-      setSaveError(e instanceof Error ? e.message : 'Não foi possível atualizar a senha.')
-    } finally {
-      setSavingPassword(false)
-    }
-  }
 
   return (
     <div
@@ -94,30 +186,37 @@ export default function Settings() {
 
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <div className="md:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-black">Nome</label>
-            <div className="relative">
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-neutral-300 px-4 py-3 pr-10 text-base font-medium text-black outline-none transition focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
-              />
-              <button
-                type="button"
-                onClick={handleSaveName}
-                disabled={savingName || !name.trim()}
-                className="absolute right-3 top-1/2 -translate-y-1/2 disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label="Salvar nome"
-              >
-                {savingName ? (
-                  <span
-                    className="inline-block size-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Pencil className="size-4 text-neutral-500" />
-                )}
-              </button>
-            </div>
+            <EditableSettingsField
+              label="Nome"
+              value={name}
+              onSave={async (trimmed) => {
+                setSavingName(true)
+                setSaveError(null)
+                try {
+                  const resp = await nextClient<any>('/api/usuario/completar-cadastro/nome', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ nome: trimmed }),
+                  })
+
+                  const newAccessToken = resp?.data?.accessToken
+                  if (newAccessToken) {
+                    setCookie('token', newAccessToken, {
+                      path: '/',
+                      maxAge: 60 * 60 * 24 * 7,
+                      sameSite: 'lax',
+                    })
+                  }
+                  setName(trimmed)
+                  toast.success('Nome atualizado com sucesso!')
+                } catch (e) {
+                  setSaveError(e instanceof Error ? e.message : 'Não foi possível atualizar o nome.')
+                  throw e
+                } finally {
+                  setSavingName(false)
+                }
+              }}
+              saving={savingName}
+            />
           </div>
 
           <div className="md:col-span-1" />
@@ -126,40 +225,44 @@ export default function Settings() {
             <label className="mb-1 block text-sm font-medium text-black">Email</label>
             <input
               disabled
+              readOnly
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-neutral-300 px-4 py-3 text-base font-medium text-black outline-none transition focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
+              className="w-full cursor-default rounded-xl border border-neutral-300 px-4 py-3 text-base font-medium text-black outline-none"
             />
           </div>
 
           <div className="md:col-span-1">
-            <label className="mb-1 block text-sm font-medium text-black">Senha</label>
-            <div className="relative">
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full rounded-xl border border-neutral-300 px-4 py-3 pr-10 text-base font-medium text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10"
-              />
-              <button
-                type="button"
-                onClick={handleSavePassword}
-                disabled={savingPassword || !password.trim()}
-                className="absolute right-3 top-1/2 -translate-y-1/2 disabled:cursor-not-allowed disabled:opacity-50"
-                aria-label="Salvar senha"
-              >
-                {savingPassword ? (
-                  <span
-                    className="inline-block size-4 animate-spin rounded-full border-2 border-neutral-400 border-t-transparent"
-                    aria-hidden="true"
-                  />
-                ) : (
-                  <Pencil className="size-4 text-neutral-500" />
-                )}
-              </button>
-            </div>
+            <EditableSettingsField
+              label="Senha"
+              type="password"
+              value={password}
+              placeholder="••••••••"
+              validate={isPasswordValid}
+              renderBelowInputWhenEditing={(draft) => <PasswordRulesHint password={draft} />}
+              onSave={async (trimmed) => {
+                if (!isPasswordValid(trimmed)) {
+                  setSaveError('A senha não atende aos requisitos mínimos.')
+                  throw new Error('Senha inválida')
+                }
+                setSavingPassword(true)
+                setSaveError(null)
+                try {
+                  await nextClient('/api/usuario/completar-cadastro/senha', {
+                    method: 'PATCH',
+                    body: JSON.stringify({ senha: trimmed }),
+                  })
+                  setPassword('')
+                  toast.success('Senha atualizada com sucesso!')
+                } catch (e) {
+                  setSaveError(e instanceof Error ? e.message : 'Não foi possível atualizar a senha.')
+                  throw e
+                } finally {
+                  setSavingPassword(false)
+                }
+              }}
+              saving={savingPassword}
+            />
           </div>
         </div>
 

@@ -320,7 +320,13 @@ export default function QuestList({
                                                                     <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                                                                         <Trash2 className="size-4 shrink-0" />
                                                                     </div>
-                                                                    <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                    <div className="flex flex-col">
+                                                                        <Label className="font-medium" style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                        <span className="w-50 text-xs" style={{ color: colors.grayMuted }}>
+                                                                            Apaga o relatório de forma permanente
+                                                                        </span>
+                                                                    </div>
+
                                                                 </div>
                                                             </Dropdown.Item>
                                                         ) : null}
@@ -412,7 +418,13 @@ export default function QuestList({
                                                                 <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
                                                                     <Trash2 className="size-4 shrink-0" />
                                                                 </div>
-                                                                <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                <div className="flex flex-col">
+                                                                    <Label className='font-medium' style={{ color: colors.black }}>Apagar relatório</Label>
+                                                                    <span className="w-50 text-xs" style={{ color: colors.grayMuted }}>
+                                                                        Apaga o relatório de forma permanente
+                                                                    </span>
+                                                                </div>
+
                                                             </div>
                                                         </Dropdown.Item>
                                                     ) : null}
