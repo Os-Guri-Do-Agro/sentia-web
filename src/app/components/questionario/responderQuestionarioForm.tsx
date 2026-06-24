@@ -541,17 +541,17 @@ export default function ResponderQuestionarioForm({
       style={{ backgroundColor: colors.white }}
     >
       <header
-        className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-3 border-b pl-6 pr-4 sm:pl-8 sm:pr-6"
+        className="grid h-14 shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-2 border-b px-3 sm:gap-3 sm:pl-8 sm:pr-6"
         style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
       >
         <button
           type="button"
           onClick={() => router.push(homePath)}
-          className="justify-self-start inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
+          className="justify-self-start inline-flex cursor-pointer items-center gap-1.5 rounded-md py-1 pl-0.5 text-base font-medium hover:opacity-80 sm:gap-2 sm:pl-1 sm:text-[18px]"
           style={{ color: colors.grayText }}
           aria-label="Voltar"
         >
-          <ArrowLeft size={22} aria-hidden />
+          <ArrowLeft size={20} className="shrink-0 sm:size-[22px]" aria-hidden />
           Voltar
         </button>
         <Image
@@ -564,19 +564,19 @@ export default function ResponderQuestionarioForm({
         />
         <span className="hidden sm:block" aria-hidden />
       </header>
-      <main className="flex-1 flex flex-col min-h-0 overflow-y-auto">
-        <div className="flex flex-1 flex-col justify-center w-full px-3 py-4 md:px-4 md:py-6">
-          <div className="max-w-[60vw] mx-auto w-full">
-            <div className="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      <main className="flex min-h-0 flex-1 flex-col overflow-y-auto [-webkit-overflow-scrolling:touch]">
+        <div className="flex w-full flex-1 flex-col justify-start px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:justify-center sm:px-6 sm:py-4 md:py-6">
+          <div className="mx-auto w-full max-w-3xl lg:max-w-[min(60vw,56rem)]">
+            <div className="mb-3 flex flex-col gap-3 sm:mb-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
               <h1
-                className="min-w-0 text-xl font-bold md:text-2xl"
+                className="min-w-0 text-lg font-bold leading-snug sm:text-xl md:text-2xl"
                 style={{ color: colors.black }}
               >
                 {questionarioTitulo}
               </h1>
               {showLoggedUser ? (
                 <div
-                  className="flex shrink-0 items-center gap-3 sm:max-w-[min(100%,280px)]"
+                  className="flex w-full shrink-0 items-center gap-2.5 sm:w-auto sm:max-w-[min(100%,280px)] sm:gap-3"
                   aria-label="Usuário logado"
                 >
                   <Avatar size="sm" className="shrink-0">
@@ -603,13 +603,13 @@ export default function ResponderQuestionarioForm({
             </div>
 
             <div
-              className="rounded-2xl border p-5 md:p-5 shadow-sm"
+              className="rounded-xl border p-4 shadow-sm sm:rounded-2xl sm:p-5"
               style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
             >
-              <div className="flex flex-wrap items-start justify-between gap-4 mb-8">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="mb-4 flex flex-col gap-2 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4 md:mb-8">
+                <div className="flex min-w-0 items-start gap-3">
                   <div
-                    className="size-10 rounded-full flex items-center justify-center shrink-0"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10"
                     style={{ backgroundColor: colors.pinkLight }}
                   >
                     {secaoMaterialIcon ? (
@@ -630,13 +630,22 @@ export default function ResponderQuestionarioForm({
                       <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
                     )}
                   </div>
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold truncate" style={{ color: colors.black }}>
+                  <div className="min-w-0 flex-1">
+                    <h2
+                      className="text-base font-semibold leading-snug wrap-break-word sm:text-lg"
+                      style={{ color: colors.black }}
+                    >
                       {sectionDetail?.nome}
                     </h2>
+                    <p className="mt-0.5 text-sm font-medium sm:hidden" style={{ color: colors.grayMuted }}>
+                      {sectionIndexDisplay} de {totalSections}
+                    </p>
                   </div>
                 </div>
-                <p className="text-sm font-medium shrink-0" style={{ color: colors.grayMuted }}>
+                <p
+                  className="hidden shrink-0 text-sm font-medium sm:block"
+                  style={{ color: colors.grayMuted }}
+                >
                   {sectionIndexDisplay} de {totalSections}
                 </p>
               </div>
@@ -649,7 +658,7 @@ export default function ResponderQuestionarioForm({
                 />
               ) : (
                 <div
-                  className={`row gy-5 gx-3 gx-md-4${justifyClass}`}
+                  className={`row gy-3 gx-2 gx-md-4 sm:gy-5 sm:gx-3${justifyClass}`}
                 >
                   {perguntasOrdenadas.map((p) => (
                     <div
@@ -674,7 +683,7 @@ export default function ResponderQuestionarioForm({
             </div>
 
             <div
-              className={`mt-6 flex flex-wrap items-center gap-3 ${canGoBackSection ? 'justify-between' : 'justify-end'}`}
+              className={`mt-4 flex flex-col-reverse gap-3 sm:mt-6 sm:flex-row sm:flex-wrap sm:items-center ${canGoBackSection ? 'sm:justify-between' : 'sm:justify-end'}`}
             >
               {canGoBackSection ? (
                 <Button
@@ -689,7 +698,7 @@ export default function ResponderQuestionarioForm({
                     color: colors.black,
                     border: `1px solid ${colors.grayLight}`,
                   }}
-                  className="min-w-[160px] text-black"
+                  className="w-full min-w-0 text-black sm:w-auto sm:min-w-[160px]"
                 />
               ) : null}
               <Button
@@ -701,7 +710,7 @@ export default function ResponderQuestionarioForm({
                 loading={isButtonLoading}
                 isDisabled={isButtonLoading || !perguntasOrdenadas.length}
                 style={{ backgroundColor: colors.blueButton, color: colors.white }}
-                className="min-w-[180px] text-white"
+                className="w-full min-w-0 text-white sm:w-auto sm:min-w-[180px]"
               />
             </div>
           </div>

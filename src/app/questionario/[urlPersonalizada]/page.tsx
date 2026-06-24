@@ -333,7 +333,7 @@ export default function ResponderQuestionarioPage() {
 
   if (!iniciado) {
     return (
-      <div className="flex h-dvh max-h-dvh flex-col overflow-hidden">
+      <div className="flex min-h-dvh flex-col">
         <header className="flex h-14 shrink-0 items-center justify-center bg-white px-4 shadow-[0_1px_0_0_rgba(0,0,0,0.06)]">
           <Image
             src="/logoSentiaBlack.png"
@@ -346,7 +346,7 @@ export default function ResponderQuestionarioPage() {
         </header>
 
         <div
-          className="relative flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-visible"
+          className="relative flex min-h-[calc(100dvh-3.5rem)] flex-1 flex-col overflow-x-hidden"
           style={{ backgroundColor: INTRO_BG }}
         >
           <div
@@ -360,8 +360,8 @@ export default function ResponderQuestionarioPage() {
             />
           </div>
 
-          <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-center overflow-hidden px-5 py-3">
-            <div className="mx-auto w-full max-w-xl min-h-0 text-white">
+          <main className="relative z-10 flex flex-1 flex-col justify-center px-5 py-6 sm:py-8">
+            <div className="mx-auto w-full max-w-xl text-white">
               <img
                 className="mb-2 size-[56px]"
                 src="/betaProfileMan2.png"
@@ -370,11 +370,11 @@ export default function ResponderQuestionarioPage() {
 
               <p className="mb-1.5 text-[20px] font-bold text-white/95">Questionário</p>
 
-              <h1 className="mb-3 text-[38px] font-bold leading-tight tracking-tight sm:mb-4">
+              <h1 className="mb-3 text-[28px] font-bold leading-tight tracking-tight sm:mb-4 sm:text-[38px]">
                 {introTitulo}
               </h1>
 
-              <div className="mb-4 space-y-2.5 text-[18px] text-black leading-[1.1]">
+              <div className="mb-4 space-y-2.5 text-base text-black leading-snug sm:text-[18px] sm:leading-[1.1]">
                 <p>
                   A saúde mental dos nossos colaboradores é uma prioridade para nós e {' '}
                   <strong className="font-bold">
@@ -417,7 +417,7 @@ export default function ResponderQuestionarioPage() {
             </div>
           </main>
 
-          <footer className="relative z-10 flex shrink-0 flex-col items-center gap-3 pb-4">
+          <footer className="relative z-10 flex shrink-0 flex-col items-center gap-3 px-5 pb-6 pt-2">
             <div className="flex items-center gap-8">
               <Link
                 href="https://www.instagram.com/sentia.health/"

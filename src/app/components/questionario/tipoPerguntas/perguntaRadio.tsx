@@ -13,7 +13,8 @@ export type PerguntaRadioProps = {
 
 const MAX_ALTERNATIVAS_SEM_SCROLL = 14
 
-const LISTA_SCROLL_HEIGHT_CLASS = 'h-[calc(14*(1.25rem+0.5rem)-0.5rem)] shrink-0 overflow-y-auto [contain:layout]'
+const LISTA_SCROLL_HEIGHT_CLASS =
+  'h-[calc(14*(1.25rem+0.25rem)-0.25rem)] sm:h-[calc(14*(1.25rem+0.5rem)-0.5rem)] shrink-0 overflow-y-auto [contain:layout]'
 
 export default function PerguntaRadio({
   pergunta,
@@ -29,12 +30,12 @@ export default function PerguntaRadio({
     <fieldset
       className={`min-w-0 min-h-0 border-0 p-0 m-0 ${centered ? 'text-center' : ''}`}
     >
-      <legend className="text-sm font-semibold mb-3 block w-full" style={{ color: colors.black }}>
+      <legend className="mb-2 block w-full text-sm font-semibold leading-snug wrap-break-word sm:mb-3" style={{ color: colors.black }}>
         {pergunta.descricao}
       </legend>
       <div
         className={[
-          'flex flex-col gap-2',
+          'flex flex-col gap-1 sm:gap-2',
           centered ? 'mx-auto w-full max-w-md items-center' : '',
           listaComScroll
             ? `${LISTA_SCROLL_HEIGHT_CLASS} overscroll-y-contain rounded-sm pr-1`
@@ -51,7 +52,7 @@ export default function PerguntaRadio({
             <label
               key={a.id}
               htmlFor={id}
-              className={`flex items-center gap-2 text-sm leading-snug ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
+              className={`flex min-h-8 items-center gap-2 py-0.5 text-sm leading-snug sm:min-h-0 sm:py-0 ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
               style={{ color: selected ? colors.blue : colors.grayText }}
             >
               <input
