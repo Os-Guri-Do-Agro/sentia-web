@@ -13,8 +13,8 @@ import {
 
 const ABAS: { id: RelatorioAbaId; label: string }[] = [
   { id: 'laudo', label: 'Laudo NR-1' },
-  { id: 'insights', label: 'Insights Relatório' },
   { id: 'planos', label: 'Planos de ação' },
+  { id: 'insights', label: 'Insights Relatório' },
 ]
 
 export default function LaudoRelatorioHeader() {

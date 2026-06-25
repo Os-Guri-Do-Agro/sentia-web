@@ -1,5 +1,6 @@
 import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
 import type { PeriodicidadeRevisaoPlano } from '@/types/models/periodicidade-revisao-plano'
+import type { PlanoAcaoAcao } from '@/types/models/plano-acao-acao'
 import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
 
 export function extrairData<T>(payload: T | { data: T }): T {
@@ -153,27 +154,27 @@ export const OPCOES_PERIODICIDADE_REVISAO: {
   titulo: string
   descricao: string
 }[] = [
-  {
-    valor: 'ANUAL',
-    titulo: '12 meses',
-    descricao: 'Padrão para empresas sem Riscos Psicossociais elevados',
-  },
-  {
-    valor: 'SEMESTRAL',
-    titulo: '6 meses',
-    descricao: 'Empresas com Riscos altos ou histórico de afastamentos',
-  },
-  {
-    valor: 'TRIMESTRAL',
-    titulo: '3 meses',
-    descricao: 'Acompanhamento intensivo após corretiva crítica',
-  },
-  {
-    valor: 'PERSONALIZADA',
-    titulo: 'Personalizada',
-    descricao: 'Definir data específica',
-  },
-]
+    {
+      valor: 'ANUAL',
+      titulo: '12 meses',
+      descricao: 'Padrão para empresas sem Riscos Psicossociais elevados',
+    },
+    {
+      valor: 'SEMESTRAL',
+      titulo: '6 meses',
+      descricao: 'Empresas com Riscos altos ou histórico de afastamentos',
+    },
+    {
+      valor: 'TRIMESTRAL',
+      titulo: '3 meses',
+      descricao: 'Acompanhamento intensivo após corretiva crítica',
+    },
+    {
+      valor: 'PERSONALIZADA',
+      titulo: 'Personalizada',
+      descricao: 'Definir data específica',
+    },
+  ]
 
 export function labelPeriodicidade(valor?: PeriodicidadeRevisaoPlano | null): string {
   if (!valor) return '—'
@@ -209,27 +210,32 @@ export function calcularProximaRevisaoIso(
   return `${ano}-${mes}-${dia}T00:00:00`
 }
 
-export function proximoStatusAcao(status: StatusPlanoAcaoAcao): StatusPlanoAcaoAcao | null {
-  if (status === 'PENDENTE' || status === 'ATRASADA') return 'EM_CURSO'
+export function acaoSemStatusIniciado(status: PlanoAcaoAcao['status']): status is null {
+  return status == null
+}
+
+export function proximoStatusAcao(
+  status: PlanoAcaoAcao['status'],
+): StatusPlanoAcaoAcao | null {
+  if (status == null || status === 'ATRASADA') return 'EM_CURSO'
   if (status === 'EM_CURSO') return 'CONCLUIDA'
   return null
 }
 
-export function labelAcaoStatus(status: StatusPlanoAcaoAcao): string {
-  if (status === 'PENDENTE') return 'INICIAR AGORA'
+export function labelAcaoStatus(status: PlanoAcaoAcao['status']): string {
+  if (status == null) return 'INICIAR AGORA'
   if (status === 'ATRASADA') return 'RETOMAR'
   if (status === 'EM_CURSO') return 'CONCLUIR'
   return 'CONCLUÍDA'
 }
 
 export const OPCOES_STATUS_ACAO: { valor: StatusPlanoAcaoAcao; label: string }[] = [
-  { valor: 'PENDENTE', label: 'INICIAR AGORA' },
   { valor: 'EM_CURSO', label: 'EM CURSO' },
   { valor: 'CONCLUIDA', label: 'CONCLUÍDA' },
 ]
 
-export function labelBadgeStatus(status: StatusPlanoAcaoAcao): string {
-  if (status === 'PENDENTE') return 'INICIAR AGORA'
+export function labelBadgeStatus(status: PlanoAcaoAcao['status']): string {
+  if (status == null) return 'INICIAR AGORA'
   if (status === 'ATRASADA') return 'ATRASADA'
   if (status === 'EM_CURSO') return 'EM CURSO'
   return 'CONCLUÍDA'
@@ -244,7 +250,7 @@ export function classesBadgeOrigem(origem: 'AUTO' | 'MANUAL'): string {
   return `${base} bg-slate-100 text-slate-600`
 }
 
-export function classesBadgeStatus(status: StatusPlanoAcaoAcao): string {
+export function classesBadgeStatus(status: PlanoAcaoAcao['status']): string {
   const base = `${BASE_BADGE_TABELA} w-32`
   if (status === 'CONCLUIDA') return `${base} bg-[#A7F3D0] text-[#047857]`
   if (status === 'EM_CURSO') return `${base} bg-[#D2ECFC] text-[#1DA1F2]`

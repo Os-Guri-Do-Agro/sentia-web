@@ -1,6 +1,5 @@
-/** Valores do enum `StatusPlanoAcaoAcao` no Prisma (PENDENTE → UI: "INICIAR AGORA") */
+/** Valores do enum `StatusPlanoAcaoAcao` no Prisma (`null` na ação → UI: "INICIAR AGORA") */
 export type StatusPlanoAcaoAcao =
-  | "PENDENTE"
   | "EM_CURSO"
   | "CONCLUIDA"
   | "ATRASADA";

@@ -8,7 +8,8 @@ export interface PlanoAcaoAcao {
   origem: OrigemPlanoAcaoAcao;
   responsavel: string | null;
   prazo: Date | string | null;
-  status: StatusPlanoAcaoAcao;
+  /** `null` na API = ação ainda não iniciada (UI: "INICIAR AGORA"). */
+  status: StatusPlanoAcaoAcao | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

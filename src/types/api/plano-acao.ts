@@ -40,14 +40,16 @@ export type PlanoAcaoAcaoPostBody = {
   origem: 'AUTO' | 'MANUAL'
   responsavel: string
   prazo: string
+  status: NonNullable<PlanoAcaoAcao['status']>
 }
 
 export type PlanoAcaoAcaoPatchBody = {
   descricao?: string
   responsavel?: string | null
   prazo?: string | null
+  status?: NonNullable<PlanoAcaoAcao['status']> | null
 }
 
 export type PlanoAcaoAcaoStatusPatchBody = {
-  status: PlanoAcaoAcao['status']
+  status: NonNullable<PlanoAcaoAcao['status']>
 }

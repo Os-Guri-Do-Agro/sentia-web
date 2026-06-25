@@ -1,9 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Check, Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, Download, Info, Loader2, Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
@@ -12,6 +12,7 @@ import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
 import CampoDataDiaMesAno from './campoDataDiaMesAno'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
+import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -19,7 +20,6 @@ import {
 import type {
   PlanoAcaoAcaoPatchBody,
   PlanoAcaoAcaoPostBody,
-  PlanoAcaoAcaoStatusPatchBody,
   PlanoAcaoComunicacaoPostBody,
   PlanoAcaoGetResponse,
   PlanoAcaoRevisaoPatchBody,
@@ -38,6 +38,7 @@ import {
   formatarTimestamp,
   formatDateInput,
   isoParaDataDiaMesAno,
+  acaoSemStatusIniciado,
   classesBadgeOrigem,
   classesBadgeStatus,
   labelBadgeStatus,
@@ -65,6 +66,7 @@ function BotaoPrimario({
       type={type}
       disabled={disabled}
       onClick={onClick}
+      data-pdf-exclude
       className="inline-flex shrink-0 items-center justify-center rounded-md px-3 py-2 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
       style={{ backgroundColor: colors.blueButton }}
     >
@@ -100,6 +102,9 @@ export default function RelatorioPlanosPage() {
     acao: null,
   })
   const [acaoParaExcluir, setAcaoParaExcluir] = useState<PlanoAcaoAcao | null>(null)
+  const [modalInfoAcoes, setModalInfoAcoes] = useState(false)
+  const [gerandoPdf, setGerandoPdf] = useState(false)
+  const planoPdfRef = useRef<HTMLDivElement>(null)
 
   const [comunicacaoForm, setComunicacaoForm] = useState({
     dataComunicacao: '',
@@ -117,7 +122,7 @@ export default function RelatorioPlanosPage() {
     origem: 'MANUAL' as 'AUTO' | 'MANUAL',
     responsavel: '',
     prazo: '',
-    status: 'PENDENTE' as StatusPlanoAcaoAcao,
+    status: null as PlanoAcaoAcao['status'],
   })
 
   const planoId = dados?.plano?.id ?? null
@@ -142,6 +147,11 @@ export default function RelatorioPlanosPage() {
         dataRevisaoValida(acaoForm.prazo),
       ),
     [acaoForm],
+  )
+
+  const podeSalvarAcaoCriar = useMemo(
+    () => podeSalvarAcao && acaoForm.status != null,
+    [podeSalvarAcao, acaoForm.status],
   )
 
   useEffect(() => {
@@ -313,7 +323,7 @@ export default function RelatorioPlanosPage() {
       origem: 'MANUAL',
       responsavel: '',
       prazo: '',
-      status: 'PENDENTE',
+      status: null,
     })
     setModalAcao({ open: true, acao: null })
   }
@@ -324,7 +334,7 @@ export default function RelatorioPlanosPage() {
       origem: acao.origem,
       responsavel: acao.responsavel?.trim() ?? '',
       prazo: isoParaDataDiaMesAno(acao.prazo),
-      status: acao.status === 'ATRASADA' ? 'EM_CURSO' : acao.status,
+      status: acao.status === 'ATRASADA' ? 'EM_CURSO' : acao.status ?? 'EM_CURSO',
     })
     setModalAcao({ open: true, acao })
   }
@@ -336,6 +346,10 @@ export default function RelatorioPlanosPage() {
       toast.warning('Preencha descrição, responsável e prazo.')
       return
     }
+    if (!modalAcao.acao && acaoForm.status == null) {
+      toast.warning('Selecione o status da ação.')
+      return
+    }
     setSalvando(true)
     try {
       const prazoIso = dataInputParaIso(acaoForm.prazo)
@@ -345,18 +359,12 @@ export default function RelatorioPlanosPage() {
           descricao: acaoForm.descricao.trim(),
           responsavel: acaoForm.responsavel.trim(),
           prazo: prazoIso,
+          status: acaoForm.status,
         }
         await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoId)}`, {
           method: 'PATCH',
           body: JSON.stringify(body),
         })
-        if (acaoForm.status !== modalAcao.acao.status) {
-          const statusBody: PlanoAcaoAcaoStatusPatchBody = { status: acaoForm.status }
-          await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoId)}/status`, {
-            method: 'PATCH',
-            body: JSON.stringify(statusBody),
-          })
-        }
         toast.success('Ação atualizada.')
       } else {
         const body: PlanoAcaoAcaoPostBody = {
@@ -364,6 +372,7 @@ export default function RelatorioPlanosPage() {
           origem: acaoForm.origem,
           responsavel: acaoForm.responsavel.trim(),
           prazo: prazoIso,
+          status: acaoForm.status!,
         }
         await nextClient(`/api/plano-acao/${encodeURIComponent(planoId)}/acoes`, {
           method: 'POST',
@@ -426,6 +435,22 @@ export default function RelatorioPlanosPage() {
   const resumo = dados?.resumo
   const acoes = plano?.acoes ?? []
 
+  async function baixarPdf() {
+    if (!planoPdfRef.current || gerandoPdf || !plano) return
+    setGerandoPdf(true)
+    try {
+      await baixarElementoComoPdfA4(
+        planoPdfRef.current,
+        `planos-de-acao-${questionarioId}`,
+      )
+      toast.success('PDF baixado.')
+    } catch (err) {
+      toast.danger(extrairMensagemErro(err, 'Erro ao gerar o PDF'))
+    } finally {
+      setGerandoPdf(false)
+    }
+  }
+
   return (
     <div className="w-full min-w-0 bg-white p-4 sm:p-6">
       <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
@@ -438,8 +463,12 @@ export default function RelatorioPlanosPage() {
             />
           </>
         ) : (
-          <>
-            <CabecalhoPlanos />
+          <div ref={planoPdfRef} className="space-y-5">
+            <CabecalhoPlanos
+              onBaixarPdf={() => void baixarPdf()}
+              gerandoPdf={gerandoPdf}
+              desabilitarPdf={!plano || !!erro || semPlano}
+            />
 
             {erro ? (
               <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
@@ -488,52 +517,61 @@ export default function RelatorioPlanosPage() {
                           />
                         </div>
                       ) : (
-                        <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
-                          <CampoPainel
-                            label="Data"
-                            valor={formatarDataPtBR(comunicacao.dataComunicacao)}
-                          />
-                          <CampoPainel
-                            label="Canal"
-                            valor={comunicacao.canalComunicacaoPlanoAcao?.nome ?? '—'}
-                          />
-                          <CampoPainel
-                            label="Registrado por"
-                            valor={comunicacao.createdBy?.trim() || '—'}
-                          />
-                          <CampoPainel
-                            label="Timestamp"
-                            valor={formatarTimestamp(comunicacao.timestamp)}
-                            valorUmaLinha
-                          />
-                        </div>
+                        <>
+                          <div className="grid min-w-0 grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                            <CampoPainel
+                              label="Data"
+                              valor={formatarDataPtBR(comunicacao.dataComunicacao)}
+                            />
+                            <CampoPainel
+                              label="Canal"
+                              valor={comunicacao.canalComunicacaoPlanoAcao?.nome ?? '—'}
+                            />
+                            <CampoPainel
+                              label="Registrado por"
+                              valor={comunicacao.createdBy?.trim() || '—'}
+                            />
+                            <CampoPainel
+                              label="Timestamp"
+                              valor={formatarTimestamp(comunicacao.timestamp)}
+                              valorUmaLinha
+                            />
+                          </div>
+                          {comunicacao.descricao?.trim() ? (
+                            <div className="mt-4 rounded-lg bg-white p-2 text-sm leading-relaxed text-slate-800">
+                              {comunicacao.descricao.trim()}
+                            </div>
+                          ) : null}
+                        </>
                       )}
                     </div>
                   </section>
 
                   <section className={`${cardClass} flex min-w-0 flex-col sm:p-6 lg:h-full`}>
-                    <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
-                      <PainelCabecalho
-                        titulo="Próxima revisão"
-                        descricao="Na data ou em caso de mudança significativa no ambiente de trabalho."
-                        botaoLabel="Configurar"
-                        onAcao={abrirModalRevisao}
-                      />
-                    </div>
-                    <div className="border-t border-slate-200/90 pt-3">
-                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                        <CampoPainel
-                          label="Periodicidade"
-                          valor={labelPeriodicidade(plano.periodicidadeRevisao)}
-                          vazio={!plano.periodicidadeRevisao}
-                          placeholderValor="Periodicidade"
+                    <div className="flex flex-col justify-center lg:flex-1">
+                      <div className="flex flex-col pb-3">
+                        <PainelCabecalho
+                          titulo="Próxima revisão"
+                          descricao="Na data ou em caso de mudança significativa no ambiente de trabalho."
+                          botaoLabel="Configurar"
+                          onAcao={abrirModalRevisao}
                         />
-                        <CampoPainel
-                          label="Próxima revisão"
-                          valor={formatarDataPtBR(plano.proximaRevisao)}
-                          vazio={!plano.proximaRevisao}
-                          placeholderValor="DD/MM/AAAA"
-                        />
+                      </div>
+                      <div className="border-t border-slate-200/90 pt-3">
+                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                          <CampoPainel
+                            label="Periodicidade"
+                            valor={labelPeriodicidade(plano.periodicidadeRevisao)}
+                            vazio={!plano.periodicidadeRevisao}
+                            placeholderValor="Periodicidade"
+                          />
+                          <CampoPainel
+                            label="Próxima revisão"
+                            valor={formatarDataPtBR(plano.proximaRevisao)}
+                            vazio={!plano.proximaRevisao}
+                            placeholderValor="DD/MM/AAAA"
+                          />
+                        </div>
                       </div>
                     </div>
                   </section>
@@ -581,9 +619,19 @@ export default function RelatorioPlanosPage() {
                         <tr className="border-b border-slate-200 bg-white text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
                           <th className="px-4 py-3 sm:px-5">
                             <div className="flex flex-wrap items-center gap-3">
-                              <span>Ação</span>
+                              <span>Ações</span>
                               <button
                                 type="button"
+                                data-pdf-exclude
+                                onClick={() => setModalInfoAcoes(true)}
+                                className="ml-[-8px] inline-flex rounded p-0.5 text-slate-500 transition-colors hover:cursor-pointer hover:text-slate-700"
+                                aria-label="Por que tenho ações pré-definidas na lista?"
+                              >
+                                <Info className="size-4" aria-hidden />
+                              </button>
+                              <button
+                                type="button"
+                                data-pdf-exclude
                                 onClick={abrirNovaAcao}
                                 disabled={salvando}
                                 className="inline-flex items-center gap-1 rounded-md px-3 py-1.5 text-xs font-bold uppercase text-white hover:cursor-pointer disabled:opacity-50"
@@ -618,19 +666,40 @@ export default function RelatorioPlanosPage() {
                                   {acao.origem}
                                 </span>
                               </td>
-                              <td className="px-3 py-4 text-slate-700">
-                                {acao.responsavel?.trim() || '—'}
+                              <td className="px-3 py-4">
+                                {acao.responsavel?.trim() ? (
+                                  <span className="text-slate-700">{acao.responsavel.trim()}</span>
+                                ) : (
+                                  <span className="text-slate-300">Responsável</span>
+                                )}
                               </td>
-                              <td className="px-3 py-4 text-slate-700">
-                                {formatarDataPtBR(acao.prazo)}
+                              <td className="px-3 py-4">
+                                {acao.prazo != null && acao.prazo !== '' ? (
+                                  <span className="text-slate-700">{formatarDataPtBR(acao.prazo)}</span>
+                                ) : (
+                                  <span className="text-slate-300">DD/MM/AAAA</span>
+                                )}
                               </td>
                               <td className="px-4 py-4 sm:px-5">
                                 <div className="flex items-center gap-2">
-                                  <span className={classesBadgeStatus(acao.status)}>
-                                    {labelBadgeStatus(acao.status)}
-                                  </span>
+                                  {acaoSemStatusIniciado(acao.status) ? (
+                                    <button
+                                      type="button"
+                                      disabled={salvando}
+                                      onClick={() => abrirEditarAcao(acao)}
+                                      className={`${classesBadgeStatus(acao.status)} hover:cursor-pointer disabled:opacity-50`}
+                                      aria-label="Iniciar ação"
+                                    >
+                                      {labelBadgeStatus(acao.status)}
+                                    </button>
+                                  ) : (
+                                    <span className={classesBadgeStatus(acao.status)}>
+                                      {labelBadgeStatus(acao.status)}
+                                    </span>
+                                  )}
                                   <button
                                     type="button"
+                                    data-pdf-exclude
                                     aria-label="Editar ação"
                                     disabled={salvando}
                                     onClick={() => abrirEditarAcao(acao)}
@@ -640,6 +709,7 @@ export default function RelatorioPlanosPage() {
                                   </button>
                                   <button
                                     type="button"
+                                    data-pdf-exclude
                                     aria-label="Excluir ação"
                                     disabled={salvando}
                                     onClick={() => setAcaoParaExcluir(acao)}
@@ -658,7 +728,7 @@ export default function RelatorioPlanosPage() {
                 </section>
               </>
             ) : null}
-          </>
+          </div>
         )}
       </div>
 
@@ -894,7 +964,7 @@ export default function RelatorioPlanosPage() {
                       Criar ação 👋
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
-                      Crie agora uma ação adicional que complementa as recomendadas.
+                      Crie uma ação personalizada.
                     </p>
                   </div>
 
@@ -946,11 +1016,32 @@ export default function RelatorioPlanosPage() {
                       </div>
                     </div>
 
+                    <RadioPopoverSelect
+                      id="acao-status-criar"
+                      label="Status"
+                      obrigatorio
+                      value={acaoForm.status ?? ''}
+                      onChange={(status) =>
+                        setAcaoForm((f) => ({
+                          ...f,
+                          status: status as StatusPlanoAcaoAcao,
+                        }))
+                      }
+                      options={OPCOES_STATUS_ACAO.map((opcao) => ({
+                        value: opcao.valor,
+                        label: opcao.label,
+                      }))}
+                      placeholder="Selecione o status"
+                      popoverTitle="Status"
+                      popoverHint="Defina o status da ação."
+                      triggerClassName={modalComunicacaoInputClass}
+                    />
+
                     <button
                       type="submit"
-                      disabled={!podeSalvarAcao || salvando}
+                      disabled={!podeSalvarAcaoCriar || salvando}
                       className="mt-2 w-full rounded-lg py-3.5 text-sm font-semibold text-white transition-opacity hover:cursor-pointer disabled:cursor-not-allowed disabled:bg-[#c4c4c4] disabled:text-white"
-                      style={podeSalvarAcao && !salvando ? { backgroundColor: '#000000' } : undefined}
+                      style={podeSalvarAcaoCriar && !salvando ? { backgroundColor: '#000000' } : undefined}
                     >
                       {salvando ? 'Salvando…' : 'Salvar'}
                     </button>
@@ -966,10 +1057,10 @@ export default function RelatorioPlanosPage() {
 
                   <div className="min-w-0 mt-2">
                     <h3 className="text-[20px] font-bold leading-snug text-slate-900">
-                      Editar ação
+                      Editar ação 👋
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
-                      Atualize as informações desta ação do plano.
+                      Atualize as informações desta ação.
                     </p>
                   </div>
 
@@ -1027,29 +1118,25 @@ export default function RelatorioPlanosPage() {
                       </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="acao-status-editar" className="text-sm font-medium text-slate-900">
-                        Status <span className="text-red-500">*</span>
-                      </label>
-                      <select
-                        id="acao-status-editar"
-                        required
-                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
-                        value={acaoForm.status}
-                        onChange={(e) =>
-                          setAcaoForm((f) => ({
-                            ...f,
-                            status: e.target.value as StatusPlanoAcaoAcao,
-                          }))
-                        }
-                      >
-                        {OPCOES_STATUS_ACAO.map((opcao) => (
-                          <option key={opcao.valor} value={opcao.valor}>
-                            {opcao.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <RadioPopoverSelect
+                      id="acao-status-editar"
+                      label="Status"
+                      value={acaoForm.status ?? 'EM_CURSO'}
+                      onChange={(status) =>
+                        setAcaoForm((f) => ({
+                          ...f,
+                          status: status as StatusPlanoAcaoAcao,
+                        }))
+                      }
+                      options={OPCOES_STATUS_ACAO.map((opcao) => ({
+                        value: opcao.valor,
+                        label: opcao.label,
+                      }))}
+                      placeholder="Selecione o status"
+                      popoverTitle="Status"
+                      popoverHint="Defina o status da ação."
+                      triggerClassName={modalComunicacaoInputClass}
+                    />
 
                     <button
                       type="submit"
@@ -1062,6 +1149,47 @@ export default function RelatorioPlanosPage() {
                   </form>
                 </>
               )}
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+
+      <Modal isOpen={modalInfoAcoes} onOpenChange={setModalInfoAcoes}>
+        <Modal.Backdrop>
+          <Modal.Container>
+            <Modal.Dialog className="relative w-full max-w-[470px] rounded-xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.12)] sm:p-7">
+              <button
+                type="button"
+                onClick={() => setModalInfoAcoes(false)}
+                className="absolute right-5 top-4 text-sm font-semibold text-neutral-500 transition-colors hover:cursor-pointer hover:text-neutral-700"
+              >
+                Fechar
+              </button>
+              <h2 className="text-center text-[20px] font-bold leading-snug text-black mt-4 sm:text-xl">
+                Porque tenho ações
+                <br />
+                pré-definidas na lista?
+              </h2>
+              <div className="mt-4 space-y-4 text-[15px] leading-[1.4] text-black">
+                <p>
+                  Com base no painel &ldquo;Resultados por dimensão&rdquo; do Laudo NR1 além do
+                  resumo já mapeamos automaticamente para você algumas oportunidades de ações
+                  recomendadas.
+                </p>
+                <p>
+                  Essas ações são apenas sugestões e você pode apagar elas caso não façam sentido no
+                  momento, também pode criar suas ações personalizadas clicando no botão{' '}
+                  <strong>&ldquo;Criar Nova+&rdquo;</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModalInfoAcoes(false)}
+                className="mt-6 w-full rounded-md px-4 py-3 text-sm font-semibold text-white transition-opacity hover:cursor-pointer hover:opacity-90"
+                style={{ backgroundColor: '#000000' }}
+              >
+                Ok, entendi
+              </button>
             </Modal.Dialog>
           </Modal.Container>
         </Modal.Backdrop>
@@ -1094,10 +1222,18 @@ export default function RelatorioPlanosPage() {
   )
 }
 
-function CabecalhoPlanos() {
+function CabecalhoPlanos({
+  onBaixarPdf,
+  gerandoPdf = false,
+  desabilitarPdf = false,
+}: {
+  onBaixarPdf?: () => void
+  gerandoPdf?: boolean
+  desabilitarPdf?: boolean
+}) {
   return (
-    <>
-      <div className="flex items-start gap-4">
+    <div className="flex flex-col gap-4 sm:flex-row mt-4 sm:items-start sm:justify-between">
+      <div className="flex min-w-0 items-start gap-4 flex-col">
         <Image
           src="/betaProfileMan2.png"
           alt=""
@@ -1105,16 +1241,31 @@ function CabecalhoPlanos() {
           height={46}
           className="shrink-0 object-contain"
         />
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Planos de Ação</h1>
+          <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
+            Réguas de acompanhamento formais com rastreabilidade dos planos de ação estabelecidos
+            através da análise dos pontos verificados no laudo.
+          </p>
+        </div>
       </div>
-
-      <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-slate-900 sm:text-[26px]">Planos de Ação</h1>
-        <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 sm:text-[15px]">
-          Réguas de acompanhamento formais com rastreabilidade dos planos de ação estabelecidos
-          através da análise dos pontos verificados no laudo.
-        </p>
-      </div>
-    </>
+      {onBaixarPdf ? (
+        <button
+          type="button"
+          data-pdf-exclude
+          onClick={onBaixarPdf}
+          disabled={desabilitarPdf || gerandoPdf}
+          className="inline-flex shrink-0 items-center gap-1.5 self-end text-sm font-bold text-slate-900 transition-opacity hover:cursor-pointer  disabled:pointer-events-none disabled:opacity-40"
+        >
+          {gerandoPdf ? 'Baixando PDF…' : 'Baixar PDF'}
+          {gerandoPdf ? (
+            <Loader2 size={14} className="animate-spin" />
+          ) : (
+            <Download size={14} className="h-8 w-8 rounded-full bg-[#F5F5F5] p-2" />
+          )}
+        </button>
+      ) : null}
+    </div>
   )
 }
 
@@ -1189,6 +1340,7 @@ function PainelCabecalho({
       </div>
       {botaoRegistrado ? (
         <span
+          data-pdf-exclude
           className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-2 text-sm font-semibold text-white"
           style={{ backgroundColor: '#047857' }}
         >
@@ -1222,9 +1374,8 @@ function CampoPainel({
     <div className="min-w-0">
       <p className="text-[11px] font-medium text-slate-400 sm:text-xs">{label}</p>
       <p
-        className={`mt-1 min-w-0 leading-snug ${
-          valorUmaLinha ? 'truncate text-xs tabular-nums' : 'text-sm'
-        } ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
+        className={`mt-1 min-w-0 leading-snug ${valorUmaLinha ? 'truncate text-xs tabular-nums' : 'text-sm'
+          } ${vazio ? 'text-slate-300' : 'font-medium text-slate-800'}`}
         title={valorUmaLinha ? exibir : undefined}
       >
         {exibir}
