@@ -16,10 +16,12 @@ export async function nextClient<T>(
     throw new Error('nextClient só pode ser usado no browser')
   }
 
+  const isFormData = typeof FormData !== 'undefined' && init.body instanceof FormData
+
   const res = await fetch(path, {
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...init.headers,
     },
     cache: 'no-store',

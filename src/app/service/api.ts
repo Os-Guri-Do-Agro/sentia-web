@@ -101,10 +101,12 @@ export async function api(path: string, options: RequestInit = {}) {
   const cookieStore = await cookies()
   const token = cookieStore.get('token')?.value ?? ''
 
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+
   const res = await fetch(`${BASE_URL}${path}`, {
     ...options,
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(token && { Authorization: `Bearer ${token}` }),
       ...options.headers,
     },

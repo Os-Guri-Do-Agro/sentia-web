@@ -3,11 +3,11 @@ import { api, normalizeApiError } from '@/app/service/api'
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json()
+    const formData = await request.formData()
 
     const data = await api('/suporte', {
       method: 'POST',
-      body: JSON.stringify(body),
+      body: formData,
     })
 
     return NextResponse.json(data)

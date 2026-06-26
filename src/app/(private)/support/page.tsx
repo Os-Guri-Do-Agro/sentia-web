@@ -1,8 +1,8 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { ChevronRight } from "lucide-react"
-import { FormEvent, useState } from 'react'
+import { ChevronRight, Paperclip, X } from 'lucide-react'
+import { ChangeEvent, FormEvent, useRef, useState } from 'react'
 import Image from 'next/image'
 import AppButton from '@/app/components/ui/appButton'
 import { IconeSend } from '@/icons/icons'
@@ -12,16 +12,106 @@ import { privateHomePathForToken } from '@/app/service/auth'
 import { nextClient } from '@/app/service/nextClient'
 import { toast } from '@heroui/react'
 
+const MAX_LEN = 1000
+const MAX_FILES = 3
+const MAX_FILE_SIZE = 10 * 1024 * 1024
+const ALLOWED_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png'])
+const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png'])
+const FILE_INPUT_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
+
+function formatFileSize(bytes: number): string {
+    if (bytes < 1024) return `${bytes}B`
+    const kb = bytes / 1024
+    if (kb < 1024) {
+        return kb >= 100 ? `${Math.round(kb)}K` : `${kb.toFixed(kb < 10 ? 3 : 0)}K`
+    }
+    return `${(bytes / (1024 * 1024)).toFixed(1)}MB`
+}
+
+function getFileExtension(name: string): string {
+    const dot = name.lastIndexOf('.')
+    return dot >= 0 ? name.slice(dot).toLowerCase() : ''
+}
+
+function isAllowedFile(file: File): boolean {
+    const ext = getFileExtension(file.name)
+    return ALLOWED_EXTENSIONS.has(ext) || ALLOWED_MIME_TYPES.has(file.type)
+}
+
 export default function Support() {
-    const MAX_LEN = 1000
     const router = useRouter()
     const [cookies] = useCookies(['token'])
+    const fileInputRef = useRef<HTMLInputElement>(null)
     const [message, setMessage] = useState('')
+    const [attachments, setAttachments] = useState<File[]>([])
     const [modalOpen, setModalOpen] = useState(false)
     const [loading, setLoading] = useState(false)
 
     const len = message.length
     const canSend = message.trim().length > 0
+    const canAttach = attachments.length < MAX_FILES
+
+    function handleAttachClick() {
+        if (!canAttach) {
+            toast.danger(`Você pode anexar no máximo ${MAX_FILES} arquivos.`)
+            return
+        }
+        fileInputRef.current?.click()
+    }
+
+    function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+        const selected = Array.from(e.target.files ?? [])
+        e.target.value = ''
+
+        if (!selected.length) return
+
+        if (attachments.length >= MAX_FILES) {
+            toast.danger(`Você pode anexar no máximo ${MAX_FILES} arquivos.`)
+            return
+        }
+
+        const valid: File[] = []
+        for (const file of selected) {
+            if (!isAllowedFile(file)) {
+                toast.danger(`"${file.name}" não é permitido. Use PDF, JPG, JPEG ou PNG.`)
+                continue
+            }
+            if (file.size > MAX_FILE_SIZE) {
+                toast.danger(`"${file.name}" excede o limite de 10 MB por arquivo.`)
+                continue
+            }
+            valid.push(file)
+        }
+
+        if (!valid.length) return
+
+        const next = [...attachments]
+        let limitReached = false
+
+        for (const file of valid) {
+            if (next.length >= MAX_FILES) {
+                limitReached = true
+                break
+            }
+            const duplicate = next.some(
+                (existing) =>
+                    existing.name === file.name &&
+                    existing.size === file.size &&
+                    existing.lastModified === file.lastModified,
+            )
+            if (!duplicate) next.push(file)
+        }
+
+        if (limitReached) {
+            toast.danger(`Você pode anexar no máximo ${MAX_FILES} arquivos.`)
+        }
+
+        setAttachments(next)
+    }
+
+    function removeAttachment(index: number) {
+        setAttachments((prev) => prev.filter((_, i) => i !== index))
+    }
 
     async function handleSubmit(e: FormEvent) {
         e.preventDefault()
@@ -29,11 +119,17 @@ export default function Support() {
         const trimmed = message.trim()
         setLoading(true)
         try {
+            const formData = new FormData()
+            formData.append('mensagem', trimmed)
+            attachments.forEach((file) => formData.append('arquivos', file))
+
             await nextClient<any>('/api/suporte', {
                 method: 'POST',
-                body: JSON.stringify({ mensagem: trimmed }),
+                body: formData,
             })
+
             setMessage('')
+            setAttachments([])
             setModalOpen(true)
         } catch (err) {
             toast.danger(err instanceof Error ? err.message : 'Não foi possível enviar o feedback.')
@@ -106,7 +202,59 @@ export default function Support() {
                             </span>
                         </div>
 
-                        <div className="flex justify-end">
+                        <p className="text-sm text-[#7E7D79] mt-[-15px]">
+                            * Caso deseje, pode fazer upload de até {MAX_FILES} arquivos nos formatos PDF, JPG, JPEG e PNG, com limite de 10 MB por arquivo.
+                        </p>
+
+                        {attachments.length > 0 && (
+                            <ul className="flex flex-col gap-2">
+                                {attachments.map((file, index) => (
+                                    <li
+                                        key={`${file.name}-${file.size}-${file.lastModified}`}
+                                        className="flex items-center justify-between gap-3 rounded-[4px] bg-[#F2F2F2] px-3 py-2.5 text-sm text-black"
+                                    >
+                                        <span className="min-w-0 truncate">
+                                            <span style={{ color: '#0065B6' }}>{file.name}</span>
+                                            {' '}({formatFileSize(file.size)})
+                                        </span>
+                                        <button
+                                            type="button"
+                                            onClick={() => removeAttachment(index)}
+                                            className="shrink-0 rounded p-0.5 text-neutral-500 transition hover:text-black"
+                                            aria-label={`Remover ${file.name}`}
+                                        >
+                                            <X size={16} className="cursor-pointer" />
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+
+                        <input
+                            ref={fileInputRef}
+                            type="file"
+                            accept={FILE_INPUT_ACCEPT}
+                            multiple
+                            className="sr-only"
+                            onChange={handleFileChange}
+                        />
+
+                        <div className="flex flex-col justify-end gap-3 sm:flex-row sm:items-center ">
+                            <AppButton
+                                type="button"
+                                text="Anexar arquivos"
+                                icon={Paperclip}
+                                iconPosition="right"
+                                iconSize={18}
+                                onPress={handleAttachClick}
+                                isDisabled={!canAttach}
+                                className="rounded-[8px] px-6 py-6 font-medium text-[16px]"
+                                style={
+                                    canAttach
+                                        ? { backgroundColor: colors.blueButton, color: colors.white }
+                                        : { backgroundColor: '#c4c4c4', color: colors.gray }
+                                }
+                            />
                             <AppButton
                                 type="submit"
                                 text="Enviar feedback"
