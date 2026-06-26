@@ -394,7 +394,7 @@ export default function ResponderQuestionarioPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href={`/questionario/${encodeURIComponent(urlPersonalizada)}/privacidade`}
+                  href="/privacidade-respostas"
                   className="inline-flex shrink-0 items-center rounded-[8px] bg-white px-4 py-2.5 text-sm font-semibold text-black shadow-sm transition-opacity cursor-pointer hover:opacity-90 sm:px-6 sm:py-3 sm:text-base"
                 >
                   Privacidade das respostas

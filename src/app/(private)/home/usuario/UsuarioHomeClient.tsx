@@ -1,15 +1,16 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
+import PaginationControls from '@/app/(private)/questionnaire/list/PaginationControls'
+import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { nextClient } from '@/app/service/nextClient'
 import type { EnvioMeItem } from '@/types/models/envio-me'
+import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 
-type ApiEnvelope<T> = {
-  success?: boolean
-  data?: T
-}
+const PAGE_SIZE = 5
 
 function empresaOuCentroLabel(questionario: EnvioMeItem['questionario'] | undefined): string {
   if (!questionario) return '—'
@@ -35,7 +36,10 @@ function formatEnvioDate(iso: string): string {
 }
 
 export default function UsuarioHomeClient() {
+  const [page, setPage] = useState(1)
   const [envios, setEnvios] = useState<EnvioMeItem[]>([])
+  const [totalPages, setTotalPages] = useState(1)
+  const [totalCount, setTotalCount] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -43,43 +47,65 @@ export default function UsuarioHomeClient() {
     setLoading(true)
     setError(null)
     try {
-      const res = await nextClient<ApiEnvelope<EnvioMeItem[]>>('/api/envio/me')
-      const list = Array.isArray(res.data) ? res.data : []
-      setEnvios(list)
+      const res = await nextClient<PaginatedResponse<EnvioMeItem>>(
+        `/api/envio/me?page=${page}&pageSize=${PAGE_SIZE}`,
+      )
+      const itens = res.data?.itens ?? []
+      const total = typeof res.data?.total === 'number' ? res.data.total : itens.length
+      setEnvios(itens)
+      setTotalPages(Math.max(1, res.data?.totalPages ?? 1))
+      setTotalCount(total)
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível carregar seus envios.')
       setEnvios([])
+      setTotalPages(1)
+      setTotalCount(0)
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [page])
 
   useEffect(() => {
     void load()
   }, [load])
 
-  const listaVazia = !loading && !error && envios.length === 0
+  const listaVazia = !loading && !error && totalCount === 0
+  const temEnvios = totalCount > 0
 
   return (
     <div
-      className="flex w-full flex-col items-center justify-start overflow-x-hidden p-15"
+      className="flex min-h-full w-full flex-col items-center overflow-x-hidden px-15 pt-15 pb-2"
       style={{ backgroundColor: colors.white }}
     >
-        {!loading && !listaVazia ? (
-          <div className="mb-8 w-full max-w-6xl shrink-0">
-            <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
-              Suas respostas
-            </h2>
-            <span style={{ color: colors.gray }}>
-              Questionários que você já respondeu.
-            </span>
+      <div className="flex w-full max-w-6xl flex-1 flex-col">
+        {temEnvios ? (
+          <div className="mb-8 flex shrink-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <img
+                className="mb-2 h-10 w-10"
+                src="/betaProfileMan2.png"
+                alt=""
+                aria-hidden
+              />
+              <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
+                Suas respostas
+              </h2>
+              <span style={{ color: colors.gray }}>
+                Questionários que você já respondeu.
+              </span>
+            </div>
+            <Link
+              href="/privacidade-respostas"
+              className="inline-flex self-end shrink-0 items-center justify-center rounded-[8px] px-6 py-2.5 text-base font-semibold text-white transition-opacity hover:opacity-90"
+              style={{ backgroundColor: colors.blueButton }}
+            >
+              Privacidade das respostas
+            </Link>
           </div>
         ) : null}
 
         <div
-          className={`w-full max-w-6xl ${loading || listaVazia
-              ? 'flex min-h-0 flex-1 flex-col items-center justify-center'
-              : 'pb-[72px]'
+          className={`flex w-full flex-1 flex-col ${(loading && !temEnvios) || listaVazia ? 'items-center justify-center' : ''
             }`}
         >
           {error ? (
@@ -88,7 +114,7 @@ export default function UsuarioHomeClient() {
             </p>
           ) : null}
 
-          {loading ? (
+          {loading && !temEnvios ? (
             <AppLoading text="Carregando envios..." />
           ) : listaVazia ? (
             <div className="flex flex-col items-center justify-center px-4 py-8">
@@ -103,6 +129,11 @@ export default function UsuarioHomeClient() {
                 </p>
               </div>
             </div>
+          ) : loading ? (
+            <AppLoading
+              text="Carregando envios..."
+              className="flex w-full flex-col items-center justify-center gap-3 py-16"
+            />
           ) : (
             <>
               <div
@@ -152,9 +183,46 @@ export default function UsuarioHomeClient() {
                   )
                 })}
               </div>
+
+              {totalPages > 1 ? (
+                <PaginationControls
+                  page={page}
+                  totalPages={totalPages}
+                  onPageChange={setPage}
+                />
+              ) : null}
             </>
           )}
         </div>
+      </div>
+
+      <footer className="mt-auto w-full shrink-0 px-4 pb-6 pt-6">
+        <div className="relative mx-auto flex w-full max-w-screen-2xl flex-col items-center">
+          <div className="flex items-center gap-6 text-black">
+            <a
+              href="https://www.instagram.com/sentia.health/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black transition-opacity hover:opacity-80"
+              aria-label="Instagram"
+            >
+              <IconInstagram className="h-7 w-7" />
+            </a>
+            <a
+              href="https://www.linkedin.com/company/wearesentia"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-black transition-opacity hover:opacity-80"
+              aria-label="LinkedIn"
+            >
+              <IconLinkedIn className="h-7 w-7" />
+            </a>
+          </div>
+          <p className="mt-2 max-w-3xl text-center text-sm font-bold leading-relaxed text-black">
+            Copyright ©2026 Sentia
+          </p>
+        </div>
+      </footer>
     </div>
   )
 }
