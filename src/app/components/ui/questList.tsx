@@ -84,7 +84,7 @@ export function QuestionarioAtivoTabBar({
                     onClick={() => onChange(true)}
                 >
                     {ativo ? <TabAtivoCheckIcon /> : null}
-                    Relatórios ativos
+                    Ativos
                 </button>
                 <button
                     type="button"
@@ -97,7 +97,7 @@ export function QuestionarioAtivoTabBar({
                     onClick={() => onChange(false)}
                 >
                     {!ativo ? <TabAtivoCheckIcon /> : null}
-                    Relatórios inativos
+                    Arquivados
                 </button>
             </div>
         </div>
