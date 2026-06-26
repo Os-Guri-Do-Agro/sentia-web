@@ -14,7 +14,7 @@ export type PerguntaRadioProps = {
 const MAX_ALTERNATIVAS_SEM_SCROLL = 14
 
 const LISTA_SCROLL_HEIGHT_CLASS =
-  'h-[calc(14*(1.25rem+0.25rem)-0.25rem)] sm:h-[calc(14*(1.25rem+0.5rem)-0.5rem)] shrink-0 overflow-y-auto [contain:layout]'
+  'h-[calc(14*(1.25rem+0.5rem)-0.5rem)] shrink-0 overflow-y-auto [contain:layout]'
 
 export default function PerguntaRadio({
   pergunta,
@@ -35,7 +35,7 @@ export default function PerguntaRadio({
       </legend>
       <div
         className={[
-          'flex flex-col gap-1 sm:gap-2',
+          'flex flex-col gap-2',
           centered ? 'mx-auto w-full max-w-md items-center' : '',
           listaComScroll
             ? `${LISTA_SCROLL_HEIGHT_CLASS} overscroll-y-contain rounded-sm pr-1`
@@ -52,7 +52,7 @@ export default function PerguntaRadio({
             <label
               key={a.id}
               htmlFor={id}
-              className={`flex min-h-8 items-center gap-2 py-0.5 text-sm leading-snug sm:min-h-0 sm:py-0 ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
+              className={`flex items-center gap-2 text-sm leading-snug ${readOnly ? 'cursor-default' : 'cursor-pointer'}`}
               style={{ color: selected ? colors.blue : colors.grayText }}
             >
               <input
