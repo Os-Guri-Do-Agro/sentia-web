@@ -82,7 +82,7 @@ function TelaJaRespondeuQuestionario({ homePath }: { homePath: string }) {
           <p
             className="mt-2 max-w-3xl text-center text-white text-sm leading-relaxed font-medium"
           >
-            Copyright ©2026 Sentia
+            Copyright ©{new Date().getFullYear()} Sentia
           </p>
         </div>
       </footer>
@@ -148,7 +148,7 @@ function TelaBloqueioQuestionario({
           <p
             className="mt-2 max-w-3xl text-center text-white text-sm leading-relaxed font-medium"
           >
-            Copyright ©2026 Sentia
+            Copyright ©{new Date().getFullYear()} Sentia
           </p>
         </div>
       </footer>
@@ -439,7 +439,7 @@ export default function ResponderQuestionarioPage() {
               </Link>
             </div>
             <p className="text-center text-[16px] font-normal leading-snug text-white/90 ">
-              Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09
+              Copyright ©{new Date().getFullYear()} Sentia | CNPJ 62.883.126/0001-09
             </p>
           </footer>
         </div>

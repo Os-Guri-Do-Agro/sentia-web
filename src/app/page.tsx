@@ -140,7 +140,7 @@ export default function Beta() {
               </a>
             </div>
             <p className="mt-2 max-w-3xl text-center text-sm leading-relaxed text-white sm:text-base">
-              Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09 | T&amp;C{' '}
+              Copyright ©{new Date().getFullYear()} Sentia | CNPJ 62.883.126/0001-09 | T&amp;C{' '}
               <Link href="/policy" className="underline underline-offset-2 transition-opacity hover:opacity-80">
                 aqui
               </Link>

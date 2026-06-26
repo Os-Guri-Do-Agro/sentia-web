@@ -418,7 +418,7 @@ export default function ResponderQuestionarioForm({
               </a>
             </div>
             <p className="mt-2 max-w-3xl text-center text-sm font-bold leading-relaxed text-black">
-              Copyright ©2026 Sentia
+              Copyright ©{new Date().getFullYear()} Sentia
             </p>
           </div>
         </footer>
@@ -502,7 +502,7 @@ export default function ResponderQuestionarioForm({
               </a>
             </div>
             <p className="mt-2 max-w-3xl text-center text-sm font-bold leading-relaxed text-black">
-              Copyright ©2026 Sentia
+              Copyright ©{new Date().getFullYear()} Sentia
             </p>
           </div>
         </footer>

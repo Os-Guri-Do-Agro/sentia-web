@@ -511,7 +511,7 @@ function SecaoContatoFinal() {
         </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: '#E5E7EB' }}>
-          Copyright ©2026 Sentia | CNPJ 62.883.126/0001-09
+          Copyright ©{new Date().getFullYear()} Sentia | CNPJ 62.883.126/0001-09
         </p>
         <p className="mt-1 text-center text-[14px] 2xl:text-[16px]" style={{ color: '#9CA3AF' }}>
           Feito com muito carinho pelo time da Sentia no <img src="/brasil.svg" alt="Brazil" className="h-[16px] w-[16px] inline-block" />
