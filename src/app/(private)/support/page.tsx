@@ -16,8 +16,15 @@ const MAX_LEN = 1000
 const MAX_FILES = 3
 const MAX_FILE_SIZE = 10 * 1024 * 1024
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.jpg', '.jpeg', '.png'])
-const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png'])
+const ALLOWED_MIME_BY_EXTENSION: Record<string, readonly string[]> = {
+    '.pdf': ['application/pdf'],
+    '.jpg': ['image/jpeg', 'image/pjpeg'],
+    '.jpeg': ['image/jpeg', 'image/pjpeg'],
+    '.png': ['image/png', 'image/x-png'],
+}
+const GENERIC_MIME_TYPES = new Set(['', 'application/octet-stream', 'binary/octet-stream'])
 const FILE_INPUT_ACCEPT = '.pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png'
+const INVALID_FILE_MESSAGE = 'Use PDF, JPG, JPEG ou PNG.'
 
 function formatFileSize(bytes: number): string {
     if (bytes < 1024) return `${bytes}B`
@@ -33,9 +40,66 @@ function getFileExtension(name: string): string {
     return dot >= 0 ? name.slice(dot).toLowerCase() : ''
 }
 
-function isAllowedFile(file: File): boolean {
+function isMimeCompatible(ext: string, mime: string): boolean {
+    if (GENERIC_MIME_TYPES.has(mime)) return true
+    const allowedForExt = ALLOWED_MIME_BY_EXTENSION[ext]
+    return allowedForExt?.includes(mime) ?? false
+}
+
+async function matchesFileSignature(file: File, ext: string): Promise<boolean> {
+    const head = new Uint8Array(await file.slice(0, 8).arrayBuffer())
+
+    if (ext === '.pdf') {
+        return head[0] === 0x25 && head[1] === 0x50 && head[2] === 0x44 && head[3] === 0x46
+    }
+
+    if (ext === '.png') {
+        return head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47
+    }
+
+    if (ext === '.jpg' || ext === '.jpeg') {
+        return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff
+    }
+
+    return false
+}
+
+async function validateAttachment(
+    file: File,
+): Promise<{ ok: true } | { ok: false; message: string }> {
     const ext = getFileExtension(file.name)
-    return ALLOWED_EXTENSIONS.has(ext) || ALLOWED_MIME_TYPES.has(file.type)
+
+    if (!ALLOWED_EXTENSIONS.has(ext)) {
+        return {
+            ok: false,
+            message: `"${file.name}" não é permitido. ${INVALID_FILE_MESSAGE}`,
+        }
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+        return {
+            ok: false,
+            message: `"${file.name}" excede o limite de 10 MB por arquivo.`,
+        }
+    }
+
+    const mime = file.type.toLowerCase()
+    if (!isMimeCompatible(ext, mime)) {
+        return {
+            ok: false,
+            message: `"${file.name}" não é um arquivo válido. ${INVALID_FILE_MESSAGE}`,
+        }
+    }
+
+    const signatureOk = await matchesFileSignature(file, ext)
+    if (!signatureOk) {
+        return {
+            ok: false,
+            message: `"${file.name}" não é um arquivo válido. ${INVALID_FILE_MESSAGE}`,
+        }
+    }
+
+    return { ok: true }
 }
 
 export default function Support() {
@@ -59,7 +123,7 @@ export default function Support() {
         fileInputRef.current?.click()
     }
 
-    function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
+    async function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
         const selected = Array.from(e.target.files ?? [])
         e.target.value = ''
 
@@ -72,12 +136,9 @@ export default function Support() {
 
         const valid: File[] = []
         for (const file of selected) {
-            if (!isAllowedFile(file)) {
-                toast.danger(`"${file.name}" não é permitido. Use PDF, JPG, JPEG ou PNG.`)
-                continue
-            }
-            if (file.size > MAX_FILE_SIZE) {
-                toast.danger(`"${file.name}" excede o limite de 10 MB por arquivo.`)
+            const result = await validateAttachment(file)
+            if (!result.ok) {
+                toast.danger(result.message)
                 continue
             }
             valid.push(file)
@@ -119,6 +180,14 @@ export default function Support() {
         const trimmed = message.trim()
         setLoading(true)
         try {
+            for (const file of attachments) {
+                const result = await validateAttachment(file)
+                if (!result.ok) {
+                    toast.danger(result.message)
+                    return
+                }
+            }
+
             const formData = new FormData()
             formData.append('mensagem', trimmed)
             attachments.forEach((file) => formData.append('arquivos', file))
