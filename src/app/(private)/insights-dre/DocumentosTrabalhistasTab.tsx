@@ -286,15 +286,15 @@ export default function DocumentosTrabalhistasTab({
       <section style={{ backgroundColor: DRE_CORES.heroBg }} className="px-5 pb-10 pt-8">
         <div className="mx-auto max-w-6xl space-y-6">
           <MenuInsightsDre ativa={abaAtiva} onChange={onAbaChange} />
-          <header className="max-w-5xl">
+          <header className="">
             <img
               className="mb-3 h-10 w-10"
               src="/betaProfileMan2.png"
               alt=""
               aria-hidden
             />
-            <h1 className="max-w-5xl text-2xl font-normal leading-tight text-white sm:text-[1.85rem]">
-              <span className="text-bold">Lista dos documentos legais que protegem sua empresa de autuações, litígios e
+            <h1 className=" text-2xl font-normal leading-tight text-white sm:text-[1.85rem]">
+              <span className="font-bold">Lista dos documentos legais que protegem sua empresa de autuações, litígios e
                 passivos trabalhistas.</span> Marque abaixo os que você já possui para acompanhar sua
               cobertura.
             </h1>
@@ -331,9 +331,9 @@ export default function DocumentosTrabalhistasTab({
                   }}
                 />
               </div>
-              <div className="h-3.5 overflow-hidden rounded-full bg-slate-100">
+              <div className="h-3.5 overflow-hidden rounded-[3px] bg-slate-100">
                 <div
-                  className="h-full rounded-full"
+                  className="h-full rounded-[3px]"
                   style={{
                     width: `${percentualBarraAnimado}%`,
                     backgroundColor: corBarra,
