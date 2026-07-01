@@ -1,7 +1,8 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, CheckCircle, Copy, Plus, User, Check, EyeOff } from "lucide-react"
+import { MoreVertical, Eye, CheckCircle, Copy, Plus, User, EyeOff } from "lucide-react"
+import AppCheckbox from '@/app/components/ui/appCheckbox'
 import { Dropdown, Label, toast } from "@heroui/react"
 import { useState } from "react"
 import { useRouter } from 'next/navigation'
@@ -41,21 +42,6 @@ interface QuestListProps {
     onCopiarLink?: (q: QuestListItem) => void
 }
 
-function TabAtivoCheckIcon() {
-    return (
-        <span
-            className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border"
-            style={{
-                borderColor: '#047857',
-                backgroundColor: '#047857',
-            }}
-            aria-hidden
-        >
-            <Check className="h-3 w-3 text-white" strokeWidth={3} />
-        </span>
-    )
-}
-
 export function QuestionarioAtivoTabBar({
     ativo,
     onChange,
@@ -83,7 +69,7 @@ export function QuestionarioAtivoTabBar({
                     }}
                     onClick={() => onChange(true)}
                 >
-                    {ativo ? <TabAtivoCheckIcon /> : null}
+                    {ativo ? <AppCheckbox checked readOnly size="sm" /> : null}
                     Ativos
                 </button>
                 <button
@@ -96,7 +82,7 @@ export function QuestionarioAtivoTabBar({
                     }}
                     onClick={() => onChange(false)}
                 >
-                    {!ativo ? <TabAtivoCheckIcon /> : null}
+                    {!ativo ? <AppCheckbox checked readOnly size="sm" /> : null}
                     Arquivados
                 </button>
             </div>

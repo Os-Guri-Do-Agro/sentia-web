@@ -2,6 +2,7 @@
 
 import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
+import AppCheckbox from '@/app/components/ui/appCheckbox'
 import Button from '@/app/components/ui/appButton'
 import { nextClient } from '@/app/service/nextClient'
 import type {
@@ -152,22 +153,12 @@ function SubTemplateTabCheckbox({
   onToggle: () => void
 }) {
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        onToggle()
-      }}
-      className="flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] border"
-      style={{
-        borderColor: checked ? '#047857' : '#d1d5db',
-        backgroundColor: checked ? '#047857' : '#fff',
-      }}
-      aria-checked={checked}
-      role="checkbox"
-    >
-      {checked ? <Check className="h-3 w-3 text-white" strokeWidth={3} /> : null}
-    </button>
+    <AppCheckbox
+      size="sm"
+      checked={checked}
+      onChange={onToggle}
+      onClick={(event) => event.stopPropagation()}
+    />
   )
 }
 
@@ -190,15 +181,7 @@ function OpcaoCheckbox({
       onClick={onToggle}
       className={`flex items-start gap-2.5 text-left ${FONT_PANEL_BODY} text-black cursor-pointer`}
     >
-      <span
-        className="mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border"
-        style={{
-          borderColor: checked ? '#047857' : '#d1d5db',
-          backgroundColor: checked ? '#047857' : '#fff',
-        }}
-      >
-        {checked ? <Check className="h-3 w-3 text-white" strokeWidth={3} /> : null}
-      </span>
+      <AppCheckbox size="sm" checked={checked} readOnly className="mt-0.5" />
       <span>{nome}</span>
     </button>
   )

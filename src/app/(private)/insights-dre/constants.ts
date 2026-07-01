@@ -1,0 +1,27 @@
+export type InsightsDreAbaId =
+  | 'visao-geral'
+  | 'documentos-trabalhistas'
+  | 'transparencia-salarial'
+  | 'insights-riscos'
+
+export const ABAS_INSIGHTS_DRE: { id: InsightsDreAbaId; label: string }[] = [
+  { id: 'visao-geral', label: 'Visão Geral' },
+  { id: 'documentos-trabalhistas', label: 'Documentos Trabalhistas' },
+  { id: 'transparencia-salarial', label: 'Transparência salarial' },
+  { id: 'insights-riscos', label: 'Insights e Riscos' },
+]
+
+export const DRE_CORES = {
+  heroBg: '#CCCCCC',
+  multaNr1Bg: '#FFEDD5',
+  multaNr1Text: '#EA580C',
+  impactoBg: '#FBDCEA',
+  impactoText: '#E21571',
+  residual: '#8A2523',
+  critico: '#7F1D1D',
+  criticoText: '#FFFFFF',
+  elevadoBg: '#FCE7F3',
+  elevadoText: '#DB2777',
+  blindagemBg: '#DCFCE7',
+  blindagemText: '#16A34A',
+} as const
