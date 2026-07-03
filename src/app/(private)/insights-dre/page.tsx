@@ -10,6 +10,7 @@ import { DRE_CORES, type InsightsDreAbaId } from './constants'
 import DocumentosTrabalhistasTab from './DocumentosTrabalhistasTab'
 import InsightsDreEmBreve from './InsightsDreEmBreve'
 import MenuInsightsDre from './MenuInsightsDre'
+import TransparenciaSalarialTab from './TransparenciaSalarialTab'
 import VisaoGeralTab from './VisaoGeralTab'
 import { extrairData } from '@/utils/extrairData'
 
@@ -64,8 +65,7 @@ export default function InsightsDrePage() {
     dados.estado === 'sem_questionario_finalizado' ||
     dados.estado === 'sem_laudo'
   ) {
-    const isEmBreve =
-      abaAtiva === 'transparencia-salarial' || abaAtiva === 'insights-riscos'
+    const isEmBreve = abaAtiva === 'insights-riscos'
 
     if (isEmBreve) {
       return (
@@ -85,8 +85,10 @@ export default function InsightsDrePage() {
       <div className="bg-white">
         {abaAtiva === 'visao-geral' ? (
           <VisaoGeralTab data={dados} abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
-        ) : (
+        ) : abaAtiva === 'documentos-trabalhistas' ? (
           <DocumentosTrabalhistasTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+        ) : (
+          <TransparenciaSalarialTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
         )}
       </div>
     )
