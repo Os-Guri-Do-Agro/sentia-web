@@ -91,28 +91,23 @@ function formatarGapCard(valor: number | null): string {
   return `${Math.abs(valor).toFixed(1)}%`
 }
 
-function calcularGapGeneroPonderado(faixas: Record<FaixaCargoId, FaixaCargoDados>): number | null {
+function calcularGapGenero(faixas: Record<FaixaCargoId, FaixaCargoDados>): number | null {
   let somaSalarioHomens = 0
   let somaSalarioMulheres = 0
-  let totalHomens = 0
-  let totalMulheres = 0
+  let faixasComSalarios = 0
 
   for (const faixa of Object.values(faixas)) {
-    if (faixa.salarioHomens != null && faixa.numHomens != null && faixa.numHomens > 0) {
-      somaSalarioHomens += faixa.salarioHomens * faixa.numHomens
-      totalHomens += faixa.numHomens
-    }
-    if (faixa.salarioMulheres != null && faixa.numMulheres != null && faixa.numMulheres > 0) {
-      somaSalarioMulheres += faixa.salarioMulheres * faixa.numMulheres
-      totalMulheres += faixa.numMulheres
-    }
+    if (faixa.salarioHomens == null || faixa.salarioMulheres == null) continue
+    somaSalarioHomens += faixa.salarioHomens
+    somaSalarioMulheres += faixa.salarioMulheres
+    faixasComSalarios += 1
   }
 
-  if (totalHomens === 0 || totalMulheres === 0) return null
-  const mediaHomens = somaSalarioHomens / totalHomens
-  const mediaMulheres = somaSalarioMulheres / totalMulheres
-  if (mediaHomens <= 0) return null
-  return ((mediaHomens - mediaMulheres) / mediaHomens) * 100
+  if (faixasComSalarios === 0) return null
+
+  const mediaHomens = somaSalarioHomens / faixasComSalarios
+  const mediaMulheres = somaSalarioMulheres / faixasComSalarios
+  return calcularGapPercentual(mediaHomens, mediaMulheres)
 }
 
 function calcularMulheresLideranca(faixas: Record<FaixaCargoId, FaixaCargoDados>): number | null {
@@ -355,7 +350,7 @@ export default function TransparenciaSalarialTab({
   const [salarioBrancos, setSalarioBrancos] = useState('')
   const [salarioNaoBrancos, setSalarioNaoBrancos] = useState('')
 
-  const gapGenero = useMemo(() => calcularGapGeneroPonderado(faixas), [faixas])
+  const gapGenero = useMemo(() => calcularGapGenero(faixas), [faixas])
   const mulheresLideranca = useMemo(() => calcularMulheresLideranca(faixas), [faixas])
   const gapRaca = useMemo(
     () => calcularGapPercentual(parseNumero(salarioBrancos), parseNumero(salarioNaoBrancos)),
