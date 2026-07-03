@@ -294,7 +294,7 @@ function EtapaCard({
       <p className="mt-1 text-base font-bold leading-snug" style={{ color: corTitulo }}>
         {titulo}
       </p>
-      <p className="mt-2 flex-1 text-[13px] leading-[1.2]" style={{ color: corDetalhe }}>
+      <p className="mt-2 flex-1 text-[13px] leading-[1.2] font-medium" style={{ color: corDetalhe }}>
         {detalhe}
       </p>
       <div className="mt-4 flex flex-col gap-4">
@@ -309,7 +309,7 @@ function EtapaCard({
             aria-label={checkboxLabel}
             size="sm"
           />
-          <span className="text-sm" style={{ color: corDetalhe }}>
+          <span className="text-sm font-semibold" style={{ color: corDetalhe }}>
             {checkboxLabel}
           </span>
         </label>
@@ -413,7 +413,7 @@ export default function TransparenciaSalarialTab({
                 {ciclo.rotulo}
               </span>
             </div>
-            <p className="mb-3 text-sm text-black">
+            <p className="mb-3 text-sm text-black font-medium">
               O relatório oficial é gerado pelo MTE — não pela empresa (Lei 14.611/2023); Siga as 3
               etapas abaixo.
             </p>
@@ -487,7 +487,7 @@ export default function TransparenciaSalarialTab({
             </div>
 
             <div
-              className="mt-5 rounded-md px-4 py-3 text-[11px] font-bold uppercase tracking-wide"
+              className="mt-5 rounded-md px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-center"
               style={{
                 backgroundColor: todasEtapasConcluidas ? DRE_CORES.blindagemBg : DRE_CORES.multaNr1Bg,
                 color: todasEtapasConcluidas ? DRE_CORES.blindagemText : DRE_CORES.multaNr1Text,
@@ -602,9 +602,9 @@ export default function TransparenciaSalarialTab({
             <h2 className="text-[22px] font-bold text-black">Gap salarial por Raça</h2>
             <p className="mt-1 text-[15px] text-black">
               Exigido no relatório semestral (Lei 14.611/2023).{' '}
-              <p className="italic text-[#757575] m-0">
+              <span className="italic text-[#757575]">
                 *Requer que sua empresa tenha coletado autodeclaração racial dos colaboradores.
-              </p>
+              </span>
             </p>
 
             <div className="mt-4 overflow-x-auto overflow-y-hidden rounded-lg">
