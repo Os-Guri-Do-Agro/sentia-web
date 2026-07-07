@@ -1,6 +1,7 @@
 import type {
   FaixaCargoApi,
   RelatorioSemestralCicloAtual,
+  RelatorioSemestralFaixaCargoInput,
   RelatorioSemestralPainel,
   RelatorioSemestralSalvarBody,
   RelatorioSemestralStatus,
@@ -275,6 +276,145 @@ export function todosCamposPreenchidos(
   }
 
   return parseNumeroMonetario(salarioBrancos) != null && parseNumeroMonetario(salarioNaoBrancos) != null
+}
+
+export function haValoresNasTabelas(
+  faixas: Record<FaixaCargoId, FaixaCargoDados>,
+  salarioBrancos: string,
+  salarioNaoBrancos: string,
+): boolean {
+  if (parseNumeroMonetario(salarioBrancos) != null || parseNumeroMonetario(salarioNaoBrancos) != null) {
+    return true
+  }
+
+  return FAIXAS_CARGO.some(({ id }) => {
+    const faixa = faixas[id]
+    return (
+      faixa.salarioHomens != null ||
+      faixa.salarioMulheres != null ||
+      faixa.numHomens != null ||
+      faixa.numMulheres != null
+    )
+  })
+}
+
+type DadosTabelasPayload = Pick<
+  RelatorioSemestralSalvarBody,
+  | 'gapSalarialGeneroPercentual'
+  | 'mulheresLiderancaPercentual'
+  | 'gapSalarialRacaPercentual'
+  | 'salarioMedioBrancos'
+  | 'salarioMedioNaoBrancos'
+  | 'faixasCargo'
+>
+
+export function montarPayloadDadosTabelasParciais(
+  faixas: Record<FaixaCargoId, FaixaCargoDados>,
+  gapGenero: number | null,
+  mulheresLideranca: number | null,
+  gapRaca: number | null,
+  salarioBrancos: string,
+  salarioNaoBrancos: string,
+): DadosTabelasPayload {
+  const payload: DadosTabelasPayload = {}
+
+  const gapGeneroArredondado = arredondarPercentual(gapGenero)
+  if (gapGeneroArredondado !== undefined) {
+    payload.gapSalarialGeneroPercentual = gapGeneroArredondado
+  }
+
+  const mulheresLiderancaArredondado = arredondarPercentual(mulheresLideranca)
+  if (mulheresLiderancaArredondado !== undefined) {
+    payload.mulheresLiderancaPercentual = mulheresLiderancaArredondado
+  }
+
+  const gapRacaArredondado = arredondarPercentual(gapRaca)
+  if (gapRacaArredondado !== undefined) {
+    payload.gapSalarialRacaPercentual = gapRacaArredondado
+  }
+
+  const salarioBrancosArredondado = arredondarMonetario(parseNumeroMonetario(salarioBrancos))
+  if (salarioBrancosArredondado !== undefined) {
+    payload.salarioMedioBrancos = salarioBrancosArredondado
+  }
+
+  const salarioNaoBrancosArredondado = arredondarMonetario(parseNumeroMonetario(salarioNaoBrancos))
+  if (salarioNaoBrancosArredondado !== undefined) {
+    payload.salarioMedioNaoBrancos = salarioNaoBrancosArredondado
+  }
+
+  const faixasCargo = FAIXAS_CARGO.flatMap(({ id }) => {
+    const faixa = faixas[id]
+    const item: RelatorioSemestralFaixaCargoInput = { faixa: FAIXA_PARA_API[id] }
+    let temValor = false
+
+    const salarioHomens = arredondarMonetario(faixa.salarioHomens)
+    if (salarioHomens !== undefined) {
+      item.salarioMedioHomens = salarioHomens
+      temValor = true
+    }
+
+    const salarioMulheres = arredondarMonetario(faixa.salarioMulheres)
+    if (salarioMulheres !== undefined) {
+      item.salarioMedioMulheres = salarioMulheres
+      temValor = true
+    }
+
+    if (faixa.numHomens != null) {
+      item.quantidadeHomens = faixa.numHomens
+      temValor = true
+    }
+
+    if (faixa.numMulheres != null) {
+      item.quantidadeMulheres = faixa.numMulheres
+      temValor = true
+    }
+
+    const gapFaixa = arredondarPercentual(
+      calcularGapPercentual(faixa.salarioHomens, faixa.salarioMulheres),
+    )
+    if (gapFaixa !== undefined) {
+      item.gapSalarial = gapFaixa
+      temValor = true
+    }
+
+    return temValor ? [item] : []
+  })
+
+  if (faixasCargo.length > 0) {
+    payload.faixasCargo = faixasCargo
+  }
+
+  return payload
+}
+
+export function montarPayloadEtapaComDadosOpcionais(
+  etapa: Pick<
+    RelatorioSemestralSalvarBody,
+    'etapaQuestionarioPreenchido' | 'etapaPdfBaixado' | 'etapaRelatorioPublicado'
+  >,
+  faixas: Record<FaixaCargoId, FaixaCargoDados>,
+  gapGenero: number | null,
+  mulheresLideranca: number | null,
+  gapRaca: number | null,
+  salarioBrancos: string,
+  salarioNaoBrancos: string,
+): RelatorioSemestralSalvarBody {
+  if (!haValoresNasTabelas(faixas, salarioBrancos, salarioNaoBrancos)) {
+    return etapa
+  }
+
+  return {
+    ...etapa,
+    ...montarPayloadDadosTabelasParciais(
+      faixas,
+      gapGenero,
+      mulheresLideranca,
+      gapRaca,
+      salarioBrancos,
+      salarioNaoBrancos,
+    ),
+  }
 }
 
 export function montarPayloadSalvar(

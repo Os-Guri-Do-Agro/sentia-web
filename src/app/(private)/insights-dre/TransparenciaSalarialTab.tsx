@@ -34,6 +34,7 @@ import {
   formatarGapCard,
   formatarMonetarioInput,
   mensagemEtapaPendente,
+  montarPayloadEtapaComDadosOpcionais,
   montarPayloadSalvar,
   type NumeroEtapa,
   obterBadgeStatusHistorico,
@@ -441,13 +442,31 @@ export default function TransparenciaSalarialTab({
           body: JSON.stringify({
             ano: cicloAtual.ano,
             semestre: cicloAtual.semestre,
-            etapaQuestionarioPreenchido: true,
+            ...montarPayloadEtapaComDadosOpcionais(
+              { etapaQuestionarioPreenchido: true },
+              faixas,
+              gapGenero,
+              mulheresLideranca,
+              gapRaca,
+              salarioBrancos,
+              salarioNaoBrancos,
+            ),
           }),
         })
       } else if (relatorioId) {
         await nextClient(`/api/relatorio-semestral/${encodeURIComponent(relatorioId)}`, {
           method: 'PUT',
-          body: JSON.stringify({ etapaQuestionarioPreenchido: marcarPreenchido }),
+          body: JSON.stringify(
+            montarPayloadEtapaComDadosOpcionais(
+              { etapaQuestionarioPreenchido: marcarPreenchido },
+              faixas,
+              gapGenero,
+              mulheresLideranca,
+              gapRaca,
+              salarioBrancos,
+              salarioNaoBrancos,
+            ),
+          ),
         })
       }
 
@@ -473,7 +492,17 @@ export default function TransparenciaSalarialTab({
     try {
       await nextClient(`/api/relatorio-semestral/${encodeURIComponent(relatorioId)}`, {
         method: 'PUT',
-        body: JSON.stringify({ etapaPdfBaixado: marcarBaixado }),
+        body: JSON.stringify(
+          montarPayloadEtapaComDadosOpcionais(
+            { etapaPdfBaixado: marcarBaixado },
+            faixas,
+            gapGenero,
+            mulheresLideranca,
+            gapRaca,
+            salarioBrancos,
+            salarioNaoBrancos,
+          ),
+        ),
       })
 
       await carregarPainel(true)
