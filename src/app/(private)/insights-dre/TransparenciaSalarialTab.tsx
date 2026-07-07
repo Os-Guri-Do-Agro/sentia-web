@@ -9,6 +9,7 @@ import Button from '@/app/components/ui/appButton'
 import { colors } from '@/app/colors'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
+import { dataEmissaoRelatorioHoje } from '@/app/service/questionarioDataFormat'
 import type {
   RelatorioSemestralCicloAtual,
   RelatorioSemestralHistoricoItem,
@@ -351,8 +352,9 @@ export default function TransparenciaSalarialTab({
     }
     setErro(null)
     try {
+      const data = encodeURIComponent(dataEmissaoRelatorioHoje())
       const raw = await nextClient<RelatorioSemestralPainel | { data: RelatorioSemestralPainel }>(
-        '/api/relatorio-semestral/painel',
+        `/api/relatorio-semestral/painel?data=${data}`,
       )
       aplicarPainel(extrairData(raw))
     } catch (e) {

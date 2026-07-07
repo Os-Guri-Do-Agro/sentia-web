@@ -1,13 +1,18 @@
 import { NextResponse } from 'next/server'
 import { api, normalizeApiError } from '@/app/service/api'
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const data = await api('/relatorio-semestral/painel', {
+    const { searchParams } = new URL(request.url)
+    const data = searchParams.get('data')?.trim()
+    const query =
+      data != null && data !== '' ? `?data=${encodeURIComponent(data)}` : ''
+
+    const response = await api(`/relatorio-semestral/painel${query}`, {
       method: 'GET',
     })
 
-    return NextResponse.json(data)
+    return NextResponse.json(response)
   } catch (error) {
     const { status, body } = normalizeApiError(error)
     return NextResponse.json(body, { status })
