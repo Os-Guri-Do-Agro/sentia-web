@@ -8,4 +8,12 @@ export type {
   SentimentoHojeTipo,
   SugestaoInsight,
 } from './insights-relatorio'
-export type { RespostasSugestaoPagina } from './respostas-sugestao'
+export type {
+  FaixaCargoApi,
+  RelatorioSemestralCicloAtual,
+  RelatorioSemestralHistoricoItem,
+  RelatorioSemestralPainel,
+  RelatorioSemestralSalvarBody,
+  RelatorioSemestralStatus,
+  RelatorioSemestre,
+} from './relatorio-semestral'
