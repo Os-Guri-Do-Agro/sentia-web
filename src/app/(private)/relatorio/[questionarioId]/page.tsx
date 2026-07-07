@@ -10,8 +10,11 @@ import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
-import { formatQuestionarioDataDiaMesAnoPtBR, formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
+import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
 import AppLoading from '@/app/components/ui/appLoading'
+import { extrairData } from '@/utils/extrairData'
+import { formatarDataCabecalho } from '@/utils/formatarData'
+import { valorNumero, valorPercentual } from '@/utils/formatarNumero'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -180,26 +183,6 @@ function riscosCriticosDoInventario(itens: InventarioRiscoGheLinha[]): Inventari
   return itens.filter((item) => isRiscoCompostoCritico(item.riscoComposto))
 }
 
-function valorPercentual(valor: unknown): string {
-  if (typeof valor === 'number') return `${Math.round(valor)}%`
-  if (typeof valor === 'string') return valor
-  return '—'
-}
-
-
-function valorNumero(valor: unknown): string {
-  if (typeof valor === 'number') return valor.toFixed(2).replace('.', ',')
-  if (typeof valor === 'string') return valor
-  return '—'
-}
-
-function extrairData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data
-  }
-  return payload as T
-}
-
 function limparMarkdownBasico(texto: string): string {
   return texto
     .replace(/\*\*/g, '')
@@ -264,18 +247,6 @@ function formatarDataEmissaoRelatorio(valor?: string | Date | null): string {
     return valor.toLocaleDateString('pt-BR', opts)
   }
   return new Date().toLocaleDateString('pt-BR', opts)
-}
-
-function formatarDataCabecalho(valor?: string | Date | null): string {
-  if (!valor) return '—'
-  if (typeof valor === 'string') {
-    return formatQuestionarioDataListaPtBR(valor)
-  }
-  const date = new Date(valor)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-    .toUpperCase()
 }
 
 function textoCnpjExibicao(cnpj?: string | null): string {

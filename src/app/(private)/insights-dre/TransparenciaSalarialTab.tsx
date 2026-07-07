@@ -10,18 +10,42 @@ import { colors } from '@/app/colors'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
 import type {
-  FaixaCargoApi,
   RelatorioSemestralCicloAtual,
   RelatorioSemestralHistoricoItem,
   RelatorioSemestralPainel,
-  RelatorioSemestralSalvarBody,
-  RelatorioSemestralStatus,
 } from '@/types/api/relatorio-semestral'
 import { extrairData } from '@/utils/extrairData'
 import { DRE_CORES, type InsightsDreAbaId } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
-
-const PORTAL_EMPREGA_BRASIL = 'https://servicos.mte.gov.br/empregador/#/login'
+import {
+  aplicarFaixasDaApi,
+  calcularGapGenero,
+  calcularGapPercentual,
+  calcularMulheresLideranca,
+  criarFaixasVazias,
+  criarInputsFaixasVazios,
+  type EstadoEtapa,
+  type EtapasRelatorio,
+  FAIXAS_CARGO,
+  type FaixaCargoDados,
+  type FaixaCargoId,
+  formatarGap,
+  formatarGapCard,
+  formatarMonetarioInput,
+  mensagemEtapaPendente,
+  montarPayloadSalvar,
+  type NumeroEtapa,
+  obterBadgeStatusHistorico,
+  obterEstadoEtapa,
+  obterTextosEtapasCiclo,
+  parseNumero,
+  parseNumeroInteiro,
+  parseNumeroMonetario,
+  PORTAL_EMPREGA_BRASIL,
+  sanitizarEntradaInteira,
+  sanitizarEntradaMonetaria,
+  todosCamposPreenchidos,
+} from './transparenciaSalarial.utils'
 
 const BORDA_CARD = '#D9D9D9'
 const COR_INATIVA = '#D9D9D9'
@@ -32,358 +56,6 @@ const CLASSE_HEADER_CELULA = 'px-3 py-2.5 text-left text-[10px] font-bold upperc
 const CLASSE_HEADER_GAP = `${CLASSE_HEADER_CELULA} whitespace-nowrap`
 const CLASSE_CELULA = 'px-3 py-3 align-middle'
 const CLASSE_CELULA_GAP = `${CLASSE_CELULA} whitespace-nowrap text-[#666666]`
-
-const FAIXAS_CARGO = [
-  { id: 'diretoria', label: 'Diretoria' },
-  { id: 'gestao', label: 'Gestão' },
-  { id: 'analista', label: 'Analista' },
-  { id: 'operacional', label: 'Operacional' },
-] as const
-
-type FaixaCargoId = (typeof FAIXAS_CARGO)[number]['id']
-
-const FAIXA_PARA_API: Record<FaixaCargoId, FaixaCargoApi> = {
-  diretoria: 'DIRETORIA',
-  gestao: 'GESTAO',
-  analista: 'ANALISTA',
-  operacional: 'OPERACIONAL',
-}
-
-const FAIXA_DA_API: Record<FaixaCargoApi, FaixaCargoId> = {
-  DIRETORIA: 'diretoria',
-  GESTAO: 'gestao',
-  ANALISTA: 'analista',
-  OPERACIONAL: 'operacional',
-}
-
-type FaixaCargoDados = {
-  salarioHomens: number | null
-  salarioMulheres: number | null
-  numHomens: number | null
-  numMulheres: number | null
-}
-
-type EtapasRelatorio = {
-  questionarioPreenchido: boolean
-  pdfBaixado: boolean
-  relatorioPublicado: boolean
-}
-
-type EstadoEtapa = 'ativa' | 'concluida' | 'inativa'
-
-function obterEstadoEtapa(numero: number, etapas: EtapasRelatorio): EstadoEtapa {
-  if (numero === 1) {
-    if (etapas.questionarioPreenchido) return 'concluida'
-    return 'ativa'
-  }
-  if (numero === 2) {
-    if (etapas.pdfBaixado) return 'concluida'
-    if (etapas.questionarioPreenchido) return 'ativa'
-    return 'inativa'
-  }
-  if (numero === 3) {
-    if (etapas.relatorioPublicado) return 'concluida'
-    if (etapas.pdfBaixado) return 'ativa'
-    return 'inativa'
-  }
-  return 'inativa'
-}
-
-function criarFaixasVazias(): Record<FaixaCargoId, FaixaCargoDados> {
-  return {
-    diretoria: { salarioHomens: null, salarioMulheres: null, numHomens: null, numMulheres: null },
-    gestao: { salarioHomens: null, salarioMulheres: null, numHomens: null, numMulheres: null },
-    analista: { salarioHomens: null, salarioMulheres: null, numHomens: null, numMulheres: null },
-    operacional: { salarioHomens: null, salarioMulheres: null, numHomens: null, numMulheres: null },
-  }
-}
-
-function parseNumero(valor: string): number | null {
-  const limpo = valor.replace(/\./g, '').replace(',', '.').trim()
-  if (!limpo) return null
-  const num = Number(limpo)
-  return Number.isFinite(num) ? num : null
-}
-
-function parseNumeroMonetario(valor: string): number | null {
-  const num = parseNumero(valor)
-  if (num == null) return null
-  return Math.round(num * 100) / 100
-}
-
-function parseNumeroInteiro(valor: string): number | null {
-  const limpo = valor.replace(/\D/g, '')
-  if (!limpo) return null
-  const num = Number(limpo)
-  return Number.isFinite(num) ? num : null
-}
-
-function sanitizarEntradaMonetaria(valor: string): string {
-  if (!valor) return ''
-
-  let v = valor.replace(/[^\d,.]/g, '')
-
-  if (v.includes('.') && v.includes(',')) {
-    v = v.replace(/\./g, '')
-  } else if (v.includes('.') && !v.includes(',')) {
-    const partes = v.split('.')
-    v = partes.length === 2 ? `${partes[0]},${partes[1]}` : v.replace(/\./g, '')
-  }
-
-  const [inteira = '', decimal = ''] = v.split(',')
-  const inteiraLimpa = inteira.replace(/\D/g, '')
-  const decimalLimpa = decimal.replace(/\D/g, '').slice(0, 2)
-
-  if (v.includes(',')) {
-    return `${inteiraLimpa},${decimalLimpa}`
-  }
-
-  return inteiraLimpa
-}
-
-function sanitizarEntradaInteira(valor: string): string {
-  return valor.replace(/\D/g, '')
-}
-
-function arredondarMonetario(valor: number | null | undefined): number | undefined {
-  if (valor == null) return undefined
-  return Math.round(valor * 100) / 100
-}
-
-function calcularGapPercentual(referencia: number | null, comparado: number | null): number | null {
-  if (referencia == null || comparado == null || referencia <= 0) return null
-  return ((referencia - comparado) / referencia) * 100
-}
-
-function arredondarPercentual(valor: number | null | undefined): number | undefined {
-  if (valor == null) return undefined
-  return Math.round(valor * 100) / 100
-}
-
-function formatarGap(valor: number | null): string {
-  if (valor == null) return '0.0%'
-  return `${valor.toFixed(1)}%`
-}
-
-function formatarGapCard(valor: number | null): string {
-  if (valor == null) return '%'
-  return `${Math.abs(valor).toFixed(1)}%`
-}
-
-function obterBadgeStatusHistorico(status: RelatorioSemestralStatus): {
-  label: string
-  backgroundColor: string
-  color: string
-} {
-  if (status === 'PUBLICADO') {
-    return {
-      label: 'Concluído',
-      backgroundColor: DRE_CORES.blindagemBg,
-      color: DRE_CORES.blindagemText,
-    }
-  }
-
-  return {
-    label: 'Pendente',
-    backgroundColor: DRE_CORES.multaNr1Bg,
-    color: DRE_CORES.multaNr1Text,
-  }
-}
-
-function calcularGapGenero(faixas: Record<FaixaCargoId, FaixaCargoDados>): number | null {
-  let somaSalarioHomens = 0
-  let somaSalarioMulheres = 0
-  let faixasComSalarios = 0
-
-  for (const faixa of Object.values(faixas)) {
-    if (faixa.salarioHomens == null || faixa.salarioMulheres == null) continue
-    somaSalarioHomens += faixa.salarioHomens
-    somaSalarioMulheres += faixa.salarioMulheres
-    faixasComSalarios += 1
-  }
-
-  if (faixasComSalarios === 0) return null
-
-  const mediaHomens = somaSalarioHomens / faixasComSalarios
-  const mediaMulheres = somaSalarioMulheres / faixasComSalarios
-  return calcularGapPercentual(mediaHomens, mediaMulheres)
-}
-
-function calcularMulheresLideranca(faixas: Record<FaixaCargoId, FaixaCargoDados>): number | null {
-  const gestao = faixas.gestao
-  const diretoria = faixas.diretoria
-  const mulheres = (gestao.numMulheres ?? 0) + (diretoria.numMulheres ?? 0)
-  const homens = (gestao.numHomens ?? 0) + (diretoria.numHomens ?? 0)
-  const total = mulheres + homens
-  if (total === 0) return null
-  return (mulheres / total) * 100
-}
-
-function formatarMonetarioInput(valor: number | null | undefined): string {
-  if (valor == null) return ''
-  const arredondado = Math.round(valor * 100) / 100
-  const [inteira, decimal] = arredondado.toFixed(2).split('.')
-  const decimalSemZeros = decimal.replace(/0+$/, '')
-  return decimalSemZeros ? `${inteira},${decimalSemZeros}` : inteira
-}
-
-function formatarInteiroInput(valor: number | null | undefined): string {
-  if (valor == null) return ''
-  return String(Math.trunc(valor))
-}
-
-function criarInputsFaixasVazios(): Record<FaixaCargoId, Record<keyof FaixaCargoDados, string>> {
-  return FAIXAS_CARGO.reduce(
-    (acc, { id }) => ({
-      ...acc,
-      [id]: {
-        salarioHomens: '',
-        salarioMulheres: '',
-        numHomens: '',
-        numMulheres: '',
-      },
-    }),
-    {} as Record<FaixaCargoId, Record<keyof FaixaCargoDados, string>>,
-  )
-}
-
-function aplicarFaixasDaApi(
-  salarioPorFaixaCargo: RelatorioSemestralPainel['salarioPorFaixaCargo'],
-): {
-  faixas: Record<FaixaCargoId, FaixaCargoDados>
-  inputs: Record<FaixaCargoId, Record<keyof FaixaCargoDados, string>>
-} {
-  const faixas = criarFaixasVazias()
-  const inputs = criarInputsFaixasVazios()
-
-  for (const item of salarioPorFaixaCargo) {
-    const faixaId = FAIXA_DA_API[item.faixa]
-    if (!faixaId) continue
-
-    faixas[faixaId] = {
-      salarioHomens:
-        item.salarioMedioHomens != null ? Math.round(item.salarioMedioHomens * 100) / 100 : null,
-      salarioMulheres:
-        item.salarioMedioMulheres != null ? Math.round(item.salarioMedioMulheres * 100) / 100 : null,
-      numHomens: item.quantidadeHomens,
-      numMulheres: item.quantidadeMulheres,
-    }
-    inputs[faixaId] = {
-      salarioHomens: formatarMonetarioInput(item.salarioMedioHomens),
-      salarioMulheres: formatarMonetarioInput(item.salarioMedioMulheres),
-      numHomens: formatarInteiroInput(item.quantidadeHomens),
-      numMulheres: formatarInteiroInput(item.quantidadeMulheres),
-    }
-  }
-
-  return { faixas, inputs }
-}
-
-function todosCamposPreenchidos(
-  faixas: Record<FaixaCargoId, FaixaCargoDados>,
-  salarioBrancos: string,
-  salarioNaoBrancos: string,
-): boolean {
-  for (const { id } of FAIXAS_CARGO) {
-    const faixa = faixas[id]
-    if (
-      faixa.salarioHomens == null ||
-      faixa.salarioMulheres == null ||
-      faixa.numHomens == null ||
-      faixa.numMulheres == null
-    ) {
-      return false
-    }
-  }
-
-  return parseNumeroMonetario(salarioBrancos) != null && parseNumeroMonetario(salarioNaoBrancos) != null
-}
-
-function montarPayloadSalvar(
-  etapas: EtapasRelatorio,
-  faixas: Record<FaixaCargoId, FaixaCargoDados>,
-  gapGenero: number | null,
-  mulheresLideranca: number | null,
-  gapRaca: number | null,
-  salarioBrancos: string,
-  salarioNaoBrancos: string,
-): RelatorioSemestralSalvarBody {
-  return {
-    etapaQuestionarioPreenchido: etapas.questionarioPreenchido,
-    etapaPdfBaixado: etapas.pdfBaixado,
-    etapaRelatorioPublicado: etapas.relatorioPublicado,
-    gapSalarialGeneroPercentual: arredondarPercentual(gapGenero),
-    mulheresLiderancaPercentual: arredondarPercentual(mulheresLideranca),
-    gapSalarialRacaPercentual: arredondarPercentual(gapRaca),
-    salarioMedioBrancos: arredondarMonetario(parseNumeroMonetario(salarioBrancos)),
-    salarioMedioNaoBrancos: arredondarMonetario(parseNumeroMonetario(salarioNaoBrancos)),
-    faixasCargo: FAIXAS_CARGO.map(({ id }) => ({
-      faixa: FAIXA_PARA_API[id],
-      salarioMedioHomens: arredondarMonetario(faixas[id].salarioHomens),
-      salarioMedioMulheres: arredondarMonetario(faixas[id].salarioMulheres),
-      quantidadeHomens: faixas[id].numHomens ?? undefined,
-      quantidadeMulheres: faixas[id].numMulheres ?? undefined,
-      gapSalarial: arredondarPercentual(
-        calcularGapPercentual(faixas[id].salarioHomens, faixas[id].salarioMulheres),
-      ),
-    })),
-  }
-}
-
-type TextosEtapasCiclo = {
-  rotuloEtapa1: string
-  rotuloEtapa2: string
-  rotuloEtapa3: string
-  detalheEtapa3: string
-  alertaEtapa1: string
-  alertaEtapa3: string
-}
-
-function obterUltimoDiaFevereiro(ano: number): number {
-  return new Date(ano, 2, 0).getDate()
-}
-
-function obterTextosEtapasCiclo(
-  ciclo: Pick<RelatorioSemestralCicloAtual, 'semestre' | 'ano' | 'proximoRelatorioLabel'>,
-): TextosEtapasCiclo {
-  const proximoCiclo = ciclo.proximoRelatorioLabel ?? 'o próximo ciclo'
-  const detalheEtapa3 = `Publique em site, LinkedIn ou intranet em local visível. Deve ficar no ar até o próximo ciclo (${proximoCiclo}).`
-
-  if (ciclo.semestre === 'PRIMEIRO') {
-    const ultimoDiaFevereiro = obterUltimoDiaFevereiro(ciclo.ano)
-
-    return {
-      rotuloEtapa1: `Etapa 1 · Até ${ultimoDiaFevereiro} fevereiro`,
-      rotuloEtapa2: 'Etapa 2 · A partir de março',
-      rotuloEtapa3: 'Etapa 3 · Até 31 março',
-      detalheEtapa3,
-      alertaEtapa1: `ETAPA 1 PENDENTE — PREENCHA O QUESTIONÁRIO NO PORTAL EMPREGA BRASIL ATÉ ${ultimoDiaFevereiro} DE FEVEREIRO.`,
-      alertaEtapa3: 'ETAPA 3 PENDENTE — PUBLIQUE O RELATÓRIO NOS CANAIS DA EMPRESA ATÉ 31 DE MARÇO.',
-    }
-  }
-
-  return {
-    rotuloEtapa1: 'Etapa 1 · Até 31 agosto',
-    rotuloEtapa2: 'Etapa 2 · A partir de setembro',
-    rotuloEtapa3: 'Etapa 3 · Até 30 setembro',
-    detalheEtapa3,
-    alertaEtapa1: 'ETAPA 1 PENDENTE — PREENCHA O QUESTIONÁRIO NO PORTAL EMPREGA BRASIL ATÉ 31 DE AGOSTO.',
-    alertaEtapa3: 'ETAPA 3 PENDENTE — PUBLIQUE O RELATÓRIO NOS CANAIS DA EMPRESA ATÉ 30 DE SETEMBRO.',
-  }
-}
-
-function mensagemEtapaPendente(etapas: EtapasRelatorio, textos: TextosEtapasCiclo): string {
-  if (!etapas.questionarioPreenchido) {
-    return textos.alertaEtapa1
-  }
-  if (!etapas.pdfBaixado) {
-    return 'ETAPA 2 PENDENTE — BAIXE O PDF GERADO PELO MTE NO PORTAL EMPREGA BRASIL.'
-  }
-  if (!etapas.relatorioPublicado) {
-    return textos.alertaEtapa3
-  }
-  return 'TODAS AS ETAPAS CONCLUÍDAS — RELATÓRIO SEMESTRAL EM CONFORMIDADE.'
-}
 
 function InputCelula({
   placeholder,
@@ -550,8 +222,6 @@ function CicloRelatorioSkeleton() {
     </div>
   )
 }
-
-type NumeroEtapa = 1 | 2 | 3
 
 function EtapaCard({
   rotulo,

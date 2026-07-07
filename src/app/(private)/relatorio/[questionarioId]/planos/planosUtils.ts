@@ -3,12 +3,7 @@ import type { PeriodicidadeRevisaoPlano } from '@/types/models/periodicidade-rev
 import type { PlanoAcaoAcao } from '@/types/models/plano-acao-acao'
 import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
 
-export function extrairData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data
-  }
-  return payload as T
-}
+export { extrairData } from '@/utils/extrairData'
 
 export function formatarDataPtBR(valor?: string | Date | null): string {
   if (valor == null || valor === '') return '—'

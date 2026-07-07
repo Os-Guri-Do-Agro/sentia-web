@@ -16,6 +16,7 @@ import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
 import type { Questionario, QuestionarioListagem } from '@/types/models/questionario'
 import { ufBrasilValida } from '@/utils/brasilUfs'
+import { extrairData } from '@/utils/extrairData'
 
 type CompletarDadosCampos = {
   cnpj: string
@@ -53,13 +54,6 @@ const CAMPOS_VAZIOS: CompletarDadosCampos = {
   respEmail: '',
   abertura: '',
   encerramento: '',
-}
-
-function extrairData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data
-  }
-  return payload as T
 }
 
 function formatDateInput(value: string | Date | null | undefined): string {

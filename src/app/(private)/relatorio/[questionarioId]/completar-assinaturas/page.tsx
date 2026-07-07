@@ -14,6 +14,7 @@ import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
 import type { Questionario } from '@/types/models/questionario'
 import { ufBrasilValida } from '@/utils/brasilUfs'
+import { extrairData } from '@/utils/extrairData'
 
 const TIPOS_DOCUMENTO = ['CREA', 'CRM'] as const
 
@@ -39,13 +40,6 @@ const CAMPOS_VAZIOS: CompletarAssinaturasCampos = {
   repNome: '',
   repCargo: '',
   repCpf: '',
-}
-
-function extrairData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data
-  }
-  return payload as T
 }
 
 function apenasDigitos(valor: string): string {

@@ -30,30 +30,8 @@ import {
   previewSugestao,
   textoDaSugestao,
 } from '@/app/(private)/relatorio/[questionarioId]/insights/insightsRelatorioShared'
-
-function valorPercentual(valor: unknown): string {
-  if (typeof valor === 'number') return `${Math.round(valor)}%`
-  if (typeof valor === 'string') return valor
-  return '—'
-}
-
-function percentualNumero(valor: unknown): number {
-  if (typeof valor === 'number') return Math.max(0, Math.min(100, valor))
-  if (typeof valor === 'string') {
-    const parsed = Number(valor.replace('%', '').replace(',', '.').trim())
-    if (!Number.isNaN(parsed)) return Math.max(0, Math.min(100, parsed))
-  }
-  return 0
-}
-
-function formatarReais(valor?: number): string {
-  if (typeof valor !== 'number' || Number.isNaN(valor)) return '—'
-  return valor.toLocaleString('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    maximumFractionDigits: 0,
-  })
-}
+import { formatarMoedaInteira as formatarReais } from '@/utils/formatarMoedaCompacta'
+import { percentualNumero, valorPercentual } from '@/utils/formatarNumero'
 
 function BlocoDistribuicaoInsight({
   insight,

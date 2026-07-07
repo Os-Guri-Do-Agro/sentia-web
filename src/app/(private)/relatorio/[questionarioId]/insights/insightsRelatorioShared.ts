@@ -1,5 +1,7 @@
-import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
 import type { SugestaoInsight } from '@/types/api/insights-relatorio'
+
+export { extrairData } from '@/utils/extrairData'
+export { formatarDataCabecalho } from '@/utils/formatarData'
 
 export const LAUDO_TIPO_ROTULO = 'Laudo técnico'
 export const SUGESTAO_PREVIEW_MAX_CHARS = 200
@@ -9,31 +11,12 @@ export const NOTA_CABECALHO_TITULO = 'Nota sobre grupos com menos de 5 responden
 export const NOTA_CABECALHO =
   'Os dados do Grupo Homogêneo de Exposição (GHE) que contenham 5 ou menos pessoas são agregados em outros GHEs para fins de análise, conforme critério de confidencialidade estatística do COPSOQ.'
 
-export function extrairData<T>(payload: T | { data: T }): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data
-  }
-  return payload as T
-}
-
 export function iniciaisNome(nome?: string | null): string {
   if (!nome?.trim()) return ''
   const partes = nome.trim().split(/\s+/).filter(Boolean)
   if (partes.length === 0) return ''
   if (partes.length === 1) return partes[0].slice(0, 2).toUpperCase()
   return (partes[0][0] + partes[partes.length - 1][0]).toUpperCase()
-}
-
-export function formatarDataCabecalho(valor?: string | Date | null): string {
-  if (!valor) return '—'
-  if (typeof valor === 'string') {
-    return formatQuestionarioDataListaPtBR(valor)
-  }
-  const date = new Date(valor)
-  if (Number.isNaN(date.getTime())) return '—'
-  return date
-    .toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
-    .toUpperCase()
 }
 
 export function duracaoTextoColeta(dataInicio?: string | Date | null, dataFim?: string | Date | null): string {
