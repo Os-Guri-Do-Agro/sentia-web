@@ -654,7 +654,7 @@ export default function TransparenciaSalarialTab({
 
                   {!publicado ? (
                     <div
-                      className="mt-5 rounded-md px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-center"
+                      className="mt-3 rounded-md px-4 py-2 text-[11px] font-bold uppercase tracking-wide text-center"
                       style={{
                         backgroundColor: todasEtapasConcluidas
                           ? DRE_CORES.blindagemBg
