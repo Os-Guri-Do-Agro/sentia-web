@@ -109,16 +109,18 @@ export default function PrivateAreaShell({
       <ProfileSetupModals />
       {noSidebar ? (
         <div className="flex h-full min-h-0 flex-col">
-          {topBar}
+          <div data-pdf-chrome>{topBar}</div>
           <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
             {children}
           </main>
         </div>
       ) : (
         <>
-          <Sidebar isAdmin={isAdmin} />
+          <div data-pdf-chrome>
+            <Sidebar isAdmin={isAdmin} />
+          </div>
           <div className="ml-64 flex h-full min-h-0 flex-col">
-            {topBar}
+            <div data-pdf-chrome>{topBar}</div>
             <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
               {children}
             </main>

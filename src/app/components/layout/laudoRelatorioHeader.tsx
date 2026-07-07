@@ -8,13 +8,14 @@ import {
   questionarioIdFromRelatorioPath,
   relatorioAbaAtivaFromPath,
   relatorioAbaHref,
+  RELATORIO_ABA_LABEL,
   type RelatorioAbaId,
 } from '@/app/(private)/relatorio/relatorioPaths'
 
 const ABAS: { id: RelatorioAbaId; label: string }[] = [
-  { id: 'laudo', label: 'Laudo NR-1' },
-  { id: 'planos', label: 'Planos de ação' },
-  { id: 'insights', label: 'Insights Relatório' },
+  { id: 'laudo', label: RELATORIO_ABA_LABEL.laudo },
+  { id: 'planos', label: RELATORIO_ABA_LABEL.planos },
+  { id: 'insights', label: RELATORIO_ABA_LABEL.insights },
 ]
 
 export default function LaudoRelatorioHeader() {

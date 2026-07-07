@@ -198,3 +198,258 @@ html:has(.private-area-shell) [data-slot="modal-dialog"] {
   background-color: #e8f0fe !important;
   border-radius: 9999px !important;
 }
+
+/* Divisor vertical entre colunas (tela sm+ e impressão) */
+@media (min-width: 640px) {
+  .insights-col-divider::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 70%;
+    width: 1px;
+    transform: translateY(-50%);
+    background-color: #e2e8f0;
+  }
+}
+
+/* Raiz off-screen — captura PDF sem alterar a tela visível */
+.pdf-capture-root {
+  position: fixed !important;
+  left: -20000px !important;
+  top: 0 !important;
+  z-index: -1 !important;
+  width: 1240px !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+  background: #fff;
+}
+
+/* Na captura off-screen não usar zoom — o jsPDF escala para A4 */
+.pdf-capture-root [data-print-area] {
+  zoom: 1 !important;
+  width: 1240px !important;
+  max-width: 1240px !important;
+  margin: 0 !important;
+}
+
+/* Exportação PDF — layout na captura (clone off-screen) e na impressão */
+[data-print-ativo],
+[data-print-ativo] body,
+[data-print-ativo]:has(.private-area-shell),
+[data-print-ativo]:has(.private-area-shell) body,
+[data-print-ativo] .private-area-shell,
+[data-print-ativo] .private-area-shell > div,
+[data-print-ativo] main {
+  overflow: visible !important;
+  height: auto !important;
+  max-height: none !important;
+}
+
+[data-print-ativo] .private-area-shell.h-screen,
+[data-print-ativo] .h-screen {
+  height: auto !important;
+}
+
+[data-print-ativo] .private-area-shell .ml-64 {
+  margin-left: 0 !important;
+}
+
+[data-print-ativo] [data-pdf-chrome],
+[data-print-ativo] [data-pdf-exclude] {
+  display: none !important;
+}
+
+[data-print-ativo] main > div {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+[data-print-ativo] [data-print-area] {
+  box-sizing: border-box;
+  width: 1240px !important;
+  max-width: 1240px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  zoom: var(--pdf-print-scale, 0.57);
+}
+
+[data-print-ativo] [data-print-area] .flex-wrap {
+  flex-wrap: nowrap !important;
+}
+
+[data-print-ativo] [data-pdf-grid='laudo-cabecalho-topo'] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.5fr) repeat(3, auto) minmax(0, 1.2fr) !important;
+  grid-template-rows: auto !important;
+  gap: 0 !important;
+  align-items: center !important;
+}
+
+[data-print-ativo] [data-pdf-grid='laudo-cabecalho-stats'] {
+  display: grid !important;
+  grid-template-columns: repeat(4, auto) minmax(0, 1fr) !important;
+  grid-template-rows: auto !important;
+  gap: 0 !important;
+  align-items: start !important;
+}
+
+[data-print-ativo] [data-pdf-grid='laudo-cabecalho-stats'] > p {
+  grid-column: auto !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-exposicao-linha'] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-exposicao-linha'] > :first-child {
+  grid-column: span 2 / span 2 !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-exposicao-cols'] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  border-top: none !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-exposicao-cols'] > * {
+  border-top: none !important;
+}
+
+[data-print-ativo] .insights-col-divider::before {
+  content: '' !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 50% !important;
+  height: 70% !important;
+  width: 1px !important;
+  transform: translateY(-50%) !important;
+  background-color: #e2e8f0 !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 1rem !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] table {
+  width: 100% !important;
+  table-layout: auto !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] thead,
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] tbody,
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] tr {
+  display: table-row !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] th,
+[data-print-ativo] [data-pdf-grid='insights-sentimento-linha'] td {
+  display: table-cell !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-distribuicao'] {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: flex-start !important;
+  gap: 1.5rem 1rem !important;
+  width: 100% !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-distribuicao'] > * {
+  box-sizing: border-box !important;
+  flex: 0 0 calc((100% - 4rem) / 5) !important;
+  max-width: calc((100% - 4rem) / 5) !important;
+  min-width: 0 !important;
+}
+
+[data-print-ativo] [data-pdf-grid='insights-comentarios'] {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 1rem !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-paineis-topo'] {
+  display: grid !important;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) !important;
+  gap: 1rem !important;
+  align-items: stretch !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-paineis-topo'] > section {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-revisao-conteudo'] {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  flex: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-revisao-campos'] {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 1.25rem !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-revisao-campos'] p {
+  overflow: visible !important;
+  white-space: normal !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-revisao-campos'] .font-medium {
+  color: #1e293b !important;
+}
+
+[data-print-ativo] [data-pdf-grid='planos-resumo'] {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
+[data-print-ativo] *,
+[data-print-ativo] *::before,
+[data-print-ativo] *::after {
+  -webkit-print-color-adjust: exact !important;
+  print-color-adjust: exact !important;
+}
+
+[data-print-ativo] .overflow-x-auto {
+  overflow: visible !important;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  [data-print-ativo] h2,
+  [data-print-ativo] h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  [data-print-ativo] thead {
+    display: table-header-group;
+  }
+
+  [data-print-ativo] tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  [data-print-ativo] [data-pdf-grid='planos-paineis-topo'] > section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
+

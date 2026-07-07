@@ -13,6 +13,7 @@ import CampoDataDiaMesAno from './campoDataDiaMesAno'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
+import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
@@ -441,7 +442,7 @@ export default function RelatorioPlanosPage() {
     try {
       await baixarElementoComoPdfA4(
         planoPdfRef.current,
-        `planos-de-acao-${questionarioId}`,
+        nomeArquivoPdfRelatorio('planos', undefined, questionarioId),
       )
       toast.success('PDF baixado.')
     } catch (err) {
@@ -492,7 +493,10 @@ export default function RelatorioPlanosPage() {
 
             {!erro && dados && plano && resumo ? (
               <>
-                <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch">
+                <div
+                  data-pdf-grid="planos-paineis-topo"
+                  className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch"
+                >
                   <section className={`${cardClass} flex min-w-0 flex-col sm:p-6 lg:h-full`}>
                     <div className="flex flex-col pb-3 lg:min-h-0 lg:flex-1">
                       <PainelCabecalho
@@ -548,7 +552,10 @@ export default function RelatorioPlanosPage() {
                   </section>
 
                   <section className={`${cardClass} flex min-w-0 flex-col sm:p-6 lg:h-full`}>
-                    <div className="flex flex-col justify-center lg:flex-1">
+                    <div
+                      data-pdf-grid="planos-revisao-conteudo"
+                      className="flex flex-col justify-center lg:flex-1"
+                    >
                       <div className="flex flex-col pb-3">
                         <PainelCabecalho
                           titulo="Próxima revisão"
@@ -558,7 +565,10 @@ export default function RelatorioPlanosPage() {
                         />
                       </div>
                       <div className="border-t border-slate-200/90 pt-3">
-                        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div
+                          data-pdf-grid="planos-revisao-campos"
+                          className="grid grid-cols-1 gap-5 sm:grid-cols-2"
+                        >
                           <CampoPainel
                             label="Periodicidade"
                             valor={labelPeriodicidade(plano.periodicidadeRevisao)}
@@ -577,7 +587,10 @@ export default function RelatorioPlanosPage() {
                   </section>
                 </div>
 
-                <section className={`${cardClass} grid min-w-0 grid-cols-2 sm:grid-cols-5`}>
+                <section
+                  data-pdf-grid="planos-resumo"
+                  className={`${cardClass} grid min-w-0 grid-cols-2 sm:grid-cols-5`}
+                >
                   <ResumoItem valor={resumo.totalAcoes} label="Total de ações" destacado />
                   <ResumoItem
                     valor={resumo.acoesEmCurso}

@@ -8,6 +8,7 @@ import { colors } from '@/app/colors'
 import AppLoading from '@/app/components/ui/appLoading'
 import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
+import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import { extrairMensagemErro } from '@/app/service/error'
 import {
   parseQuestionarioSituacao,
@@ -175,7 +176,7 @@ export default function RelatorioInsightsComentariosPage() {
     try {
       await baixarElementoComoPdfA4(
         cabecalhoPdfRef.current,
-        questionario.titulo ?? `comentarios-${questionarioId}`,
+        nomeArquivoPdfRelatorio('insights', questionario.titulo, questionarioId),
       )
       toast.success('PDF baixado.')
     } catch (e) {

@@ -15,6 +15,7 @@ import AppLoading from '@/app/components/ui/appLoading'
 import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { nextClient } from '@/app/service/nextClient'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
+import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import { extrairMensagemErro } from '@/app/service/error'
 import {
   parseQuestionarioSituacao,
@@ -52,6 +53,49 @@ function formatarReais(valor?: number): string {
     currency: 'BRL',
     maximumFractionDigits: 0,
   })
+}
+
+function BlocoDistribuicaoInsight({
+  insight,
+  indice,
+}: {
+  insight: OutroInsight
+  indice: number
+}) {
+  return (
+    <div className="min-w-0">
+      <p
+        className="truncate border-b border-slate-200 pb-2 text-base font-semibold text-slate-900"
+        title={insight.descricao}
+      >
+        {insight.descricao}
+      </p>
+      <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
+        {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
+          <li
+            key={`${insight.perguntaId ?? indice}-${opcao.descricao ?? opcaoIdx}`}
+            className="min-w-0"
+          >
+            <div className="relative flex h-6 w-full min-w-0 items-center overflow-hidden rounded-[2px]">
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 rounded-[2px] bg-[#EDF3FD]"
+                style={{ width: `${percentualNumero(opcao.percentual)}%` }}
+              />
+              <span
+                className="relative z-10 min-w-0 flex-1 truncate px-1.5 py-[2px] text-left text-xs font-medium text-slate-800"
+                title={opcao.descricao?.trim() ? opcao.descricao : undefined}
+              >
+                {opcao.descricao}
+              </span>
+              <strong className="relative z-10 shrink-0 px-1.5 py-[2px] text-right text-xs font-semibold tabular-nums text-slate-700">
+                {valorPercentual(opcao.percentual)}
+              </strong>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
 }
 
 function DonutSentimento({ segmentos }: { segmentos: { percentual: number; color: string }[] }) {
@@ -190,7 +234,7 @@ export default function RelatorioInsightsPage() {
     try {
       await baixarElementoComoPdfA4(
         cabecalhoPdfRef.current,
-        questionario.titulo ?? `insights-${questionarioId}`,
+        nomeArquivoPdfRelatorio('insights', questionario.titulo, questionarioId),
       )
       toast.success('PDF baixado.')
     } catch (e) {
@@ -297,12 +341,15 @@ export default function RelatorioInsightsPage() {
                 onBaixarPdf={baixarPdf}
               />
 
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+              <div data-pdf-grid="insights-exposicao-linha" className="grid grid-cols-1 gap-4 lg:grid-cols-3">
                 <section className="rounded-xl border border-slate-200 bg-white lg:col-span-2">
                   <h2 className="px-4 pt-4 text-lg font-bold text-slate-900 sm:px-5 sm:pt-5">
                     Exposição ao Risco
                   </h2>
-                  <div className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-3 sm:divide-y-0">
+                  <div
+                    data-pdf-grid="insights-exposicao-cols"
+                    className="grid grid-cols-1 divide-y divide-slate-200 sm:grid-cols-3 sm:divide-y-0"
+                  >
                     <div className="flex flex-col gap-2 px-4 py-5 sm:px-5">
                       <span
                         className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500"
@@ -322,7 +369,7 @@ export default function RelatorioInsightsPage() {
                           : 'Colaboradores'}
                       </p>
                     </div>
-                    <div className="relative flex flex-col gap-2 px-4 py-5 sm:py-5 sm:pr-5 sm:pl-6 sm:before:absolute sm:before:left-0 sm:before:top-1/2 sm:before:h-[70%] sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-slate-200 sm:before:content-['']">
+                    <div className="insights-col-divider relative flex flex-col gap-2 px-4 py-5 sm:py-5 sm:pr-5 sm:pl-6">
                       <span
                         className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500"
                         aria-hidden
@@ -337,7 +384,7 @@ export default function RelatorioInsightsPage() {
                         Valor da autuação máxima por colaborador em caso de não compliance com a NR1
                       </p>
                     </div>
-                    <div className="relative flex flex-col gap-2 px-4 py-5 sm:py-5 sm:pr-5 sm:pl-6 sm:before:absolute sm:before:left-0 sm:before:top-1/2 sm:before:h-[70%] sm:before:w-px sm:before:-translate-y-1/2 sm:before:bg-slate-200 sm:before:content-['']">
+                    <div className="insights-col-divider relative flex flex-col gap-2 px-4 py-5 sm:py-5 sm:pr-5 sm:pl-6">
                       <span
                         className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-200 text-slate-500"
                         aria-hidden
@@ -357,7 +404,10 @@ export default function RelatorioInsightsPage() {
 
                 <section className="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
                   <h2 className="text-lg font-bold text-slate-900">Gestão Emocional</h2>
-                  <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <div
+                    data-pdf-grid="insights-sentimento-linha"
+                    className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-center"
+                  >
                     <DonutSentimento segmentos={segmentosDonut} />
                     <div className="min-w-0 flex-1 overflow-x-auto">
                       <table className="w-full text-sm">
@@ -417,44 +467,21 @@ export default function RelatorioInsightsPage() {
                     <p className="mt-1 text-xs text-slate-500">Distribuição por recortes relevantes</p>
                   </div>
                 </div>
-                <div className="mt-5 grid min-w-0 grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                  {outrosInsights.length === 0 && (
+                <div
+                  data-pdf-grid="insights-distribuicao"
+                  className="mt-5 grid min-w-0 grid-cols-1 gap-x-5 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5"
+                >
+                  {outrosInsights.length === 0 ? (
                     <p className="text-sm text-slate-500">Sem dados adicionais.</p>
+                  ) : (
+                    outrosInsights.map((insight, idx) => (
+                      <BlocoDistribuicaoInsight
+                        key={insight.perguntaId ?? `${insight.descricao}-${idx}`}
+                        insight={insight}
+                        indice={idx}
+                      />
+                    ))
                   )}
-                  {outrosInsights.map((insight, idx) => (
-                    <div key={insight.perguntaId ?? `${insight.descricao}-${idx}`} className="min-w-0">
-                      <p
-                        className="truncate border-b border-slate-200 pb-2 text-base font-semibold text-slate-900"
-                        title={insight.descricao}
-                      >
-                        {insight.descricao}
-                      </p>
-                      <ul className="mt-2 space-y-1.5 text-sm text-slate-700">
-                        {(insight.opcoes ?? []).map((opcao, opcaoIdx) => (
-                          <li
-                            key={`${insight.perguntaId ?? idx}-${opcao.descricao ?? opcaoIdx}`}
-                            className="min-w-0"
-                          >
-                            <div className="relative flex h-6 w-full min-w-0 items-center overflow-hidden rounded-[2px]">
-                              <div
-                                className="pointer-events-none absolute inset-y-0 left-0 rounded-[2px] bg-[#EDF3FD]"
-                                style={{ width: `${percentualNumero(opcao.percentual)}%` }}
-                              />
-                              <span
-                                className="relative z-10 min-w-0 flex-1 truncate px-1.5 py-[2px] text-left text-xs font-medium text-slate-800"
-                                title={opcao.descricao?.trim() ? opcao.descricao : undefined}
-                              >
-                                {opcao.descricao}
-                              </span>
-                              <strong className="relative z-10 shrink-0 px-1.5 py-[2px] text-right text-xs font-semibold tabular-nums text-slate-700">
-                                {valorPercentual(opcao.percentual)}
-                              </strong>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
                 </div>
               </section>
 
@@ -465,7 +492,10 @@ export default function RelatorioInsightsPage() {
                     <p className="mt-1 text-xs text-slate-500">Comentários dos seus colaboradores</p>
                   </div>
                 </div>
-                <div className="mt-4 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3">
+                <div
+                  data-pdf-grid="insights-comentarios"
+                  className="mt-4 grid items-stretch gap-4 md:grid-cols-2 lg:grid-cols-3"
+                >
                   {sugestoesLista.map((sugestao, idx) => {
                     const textoCompleto = textoDaSugestao(sugestao)
                     const { preview, expandir } = previewSugestao(textoCompleto)

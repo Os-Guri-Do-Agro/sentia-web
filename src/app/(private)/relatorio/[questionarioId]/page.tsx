@@ -7,6 +7,7 @@ import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
+import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
 import { formatQuestionarioDataDiaMesAnoPtBR, formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
@@ -363,7 +364,10 @@ export default function RelatorioPage() {
     setGerandoPdf(true)
     try {
       const alvo = relatorioPdfRef.current
-      await baixarElementoComoPdfA4(alvo, questionario?.titulo ?? `relatorio-${questionarioId}`)
+      await baixarElementoComoPdfA4(
+        alvo,
+        nomeArquivoPdfRelatorio('laudo', questionario?.titulo, questionarioId),
+      )
       toast.success('PDF baixado.')
     } catch (e) {
       toast.danger(extrairMensagemErro(e, 'Erro ao gerar o PDF'))
@@ -751,7 +755,10 @@ export default function RelatorioPage() {
               </div>
 
               <div className="rounded-xl px-4 py-4 sm:px-5 sm:py-4" style={{ backgroundColor: '#EDF3FD' }}>
-                <div className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,auto)_minmax(0,1.2fr)_auto] lg:items-center lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5">
+                <div
+                  data-pdf-grid="laudo-cabecalho-topo"
+                  className="grid grid-cols-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,auto)_minmax(0,1.2fr)_auto] lg:items-center lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5"
+                >
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium" style={{ color: colors.grayText }}>
                       Responsável interno
@@ -813,7 +820,10 @@ export default function RelatorioPage() {
 
                 <div className="my-4 border-t border-black" />
 
-                <div className="grid grid-cols-2 gap-y-4 lg:grid-cols-[repeat(4,auto)_minmax(0,1fr)] lg:items-start lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5">
+                <div
+                  data-pdf-grid="laudo-cabecalho-stats"
+                  className="grid grid-cols-2 gap-y-4 lg:grid-cols-[repeat(4,auto)_minmax(0,1fr)] lg:items-start lg:gap-x-0 *:pr-4 sm:*:pr-5 [&>*+*]:border-l [&>*+*]:border-[#B8CBEC] [&>*+*]:pl-4 sm:[&>*+*]:pl-5"
+                >
                   <MiniField
                     label="Colaboradores convidados"
                     value={String(enviosPainel.convidados)}

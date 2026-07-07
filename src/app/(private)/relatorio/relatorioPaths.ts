@@ -1,5 +1,25 @@
 
+import { sanitizarNomeArquivoPdf } from '@/app/service/pdfExport'
+
 export type RelatorioAbaId = 'laudo' | 'planos' | 'insights'
+
+export const RELATORIO_ABA_LABEL: Record<RelatorioAbaId, string> = {
+  laudo: 'Laudo NR-1',
+  planos: 'Planos de ação',
+  insights: 'Insights Relatório',
+}
+
+/** Nome sugerido do PDF: `{Aba} - {título do questionário}`. */
+export function nomeArquivoPdfRelatorio(
+  aba: RelatorioAbaId,
+  tituloQuestionario?: string | null,
+  fallbackId?: string,
+): string {
+  const labelAba = RELATORIO_ABA_LABEL[aba]
+  const sufixo = tituloQuestionario?.trim() || fallbackId?.trim()
+  const nome = sufixo ? `${labelAba} - ${sufixo}` : labelAba
+  return sanitizarNomeArquivoPdf(nome)
+}
 
 export function questionarioIdFromRelatorioPath(pathname: string | null): string | null {
   if (!pathname) return null
