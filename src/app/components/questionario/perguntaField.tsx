@@ -64,6 +64,16 @@ export default function PerguntaField({
       )
     case 'radio':
     case 'departamento':
+    case 'genero':
+    case 'orientacaoSexual':
+    case 'raca':
+    case 'deficiencia':
+    case 'faixaEtaria':
+    case 'escolaridade':
+    case 'deslocamento':
+    case 'dependentes':
+    case 'faixaSalarial':
+    case 'tipoContrato':
       return (
         <PerguntaRadio
           pergunta={pergunta}
