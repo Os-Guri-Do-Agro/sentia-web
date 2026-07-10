@@ -1,4 +1,13 @@
 export type {
+  AlertaRegulatorio,
+  FaixaExposicao,
+  InsightCategoriaCodigo,
+  InsightsRiscosData,
+  InsightsRiscosResponse,
+  NivelAlertaEmocional,
+  NivelInsight,
+} from './insights-riscos'
+export type {
   ExposicaoAoRisco,
   InsightsRelatorioData,
   OutroInsight,

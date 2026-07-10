@@ -6,10 +6,9 @@ import Button from '@/app/components/ui/appButton'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import type { ImpactoFinanceiroData } from '@/types/api/impacto-financeiro'
-import { DRE_CORES, type InsightsDreAbaId } from './constants'
+import { type InsightsDreAbaId } from './constants'
 import DocumentosTrabalhistasTab from './DocumentosTrabalhistasTab'
-import InsightsDreEmBreve from './InsightsDreEmBreve'
-import MenuInsightsDre from './MenuInsightsDre'
+import InsightsRiscosTab from './InsightsRiscosTab'
 import TransparenciaSalarialTab from './TransparenciaSalarialTab'
 import VisaoGeralTab from './VisaoGeralTab'
 import { extrairData } from '@/utils/extrairData'
@@ -65,30 +64,16 @@ export default function InsightsDrePage() {
     dados.estado === 'sem_questionario_finalizado' ||
     dados.estado === 'sem_laudo'
   ) {
-    const isEmBreve = abaAtiva === 'insights-riscos'
-
-    if (isEmBreve) {
-      return (
-        <div
-          className="min-h-[calc(100dvh-4rem)] px-5 pb-16 pt-8"
-          style={{ backgroundColor: DRE_CORES.heroBg }}
-        >
-          <div className="mx-auto max-w-6xl">
-            <MenuInsightsDre ativa={abaAtiva} onChange={setAbaAtiva} />
-            <InsightsDreEmBreve />
-          </div>
-        </div>
-      )
-    }
-
     return (
       <div className="bg-white">
         {abaAtiva === 'visao-geral' ? (
           <VisaoGeralTab data={dados} abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
         ) : abaAtiva === 'documentos-trabalhistas' ? (
           <DocumentosTrabalhistasTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
-        ) : (
+        ) : abaAtiva === 'transparencia-salarial' ? (
           <TransparenciaSalarialTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+        ) : (
+          <InsightsRiscosTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
         )}
       </div>
     )

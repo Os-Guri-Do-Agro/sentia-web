@@ -26,12 +26,31 @@ export const SENTIMENTO_HOJE_CORES = [
   '#30C37F', // Muito bem — verde escuro
 ] as const
 
+/** Rótulos na aba Gestão emocional (Insights e Riscos). */
+export const SENTIMENTO_GESTAO_EMOCIONAL_LABELS = [
+  'Muito Negativo',
+  'Negativo',
+  'Neutro',
+  'Positivo',
+  'Muito positivo',
+] as const
+
+export function labelGestaoEmocional(nivel?: string): string {
+  const indice = indiceSentimentoHoje(nivel)
+  return SENTIMENTO_GESTAO_EMOCIONAL_LABELS[indice] ?? nivel?.trim() ?? ''
+}
+
 const SENTIMENTO_HOJE_INDICE: Record<string, number> = {
   'muito mal': 0,
+  'muito negativo': 0,
   mal: 1,
+  negativo: 1,
   medio: 2,
+  neutro: 2,
   bem: 3,
+  positivo: 3,
   'muito bem': 4,
+  'muito positivo': 4,
 }
 
 export function normalizarLabelSentimento(tipo: string): string {
