@@ -341,3 +341,13 @@ export function IconeAutuacao(props: SVGProps<SVGSVGElement>) {
 
     )
 }
+
+export function IconeCombinarRelatorio(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="27" height="27" viewBox="0 0 27 27" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M19.6652 17.7134L16.0757 14.1228" stroke="currentColor" strokeWidth="1.625" />
+            <path d="M11.8879 9.93508L8.29736 6.34558" stroke="currentColor" strokeWidth="1.625" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M12.7334 3.60136L14.6311 5.49907C15.0982 5.96667 15.0982 6.72434 14.6311 7.19194L9.19479 12.6271C8.0381 13.7838 8.0381 15.6592 9.19479 16.8159V16.8159C10.3515 17.9726 12.2269 17.9726 13.3836 16.8159L18.8188 11.3797C19.2864 10.9125 20.0441 10.9125 20.5117 11.3797L22.4094 13.2774C22.6347 13.5012 22.7615 13.8057 22.7615 14.1233C22.7615 14.4409 22.6347 14.7454 22.4094 14.9692L16.9731 20.4054C13.8337 23.5439 8.74472 23.5439 5.6053 20.4054V20.4054C2.46685 17.266 2.46685 12.177 5.6053 9.03763L11.0416 3.60136C11.2654 3.376 11.5698 3.24927 11.8875 3.24927C12.2051 3.24927 12.5095 3.376 12.7334 3.60136Z" stroke="currentColor" strokeWidth="1.625" />
+        </svg>
+    )
+}

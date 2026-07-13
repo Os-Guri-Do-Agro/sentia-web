@@ -10,20 +10,48 @@ import QuestTableList, {
   QuestTableEmptyState,
   type Questionario as QuestTableRow,
 } from '../../../components/ui/questTableList'
-import { QuestionarioAtivoTabBar } from '@/app/components/ui/questList'
 import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
 import { nextClient } from '../../../service/nextClient'
 import PaginationControls from './PaginationControls'
+import QuestionarioRelatorioFilterBar, {
+  type RelatorioFiltro,
+} from './QuestionarioRelatorioFilterBar'
+import CombinarRelatoriosSucessoBanner from './CombinarRelatoriosSucessoBanner'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { mapQuestionarioToQuestTableRow } from '@/app/service/questionarioListMap'
 import AppLoading from '@/app/components/ui/appLoading'
 
 const PAGE_SIZE = 10
+const PAGE_CONTENT_CLASS = 'w-full max-w-6xl px-4'
+
+function buildPaginadoUrl(filtro: RelatorioFiltro, page: number): string {
+  const qs = new URLSearchParams({
+    page: String(page),
+    pageSize: String(PAGE_SIZE),
+  })
+
+  switch (filtro) {
+    case 'ativos':
+      qs.set('ativo', 'true')
+      break
+    case 'finalizados':
+      qs.set('situacao', 'finalizado')
+      break
+    case 'arquivados':
+      qs.set('ativo', 'false')
+      break
+    case 'todos':
+    default:
+      break
+  }
+
+  return `/api/questionario/paginado?${qs.toString()}`
+}
 
 export default function ListQuestionsClient() {
   const router = useRouter()
   const [page, setPage] = useState(1)
-  const [ativo, setAtivo] = useState(true)
+  const [filtro, setFiltro] = useState<RelatorioFiltro>('todos')
 
   const [quests, setQuests] = useState<QuestTableRow[]>([])
   const [totalPages, setTotalPages] = useState(1)
@@ -31,11 +59,12 @@ export default function ListQuestionsClient() {
   const [loading, setLoading] = useState(true)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [combinarSucessoVisivel, setCombinarSucessoVisivel] = useState(false)
   /** Existe ao menos um questionário finalizado (ativo ou inativo); evita abas quando o total é zero nos dois */
   const [hasAnyQuestionarioFinalizado, setHasAnyQuestionarioFinalizado] = useState<boolean | null>(null)
 
-  const setAtivoTab = useCallback((nextAtivo: boolean) => {
-    setAtivo(nextAtivo)
+  const setFiltroTab = useCallback((nextFiltro: RelatorioFiltro) => {
+    setFiltro(nextFiltro)
     setPage(1)
   }, [])
 
@@ -44,7 +73,7 @@ export default function ListQuestionsClient() {
     setError(null)
     try {
       const res = await nextClient<PaginatedResponse<QuestionarioApi>>(
-        `/api/questionario/paginado?ativo=${ativo}&page=${page}&pageSize=${PAGE_SIZE}`,
+        buildPaginadoUrl(filtro, page),
       )
       const itens = res.data.itens ?? []
       const total = typeof res.data.total === 'number' ? res.data.total : itens.length
@@ -55,18 +84,12 @@ export default function ListQuestionsClient() {
       if (total > 0) {
         setHasAnyQuestionarioFinalizado(true)
       } else {
-        const [rAtivo, rInativo] = await Promise.all([
-          nextClient<PaginatedResponse<QuestionarioApi>>(
-            `/api/questionario/paginado?ativo=true&page=1&pageSize=1`,
-          ),
-          nextClient<PaginatedResponse<QuestionarioApi>>(
-            `/api/questionario/paginado?ativo=false&page=1&pageSize=1`,
-          ),
-        ])
-        const sum =
-          (typeof rAtivo.data?.total === 'number' ? rAtivo.data.total : 0) +
-          (typeof rInativo.data?.total === 'number' ? rInativo.data.total : 0)
-        setHasAnyQuestionarioFinalizado(sum > 0)
+        const resTodos = await nextClient<PaginatedResponse<QuestionarioApi>>(
+          `/api/questionario/paginado?page=1&pageSize=1`,
+        )
+        const totalGeral =
+          typeof resTodos.data?.total === 'number' ? resTodos.data.total : 0
+        setHasAnyQuestionarioFinalizado(totalGeral > 0)
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Falha ao carregar relatórios')
@@ -77,7 +100,7 @@ export default function ListQuestionsClient() {
     } finally {
       setLoading(false)
     }
-  }, [page, ativo])
+  }, [page, filtro])
 
   useEffect(() => {
     load()
@@ -103,7 +126,7 @@ export default function ListQuestionsClient() {
       style={{ backgroundColor: colors.white }}
     >
       {mostrarTituloENovo ? (
-        <div className="mb-8 w-full max-w-6xl">
+        <div className={`mb-8 ${PAGE_CONTENT_CLASS}`}>
           <img className="mb-3 h-[44px] w-[44px]" src="/betaProfileMan2.png" alt="" aria-hidden />
           <div className="flex items-center justify-between gap-4">
             <div>
@@ -121,14 +144,17 @@ export default function ListQuestionsClient() {
         </div>
       ) : null}
       {mostrarAbasFiltro ? (
-        <QuestionarioAtivoTabBar
-          ativo={ativo}
-          onChange={setAtivoTab}
-          className="w-full max-w-6xl mb-2"
+        <QuestionarioRelatorioFilterBar
+          filtro={filtro}
+          onChange={setFiltroTab}
+          className={`mb-4 ${PAGE_CONTENT_CLASS}`}
         />
       ) : null}
 
-      <div className={`w-full max-w-6xl ${listaVaziaReal && !loading ? '' : 'pb-[72px]'}`}>
+      <div className={`${PAGE_CONTENT_CLASS} ${listaVaziaReal && !loading ? '' : 'pb-[72px]'}`}>
+        {combinarSucessoVisivel ? (
+          <CombinarRelatoriosSucessoBanner onFechar={() => setCombinarSucessoVisivel(false)} />
+        ) : null}
         {error && (
           <p className="text-sm mb-4" style={{ color: '#b91c1c' }}>{error}</p>
         )}
@@ -166,6 +192,10 @@ export default function ListQuestionsClient() {
               quests={quests}
               onApagarRelatorio={handleDelete}
               onFinalizar={() => {
+                void load()
+              }}
+              onCombinarSuccess={() => {
+                setCombinarSucessoVisivel(true)
                 void load()
               }}
             />

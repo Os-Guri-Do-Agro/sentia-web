@@ -24,6 +24,7 @@ export interface Questionario {
   nomeResponsavelInterno: string | null;
   emailResponsavelInterno: string | null;
   colaboradoresConvidados: number | null;
+  ehCombinado?: boolean | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;

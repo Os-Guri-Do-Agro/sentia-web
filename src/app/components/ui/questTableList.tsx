@@ -1,9 +1,11 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { MoreVertical, Eye, CheckCircle, Copy, EyeOff } from 'lucide-react'
+import { MoreVertical, Eye, CheckCircle, Copy, EyeOff, Check } from 'lucide-react'
+import { IconeCombinarRelatorio } from '@/icons/icons'
 import { Dropdown, Label, toast } from '@heroui/react'
 import { useState, type ReactNode } from 'react'
+import CombinarRelatoriosModal from '@/app/(private)/questionnaire/list/CombinarRelatoriosModal'
 import AppConfirmModal from './appConfirmModal'
 import { useRouter } from 'next/navigation'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
@@ -26,6 +28,7 @@ export type Questionario = {
   ativo: boolean
   createdBy: string | null
   createdAt: string | null
+  ehCombinado?: boolean
 }
 
 interface QuestTableListProps {
@@ -34,23 +37,69 @@ interface QuestTableListProps {
   onApagarRelatorio?: (q: Questionario) => Promise<void> | void
   onFinalizar?: (q: Questionario) => void | Promise<void>
   onCopiarLink?: (q: Questionario) => void
+  onCombinarSuccess?: () => void | Promise<void>
 }
 
 const rowMenuOpenBg = '#e8f0fe'
+const rowSelectedBg = '#e8f0fe'
+const selectionBarBg = '#e8f0fe'
+const combinarButtonColor = '#098DDE'
 
-/** Badge (2.25rem) + espaço até o nome (1.25rem) */
+/** Checkbox | badge | nome | lançamento | respostas | status | menu */
 const QUEST_TABLE_GRID_COLUMNS =
-  '3.5rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 9rem) auto'
+  'auto 3.5rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 9rem) auto'
 
-const QUEST_TABLE_SHELL_CLASS = 'grid px-4'
-const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-3'
+const QUEST_TABLE_SHELL_CLASS = 'grid'
+const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-3 pl-4'
 
 const CREATED_BY_BADGE_SLOT_CLASS = 'size-9 shrink-0'
 
-function QuestTableCreatedBySlot({ name }: { name?: string | null }) {
+function QuestTableCheckbox({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean
+  onChange: () => void
+  label: string
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      className="flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] border transition-colors"
+      style={{
+        backgroundColor: checked ? colors.blue : colors.white,
+        borderColor: checked ? colors.blue : '#CBD5E1',
+      }}
+    >
+      {checked ? <Check size={12} strokeWidth={3} className="text-white" aria-hidden /> : null}
+    </button>
+  )
+}
+
+function QuestTableCreatedBySlot({
+  name,
+  ehCombinado,
+}: {
+  name?: string | null
+  ehCombinado?: boolean
+}) {
   return (
     <div className="flex items-center">
-      {name?.trim() ? (
+      {ehCombinado ? (
+        <span
+          className={`inline-flex ${CREATED_BY_BADGE_SLOT_CLASS} items-center justify-center rounded-full border-[#3C70ED] border-1`}
+          style={{ backgroundColor: '#F5F5F5', color: colors.black }}
+          title="Relatório combinado"
+          aria-label="Relatório combinado"
+        >
+          <IconeCombinarRelatorio className="size-6 shrink-0 text-[#3C70ED]" aria-hidden />
+        </span>
+      ) : name?.trim() ? (
         <QuestionarioCreatedByBadge name={name} />
       ) : (
         <span className={CREATED_BY_BADGE_SLOT_CLASS} aria-hidden />
@@ -65,6 +114,7 @@ function QuestTableHeader() {
       className={`${QUEST_TABLE_ROW_CLASS} py-3`}
       style={{ color: colors.grayMuted }}
     >
+      <span aria-hidden />
       <span aria-hidden />
       <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
       <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
@@ -111,16 +161,78 @@ export function QuestTableEmptyState() {
   )
 }
 
+function QuestTableSelectionBar({
+  selectedCount,
+  onCombinar,
+}: {
+  selectedCount: number
+  onCombinar: () => void
+}) {
+  const label =
+    selectedCount === 1
+      ? '1 Relatório selecionado'
+      : `${selectedCount} Relatórios selecionados`
+  const podeCombinar = selectedCount > 1
+
+  return (
+    <div
+      className="col-span-full mb-1 flex items-center justify-between gap-4 py-3 pl-4 pr-4 rounded-[8px]"
+      style={{ backgroundColor: selectionBarBg }}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          style={{ color: '#1DA1F2' }}
+          aria-hidden
+        >
+          <Check size={16} strokeWidth={3} />
+        </span>
+        <p className="min-w-0 text-sm text-[#1DA1F2]">
+          {label}
+          <span className="font-normal">
+            {' '}
+            — Selecione outro para combinar
+          </span>
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={podeCombinar ? onCombinar : undefined}
+        disabled={!podeCombinar}
+        className={`inline-flex shrink-0 items-center gap-2 rounded-[5px] border bg-white px-4 py-2 text-sm font-medium transition-colors ${podeCombinar
+          ? 'cursor-pointer hover:bg-white/80'
+          : 'cursor-not-allowed opacity-50'
+          }`}
+        style={{ borderColor: combinarButtonColor, color: combinarButtonColor }}
+      >
+        <IconeCombinarRelatorio className="size-5 shrink-0" aria-hidden />
+        Combinar selecionados
+      </button>
+    </div>
+  )
+}
+
 export default function QuestTableList({
   quests,
   onVerRelatorio,
   onApagarRelatorio,
   onFinalizar,
   onCopiarLink,
+  onCombinarSuccess,
 }: QuestTableListProps) {
   const [confirmTarget, setConfirmTarget] = useState<Questionario | null>(null)
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
+  const [combinarModalOpen, setCombinarModalOpen] = useState(false)
   const router = useRouter()
+
+  function toggleSelected(id: string) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
 
   function handleVerRelatorio(q: Questionario) {
     if (!q.isFinalizado) return
@@ -164,25 +276,61 @@ export default function QuestTableList({
     }
   }
 
+  async function handleCombinar(titulo: string) {
+    const questionarioIds = Array.from(selectedIds)
+    if (questionarioIds.length < 2) {
+      toast.danger('Selecione ao menos dois relatórios para combinar.')
+      throw new Error('Seleção insuficiente')
+    }
+
+    try {
+      await nextClient<unknown>('/api/questionario/combinar', {
+        method: 'POST',
+        body: JSON.stringify({ titulo, questionarioIds }),
+      })
+      setSelectedIds(new Set())
+      await onCombinarSuccess?.()
+    } catch (e) {
+      toast.danger(e instanceof Error ? e.message : 'Falha ao combinar os relatórios.')
+      throw e
+    }
+  }
+
+  const selectedCount = selectedIds.size
+
   return (
     <>
       <QuestTableShell>
+        {selectedCount > 0 ? (
+          <QuestTableSelectionBar
+            selectedCount={selectedCount}
+            onCombinar={() => {
+              if (selectedCount > 1) setCombinarModalOpen(true)
+            }}
+          />
+        ) : null}
         <QuestTableHeader />
 
         {quests.map((q, i) => {
           const menuOpen = menuOpenId === q.id
+          const isSelected = selectedIds.has(q.id)
 
           return (
             <div
               key={q.id}
-              className={`${QUEST_TABLE_ROW_CLASS} py-4 transition-colors duration-150`}
+              className={`${QUEST_TABLE_ROW_CLASS} py-4 transition-colors duration-150${isSelected ? ' pr-4' : ''}`}
               style={{
-                backgroundColor: menuOpen ? rowMenuOpenBg : 'transparent',
+                backgroundColor: isSelected ? rowSelectedBg : menuOpen ? rowMenuOpenBg : 'transparent',
                 borderTop: `1px solid ${colors.grayLight}`,
                 borderBottom: i === quests.length - 1 ? `1px solid ${colors.grayLight}` : undefined,
               }}
             >
-              <QuestTableCreatedBySlot name={q.createdBy} />
+              <QuestTableCheckbox
+                checked={isSelected}
+                onChange={() => toggleSelected(q.id)}
+                label={`Selecionar ${q.nome}`}
+              />
+              <QuestTableCreatedBySlot name={q.createdBy} ehCombinado={q.ehCombinado} />
               <span className="min-w-0 truncate font-bold text-[15px]" style={{ color: colors.black }}>
                 {q.nome}
               </span>
@@ -222,13 +370,13 @@ export default function QuestTableList({
                     <Dropdown.Menu className="gap-0.5 p-0 [&_.menu-item]:!pl-0">
                       {!q.isFinalizado ? (
                         <Dropdown.Item id="copiar" textValue="Copiar link do questionário">
-                        <div className="flex min-w-0 items-center gap-2" onClick={() => void handleCopiarLink(q)}>
-                          <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
-                            <Copy className="size-4 shrink-0" />
+                          <div className="flex min-w-0 items-center gap-2" onClick={() => void handleCopiarLink(q)}>
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: colors.grayLight, color: colors.grayText }}>
+                              <Copy className="size-4 shrink-0" />
+                            </div>
+                            <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
                           </div>
-                          <Label className="font-medium" style={{ color: colors.black }}>Copiar link do questionário</Label>
-                        </div>
-                      </Dropdown.Item>
+                        </Dropdown.Item>
                       ) : null}
                       {q.isFinalizado ? (
                         <Dropdown.Item id="ver" textValue="Ver relatório">
@@ -284,6 +432,12 @@ export default function QuestTableList({
           )
         })}
       </QuestTableShell>
+
+      <CombinarRelatoriosModal
+        isOpen={combinarModalOpen}
+        onOpenChange={setCombinarModalOpen}
+        onCombinar={handleCombinar}
+      />
 
       <AppConfirmModal
         isOpen={!!confirmTarget}

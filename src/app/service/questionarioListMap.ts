@@ -20,6 +20,7 @@ export type QuestionarioListRow = {
   ativo: boolean
   createdBy: string | null
   createdAt: string | null
+  ehCombinado: boolean
 }
 
 export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioListRow {
@@ -38,6 +39,7 @@ export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioLis
     ativo: item.ativo,
     createdBy: item.createdBy?.trim() || null,
     createdAt: item.createdAt != null ? String(item.createdAt) : null,
+    ehCombinado: item.ehCombinado === true,
   }
 }
 
@@ -70,6 +72,7 @@ export function listRowToQuestTableRow(row: QuestionarioListRow): QuestTableRow 
     ativo: row.ativo,
     createdBy: row.createdBy,
     createdAt: row.createdAt,
+    ehCombinado: row.ehCombinado,
   }
 }
 

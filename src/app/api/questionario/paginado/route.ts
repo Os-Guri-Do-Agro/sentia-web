@@ -14,14 +14,12 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url)
     const page = Math.max(1, Number(searchParams.get('page') ?? '1'))
     const size = Math.min(100, Math.max(1, Number(searchParams.get('pageSize') ?? '10')))
-    let ativo = parseAtivo(searchParams.get('ativo'))
-    
-    if (ativo === undefined) {
-      ativo = true
-    }
+    const ativo = parseAtivo(searchParams.get('ativo'))
 
     const qs = new URLSearchParams()
-    qs.set('ativo', String(ativo))
+    if (ativo !== undefined) {
+      qs.set('ativo', String(ativo))
+    }
     qs.set('page', String(page))
     qs.set('pageSize', String(size))
     const situacao = searchParams.get('situacao')?.trim()
