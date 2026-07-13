@@ -51,7 +51,7 @@ const QUEST_TABLE_GRID_COLUMNS =
   'auto 3.5rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 9rem) auto'
 
 const QUEST_TABLE_SHELL_CLASS = 'grid'
-const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-3 pl-4'
+const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-3 pl-4 pr-4'
 
 const CREATED_BY_BADGE_SLOT_CLASS = 'size-9 shrink-0'
 
@@ -332,7 +332,7 @@ export default function QuestTableList({
           return (
             <div
               key={q.id}
-              className={`${QUEST_TABLE_ROW_CLASS} py-4 transition-colors duration-150${isSelected ? ' pr-4' : ''}`}
+              className={`${QUEST_TABLE_ROW_CLASS} py-4 transition-colors duration-150`}
               style={{
                 backgroundColor: isSelected ? rowSelectedBg : menuOpen ? rowMenuOpenBg : 'transparent',
                 borderTop: `1px solid ${colors.grayLight}`,
