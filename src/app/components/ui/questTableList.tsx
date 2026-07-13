@@ -6,6 +6,7 @@ import { IconeCombinarRelatorio } from '@/icons/icons'
 import { Dropdown, Label, toast } from '@heroui/react'
 import { useState, type ReactNode } from 'react'
 import CombinarRelatoriosModal from '@/app/(private)/questionnaire/list/CombinarRelatoriosModal'
+import CombinarRelatorioAvisoModal from '@/app/(private)/questionnaire/list/CombinarRelatorioAvisoModal'
 import AppConfirmModal from './appConfirmModal'
 import { useRouter } from 'next/navigation'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
@@ -223,6 +224,7 @@ export default function QuestTableList({
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [combinarModalOpen, setCombinarModalOpen] = useState(false)
+  const [combinarAvisoModalOpen, setCombinarAvisoModalOpen] = useState(false)
   const router = useRouter()
 
   function toggleSelected(id: string) {
@@ -232,6 +234,18 @@ export default function QuestTableList({
       else next.add(id)
       return next
     })
+  }
+
+  function handleToggleSelected(q: Questionario) {
+    if (selectedIds.has(q.id)) {
+      toggleSelected(q.id)
+      return
+    }
+    if (!q.isFinalizado) {
+      setCombinarAvisoModalOpen(true)
+      return
+    }
+    toggleSelected(q.id)
   }
 
   function handleVerRelatorio(q: Questionario) {
@@ -327,7 +341,7 @@ export default function QuestTableList({
             >
               <QuestTableCheckbox
                 checked={isSelected}
-                onChange={() => toggleSelected(q.id)}
+                onChange={() => handleToggleSelected(q)}
                 label={`Selecionar ${q.nome}`}
               />
               <QuestTableCreatedBySlot name={q.createdBy} ehCombinado={q.ehCombinado} />
@@ -437,6 +451,11 @@ export default function QuestTableList({
         isOpen={combinarModalOpen}
         onOpenChange={setCombinarModalOpen}
         onCombinar={handleCombinar}
+      />
+
+      <CombinarRelatorioAvisoModal
+        isOpen={combinarAvisoModalOpen}
+        onOpenChange={setCombinarAvisoModalOpen}
       />
 
       <AppConfirmModal
