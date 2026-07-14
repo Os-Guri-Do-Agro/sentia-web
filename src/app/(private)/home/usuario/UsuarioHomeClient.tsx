@@ -9,6 +9,7 @@ import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { nextClient } from '@/app/service/nextClient'
 import type { EnvioMeItem } from '@/types/models/envio-me'
 import { IconInstagram, IconLinkedIn } from '@/icons/icons'
+import moment from 'moment'
 
 const PAGE_SIZE = 5
 
@@ -24,15 +25,9 @@ function empresaOuCentroLabel(questionario: EnvioMeItem['questionario'] | undefi
 }
 
 function formatEnvioDate(iso: string): string {
-  try {
-    const d = new Date(iso)
-    if (Number.isNaN(d.getTime())) return '—'
-    return new Intl.DateTimeFormat('pt-BR', {
-      dateStyle: 'short',
-    }).format(d)
-  } catch {
-    return '—'
-  }
+  const m = moment(iso)
+  if (!m.isValid()) return '—'
+  return m.format('DD/MM/YYYY')
 }
 
 export default function UsuarioHomeClient() {

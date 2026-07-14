@@ -2,6 +2,7 @@
 
 import { colors } from '@/app/colors'
 import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
+import moment from 'moment'
 
 type QuestionarioMenuInformacoesProps = {
   createdBy: string | null
@@ -13,7 +14,7 @@ export default function QuestionarioMenuInformacoes({
   createdAt,
 }: QuestionarioMenuInformacoesProps) {
   const criador = createdBy?.trim() || '—'
-  const dataCriacao = formatQuestionarioDataDiaMesAnoPtBR(createdAt) || '—'
+  const dataCriacao = moment(createdAt).format('DD/MM/YYYY')
 
   return (
     <div className="pt-2">
