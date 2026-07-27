@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCookies } from 'react-cookie'
 import { Pencil, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
@@ -20,8 +21,8 @@ import {
   formatarDataPtBR,
   isoParaDataDiaMesAno,
   labelBadgeStatus,
-  OPCOES_STATUS_ACAO,
 } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
+import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
 import { dataEmissaoRelatorioHoje } from '@/app/service/questionarioDataFormat'
@@ -48,21 +49,17 @@ const RESUMO_VAZIO: ResumoPlanoAcaoRelatorioSemestral = {
   progressoGeralPercentual: 0,
 }
 
-function normalizarNome(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-function vinculoIdPorNome(nome: string | null | undefined, vinculos: AcessoVinculo[]): string | null {
-  const alvo = normalizarNome(nome ?? '')
-  if (!alvo) return null
-  return vinculos.find((v) => normalizarNome(v.nome ?? '') === alvo)?.id ?? null
+function nomeResponsavelPlano(plano: PlanoAcaoRelatorioSemestral): string {
+  return plano.responsavelVinculo?.nome?.trim() || plano.responsavel?.trim() || ''
 }
 
 export default function PlanosTransparenciaSalarialPage() {
+  const [cookies] = useCookies(['token'])
+  const escopoCentroCusto = useMemo(
+    () => Boolean(getUserClaimsFromToken(cookies.token).centroCustoId),
+    [cookies.token],
+  )
+
   const [planos, setPlanos] = useState<PlanoAcaoRelatorioSemestral[]>([])
   const [resumo, setResumo] = useState<ResumoPlanoAcaoRelatorioSemestral>(RESUMO_VAZIO)
   const [vinculos, setVinculos] = useState<AcessoVinculo[]>([])
@@ -83,10 +80,7 @@ export default function PlanosTransparenciaSalarialPage() {
   })
 
   const podeSalvarAcao = useMemo(
-    () =>
-      Boolean(
-        acaoForm.responsavel.trim() && dataRevisaoValida(acaoForm.prazo) && acaoForm.status != null,
-      ),
+    () => Boolean(acaoForm.responsavel.trim() && dataRevisaoValida(acaoForm.prazo)),
     [acaoForm],
   )
 
@@ -127,14 +121,27 @@ export default function PlanosTransparenciaSalarialPage() {
     void carregarPlanos()
   }, [carregarVinculos, carregarPlanos])
 
+  function camposVinculoPatch(): Pick<
+    PlanoAcaoRelatorioSemestralPatchBody,
+    'usuarioEmpresaId' | 'usuarioCentroCustoId'
+  > {
+    const vinculoId = acaoForm.responsavelVinculoId
+    if (!vinculoId) {
+      return { usuarioEmpresaId: null, usuarioCentroCustoId: null }
+    }
+    return escopoCentroCusto
+      ? { usuarioCentroCustoId: vinculoId, usuarioEmpresaId: null }
+      : { usuarioEmpresaId: vinculoId, usuarioCentroCustoId: null }
+  }
+
   function abrirEditarAcao(plano: PlanoAcaoRelatorioSemestral) {
-    const responsavel = plano.responsavel?.trim() ?? ''
+    const responsavel = nomeResponsavelPlano(plano)
     setAcaoForm({
       descricao: plano.descricao?.trim() ?? '',
       responsavel,
-      responsavelVinculoId: vinculoIdPorNome(responsavel, vinculos),
+      responsavelVinculoId: plano.responsavelVinculo?.id?.trim() || null,
       prazo: isoParaDataDiaMesAno(plano.prazo),
-      status: plano.status === 'ATRASADA' ? 'EM_CURSO' : plano.status ?? 'EM_CURSO',
+      status: plano.status === 'CONCLUIDA' ? 'CONCLUIDA' : null,
     })
     setModalAcao({ open: true, plano })
   }
@@ -142,17 +149,19 @@ export default function PlanosTransparenciaSalarialPage() {
   async function submitAcao(e: FormEvent) {
     e.preventDefault()
     if (!modalAcao.plano) return
-    if (!acaoForm.responsavel.trim() || !acaoForm.prazo || acaoForm.status == null) {
-      toast.warning('Preencha responsável, prazo e status.')
+    if (!acaoForm.responsavel.trim() || !acaoForm.prazo) {
+      toast.warning('Preencha responsável e prazo.')
       return
     }
 
     setSalvando(true)
     try {
+      const selecionouVinculo = Boolean(acaoForm.responsavelVinculoId)
       const body: PlanoAcaoRelatorioSemestralPatchBody = {
-        responsavel: acaoForm.responsavel.trim(),
+        responsavel: selecionouVinculo ? null : acaoForm.responsavel.trim(),
         prazo: dataInputParaIso(acaoForm.prazo) || null,
         status: acaoForm.status,
+        ...camposVinculoPatch(),
       }
       await nextClient(
         `/api/relatorio-semestral/empresa/plano-acao/${encodeURIComponent(modalAcao.plano.id)}`,
@@ -291,10 +300,8 @@ export default function PlanosTransparenciaSalarialPage() {
                           </tr>
                         ) : (
                           planos.map((plano) => {
-                            const nomeResponsavel = plano.responsavel?.trim() ?? ''
-                            const veioDaLista = Boolean(
-                              vinculoIdPorNome(nomeResponsavel, vinculos),
-                            )
+                            const nomeResponsavel = nomeResponsavelPlano(plano)
+                            const veioDaLista = Boolean(plano.responsavelVinculo?.id)
                             return (
                               <tr
                                 key={plano.id}
@@ -331,7 +338,7 @@ export default function PlanosTransparenciaSalarialPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-4 sm:px-5">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex items-center justify-between">
                                     {acaoSemStatusIniciado(plano.status) ? (
                                       <button
                                         type="button"
@@ -355,15 +362,6 @@ export default function PlanosTransparenciaSalarialPage() {
                                       className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
                                     >
                                       <Pencil className="size-4" aria-hidden />
-                                    </button>
-                                    <button
-                                      type="button"
-                                      aria-label="Excluir ação"
-                                      disabled={salvando}
-                                      onClick={() => setPlanoParaExcluir(plano)}
-                                      className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                    >
-                                      <Trash2 className="size-4" aria-hidden />
                                     </button>
                                   </div>
                                 </td>
@@ -463,17 +461,17 @@ export default function PlanosTransparenciaSalarialPage() {
                 <RadioPopoverSelect
                   id="acao-status-editar"
                   label="Status"
-                  value={acaoForm.status ?? 'EM_CURSO'}
+                  value={acaoForm.status ?? ''}
                   onChange={(status) =>
                     setAcaoForm((f) => ({
                       ...f,
-                      status: status as StatusPlanoAcaoAcao,
+                      status: status === '' ? null : (status as StatusPlanoAcaoAcao),
                     }))
                   }
-                  options={OPCOES_STATUS_ACAO.map((opcao) => ({
-                    value: opcao.valor,
-                    label: opcao.label,
-                  }))}
+                  options={[
+                    { value: '', label: 'NÃO INICIADA' },
+                    { value: 'CONCLUIDA', label: 'CONCLUÍDA' },
+                  ]}
                   placeholder="Selecione o status"
                   popoverTitle="Status"
                   popoverHint="Defina o status da ação."
@@ -556,9 +554,8 @@ function ResumoItem({
         />
       ) : null}
       <p
-        className={`text-2xl font-bold leading-none sm:text-[28px] ${
-          ativo ? 'text-slate-900' : 'text-slate-300'
-        }`}
+        className={`text-2xl font-bold leading-none sm:text-[28px] ${ativo ? 'text-slate-900' : 'text-slate-300'
+          }`}
       >
         {valor}
       </p>

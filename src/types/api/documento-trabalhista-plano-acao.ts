@@ -1,4 +1,5 @@
 import type { OrigemPlanoAcaoAcao } from '@/types/models/origem-plano-acao-acao'
+import type { ResponsavelVinculoPlanoAcao } from '@/types/models/plano-acao-acao'
 import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
 
 export type PlanoAcaoDocumentoTrabalhista = {
@@ -10,6 +11,9 @@ export type PlanoAcaoDocumentoTrabalhista = {
   responsavel: string | null
   prazo: string | null
   status: StatusPlanoAcaoAcao | null
+  usuarioEmpresaId: string | null
+  usuarioCentroCustoId: string | null
+  responsavelVinculo: ResponsavelVinculoPlanoAcao | null
   createdAt: string
   updatedAt: string | null
   createdBy: string | null
@@ -34,4 +38,6 @@ export type PlanoAcaoDocumentoTrabalhistaPatchBody = {
   responsavel?: string | null
   prazo?: string | null
   status?: StatusPlanoAcaoAcao | null
+  usuarioEmpresaId?: string | null
+  usuarioCentroCustoId?: string | null
 }

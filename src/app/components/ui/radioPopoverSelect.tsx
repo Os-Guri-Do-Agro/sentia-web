@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { Pencil } from 'lucide-react'
 import { colors } from '@/app/colors'
 
@@ -27,6 +27,7 @@ export type RadioPopoverSelectProps = {
 }
 
 const ESCUDO_MS = 400
+const POPOVER_GAP_PX = 8
 
 export default function RadioPopoverSelect({
   id,
@@ -45,6 +46,7 @@ export default function RadioPopoverSelect({
   className,
 }: RadioPopoverSelectProps) {
   const [aberto, setAberto] = useState(false)
+  const [abreParaCima, setAbreParaCima] = useState(false)
   const [escudoAtivo, setEscudoAtivo] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -75,6 +77,31 @@ export default function RadioPopoverSelect({
       if (escudoTimerRef.current) clearTimeout(escudoTimerRef.current)
     }
   }, [])
+
+  useLayoutEffect(() => {
+    if (!aberto) return
+
+    const medirPosicao = () => {
+      const trigger = triggerRef.current
+      const popover = popoverRef.current
+      if (!trigger || !popover) return
+
+      const triggerRect = trigger.getBoundingClientRect()
+      const popoverHeight = popover.offsetHeight
+      const espacoAbaixo = window.innerHeight - triggerRect.bottom - POPOVER_GAP_PX
+      const espacoAcima = triggerRect.top - POPOVER_GAP_PX
+
+      setAbreParaCima(espacoAbaixo < popoverHeight && espacoAcima > espacoAbaixo)
+    }
+
+    medirPosicao()
+    window.addEventListener('resize', medirPosicao)
+    window.addEventListener('scroll', medirPosicao, true)
+    return () => {
+      window.removeEventListener('resize', medirPosicao)
+      window.removeEventListener('scroll', medirPosicao, true)
+    }
+  }, [aberto, options.length])
 
   useEffect(() => {
     if (!aberto) return
@@ -140,7 +167,7 @@ export default function RadioPopoverSelect({
         aria-invalid={comErro}
         aria-describedby={comErro ? erroId : undefined}
         className={`relative mt-1.5 flex cursor-pointer items-center ${triggerClass} ${comErro ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : ''}`}
-        style={{ color: value ? colors.black : colors.grayMuted }}
+        style={{ color: rotuloSelecionado ? colors.black : colors.grayMuted }}
       >
         <span className="truncate">{rotuloSelecionado || placeholder}</span>
         <Pencil
@@ -155,7 +182,10 @@ export default function RadioPopoverSelect({
           id={listboxId}
           role="listbox"
           aria-label={popoverTitle}
-          className="absolute left-0 top-[calc(100%+0.5rem)] z-[100001] w-[min(320px,calc(100vw-2rem))] min-w-[280px] rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+          className={[
+            'absolute left-0 z-[100001] w-[min(320px,calc(100vw-2rem))] min-w-[280px] rounded-xl border border-neutral-200 bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]',
+            abreParaCima ? 'bottom-[calc(100%+0.5rem)] top-auto' : 'top-[calc(100%+0.5rem)]',
+          ].join(' ')}
         >
           <div className="mb-2 flex items-start justify-between gap-3">
             <h3 className="text-base font-semibold leading-tight" style={{ color: colors.black }}>
@@ -187,7 +217,7 @@ export default function RadioPopoverSelect({
                   const selected = value === opcao.value
                   return (
                     <button
-                      key={opcao.value}
+                      key={opcao.value || '__null__'}
                       type="button"
                       role="option"
                       aria-selected={selected}

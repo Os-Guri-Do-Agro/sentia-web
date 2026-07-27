@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useCookies } from 'react-cookie'
 import { Pencil, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
@@ -22,6 +23,7 @@ import {
   labelBadgeStatus,
   OPCOES_STATUS_ACAO,
 } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
+import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
 import type { AcessoVinculo } from '@/types/api/acesso-vinculos'
@@ -48,21 +50,17 @@ const RESUMO_VAZIO: ResumoPlanoAcaoDocumentoTrabalhista = {
   progressoGeralPercentual: 0,
 }
 
-function normalizarNome(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim()
-}
-
-function vinculoIdPorNome(nome: string | null | undefined, vinculos: AcessoVinculo[]): string | null {
-  const alvo = normalizarNome(nome ?? '')
-  if (!alvo) return null
-  return vinculos.find((v) => normalizarNome(v.nome ?? '') === alvo)?.id ?? null
+function nomeResponsavelPlano(plano: PlanoAcaoDocumentoTrabalhista): string {
+  return plano.responsavelVinculo?.nome?.trim() || plano.responsavel?.trim() || ''
 }
 
 export default function PlanosDocumentosTrabalhistasPage() {
+  const [cookies] = useCookies(['token'])
+  const escopoCentroCusto = useMemo(
+    () => Boolean(getUserClaimsFromToken(cookies.token).centroCustoId),
+    [cookies.token],
+  )
+
   const [planos, setPlanos] = useState<PlanoAcaoDocumentoTrabalhista[]>([])
   const [resumo, setResumo] = useState<ResumoPlanoAcaoDocumentoTrabalhista>(RESUMO_VAZIO)
   const [vinculos, setVinculos] = useState<AcessoVinculo[]>([])
@@ -85,10 +83,7 @@ export default function PlanosDocumentosTrabalhistasPage() {
   })
 
   const podeSalvarAcao = useMemo(
-    () =>
-      Boolean(
-        acaoForm.responsavel.trim() && dataRevisaoValida(acaoForm.prazo) && acaoForm.status != null,
-      ),
+    () => Boolean(acaoForm.responsavel.trim() && dataRevisaoValida(acaoForm.prazo)),
     [acaoForm],
   )
 
@@ -129,14 +124,27 @@ export default function PlanosDocumentosTrabalhistasPage() {
     void carregarPlanos()
   }, [carregarVinculos, carregarPlanos])
 
+  function camposVinculoPatch(): Pick<
+    PlanoAcaoDocumentoTrabalhistaPatchBody,
+    'usuarioEmpresaId' | 'usuarioCentroCustoId'
+  > {
+    const vinculoId = acaoForm.responsavelVinculoId
+    if (!vinculoId) {
+      return { usuarioEmpresaId: null, usuarioCentroCustoId: null }
+    }
+    return escopoCentroCusto
+      ? { usuarioCentroCustoId: vinculoId, usuarioEmpresaId: null }
+      : { usuarioEmpresaId: vinculoId, usuarioCentroCustoId: null }
+  }
+
   function abrirEditarAcao(plano: PlanoAcaoDocumentoTrabalhista) {
-    const responsavel = plano.responsavel?.trim() ?? ''
+    const responsavel = nomeResponsavelPlano(plano)
     setAcaoForm({
       descricao: plano.descricao?.trim() ?? '',
       responsavel,
-      responsavelVinculoId: vinculoIdPorNome(responsavel, vinculos),
+      responsavelVinculoId: plano.responsavelVinculo?.id?.trim() || null,
       prazo: isoParaDataDiaMesAno(plano.prazo),
-      status: plano.status === 'ATRASADA' ? 'EM_CURSO' : plano.status ?? 'EM_CURSO',
+      status: plano.status === 'ATRASADA' ? 'EM_CURSO' : plano.status ?? null,
     })
     setModalAcao({ open: true, plano })
   }
@@ -144,17 +152,19 @@ export default function PlanosDocumentosTrabalhistasPage() {
   async function submitAcao(e: FormEvent) {
     e.preventDefault()
     if (!modalAcao.plano) return
-    if (!acaoForm.responsavel.trim() || !acaoForm.prazo || acaoForm.status == null) {
-      toast.warning('Preencha responsável, prazo e status.')
+    if (!acaoForm.responsavel.trim() || !acaoForm.prazo) {
+      toast.warning('Preencha responsável e prazo.')
       return
     }
 
     setSalvando(true)
     try {
+      const selecionouVinculo = Boolean(acaoForm.responsavelVinculoId)
       const body: PlanoAcaoDocumentoTrabalhistaPatchBody = {
-        responsavel: acaoForm.responsavel.trim(),
+        responsavel: selecionouVinculo ? null : acaoForm.responsavel.trim(),
         prazo: dataInputParaIso(acaoForm.prazo) || null,
         status: acaoForm.status,
+        ...camposVinculoPatch(),
       }
       await nextClient<
         PlanoAcaoDocumentoTrabalhista | ApiSuccess<PlanoAcaoDocumentoTrabalhista>
@@ -292,10 +302,8 @@ export default function PlanosDocumentosTrabalhistasPage() {
                           </tr>
                         ) : (
                           planos.map((plano) => {
-                            const nomeResponsavel = plano.responsavel?.trim() ?? ''
-                            const veioDaLista = Boolean(
-                              vinculoIdPorNome(nomeResponsavel, vinculos),
-                            )
+                            const nomeResponsavel = nomeResponsavelPlano(plano)
+                            const veioDaLista = Boolean(plano.responsavelVinculo?.id)
                             return (
                               <tr
                                 key={plano.id}
@@ -332,7 +340,7 @@ export default function PlanosDocumentosTrabalhistasPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-4 sm:px-5">
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex items-center justify-between">
                                     {acaoSemStatusIniciado(plano.status) ? (
                                       <button
                                         type="button"
@@ -357,15 +365,7 @@ export default function PlanosDocumentosTrabalhistasPage() {
                                     >
                                       <Pencil className="size-4" aria-hidden />
                                     </button>
-                                    <button
-                                      type="button"
-                                      aria-label="Excluir ação"
-                                      disabled={salvando}
-                                      onClick={() => setPlanoParaExcluir(plano)}
-                                      className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                    >
-                                      <Trash2 className="size-4" aria-hidden />
-                                    </button>
+                                    
                                   </div>
                                 </td>
                               </tr>
@@ -389,7 +389,7 @@ export default function PlanosDocumentosTrabalhistasPage() {
         }}
       >
         <Modal.Backdrop>
-          <Modal.Container>
+          <Modal.Container className="overflow-visible">
             <Modal.Dialog className="w-full max-w-lg overflow-visible rounded-xl border border-slate-200 bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.12)] sm:p-7">
               <div className="flex items-start">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-slate-100">
@@ -464,17 +464,20 @@ export default function PlanosDocumentosTrabalhistasPage() {
                 <RadioPopoverSelect
                   id="acao-status-editar"
                   label="Status"
-                  value={acaoForm.status ?? 'EM_CURSO'}
+                  value={acaoForm.status ?? ''}
                   onChange={(status) =>
                     setAcaoForm((f) => ({
                       ...f,
-                      status: status as StatusPlanoAcaoAcao,
+                      status: status === '' ? null : (status as StatusPlanoAcaoAcao),
                     }))
                   }
-                  options={OPCOES_STATUS_ACAO.map((opcao) => ({
-                    value: opcao.valor,
-                    label: opcao.label,
-                  }))}
+                  options={[
+                    { value: '', label: 'NÃO INICIADA' },
+                    ...OPCOES_STATUS_ACAO.map((opcao) => ({
+                      value: opcao.valor,
+                      label: opcao.label,
+                    })),
+                  ]}
                   placeholder="Selecione o status"
                   popoverTitle="Status"
                   popoverHint="Defina o status da ação."

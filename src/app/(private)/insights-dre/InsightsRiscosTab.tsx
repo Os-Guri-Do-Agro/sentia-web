@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Plus } from 'lucide-react'
+import { ArrowRight, Plus, ThumbsUp } from 'lucide-react'
 import {
   compararSentimentoHojeMelhorPrimeiro,
   indiceSentimentoHoje,
@@ -11,6 +11,7 @@ import {
   SENTIMENTO_HOJE_ICONES,
 } from '@/app/components/questionario/tipoPerguntas/sentimentoHoje'
 import { colors } from '@/app/colors'
+import { APP_CHECKBOX_GREEN } from '@/app/components/ui/appCheckbox'
 import AppLoading from '@/app/components/ui/appLoading'
 import Button from '@/app/components/ui/appButton'
 import { extrairMensagemErro } from '@/app/service/error'
@@ -23,7 +24,11 @@ import type {
 } from '@/types/api/insights-riscos'
 import { percentualNumero, valorPercentual } from '@/utils/formatarNumero'
 import { extrairData } from '@/utils/extrairData'
-import { DRE_CORES, type InsightsDreAbaId } from './constants'
+import { DRE_CORES, HREF_PLANOS_INSIGHTS_RISCOS, type InsightsDreAbaId } from './constants'
+import type {
+  PlanoAcaoInsightsRiscos,
+  PlanoAcaoInsightsRiscosListResponse,
+} from '@/types/api/insights-riscos-plano-acao'
 import {
   BENCHMARK_GENERO,
   BENCHMARK_PCD,
@@ -618,9 +623,11 @@ function compararInsightsComRisco(
 function SecoesInsightsRiscos({
   dados,
   semQuestionario,
+  planosAcao,
 }: {
   dados: InsightsRiscosData | null
   semQuestionario: boolean
+  planosAcao: PlanoAcaoInsightsRiscos[]
 }) {
   const temDados = dados != null && !semQuestionario
   const alertasRegulatorios = dados?.alertasRegulatorios ?? []
@@ -630,12 +637,46 @@ function SecoesInsightsRiscos({
     : DADOS_INSIGHTS_RISCOS_VAZIO.gestaoEmocional
   const distribuicao = temDados ? dados!.distribuicao : DADOS_INSIGHTS_RISCOS_VAZIO.distribuicao
 
+  const todosPlanosConcluidos =
+    planosAcao.length > 0 && planosAcao.every((plano) => plano.status === 'CONCLUIDA')
+  const planoComProgresso = planosAcao.some((plano) => plano.status != null)
+
   return (
     <div className="mx-auto max-w-6xl space-y-10">
       <div className="space-y-4">
-        <h2 className="text-lg font-bold text-slate-900">
-          Alertas regulatórios — Ação imediata <span aria-hidden>⚠️</span>
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-bold text-slate-900">
+            Alertas regulatórios — Ação imediata <span aria-hidden>⚠️</span>
+          </h2>
+          {temDados ? (
+            todosPlanosConcluidos ? (
+              <Link
+                href={HREF_PLANOS_INSIGHTS_RISCOS}
+                className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition-opacity hover:opacity-80"
+                style={{ backgroundColor: '#D1FAE5', color: APP_CHECKBOX_GREEN }}
+              >
+                <ThumbsUp className="size-3.5" aria-hidden />
+                PROTEGIDO
+              </Link>
+            ) : planoComProgresso ? (
+              <Link
+                href={HREF_PLANOS_INSIGHTS_RISCOS}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold uppercase text-slate-800 transition-colors hover:bg-slate-50"
+              >
+                Acompanhar
+                <ArrowRight className="size-3.5" aria-hidden />
+              </Link>
+            ) : (
+              <Link
+                href={HREF_PLANOS_INSIGHTS_RISCOS}
+                className="inline-flex shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                style={{ backgroundColor: colors.blueButton }}
+              >
+                CRIAR PLANO +
+              </Link>
+            )
+          ) : null}
+        </div>
         {(temDados && alertasRegulatorios.length > 0) ? (
           <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-2">
             {alertasRegulatorios.map((alerta) => (
@@ -739,6 +780,7 @@ export default function InsightsRiscosTab({
   const [erro, setErro] = useState<string | null>(null)
   const [semQuestionario, setSemQuestionario] = useState(false)
   const [dados, setDados] = useState<InsightsRiscosData | null>(null)
+  const [planosAcao, setPlanosAcao] = useState<PlanoAcaoInsightsRiscos[]>([])
 
   const carregar = useCallback(async () => {
     setLoading(true)
@@ -751,13 +793,25 @@ export default function InsightsRiscosTab({
         `/api/questionario/insights-riscos?dataReferencia=${dataReferencia}`,
       )
       setDados(extrairData(raw))
+
+      try {
+        const planosRaw = await nextClient<
+          PlanoAcaoInsightsRiscosListResponse | { data: PlanoAcaoInsightsRiscosListResponse }
+        >('/api/questionario/insights-riscos/plano-acao')
+        const payload = extrairData(planosRaw)
+        setPlanosAcao(Array.isArray(payload?.planos) ? payload.planos : [])
+      } catch {
+        setPlanosAcao([])
+      }
     } catch (e) {
       if (e instanceof NextClientError && e.status === 404) {
         setSemQuestionario(true)
         setDados(null)
+        setPlanosAcao([])
       } else {
         setErro(extrairMensagemErro(e, 'Não foi possível carregar insights e riscos'))
         setDados(null)
+        setPlanosAcao([])
       }
     } finally {
       setLoading(false)
@@ -813,7 +867,11 @@ export default function InsightsRiscosTab({
         {loading ? (
           <AppLoading text="Carregando insights e riscos..." />
         ) : erro ? null : (
-          <SecoesInsightsRiscos dados={dados} semQuestionario={semQuestionario} />
+          <SecoesInsightsRiscos
+            dados={dados}
+            semQuestionario={semQuestionario}
+            planosAcao={planosAcao}
+          />
         )}
       </section>
     </>

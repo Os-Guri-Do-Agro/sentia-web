@@ -7,6 +7,7 @@ import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
 import { ADMIN_HOME_PATH } from '@/app/service/auth'
 import {
   HREF_DOCUMENTOS_TRABALHISTAS,
+  HREF_INSIGHTS_RISCOS,
   HREF_TRANSPARENCIA_SALARIAL,
   type InsightsDreAbaId,
 } from '@/app/(private)/insights-dre/constants'
@@ -15,7 +16,15 @@ function abaPlanosFromPathname(pathname: string | null): InsightsDreAbaId | null
   if (!pathname) return null
   if (pathname.includes('/documentos-trabalhistas/planos')) return 'documentos-trabalhistas'
   if (pathname.includes('/transparencia-salarial/planos')) return 'transparencia-salarial'
+  if (pathname.includes('/insights-riscos/planos')) return 'insights-riscos'
   return null
+}
+
+function destinoVoltarAba(aba: InsightsDreAbaId): string {
+  if (aba === 'documentos-trabalhistas') return HREF_DOCUMENTOS_TRABALHISTAS
+  if (aba === 'transparencia-salarial') return HREF_TRANSPARENCIA_SALARIAL
+  if (aba === 'insights-riscos') return HREF_INSIGHTS_RISCOS
+  return ADMIN_HOME_PATH
 }
 
 export default function InsightsDreHeader() {
@@ -25,13 +34,7 @@ export default function InsightsDreHeader() {
 
   function handleVoltar() {
     if (abaPlanos) {
-      const destino =
-        abaPlanos === 'documentos-trabalhistas'
-          ? HREF_DOCUMENTOS_TRABALHISTAS
-          : HREF_TRANSPARENCIA_SALARIAL
-      // Navegação completa: sair da rota aninhada `/.../planos` para `/insights-dre?aba=`
-      // via soft nav às vezes não aplica o searchParam corretamente.
-      window.location.assign(destino)
+      window.location.assign(destinoVoltarAba(abaPlanos))
       return
     }
     router.push(ADMIN_HOME_PATH)

@@ -637,13 +637,14 @@ export default function TransparenciaSalarialTab({
                     </div>
 
                     {todosPlanosConcluidos ? (
-                      <span
-                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase"
+                      <Link
+                        href={HREF_PLANOS_TRANSPARENCIA_SALARIAL}
+                        className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition-opacity hover:opacity-80"
                         style={{ backgroundColor: '#D1FAE5', color: APP_CHECKBOX_GREEN }}
                       >
                         <ThumbsUp className="size-3.5" aria-hidden />
                         PROTEGIDO
-                      </span>
+                      </Link>
                     ) : planoComProgresso ? (
                       <Link
                         href={HREF_PLANOS_TRANSPARENCIA_SALARIAL}

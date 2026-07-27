@@ -199,13 +199,14 @@ function CardDocumentoTrabalhista({
       </div>
 
       {marcado ? (
-        <span
-          className="hidden shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase sm:inline-flex"
+        <Link
+          href={HREF_PLANOS_DOCUMENTOS_TRABALHISTAS}
+          className="hidden shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase transition-opacity hover:opacity-80 sm:inline-flex"
           style={{ backgroundColor: '#D1FAE5', color: APP_CHECKBOX_GREEN }}
         >
           <ThumbsUp className="size-3.5" aria-hidden />
           PROTEGIDO
-        </span>
+        </Link>
       ) : planoEmCurso ? (
         <Link
           href={HREF_PLANOS_DOCUMENTOS_TRABALHISTAS}
