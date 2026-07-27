@@ -10,14 +10,17 @@ import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
 import CampoDataDiaMesAno from './campoDataDiaMesAno'
+import CampoResponsavelAcao from './campoResponsavelAcao'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
+import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
 import {
   parseQuestionarioSituacao,
   QuestionarioSituacao,
 } from '@/types/questionario-situacao'
+import type { AcessoVinculo } from '@/types/api/acesso-vinculos'
 import type {
   PlanoAcaoAcaoPatchBody,
   PlanoAcaoAcaoPostBody,
@@ -29,6 +32,7 @@ import type { CanalComunicacaoPlanoAcao } from '@/types/models/canal-comunicacao
 import type { PeriodicidadeRevisaoPlano } from '@/types/models/periodicidade-revisao-plano'
 import type { PlanoAcaoAcao } from '@/types/models/plano-acao-acao'
 import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
+import { useCookies } from 'react-cookie'
 import {
   calcularProximaRevisaoIso,
   dataDiaMesAnoParaIso,
@@ -44,6 +48,7 @@ import {
   classesBadgeStatus,
   labelBadgeStatus,
   labelPeriodicidade,
+  nomeResponsavelAcao,
   OPCOES_PERIODICIDADE_REVISAO,
   OPCOES_STATUS_ACAO,
 } from './planosUtils'
@@ -84,9 +89,15 @@ const modalComunicacaoInputClass =
 export default function RelatorioPlanosPage() {
   const params = useParams()
   const router = useRouter()
+  const [cookies] = useCookies(['token'])
   const questionarioId = useMemo(
     () => (typeof params.questionarioId === 'string' ? params.questionarioId : ''),
     [params.questionarioId],
+  )
+  /** Centro de custo tem precedência: o JWT de perfil por centro traz `centroCustoId`. */
+  const escopoCentroCusto = useMemo(
+    () => Boolean(getUserClaimsFromToken(cookies.token).centroCustoId),
+    [cookies.token],
   )
 
   const [dados, setDados] = useState<PlanoAcaoGetResponse | null>(null)
@@ -94,6 +105,7 @@ export default function RelatorioPlanosPage() {
   const [erro, setErro] = useState<string | null>(null)
   const [semPlano, setSemPlano] = useState(false)
   const [canais, setCanais] = useState<CanalComunicacaoPlanoAcao[]>([])
+  const [vinculos, setVinculos] = useState<AcessoVinculo[]>([])
   const [salvando, setSalvando] = useState(false)
 
   const [modalComunicacao, setModalComunicacao] = useState(false)
@@ -122,6 +134,7 @@ export default function RelatorioPlanosPage() {
     descricao: '',
     origem: 'MANUAL' as 'AUTO' | 'MANUAL',
     responsavel: '',
+    responsavelVinculoId: null as string | null,
     prazo: '',
     status: null as PlanoAcaoAcao['status'],
   })
@@ -207,11 +220,24 @@ export default function RelatorioPlanosPage() {
     }
   }, [])
 
+  const carregarVinculos = useCallback(async () => {
+    try {
+      const raw = await nextClient<AcessoVinculo[] | { data: AcessoVinculo[] }>(
+        '/api/acesso/vinculos',
+      )
+      const lista = extrairData(raw)
+      setVinculos(Array.isArray(lista) ? lista : [])
+    } catch {
+      setVinculos([])
+    }
+  }, [])
+
   useEffect(() => {
     if (!questionarioId) return
     void carregarCanais()
+    void carregarVinculos()
     void carregarPlano()
-  }, [questionarioId, carregarPlano, carregarCanais])
+  }, [questionarioId, carregarPlano, carregarCanais, carregarVinculos])
 
   const statusQuestionario = dados?.questionario?.status
 
@@ -323,6 +349,7 @@ export default function RelatorioPlanosPage() {
       descricao: '',
       origem: 'MANUAL',
       responsavel: '',
+      responsavelVinculoId: null,
       prazo: '',
       status: null,
     })
@@ -333,11 +360,42 @@ export default function RelatorioPlanosPage() {
     setAcaoForm({
       descricao: acao.descricao?.trim() ?? '',
       origem: acao.origem,
-      responsavel: acao.responsavel?.trim() ?? '',
+      responsavel: nomeResponsavelAcao(acao),
+      /** Mesmo id de `/acesso/vinculos` — pré-seleciona a opção no combobox. */
+      responsavelVinculoId: acao.responsavelVinculo?.id?.trim() || null,
       prazo: isoParaDataDiaMesAno(acao.prazo),
       status: acao.status === 'ATRASADA' ? 'EM_CURSO' : acao.status ?? 'EM_CURSO',
     })
     setModalAcao({ open: true, acao })
+  }
+
+  /** POST: só inclui o id quando o responsável veio da lista. */
+  function camposVinculoPost(): Pick<
+    PlanoAcaoAcaoPostBody,
+    'usuarioEmpresaId' | 'usuarioCentroCustoId'
+  > {
+    const vinculoId = acaoForm.responsavelVinculoId
+    if (!vinculoId) return {}
+    return escopoCentroCusto
+      ? { usuarioCentroCustoId: vinculoId }
+      : { usuarioEmpresaId: vinculoId }
+  }
+
+  /**
+   * PATCH: id quando selecionado na lista; `null` remove o vínculo (texto livre).
+   * Sempre zera o campo do outro escopo para não deixar vínculo residual.
+   */
+  function camposVinculoPatch(): Pick<
+    PlanoAcaoAcaoPatchBody,
+    'usuarioEmpresaId' | 'usuarioCentroCustoId'
+  > {
+    const vinculoId = acaoForm.responsavelVinculoId
+    if (!vinculoId) {
+      return { usuarioEmpresaId: null, usuarioCentroCustoId: null }
+    }
+    return escopoCentroCusto
+      ? { usuarioCentroCustoId: vinculoId, usuarioEmpresaId: null }
+      : { usuarioEmpresaId: vinculoId, usuarioCentroCustoId: null }
   }
 
   async function submitAcao(e: FormEvent) {
@@ -354,13 +412,16 @@ export default function RelatorioPlanosPage() {
     setSalvando(true)
     try {
       const prazoIso = dataInputParaIso(acaoForm.prazo)
+      const selecionouVinculo = Boolean(acaoForm.responsavelVinculoId)
+      const responsavel = selecionouVinculo ? null : acaoForm.responsavel.trim()
       if (modalAcao.acao) {
         const acaoId = modalAcao.acao.id
         const body: PlanoAcaoAcaoPatchBody = {
           descricao: acaoForm.descricao.trim(),
-          responsavel: acaoForm.responsavel.trim(),
+          responsavel,
           prazo: prazoIso,
           status: acaoForm.status,
+          ...camposVinculoPatch(),
         }
         await nextClient(`/api/plano-acao/acoes/${encodeURIComponent(acaoId)}`, {
           method: 'PATCH',
@@ -371,9 +432,10 @@ export default function RelatorioPlanosPage() {
         const body: PlanoAcaoAcaoPostBody = {
           descricao: acaoForm.descricao.trim(),
           origem: acaoForm.origem,
-          responsavel: acaoForm.responsavel.trim(),
+          responsavel,
           prazo: prazoIso,
           status: acaoForm.status!,
+          ...camposVinculoPost(),
         }
         await nextClient(`/api/plano-acao/${encodeURIComponent(planoId)}/acoes`, {
           method: 'POST',
@@ -680,8 +742,16 @@ export default function RelatorioPlanosPage() {
                                 </span>
                               </td>
                               <td className="px-3 py-4">
-                                {acao.responsavel?.trim() ? (
-                                  <span className="text-slate-700">{acao.responsavel.trim()}</span>
+                                {nomeResponsavelAcao(acao) ? (
+                                  <span
+                                    style={{
+                                      color: acao.responsavelVinculo
+                                        ? colors.blueButton
+                                        : colors.black,
+                                    }}
+                                  >
+                                    {nomeResponsavelAcao(acao)}
+                                  </span>
                                 ) : (
                                   <span className="text-slate-300">Responsável</span>
                                 )}
@@ -974,14 +1044,14 @@ export default function RelatorioPlanosPage() {
 
                   <div className="min-w-0 mt-2">
                     <h3 className="text-[20px] font-bold leading-snug text-slate-900">
-                      Criar ação 👋
+                      Criar plano de ação 👋
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
-                      Crie uma ação personalizada.
+                      Crie um plano de ação personalizado.
                     </p>
                   </div>
 
-                  <form className="mt-4 space-y-4" onSubmit={submitAcao}>
+                  <form className="mt-3 space-y-4" onSubmit={submitAcao}>
                     <div>
                       <label htmlFor="acao-descricao" className="text-sm font-medium text-slate-900">
                         Descrição da ação <span className="text-red-500">*</span>
@@ -1002,16 +1072,19 @@ export default function RelatorioPlanosPage() {
                       <label htmlFor="acao-responsavel" className="text-sm font-medium text-slate-900">
                         Responsável <span className="text-red-500">*</span>
                       </label>
-                      <input
-                        id="acao-responsavel"
-                        required
-                        placeholder="Nome ou cargo do responsável"
-                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
-                        value={acaoForm.responsavel}
-                        onChange={(e) =>
-                          setAcaoForm((f) => ({ ...f, responsavel: e.target.value }))
-                        }
-                      />
+                      <div className="mt-1.5">
+                        <CampoResponsavelAcao
+                          id="acao-responsavel"
+                          required
+                          className={modalComunicacaoInputClass}
+                          opcoes={vinculos}
+                          value={acaoForm.responsavel}
+                          vinculoSelecionado={acaoForm.responsavelVinculoId != null}
+                          onChange={(responsavel, responsavelVinculoId) =>
+                            setAcaoForm((f) => ({ ...f, responsavel, responsavelVinculoId }))
+                          }
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -1070,14 +1143,14 @@ export default function RelatorioPlanosPage() {
 
                   <div className="min-w-0 mt-2">
                     <h3 className="text-[20px] font-bold leading-snug text-slate-900">
-                      Editar ação 👋
+                      Editar plano de ação 👋
                     </h3>
                     <p className="mt-1 text-[13px] leading-relaxed text-slate-700 sm:text-sm">
-                      Atualize as informações desta ação.
+                      Atualize informações do plano de ação.
                     </p>
                   </div>
 
-                  <form className="mt-4 space-y-4" onSubmit={submitAcao}>
+                  <form className="mt-3 space-y-4" onSubmit={submitAcao}>
                     <div>
                       <label
                         htmlFor="acao-descricao-editar"
@@ -1104,16 +1177,19 @@ export default function RelatorioPlanosPage() {
                       >
                         Responsável <span className="text-red-500">*</span>
                       </label>
-                      <input
-                        id="acao-responsavel-editar"
-                        required
-                        placeholder="Nome ou cargo do responsável"
-                        className={`mt-1.5 ${modalComunicacaoInputClass}`}
-                        value={acaoForm.responsavel}
-                        onChange={(e) =>
-                          setAcaoForm((f) => ({ ...f, responsavel: e.target.value }))
-                        }
-                      />
+                      <div className="mt-1.5">
+                        <CampoResponsavelAcao
+                          id="acao-responsavel-editar"
+                          required
+                          className={modalComunicacaoInputClass}
+                          opcoes={vinculos}
+                          value={acaoForm.responsavel}
+                          vinculoSelecionado={acaoForm.responsavelVinculoId != null}
+                          onChange={(responsavel, responsavelVinculoId) =>
+                            setAcaoForm((f) => ({ ...f, responsavel, responsavelVinculoId }))
+                          }
+                        />
+                      </div>
                     </div>
 
                     <div>

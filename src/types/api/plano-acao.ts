@@ -38,9 +38,14 @@ export type PlanoAcaoComunicacaoPostBody = {
 export type PlanoAcaoAcaoPostBody = {
   descricao: string
   origem: 'AUTO' | 'MANUAL'
-  responsavel: string
+  /** Texto livre; `null` quando o responsável veio de `/acesso/vinculos`. */
+  responsavel?: string | null
   prazo: string
   status: NonNullable<PlanoAcaoAcao['status']>
+  /** Vínculo de `/acesso/vinculos` quando o escopo do login é empresa. */
+  usuarioEmpresaId?: string
+  /** Vínculo de `/acesso/vinculos` quando o escopo do login é centro de custo. */
+  usuarioCentroCustoId?: string
 }
 
 export type PlanoAcaoAcaoPatchBody = {
@@ -48,6 +53,10 @@ export type PlanoAcaoAcaoPatchBody = {
   responsavel?: string | null
   prazo?: string | null
   status?: NonNullable<PlanoAcaoAcao['status']> | null
+  /** `null` remove o vínculo. */
+  usuarioEmpresaId?: string | null
+  /** `null` remove o vínculo. */
+  usuarioCentroCustoId?: string | null
 }
 
 export type PlanoAcaoAcaoStatusPatchBody = {

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { Info } from 'lucide-react'
+import { Info, ArrowRight, ThumbsUp } from 'lucide-react'
 import AppCheckbox, {
   APP_CHECKBOX_CHECKED_ROW_BG,
   APP_CHECKBOX_GREEN,
@@ -10,6 +10,7 @@ import AppCheckbox, {
 import AppLoading from '@/app/components/ui/appLoading'
 import AnimatedValue, { useAnimatedProgress } from '@/app/components/ui/animatedValue'
 import Button from '@/app/components/ui/appButton'
+import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import { IconeInsightsDRE } from '@/icons/icons'
@@ -18,7 +19,11 @@ import type {
   DocumentoTrabalhistaItem,
   DocumentosTrabalhistasResponse,
 } from '@/types/api/documento-trabalhista'
-import { DRE_CORES, type InsightsDreAbaId } from './constants'
+import {
+  DRE_CORES,
+  HREF_PLANOS_DOCUMENTOS_TRABALHISTAS,
+  type InsightsDreAbaId,
+} from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import { extrairData } from '@/utils/extrairData'
 
@@ -155,6 +160,7 @@ function CardDocumentoTrabalhista({
   onInfo: (documento: DocumentoTrabalhistaItem) => void
 }) {
   const marcado = documento.possui
+  const planoEmCurso = documento.planoAcao?.status === 'EM_CURSO'
 
   return (
     <div
@@ -192,23 +198,39 @@ function CardDocumentoTrabalhista({
         <p className="mt-0.5 text-sm leading-snug text-black">{documento.subtitulo}</p>
       </div>
 
-      <button
-        type="button"
-        disabled
-        className="hidden shrink-0 rounded-md bg-[#DCDCDC] px-3 py-1.5 text-xs font-semibold text-white sm:inline-flex"
-      >
-        CRIAR PLANO +
-      </button>
+      {marcado ? (
+        <span
+          className="hidden shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase sm:inline-flex"
+          style={{ backgroundColor: '#D1FAE5', color: APP_CHECKBOX_GREEN }}
+        >
+          <ThumbsUp className="size-3.5" aria-hidden />
+          PROTEGIDO
+        </span>
+      ) : planoEmCurso ? (
+        <Link
+          href={HREF_PLANOS_DOCUMENTOS_TRABALHISTAS}
+          className="hidden shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold uppercase text-slate-800 transition-colors hover:bg-slate-50 sm:inline-flex"
+        >
+          Acompanhar
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      ) : (
+        <Link
+          href={HREF_PLANOS_DOCUMENTOS_TRABALHISTAS}
+          className="hidden shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 sm:inline-flex"
+          style={{ backgroundColor: colors.blueButton }}
+        >
+          CRIAR PLANO +
+        </Link>
+      )}
     </div>
   )
 }
 
 export default function DocumentosTrabalhistasTab({
   abaAtiva,
-  onAbaChange,
 }: {
   abaAtiva: InsightsDreAbaId
-  onAbaChange: (id: InsightsDreAbaId) => void
 }) {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
@@ -245,7 +267,16 @@ export default function DocumentosTrabalhistasTab({
       const proximasCategorias = dados.categorias.map((categoria) => ({
         ...categoria,
         documentos: categoria.documentos.map((item) =>
-          item.id === documento.id ? { ...item, possui } : item,
+          item.id === documento.id
+            ? {
+                ...item,
+                possui,
+                planoAcao: {
+                  ...item.planoAcao,
+                  status: possui ? ('CONCLUIDA' as const) : null,
+                },
+              }
+            : item,
         ),
       }))
 
@@ -285,7 +316,7 @@ export default function DocumentosTrabalhistasTab({
     <>
       <section style={{ backgroundColor: DRE_CORES.heroBg }} className="px-5 pb-10 pt-8">
         <div className="mx-auto max-w-6xl space-y-6">
-          <MenuInsightsDre ativa={abaAtiva} onChange={onAbaChange} />
+          <MenuInsightsDre ativa={abaAtiva} />
           <header className="">
             <img
               className="mb-3 h-10 w-10"

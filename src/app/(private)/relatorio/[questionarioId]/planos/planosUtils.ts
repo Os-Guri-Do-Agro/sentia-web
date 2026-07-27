@@ -209,6 +209,11 @@ export function acaoSemStatusIniciado(status: PlanoAcaoAcao['status']): status i
   return status == null
 }
 
+/** Nome exibido do responsável: vínculo selecionado tem precedência sobre o texto livre. */
+export function nomeResponsavelAcao(acao: PlanoAcaoAcao): string {
+  return acao.responsavelVinculo?.nome?.trim() || acao.responsavel?.trim() || ''
+}
+
 export function proximoStatusAcao(
   status: PlanoAcaoAcao['status'],
 ): StatusPlanoAcaoAcao | null {

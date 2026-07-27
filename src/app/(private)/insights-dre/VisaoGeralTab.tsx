@@ -650,7 +650,6 @@ function SecaoOndeEstaRisco({
 export default function VisaoGeralTab({
   data,
   abaAtiva,
-  onAbaChange,
 }: {
   data: Extract<
     ImpactoFinanceiroData,
@@ -660,7 +659,6 @@ export default function VisaoGeralTab({
     | { estado: 'sem_laudo' }
   >
   abaAtiva: InsightsDreAbaId
-  onAbaChange: (id: InsightsDreAbaId) => void
 }) {
   const { custoEvitavel, protecaoSentia, decomposicao, banner } = data
   const exibirPlaceholderDimensoes =
@@ -684,7 +682,7 @@ export default function VisaoGeralTab({
     <>
       <section style={{ backgroundColor: DRE_CORES.heroBg }} className="px-5 pb-8 pt-8">
         <div className="mx-auto max-w-6xl space-y-5">
-          <MenuInsightsDre ativa={abaAtiva} onChange={onAbaChange} />
+          <MenuInsightsDre ativa={abaAtiva} />
           {avisoHeadcount ? (
             <div
               className="rounded-lg border border-amber-300/60 bg-amber-50 px-4 py-3 text-sm text-amber-900"

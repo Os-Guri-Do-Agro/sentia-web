@@ -1,20 +1,23 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import AppLoading from '@/app/components/ui/appLoading'
 import Button from '@/app/components/ui/appButton'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import type { ImpactoFinanceiroData } from '@/types/api/impacto-financeiro'
-import { type InsightsDreAbaId } from './constants'
+import { isInsightsDreAbaId, type InsightsDreAbaId } from './constants'
 import DocumentosTrabalhistasTab from './DocumentosTrabalhistasTab'
 import InsightsRiscosTab from './InsightsRiscosTab'
 import TransparenciaSalarialTab from './TransparenciaSalarialTab'
 import VisaoGeralTab from './VisaoGeralTab'
 import { extrairData } from '@/utils/extrairData'
 
-export default function InsightsDrePage() {
-  const [abaAtiva, setAbaAtiva] = useState<InsightsDreAbaId>('visao-geral')
+function InsightsDrePageInner() {
+  const searchParams = useSearchParams()
+  const abaParam = searchParams.get('aba')
+  const abaAtiva: InsightsDreAbaId = isInsightsDreAbaId(abaParam) ? abaParam : 'visao-geral'
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [dados, setDados] = useState<ImpactoFinanceiroData | null>(null)
@@ -67,17 +70,31 @@ export default function InsightsDrePage() {
     return (
       <div className="bg-white">
         {abaAtiva === 'visao-geral' ? (
-          <VisaoGeralTab data={dados} abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+          <VisaoGeralTab data={dados} abaAtiva={abaAtiva} />
         ) : abaAtiva === 'documentos-trabalhistas' ? (
-          <DocumentosTrabalhistasTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+          <DocumentosTrabalhistasTab abaAtiva={abaAtiva} />
         ) : abaAtiva === 'transparencia-salarial' ? (
-          <TransparenciaSalarialTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+          <TransparenciaSalarialTab abaAtiva={abaAtiva} />
         ) : (
-          <InsightsRiscosTab abaAtiva={abaAtiva} onAbaChange={setAbaAtiva} />
+          <InsightsRiscosTab abaAtiva={abaAtiva} />
         )}
       </div>
     )
   }
 
   return null
+}
+
+export default function InsightsDrePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-[50vh] items-center justify-center bg-white">
+          <AppLoading />
+        </div>
+      }
+    >
+      <InsightsDrePageInner />
+    </Suspense>
+  )
 }

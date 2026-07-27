@@ -732,10 +732,8 @@ function SecoesInsightsRiscos({
 
 export default function InsightsRiscosTab({
   abaAtiva,
-  onAbaChange,
 }: {
   abaAtiva: InsightsDreAbaId
-  onAbaChange: (id: InsightsDreAbaId) => void
 }) {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
@@ -776,7 +774,7 @@ export default function InsightsRiscosTab({
     <>
       <section style={{ backgroundColor: DRE_CORES.heroBg }} className="px-5 pb-8 pt-8">
         <div className="mx-auto max-w-6xl space-y-5">
-          <MenuInsightsDre ativa={abaAtiva} onChange={onAbaChange} />
+          <MenuInsightsDre ativa={abaAtiva} />
 
           <header>
             <img className="mb-3 h-10 w-10" src="/betaProfileMan2.png" alt="" aria-hidden />

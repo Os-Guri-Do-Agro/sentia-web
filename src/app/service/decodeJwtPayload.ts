@@ -4,6 +4,20 @@ export type JwtUserClaims = {
   googleLogin: boolean
   needsInsertPassword: boolean
   role: 'ADMIN' | 'USER' | null
+  /** Presente no JWT após select-perfil (escopo empresa). */
+  empresaId: string | null
+  /** Presente no JWT após select-perfil (escopo centro de custo). */
+  centroCustoId: string | null
+}
+
+const EMPTY_CLAIMS: JwtUserClaims = {
+  email: null,
+  name: null,
+  googleLogin: false,
+  needsInsertPassword: false,
+  role: null,
+  empresaId: null,
+  centroCustoId: null,
 }
 
 function nestedUser(payload: Record<string, unknown>): Record<string, unknown> | null {
@@ -46,35 +60,21 @@ function readTruthyClaim(
   return false
 }
 
+function readStringClaim(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null
+}
+
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
-  if (!token?.trim()) {
-    return {
-      email: null,
-      name: null,
-      googleLogin: false,
-      needsInsertPassword: false,
-      role: null,
-    }
-  }
+  if (!token?.trim()) return EMPTY_CLAIMS
   try {
     const [, b64] = token.split('.')
-    if (!b64) {
-      return {
-        email: null,
-        name: null,
-        googleLogin: false,
-        needsInsertPassword: false,
-        role: null,
-      }
-    }
+    if (!b64) return EMPTY_CLAIMS
     const json = decodePayloadSegment(b64)
     const payload = JSON.parse(json) as Record<string, unknown>
     const user = nestedUser(payload)
 
     const email = (typeof user?.email === 'string' && user.email.trim()) || null
-
     const name = (typeof user?.nome === 'string' && user.nome.trim()) || null
-
     const googleLogin = readTruthyClaim(payload, user, 'googleLogin', 'GoogleLogin')
     const needsInsertPassword = readTruthyClaim(
       payload,
@@ -84,24 +84,20 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
       'needs_insert_password',
     )
     const role = normalizeRole(payload.role)
-
-    const resolvedName = name || null
+    const empresaId = readStringClaim(payload.empresaId)
+    const centroCustoId = readStringClaim(payload.centroCustoId)
 
     return {
       email,
-      name: resolvedName,
+      name: name || null,
       googleLogin,
       needsInsertPassword,
       role,
+      empresaId,
+      centroCustoId,
     }
   } catch {
-    return {
-      email: null,
-      name: null,
-      googleLogin: false,
-      needsInsertPassword: false,
-      role: null,
-    }
+    return EMPTY_CLAIMS
   }
 }
 

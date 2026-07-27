@@ -1,3 +1,5 @@
+import type { PlanoAcaoDocumentoTrabalhista } from '@/types/api/documento-trabalhista-plano-acao'
+
 export type PrioridadeDocumentoTrabalhista = 'ALTA' | 'MEDIA'
 
 export interface DocumentoTrabalhistaItem {
@@ -8,6 +10,8 @@ export interface DocumentoTrabalhistaItem {
   prioridade: PrioridadeDocumentoTrabalhista
   ordem: number
   possui: boolean
+  /** Sempre presente no GET; a API cria o plano se ainda não existir. */
+  planoAcao: PlanoAcaoDocumentoTrabalhista
 }
 
 export interface CategoriaDocumentoTrabalhista {

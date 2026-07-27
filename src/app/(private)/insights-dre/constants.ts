@@ -11,6 +11,19 @@ export const ABAS_INSIGHTS_DRE: { id: InsightsDreAbaId; label: string }[] = [
   { id: 'insights-riscos', label: 'Insights e Riscos' },
 ]
 
+export const HREF_PLANOS_DOCUMENTOS_TRABALHISTAS =
+  '/insights-dre/documentos-trabalhistas/planos'
+
+export function insightsDreAbaHref(aba: InsightsDreAbaId): string {
+  return `/insights-dre?aba=${aba}`
+}
+
+export const HREF_DOCUMENTOS_TRABALHISTAS = insightsDreAbaHref('documentos-trabalhistas')
+
+export function isInsightsDreAbaId(valor: string | null | undefined): valor is InsightsDreAbaId {
+  return ABAS_INSIGHTS_DRE.some((aba) => aba.id === valor)
+}
+
 export const DRE_CORES = {
   heroBg: '#CCCCCC',
   multaNr1Bg: '#FFEDD5',
