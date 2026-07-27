@@ -204,9 +204,9 @@ export default function PlanosDocumentosTrabalhistasPage() {
             />
             <div className="min-w-0">
               <h1 className="text-2xl font-bold text-slate-900 text-[29px]">Planos de Ação</h1>
-              <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600 text-[18px]">
+              <p className="mt-1 max-w-3xl text-sm leading-[1.2] text-slate-600 text-[18px]">
                 Réguas de acompanhamento formais com rastreabilidade dos planos de ação estabelecidos
-                em Documentos Trabalhistas.
+                em <span className="font-bold">Documentos Trabalhistas.</span>
               </p>
             </div>
           </div>

@@ -14,11 +14,15 @@ export const ABAS_INSIGHTS_DRE: { id: InsightsDreAbaId; label: string }[] = [
 export const HREF_PLANOS_DOCUMENTOS_TRABALHISTAS =
   '/insights-dre/documentos-trabalhistas/planos'
 
+export const HREF_PLANOS_TRANSPARENCIA_SALARIAL =
+  '/insights-dre/transparencia-salarial/planos'
+
 export function insightsDreAbaHref(aba: InsightsDreAbaId): string {
   return `/insights-dre?aba=${aba}`
 }
 
 export const HREF_DOCUMENTOS_TRABALHISTAS = insightsDreAbaHref('documentos-trabalhistas')
+export const HREF_TRANSPARENCIA_SALARIAL = insightsDreAbaHref('transparencia-salarial')
 
 export function isInsightsDreAbaId(valor: string | null | undefined): valor is InsightsDreAbaId {
   return ABAS_INSIGHTS_DRE.some((aba) => aba.id === valor)

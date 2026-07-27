@@ -7,18 +7,35 @@ import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
 import { ADMIN_HOME_PATH } from '@/app/service/auth'
 import {
   HREF_DOCUMENTOS_TRABALHISTAS,
-  HREF_PLANOS_DOCUMENTOS_TRABALHISTAS,
+  HREF_TRANSPARENCIA_SALARIAL,
+  type InsightsDreAbaId,
 } from '@/app/(private)/insights-dre/constants'
+
+function abaPlanosFromPathname(pathname: string | null): InsightsDreAbaId | null {
+  if (!pathname) return null
+  if (pathname.includes('/documentos-trabalhistas/planos')) return 'documentos-trabalhistas'
+  if (pathname.includes('/transparencia-salarial/planos')) return 'transparencia-salarial'
+  return null
+}
 
 export default function InsightsDreHeader() {
   const router = useRouter()
   const pathname = usePathname()
+  const abaPlanos = abaPlanosFromPathname(pathname)
 
-  const voltarHref =
-    pathname === HREF_PLANOS_DOCUMENTOS_TRABALHISTAS ||
-    pathname.startsWith(`${HREF_PLANOS_DOCUMENTOS_TRABALHISTAS}/`)
-      ? HREF_DOCUMENTOS_TRABALHISTAS
-      : ADMIN_HOME_PATH
+  function handleVoltar() {
+    if (abaPlanos) {
+      const destino =
+        abaPlanos === 'documentos-trabalhistas'
+          ? HREF_DOCUMENTOS_TRABALHISTAS
+          : HREF_TRANSPARENCIA_SALARIAL
+      // Navegação completa: sair da rota aninhada `/.../planos` para `/insights-dre?aba=`
+      // via soft nav às vezes não aplica o searchParam corretamente.
+      window.location.assign(destino)
+      return
+    }
+    router.push(ADMIN_HOME_PATH)
+  }
 
   return (
     <header
@@ -29,7 +46,7 @@ export default function InsightsDreHeader() {
         type="button"
         className="inline-flex cursor-pointer items-center gap-2 rounded-md py-1 pl-1 text-[18px] font-medium hover:opacity-80"
         style={{ color: colors.grayText }}
-        onClick={() => router.push(voltarHref)}
+        onClick={handleVoltar}
         aria-label="Voltar"
       >
         <ArrowLeft size={20} aria-hidden />

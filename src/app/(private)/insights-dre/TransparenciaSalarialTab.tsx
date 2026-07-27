@@ -1,9 +1,10 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState, type ChangeEvent, type ReactNode } from 'react'
+import Link from 'next/link'
 import { toast } from '@heroui/react'
-import { Loader2 } from 'lucide-react'
-import AppCheckbox from '@/app/components/ui/appCheckbox'
+import { ArrowRight, Loader2, ThumbsUp } from 'lucide-react'
+import AppCheckbox, { APP_CHECKBOX_GREEN } from '@/app/components/ui/appCheckbox'
 import AppLoading from '@/app/components/ui/appLoading'
 import Button from '@/app/components/ui/appButton'
 import { colors } from '@/app/colors'
@@ -16,7 +17,11 @@ import type {
   RelatorioSemestralPainel,
 } from '@/types/api/relatorio-semestral'
 import { extrairData } from '@/utils/extrairData'
-import { DRE_CORES, type InsightsDreAbaId } from './constants'
+import {
+  DRE_CORES,
+  HREF_PLANOS_TRANSPARENCIA_SALARIAL,
+  type InsightsDreAbaId,
+} from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import {
   aplicarFaixasDaApi,
@@ -608,23 +613,57 @@ export default function TransparenciaSalarialTab({
           ) : cicloAtual ? (
             (() => {
               const textos = obterTextosEtapasCiclo(cicloAtual)
+              const planosAcao = cicloAtual.planosAcao ?? []
+              const todosPlanosConcluidos =
+                planosAcao.length > 0 && planosAcao.every((plano) => plano.status === 'CONCLUIDA')
+              const planoComProgresso = planosAcao.some((plano) => plano.status != null)
 
               return (
                 <div className="rounded-lg bg-white p-4 shadow-sm">
-                  <div className="mb-1 flex flex-wrap items-center gap-2">
-                    <h2 className="text-[25px] font-bold text-black">Ciclo do Relatório Semestral</h2>
-                    <span
-                      className="rounded px-2 py-1 text-[10px] font-bold uppercase text-[#1DA1F2] bg-[#D2ECFC]"
-                    >
-                      {cicloAtual.titulo}
-                    </span>
-                  </div>
-                  <p className="mb-3 text-sm text-black font-medium">
-                    O relatório oficial é gerado pelo MTE — não pela empresa (Lei 14.611/2023); Siga as 3
-                    etapas abaixo.
-                  </p>
+                  <div className="mb-1 flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-[25px] font-bold text-black">
+                          Ciclo do Relatório Semestral
+                        </h2>
+                        <span className="rounded px-2 py-1 text-[10px] font-bold uppercase text-[#1DA1F2] bg-[#D2ECFC]">
+                          {cicloAtual.titulo}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm font-medium text-black">
+                        O relatório oficial é gerado pelo MTE — não pela empresa (Lei 14.611/2023);
+                        Siga as 3 etapas abaixo.
+                      </p>
+                    </div>
 
-                  <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
+                    {todosPlanosConcluidos ? (
+                      <span
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-bold uppercase"
+                        style={{ backgroundColor: '#D1FAE5', color: APP_CHECKBOX_GREEN }}
+                      >
+                        <ThumbsUp className="size-3.5" aria-hidden />
+                        PROTEGIDO
+                      </span>
+                    ) : planoComProgresso ? (
+                      <Link
+                        href={HREF_PLANOS_TRANSPARENCIA_SALARIAL}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold uppercase text-slate-800 transition-colors hover:bg-slate-50"
+                      >
+                        Acompanhar
+                        <ArrowRight className="size-3.5" aria-hidden />
+                      </Link>
+                    ) : (
+                      <Link
+                        href={HREF_PLANOS_TRANSPARENCIA_SALARIAL}
+                        className="inline-flex shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
+                        style={{ backgroundColor: colors.blueButton }}
+                      >
+                        CRIAR PLANO +
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
                     <EtapaCard
                       rotulo={textos.rotuloEtapa1}
                       titulo="Preencher questionário complementar"

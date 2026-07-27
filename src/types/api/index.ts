@@ -26,3 +26,10 @@ export type {
   RelatorioSemestralStatus,
   RelatorioSemestre,
 } from './relatorio-semestral'
+export type {
+  EtapaPlanoAcaoRelatorioSemestral,
+  PlanoAcaoRelatorioSemestral,
+  PlanoAcaoRelatorioSemestralListResponse,
+  PlanoAcaoRelatorioSemestralPatchBody,
+  ResumoPlanoAcaoRelatorioSemestral,
+} from './relatorio-semestral-plano-acao'

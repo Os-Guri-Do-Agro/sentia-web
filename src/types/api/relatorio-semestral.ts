@@ -1,3 +1,8 @@
+import type {
+  PlanoAcaoRelatorioSemestral,
+  ResumoPlanoAcaoRelatorioSemestral,
+} from '@/types/api/relatorio-semestral-plano-acao'
+
 export type RelatorioSemestre = 'PRIMEIRO' | 'SEGUNDO'
 
 export type RelatorioSemestralStatus = 'PENDENTE' | 'PUBLICADO'
@@ -16,6 +21,9 @@ export type RelatorioSemestralCicloAtual = {
   status: RelatorioSemestralStatus
   cicloConcluido: boolean
   proximoRelatorioLabel: string | null
+  /** 3 ações do ciclo; a API cria se ainda não existirem. */
+  planosAcao?: PlanoAcaoRelatorioSemestral[]
+  resumoPlanosAcao?: ResumoPlanoAcaoRelatorioSemestral
 }
 
 export type RelatorioSemestralIndicadores = {
