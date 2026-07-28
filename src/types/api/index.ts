@@ -33,3 +33,9 @@ export type {
   PlanoAcaoRelatorioSemestralPatchBody,
   ResumoPlanoAcaoRelatorioSemestral,
 } from './relatorio-semestral-plano-acao'
+export type {
+  PlanoAcaoMeItem,
+  PlanoAcaoMeListResponse,
+  PlanoAcaoMeTipo,
+  ResumoPlanoAcaoMe,
+} from './plano-acao-me'
