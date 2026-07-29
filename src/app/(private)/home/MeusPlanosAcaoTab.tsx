@@ -318,7 +318,7 @@ export default function MeusPlanosAcaoTab() {
   return (
     <div className="w-full min-w-0 bg-white p-10">
       <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
-        <header className="mt-2 flex flex-col gap-4 sm:mt-4">
+        <header className="flex flex-col gap-4">
           <div className="flex min-w-0 flex-col items-start gap-4">
             <Image
               src="/betaProfileMan2.png"
@@ -329,7 +329,7 @@ export default function MeusPlanosAcaoTab() {
             />
             <div className="min-w-0">
               <h1 className="text-[22px] font-bold text-black">Meus Planos de Ação</h1>
-              <p className="mt-1 max-w-xl text-[18px] leading-[1.2] text-black">
+              <p className="max-w-xl text-[18px] leading-[1.2] text-black">
                 Réguas de acompanhamento formais com rastreabilidade dos planos de ação
                 estabelecidos com a minha responsabilidade.
               </p>
@@ -709,9 +709,8 @@ function ResumoItem({
         />
       ) : null}
       <p
-        className={`text-2xl font-bold leading-none sm:text-[28px] ${
-          ativo ? 'text-slate-900' : 'text-slate-300'
-        }`}
+        className={`text-2xl font-bold leading-none sm:text-[28px] ${ativo ? 'text-slate-900' : 'text-slate-300'
+          }`}
       >
         {valor}
       </p>

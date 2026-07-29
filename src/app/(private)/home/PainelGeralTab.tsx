@@ -287,15 +287,15 @@ export default function PainelGeralTab() {
             <Image
               src="/betaProfileMan2.png"
               alt=""
-              width={40}
-              height={40}
-              className="mt-0.5 shrink-0 object-contain"
+              width={46}
+              height={46}
+              className="shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <h1 className="text-[22px] font-bold text-slate-900 sm:text-[26px]">
+              <h1 className="text-[22px] font-bold text-black">
                 Painel Geral de Controle:
               </h1>
-              <p className="max-w-xl text-sm leading-snug text-slate-600 sm:text-[16px]">
+              <p className="max-w-xl text-[18px] leading-[1.2] text-black">
                 Acompanhe todos os planos de ação em curso, responsabilidades alocadas e progresso
                 de compliance da empresa.
               </p>
