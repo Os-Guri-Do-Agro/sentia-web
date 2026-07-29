@@ -14,6 +14,7 @@ import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { mapQuestionarioToQuestListItem } from '@/app/service/questionarioListMap'
 import { resolveHomeAba } from './constants'
 import MeusPlanosAcaoTab from './MeusPlanosAcaoTab'
+import PainelGeralTab from './PainelGeralTab'
 
 const HOME_LIST_SIZE = 5
 
@@ -110,19 +111,6 @@ function MeusQuestionariosTab() {
           </>
         )}
       </HeroCard>
-    </div>
-  )
-}
-
-function PainelGeralTab() {
-  return (
-    <div className="flex min-h-[50vh] w-full items-center justify-center bg-white px-6 py-16">
-      <div className="max-w-md text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Painel Geral de controle</h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Em breve você poderá acompanhar o painel geral de controle por aqui.
-        </p>
-      </div>
     </div>
   )
 }

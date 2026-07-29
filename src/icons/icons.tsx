@@ -351,3 +351,53 @@ export function IconeCombinarRelatorio(props: SVGProps<SVGSVGElement>) {
         </svg>
     )
 }
+
+export function IconeRelatorioExposicaoFinanceira(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M17.6566 5.35098V5.35098C20.7808 8.48993 20.7808 13.5635 17.6566 16.7025V16.7025L14.3448 20.0254C13.0558 21.3205 10.9609 21.3255 9.66578 20.0365L9.65478 20.0254L6.34288 16.7025C3.21874 13.5635 3.21871 8.48998 6.34282 5.35098V5.35098C9.45231 2.22678 14.5057 2.21485 17.6299 5.32433L17.6566 5.35098H17.6566Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 7.5V8.30786" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 9.92362C10.1168 8.93105 11.005 8.21351 12 8.3079" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M12 15.5V14.6921" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 13.0764C13.8832 14.069 12.995 14.7865 12 14.6921" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M13.9491 9.57102C13.6482 8.76692 12.8569 8.25409 12 8.3078" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10.0509 13.429C10.3518 14.2331 11.1431 14.7459 12 14.6922" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M10 9.92358V9.92358C10 10.6076 10.4828 11.1966 11.1536 11.3307L12.8464 11.6693C13.5172 11.8034 14 12.3924 14 13.0764V13.0764" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}
+
+export function IconeRelatorioTransparenciaSalarial(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M9.00378 15.0062L12.1551 14.617C12.3765 14.5899 12.5825 14.4895 12.7403 14.3319L20.3745 6.70274C21.2198 5.85699 21.2198 4.48621 20.3745 3.64046V3.64046C19.5288 2.79514 18.158 2.79514 17.3122 3.64046L9.74909 11.2036C9.59592 11.3567 9.49657 11.5554 9.46598 11.7698L9.00378 15.0062Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="11.5048" cy="12.5053" r="8.50354" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}
+
+export function IconeRelatorioDocumentosTrabalhistas(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M17.5 11H19C20.1046 11 21 11.8954 21 13V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V13C3 11.8954 3.89543 11 5 11H6.5" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M17.5 7.82843V14C17.5 14.5523 17.0523 15 16.5 15H7.5C6.94772 15 6.5 14.5523 6.5 14V6C6.5 4.89543 7.39543 4 8.5 4H13.6716C14.202 4 14.7107 4.21071 15.0858 4.58579L16.9142 6.41421C17.2893 6.78928 17.5 7.29799 17.5 7.82843V7.82843Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 11.5H10" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14 8.5H10" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}
+
+export function IconeRelatorioInsightsRiscos(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M11.0046 6.00254C11.5573 5.45046 12.4528 5.45046 13.0055 6.00254C12.4534 5.44985 12.4534 4.5544 13.0055 4.00171C12.4528 4.55379 11.5573 4.55379 11.0046 4.00171C11.5567 4.5544 11.5567 5.44985 11.0046 6.00254Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M18.0074 6.00254C18.5601 5.45046 19.4556 5.45046 20.0083 6.00254C19.4562 5.44985 19.4562 4.5544 20.0083 4.00171C19.4556 4.55379 18.5601 4.55379 18.0074 4.00171C18.5595 4.5544 18.5595 5.44985 18.0074 6.00254Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12.006 9.88171C12.5918 9.29592 13.542 9.29636 14.1278 9.88215C14.7135 10.4679 14.714 11.4181 14.1282 12.0039L6.56378 19.5683C5.97799 20.1541 5.0278 20.1537 4.44201 19.5679C3.85623 18.9821 3.85578 18.0319 4.44157 17.4461L12.006 9.88171Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M18.0074 13.0055C18.5601 12.4534 19.4556 12.4534 20.0083 13.0055C19.4562 12.4528 19.4562 11.5573 20.0083 11.0046C19.4556 11.5567 18.5601 11.5567 18.0074 11.0046C18.5595 11.5573 18.5595 12.4528 18.0074 13.0055Z" stroke="#323232" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}

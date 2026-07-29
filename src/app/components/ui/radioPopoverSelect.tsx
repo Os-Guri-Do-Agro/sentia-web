@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { Pencil } from 'lucide-react'
+import { ChevronDown, Pencil } from 'lucide-react'
 import { colors } from '@/app/colors'
 
 export type RadioPopoverSelectOption = {
@@ -13,6 +13,11 @@ export type RadioPopoverSelectProps = {
   id: string
   label: string
   obrigatorio?: boolean
+  disabled?: boolean
+  /** Esconde o rótulo visualmente (mantém acessível para leitores de tela). */
+  hideLabel?: boolean
+  /** Ícone do trigger: lápis (padrão) ou seta de select. */
+  triggerIcon?: 'pencil' | 'chevron'
   value: string
   onChange: (value: string) => void
   onOpenChange?: (open: boolean) => void
@@ -33,6 +38,9 @@ export default function RadioPopoverSelect({
   id,
   label,
   obrigatorio,
+  disabled = false,
+  hideLabel = false,
+  triggerIcon = 'pencil',
   value,
   onChange,
   onOpenChange,
@@ -59,6 +67,7 @@ export default function RadioPopoverSelect({
   const rotuloSelecionado = options.find((o) => o.value === value)?.label ?? ''
 
   const atualizarAberto = (open: boolean) => {
+    if (disabled) return
     setAberto(open)
     onOpenChange?.(open)
   }
@@ -126,9 +135,10 @@ export default function RadioPopoverSelect({
     }, 0)
   }
 
-  const triggerClass =
-    triggerClassName ??
-    'w-full rounded-lg border border-neutral-200 bg-white py-2.5 pl-3 pr-10 text-left text-sm outline-none transition-shadow focus:border-neutral-300 focus:ring-2 focus:ring-neutral-100'
+  const triggerClass = disabled
+    ? 'w-full rounded-lg border border-slate-200 bg-slate-100 py-2.5 pl-3 pr-10 text-left text-sm text-slate-500 outline-none'
+    : (triggerClassName ??
+      'w-full rounded-lg border border-neutral-200 bg-white py-2.5 pl-3 pr-10 text-left text-sm outline-none transition-shadow focus:border-neutral-300 focus:ring-2 focus:ring-neutral-100')
 
   return (
     <div ref={containerRef} className={className ?? 'relative min-w-0'}>
@@ -151,32 +161,62 @@ export default function RadioPopoverSelect({
         />
       ) : null}
 
-      <span id={`${id}-label`} className="text-sm font-medium text-slate-900">
+      <span
+        id={`${id}-label`}
+        className={
+          hideLabel
+            ? 'sr-only'
+            : 'text-sm font-medium text-slate-900'
+        }
+      >
         {label}
-        {obrigatorio ? <span className="text-red-500"> *</span> : null}
+        {obrigatorio && !hideLabel ? <span className="text-red-500"> *</span> : null}
       </span>
       <button
         ref={triggerRef}
         type="button"
         id={id}
+        disabled={disabled}
         aria-labelledby={`${id}-label`}
-        onClick={() => atualizarAberto(!aberto)}
+        onClick={() => {
+          if (disabled) return
+          atualizarAberto(!aberto)
+        }}
         aria-haspopup="listbox"
         aria-expanded={aberto}
         aria-controls={listboxId}
         aria-invalid={comErro}
         aria-describedby={comErro ? erroId : undefined}
-        className={`relative mt-1.5 flex cursor-pointer items-center ${triggerClass} ${comErro ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : ''}`}
-        style={{ color: rotuloSelecionado ? colors.black : colors.grayMuted }}
+        className={`relative flex items-center ${hideLabel ? 'mt-0' : 'mt-1.5'} ${triggerClass} ${
+          disabled
+            ? 'cursor-not-allowed'
+            : `cursor-pointer ${comErro ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : ''}`
+        }`}
+        style={{
+          color: disabled
+            ? undefined
+            : rotuloSelecionado
+              ? colors.black
+              : colors.grayMuted,
+        }}
       >
         <span className="truncate">{rotuloSelecionado || placeholder}</span>
-        <Pencil
-          className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
-          aria-hidden
-        />
+        {triggerIcon === 'chevron' ? (
+          <ChevronDown
+            className={`pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400 transition-transform ${
+              aberto ? 'rotate-180' : ''
+            }`}
+            aria-hidden
+          />
+        ) : (
+          <Pencil
+            className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-slate-400"
+            aria-hidden
+          />
+        )}
       </button>
 
-      {aberto ? (
+      {aberto && !disabled ? (
         <div
           ref={popoverRef}
           id={listboxId}

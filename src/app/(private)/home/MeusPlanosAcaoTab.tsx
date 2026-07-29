@@ -328,8 +328,8 @@ export default function MeusPlanosAcaoTab() {
               className="shrink-0 object-contain"
             />
             <div className="min-w-0">
-              <h1 className="text-[22px] font-bold text-slate-900">Meus Planos de Ação</h1>
-              <p className="mt-1 max-w-3xl text-[18px] leading-[1.2] text-slate-600">
+              <h1 className="text-[22px] font-bold text-black">Meus Planos de Ação</h1>
+              <p className="mt-1 max-w-xl text-[18px] leading-[1.2] text-black">
                 Réguas de acompanhamento formais com rastreabilidade dos planos de ação
                 estabelecidos com a minha responsabilidade.
               </p>
@@ -445,7 +445,9 @@ export default function MeusPlanosAcaoTab() {
                                       >
                                         {initialsFromName(nome)}
                                       </span>
-                                      <span className="truncate text-black">{nome}</span>
+                                      <span className="truncate text-black" title={nome}>
+                                        {nome}
+                                      </span>
                                     </div>
                                   ) : (
                                     <span className="text-slate-300">—</span>

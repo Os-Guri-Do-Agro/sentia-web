@@ -461,6 +461,7 @@ export default function PlanosTransparenciaSalarialPage() {
                 <RadioPopoverSelect
                   id="acao-status-editar"
                   label="Status"
+                  disabled
                   value={acaoForm.status ?? ''}
                   onChange={(status) =>
                     setAcaoForm((f) => ({
@@ -469,7 +470,7 @@ export default function PlanosTransparenciaSalarialPage() {
                     }))
                   }
                   options={[
-                    { value: '', label: 'NÃO INICIADA' },
+                    { value: '', label: 'NÃO INICIADA'},
                     { value: 'CONCLUIDA', label: 'CONCLUÍDA' },
                   ]}
                   placeholder="Selecione o status"
@@ -477,7 +478,6 @@ export default function PlanosTransparenciaSalarialPage() {
                   popoverHint="Defina o status da ação."
                   triggerClassName={modalInputClass}
                 />
-
                 <button
                   type="submit"
                   disabled={!podeSalvarAcao || salvando}

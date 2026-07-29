@@ -39,3 +39,11 @@ export type {
   PlanoAcaoMeTipo,
   ResumoPlanoAcaoMe,
 } from './plano-acao-me'
+export type {
+  PlanoAcaoPainelItem,
+  PlanoAcaoPainelListResponse,
+  PlanoAcaoPainelQuery,
+  PlanoAcaoPainelStatusFiltro,
+  PlanoAcaoPainelTipo,
+  ResumoPlanoAcaoPainel,
+} from './plano-acao-painel'
