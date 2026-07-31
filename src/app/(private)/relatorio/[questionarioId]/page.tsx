@@ -360,7 +360,7 @@ export default function RelatorioPage() {
     if (!questionario) return false
     const emp = questionario.empresa
     const semCepUf = !emp?.cep?.trim() && !emp?.uf?.trim()
-    const semCnae = !emp?.cnaePrincipal?.trim()
+    const semCnae = !emp?.cnaeSetorSentiaId?.trim()
     const semGrauRisco = !emp?.grauRisco?.trim()
     const nomeResp =
       questionario.nomeResponsavelInterno?.trim() ||
@@ -707,7 +707,7 @@ export default function RelatorioPage() {
                   />
                   <MiniField
                     label="CNAE principal"
-                    value={questionario?.empresa?.cnaePrincipal?.trim() || '—'}
+                    value={questionario?.empresa?.cnaeSetorSentia?.codigoCnae?.trim() || '—'}
                   />
                   <MiniField label="Grau de Risco" value={questionario?.empresa?.grauRisco?.trim() || '—'} />
                   <MiniField

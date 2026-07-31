@@ -1,4 +1,5 @@
 export type { PapelEmpresa } from "./papel-empresa";
+export type { CnaeSetorSentia } from "./cnae-setor-sentia";
 export type { Empresa } from "./empresa";
 export type { RepresentanteLegal } from "./representante-legal";
 export type { ProfissionalHabilitado } from "./profissional-habilitado";

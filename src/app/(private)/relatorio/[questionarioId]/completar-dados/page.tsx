@@ -14,7 +14,10 @@ import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioSto
 import { extrairMensagemErro } from '@/app/service/error'
 import AppLoading from '@/app/components/ui/appLoading'
 import UfSelect from '@/app/components/ui/ufSelect'
+import CnaeSelect from '@/app/components/ui/cnaeSelect'
 import type { Questionario, QuestionarioListagem } from '@/types/models/questionario'
+import type { CnaeSetorSentia } from '@/types/models/cnae-setor-sentia'
+import { rotuloCnaeSetorSentia } from '@/utils/cnaeRotulo'
 import { ufBrasilValida } from '@/utils/brasilUfs'
 import { extrairData } from '@/utils/extrairData'
 
@@ -24,7 +27,8 @@ type CompletarDadosCampos = {
   nomeFantasia: string
   cep: string
   uf: string
-  cnae: string
+  cnaeSetorSentiaId: string
+  cnaeLabel: string
   grauRisco: string
   totalColab: string
   colabConvidados: string
@@ -43,7 +47,8 @@ const CAMPOS_VAZIOS: CompletarDadosCampos = {
   nomeFantasia: '',
   cep: '',
   uf: '',
-  cnae: '',
+  cnaeSetorSentiaId: '',
+  cnaeLabel: '',
   grauRisco: '',
   totalColab: '',
   colabConvidados: '',
@@ -96,7 +101,7 @@ function errosCamposObrigatorios(campos: CompletarDadosCampos): Partial<Record<k
     e.uf = 'Selecione a UF.'
   }
 
-  if (!campos.cnae.trim()) e.cnae = MSG_OBRIGATORIO
+  if (!campos.cnaeSetorSentiaId.trim()) e.cnaeSetorSentiaId = MSG_OBRIGATORIO
   if (!campos.grauRisco.trim()) e.grauRisco = MSG_OBRIGATORIO
 
   const t = campos.totalColab.trim()
@@ -163,7 +168,7 @@ type CompletarDadosPayload = {
       totalColaboradores: number | null
       cep: string
       uf: string
-      cnaePrincipal: string | null
+      cnaeSetorSentiaId: string | null
       grauRisco: string | null
       representanteLegal: {
         nome: string
@@ -211,7 +216,7 @@ function montarPayloadCompletarDados(
     totalColaboradores,
     cep: apenasDigitos(campos.cep),
     uf: campos.uf.trim().toUpperCase().slice(0, 2),
-    cnaePrincipal: campos.cnae.trim() || null,
+    cnaeSetorSentiaId: campos.cnaeSetorSentiaId.trim() || null,
     grauRisco: campos.grauRisco.trim() || null,
     representanteLegal: {
       nome: repNome,
@@ -260,6 +265,7 @@ function FieldWithPencil({
   erro,
   onBlurCampo,
   hint,
+  disabled = false,
 }: {
   id: string
   label: string
@@ -271,13 +277,14 @@ function FieldWithPencil({
   erro?: string | null
   onBlurCampo?: (valorAtual: string) => void
   hint?: string
+  disabled?: boolean
 }) {
   const comErro = Boolean(erro)
   return (
     <div className={className ?? 'min-w-0'}>
       <label
         htmlFor={id}
-        className="mb-1 flex items-center gap-1.5 cursor-pointer text-sm font-medium"
+        className={`mb-1 flex items-center gap-1.5 text-sm font-medium ${disabled ? 'cursor-default' : 'cursor-pointer'}`}
         style={{ color: colors.black }}
       >
         {label}
@@ -298,15 +305,22 @@ function FieldWithPencil({
           onChange={(e) => onChange(e.target.value)}
           onBlur={(e) => onBlurCampo?.(e.target.value)}
           placeholder={placeholder}
+          disabled={disabled}
+          readOnly={disabled}
           aria-invalid={comErro}
           aria-describedby={comErro ? `${id}-erro` : undefined}
-          className={`w-full cursor-text rounded-lg border bg-white py-2.5 pl-3 pr-10 text-sm outline-none transition-shadow placeholder:text-neutral-400 focus:ring-2 ${comErro
-            ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
-            : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
-            }`}
-          style={{ color: colors.black }}
+          className={`w-full rounded-lg border py-2.5 pl-3 pr-10 text-sm outline-none transition-shadow placeholder:text-neutral-400 ${
+            disabled
+              ? 'cursor-not-allowed border-neutral-200 bg-neutral-50 text-neutral-500'
+              : `cursor-text bg-white focus:ring-2 ${
+                  comErro
+                    ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+                    : 'border-neutral-200 focus:border-neutral-300 focus:ring-neutral-100'
+                }`
+          }`}
+          style={disabled ? undefined : { color: colors.black }}
         />
-        {type !== 'date' && (
+        {type !== 'date' && !disabled && (
           <Pencil
             className="pointer-events-none absolute right-3 top-1/2 z-10 size-4 -translate-y-1/2 text-neutral-400"
             aria-hidden
@@ -369,6 +383,16 @@ export default function CompletarDadosRelatorioPage() {
         const total = emp?.totalColaboradores
         const convidados = q.colaboradoresConvidados
 
+        const cnaeVinculado = emp?.cnaeSetorSentia ?? null
+        const cnaeId = emp?.cnaeSetorSentiaId?.trim() || cnaeVinculado?.id || ''
+        const cnaeLabel = cnaeVinculado ? rotuloCnaeSetorSentia(cnaeVinculado) : ''
+        const grauRiscoInicial =
+          emp?.grauRisco != null && String(emp.grauRisco).trim() !== ''
+            ? String(emp.grauRisco)
+            : cnaeVinculado?.grauRiscoNr4 != null
+              ? String(cnaeVinculado.grauRiscoNr4)
+              : ''
+
         setCampos({
           ...CAMPOS_VAZIOS,
           cnpj: emp?.cnpj ? maskCnpjBR(String(emp.cnpj)) : '',
@@ -376,8 +400,9 @@ export default function CompletarDadosRelatorioPage() {
           nomeFantasia: emp?.nomeFantasia != null ? String(emp.nomeFantasia) : '',
           cep: emp?.cep ? maskCepBR(String(emp.cep)) : '',
           uf: emp?.uf ? String(emp.uf).toUpperCase().slice(0, 2) : '',
-          cnae: emp?.cnaePrincipal != null ? String(emp.cnaePrincipal) : '',
-          grauRisco: emp?.grauRisco != null ? String(emp.grauRisco) : '',
+          cnaeSetorSentiaId: cnaeId,
+          cnaeLabel,
+          grauRisco: grauRiscoInicial,
           totalColab: total != null && !Number.isNaN(Number(total)) ? String(total) : '',
           colabConvidados: convidados != null && !Number.isNaN(Number(convidados)) ? String(convidados) : '',
           repNome: rep?.nome != null ? String(rep.nome) : '',
@@ -389,6 +414,30 @@ export default function CompletarDadosRelatorioPage() {
           encerramento: formatDateInput(q.dataFim),
         })
         setMostrarErrosValidacao(false)
+
+        if (cnaeId && !cnaeVinculado) {
+          try {
+            const cnaeRaw = await nextClient<CnaeSetorSentia | { data: CnaeSetorSentia }>(
+              `/api/cnae-setor-sentia/${encodeURIComponent(cnaeId)}`,
+            )
+            if (cancelado) return
+            const cnae = extrairData(cnaeRaw)
+            if (!cnae?.id) return
+            setCampos((prev) => ({
+              ...prev,
+              cnaeSetorSentiaId: cnae.id,
+              cnaeLabel: rotuloCnaeSetorSentia(cnae),
+              grauRisco:
+                prev.grauRisco.trim() !== ''
+                  ? prev.grauRisco
+                  : cnae.grauRiscoNr4 != null
+                    ? String(cnae.grauRiscoNr4)
+                    : '',
+            }))
+          } catch {
+            // mantém só o id; usuário pode rebuscar no select
+          }
+        }
       } catch (e) {
         if (!cancelado) {
           toast.danger(extrairMensagemErro(e, 'Erro ao carregar questionário'))
@@ -499,13 +548,27 @@ export default function CompletarDadosRelatorioPage() {
                 onChange={(uf) => atualizarCampos({ uf })}
                 erro={errosValidacao.uf}
               />
-              <FieldWithPencil
+              <CnaeSelect
                 id="cnae"
                 label="CNAE principal"
-                value={campos.cnae}
-                onChange={(v) => atualizarCampos({ cnae: v })}
-                erro={errosValidacao.cnae}
-                placeholder="CNAE principal"
+                valueId={campos.cnaeSetorSentiaId}
+                valueLabel={campos.cnaeLabel}
+                onChange={(cnae) => {
+                  if (!cnae) {
+                    atualizarCampos({
+                      cnaeSetorSentiaId: '',
+                      cnaeLabel: '',
+                      grauRisco: '',
+                    })
+                    return
+                  }
+                  atualizarCampos({
+                    cnaeSetorSentiaId: cnae.id,
+                    cnaeLabel: rotuloCnaeSetorSentia(cnae),
+                    grauRisco: String(cnae.grauRiscoNr4),
+                  })
+                }}
+                erro={errosValidacao.cnaeSetorSentiaId}
               />
               <FieldWithPencil
                 id="grau"
@@ -513,7 +576,8 @@ export default function CompletarDadosRelatorioPage() {
                 value={campos.grauRisco}
                 onChange={(v) => atualizarCampos({ grauRisco: v })}
                 erro={errosValidacao.grauRisco}
-                placeholder="Grau de Risco"
+                placeholder="Preenchido pelo CNAE"
+                disabled
               />
             </div>
 

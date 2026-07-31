@@ -3,6 +3,7 @@ import type { UsuarioEmpresa } from "./usuario-empresa";
 import type { Questionario } from "./questionario";
 import type { RepresentanteLegal } from "./representante-legal";
 import type { ProfissionalHabilitado } from "./profissional-habilitado";
+import type { CnaeSetorSentia } from "./cnae-setor-sentia";
 
 export interface Empresa {
   id: string;
@@ -14,13 +15,14 @@ export interface Empresa {
   totalColaboradores: number | null;
   cep: string | null;
   uf: string | null;
-  cnaePrincipal: string | null;
+  cnaeSetorSentiaId: string | null;
   grauRisco: string | null;
   createdAt: Date;
   updatedAt: Date | null;
   createdBy: string | null;
   updatedBy: string | null;
 
+  cnaeSetorSentia?: CnaeSetorSentia | null;
   centrosCusto?: CentroCusto[];
   usuariosEmpresa?: UsuarioEmpresa[];
   questionarios?: Questionario[];
