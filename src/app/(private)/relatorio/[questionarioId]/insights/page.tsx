@@ -317,6 +317,11 @@ export default function RelatorioInsightsPage() {
                 estatisticas={estatisticas}
                 gerandoPdf={gerandoPdf}
                 onBaixarPdf={baixarPdf}
+                onLogoError={() => {
+                  if (questionarioId) {
+                    void useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
+                  }
+                }}
               />
 
               <div data-pdf-grid="insights-exposicao-linha" className="grid grid-cols-1 gap-4 lg:grid-cols-3">

@@ -300,6 +300,11 @@ export default function RelatorioInsightsComentariosPage() {
                   estatisticas={estatisticas}
                   gerandoPdf={gerandoPdf}
                   onBaixarPdf={baixarPdf}
+                  onLogoError={() => {
+                    if (questionarioId) {
+                      void useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
+                    }
+                  }}
                 />
               </div>
 

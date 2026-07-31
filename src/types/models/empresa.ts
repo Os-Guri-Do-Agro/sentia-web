@@ -10,6 +10,8 @@ export interface Empresa {
   cnpj: string;
   razaoSocial: string;
   nomeFantasia: string | null;
+  /** URL assinada da logo (~1h). Null se a empresa ainda não tem logo. */
+  logoUrl: string | null;
   matriz: boolean;
   ativo: boolean;
   totalColaboradores: number | null;

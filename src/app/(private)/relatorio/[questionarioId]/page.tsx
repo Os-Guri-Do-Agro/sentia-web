@@ -12,6 +12,7 @@ import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
 import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
 import AppLoading from '@/app/components/ui/appLoading'
+import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import { extrairData } from '@/utils/extrairData'
 import { formatarDataCabecalho } from '@/utils/formatarData'
 import { valorNumero, valorPercentual } from '@/utils/formatarNumero'
@@ -622,17 +623,16 @@ export default function RelatorioPage() {
                     Empresa
                   </p>
                   <div className="mt-1 flex min-w-0 items-center gap-3">
-                    <div
-                      className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
-                      style={{ backgroundColor: colors.blue }}
-                      aria-hidden
-                    >
-                      {(questionario?.empresa?.nomeFantasia?.trim() ||
-                        questionario?.empresa?.razaoSocial?.trim() ||
-                        '?')
-                        .slice(0, 1)
-                        .toUpperCase()}
-                    </div>
+                    <EmpresaLogoAvatar
+                      logoUrl={questionario?.empresa?.logoUrl}
+                      nomeFantasia={questionario?.empresa?.nomeFantasia}
+                      razaoSocial={questionario?.empresa?.razaoSocial}
+                      onLogoError={() => {
+                        if (questionarioId) {
+                          void useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
+                        }
+                      }}
+                    />
                     <p className="truncate text-2xl font-bold leading-none sm:text-[28px]" style={{ color: colors.black }}>
                       {questionario?.empresa?.nomeFantasia?.trim() ||
                         questionario?.empresa?.razaoSocial?.trim() ||

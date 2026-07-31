@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { Download, Loader2 } from 'lucide-react'
 import { colors } from '@/app/colors'
+import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
 import {
   duracaoTextoColeta,
@@ -49,6 +50,8 @@ type Props = {
   estatisticas: EstatisticasCabecalho
   gerandoPdf?: boolean
   onBaixarPdf?: () => void
+  /** Refetch do questionário quando logoUrl assinada expira. */
+  onLogoError?: () => void
 }
 
 export default function RelatorioInsightsCabecalho({
@@ -56,6 +59,7 @@ export default function RelatorioInsightsCabecalho({
   estatisticas,
   gerandoPdf = false,
   onBaixarPdf,
+  onLogoError,
 }: Props) {
   const nomeResponsavelExibicao = useMemo(
     () =>
@@ -100,17 +104,12 @@ export default function RelatorioInsightsCabecalho({
             Empresa
           </p>
           <div className="mt-1 flex min-w-0 items-center gap-3">
-            <div
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
-              style={{ backgroundColor: colors.blue }}
-              aria-hidden
-            >
-              {(questionario.empresa?.nomeFantasia?.trim() ||
-                questionario.empresa?.razaoSocial?.trim() ||
-                '?')
-                .slice(0, 1)
-                .toUpperCase()}
-            </div>
+            <EmpresaLogoAvatar
+              logoUrl={questionario.empresa?.logoUrl}
+              nomeFantasia={questionario.empresa?.nomeFantasia}
+              razaoSocial={questionario.empresa?.razaoSocial}
+              onLogoError={onLogoError}
+            />
             <p
               className="truncate text-2xl font-bold leading-none sm:text-[28px]"
               style={{ color: colors.black }}
