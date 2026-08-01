@@ -14,6 +14,7 @@ import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioD
 import AppLoading from '@/app/components/ui/appLoading'
 import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import { extrairData } from '@/utils/extrairData'
+import { logoDoQuestionario } from '@/utils/logoEscopo'
 import { formatarDataCabecalho } from '@/utils/formatarData'
 import { valorNumero, valorPercentual } from '@/utils/formatarNumero'
 import {
@@ -624,9 +625,7 @@ export default function RelatorioPage() {
                   </p>
                   <div className="mt-1 flex min-w-0 items-center gap-3">
                     <EmpresaLogoAvatar
-                      logoUrl={questionario?.empresa?.logoUrl}
-                      nomeFantasia={questionario?.empresa?.nomeFantasia}
-                      razaoSocial={questionario?.empresa?.razaoSocial}
+                      {...logoDoQuestionario(questionario)}
                       onLogoError={() => {
                         if (questionarioId) {
                           void useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)

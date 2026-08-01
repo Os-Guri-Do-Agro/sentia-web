@@ -10,6 +10,7 @@ import { USER_HOME_PATH } from '@/app/service/auth'
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairData } from '@/utils/extrairData'
+import type { CentroCusto } from '@/types/models/centro-custo'
 import type { Empresa } from '@/types/models/empresa'
 import {
   IconeConfiguracoes,
@@ -21,6 +22,12 @@ import {
 } from '@/icons/icons'
 
 type NavIcon = FC<SVGProps<SVGSVGElement>>
+
+type LogoEscopo = {
+  logoUrl: string | null
+  nomeFantasia: string | null
+  razaoSocial: string | null
+}
 
 const menu: {
   name: string
@@ -41,30 +48,47 @@ const menu: {
 export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname()
   const [cookies] = useCookies(['token'])
-  const empresaId = useMemo(
-    () => getUserClaimsFromToken(cookies.token).empresaId,
+  const { empresaId, centroCustoId } = useMemo(
+    () => getUserClaimsFromToken(cookies.token),
     [cookies.token],
   )
-  const [empresa, setEmpresa] = useState<Empresa | null>(null)
+  const [logoEscopo, setLogoEscopo] = useState<LogoEscopo | null>(null)
 
-  const carregarEmpresa = useCallback(async () => {
-    if (!empresaId) {
-      setEmpresa(null)
-      return
-    }
+  const carregarLogo = useCallback(async () => {
     try {
-      const raw = await nextClient<Empresa | { data: Empresa }>(
-        `/api/empresa/${encodeURIComponent(empresaId)}`,
-      )
-      setEmpresa(extrairData(raw))
+      if (centroCustoId) {
+        const raw = await nextClient<CentroCusto | { data: CentroCusto }>(
+          `/api/centro-custo/${encodeURIComponent(centroCustoId)}`,
+        )
+        const centro = extrairData(raw)
+        setLogoEscopo({
+          logoUrl: centro.logoUrl?.trim() || null,
+          nomeFantasia: centro.nome?.trim() || null,
+          razaoSocial: null,
+        })
+        return
+      }
+      if (empresaId) {
+        const raw = await nextClient<Empresa | { data: Empresa }>(
+          `/api/empresa/${encodeURIComponent(empresaId)}`,
+        )
+        const empresa = extrairData(raw)
+        setLogoEscopo({
+          logoUrl: empresa.logoUrl?.trim() || null,
+          nomeFantasia: empresa.nomeFantasia?.trim() || null,
+          razaoSocial: empresa.razaoSocial?.trim() || null,
+        })
+        return
+      }
+      setLogoEscopo(null)
     } catch {
-      setEmpresa(null)
+      setLogoEscopo(null)
     }
-  }, [empresaId])
+  }, [centroCustoId, empresaId])
 
   useEffect(() => {
-    void carregarEmpresa()
-  }, [carregarEmpresa])
+    void carregarLogo()
+  }, [carregarLogo])
 
   const visibleMenu = menu.filter((item) => {
     if (item.adminOnly && !isAdmin) return false
@@ -81,13 +105,13 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
       <div className="w-full min-w-0">
         <div className="p-6">
           <EmpresaLogoAvatar
-            logoUrl={empresa?.logoUrl}
-            nomeFantasia={empresa?.nomeFantasia ?? (!empresa ? 'Sentia' : null)}
-            razaoSocial={empresa?.razaoSocial}
+            logoUrl={logoEscopo?.logoUrl}
+            nomeFantasia={logoEscopo?.nomeFantasia ?? (!logoEscopo ? 'Sentia' : null)}
+            razaoSocial={logoEscopo?.razaoSocial}
             className="h-10 w-10 text-[0.5em]"
             fallbackBg={colors.purple}
             onLogoError={() => {
-              void carregarEmpresa()
+              void carregarLogo()
             }}
           />
         </div>

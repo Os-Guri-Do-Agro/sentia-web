@@ -7,6 +7,8 @@ export interface CentroCusto {
   empresaId: string;
   nome: string;
   cnpj: string | null;
+  /** URL assinada da logo (~1h). Null se o centro ainda não tem logo. */
+  logoUrl: string | null;
   ativo: boolean;
   createdAt: Date;
   updatedAt: Date | null;

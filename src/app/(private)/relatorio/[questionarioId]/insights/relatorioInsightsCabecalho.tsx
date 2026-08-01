@@ -5,6 +5,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { colors } from '@/app/colors'
 import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
+import { logoDoQuestionario } from '@/utils/logoEscopo'
 import {
   duracaoTextoColeta,
   formatarDataCabecalho,
@@ -96,6 +97,8 @@ export default function RelatorioInsightsCabecalho({
     estatisticas?.totalRespondentes,
   ])
 
+  const logo = useMemo(() => logoDoQuestionario(questionario), [questionario])
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3">
@@ -105,9 +108,9 @@ export default function RelatorioInsightsCabecalho({
           </p>
           <div className="mt-1 flex min-w-0 items-center gap-3">
             <EmpresaLogoAvatar
-              logoUrl={questionario.empresa?.logoUrl}
-              nomeFantasia={questionario.empresa?.nomeFantasia}
-              razaoSocial={questionario.empresa?.razaoSocial}
+              logoUrl={logo.logoUrl}
+              nomeFantasia={logo.nomeFantasia}
+              razaoSocial={logo.razaoSocial}
               onLogoError={onLogoError}
             />
             <p
