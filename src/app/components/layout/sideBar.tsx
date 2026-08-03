@@ -61,8 +61,37 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
           `/api/centro-custo/${encodeURIComponent(centroCustoId)}`,
         )
         const centro = extrairData(raw)
+        const logoCentro = centro.logoUrl?.trim() || null
+        const logoEmpresaAninhada = centro.empresa?.logoUrl?.trim() || null
+
+        if (logoCentro || logoEmpresaAninhada) {
+          setLogoEscopo({
+            logoUrl: logoCentro || logoEmpresaAninhada,
+            nomeFantasia: centro.nome?.trim() || centro.empresa?.nomeFantasia?.trim() || null,
+            razaoSocial: centro.empresa?.razaoSocial?.trim() || null,
+          })
+          return
+        }
+
+        if (centro.empresaId) {
+          try {
+            const empRaw = await nextClient<Empresa | { data: Empresa }>(
+              `/api/empresa/${encodeURIComponent(centro.empresaId)}`,
+            )
+            const empresa = extrairData(empRaw)
+            setLogoEscopo({
+              logoUrl: empresa.logoUrl?.trim() || null,
+              nomeFantasia: centro.nome?.trim() || empresa.nomeFantasia?.trim() || null,
+              razaoSocial: empresa.razaoSocial?.trim() || null,
+            })
+            return
+          } catch {
+            // Sem acesso à empresa ou falha — cai no fallback do centro
+          }
+        }
+
         setLogoEscopo({
-          logoUrl: centro.logoUrl?.trim() || null,
+          logoUrl: null,
           nomeFantasia: centro.nome?.trim() || null,
           razaoSocial: null,
         })
