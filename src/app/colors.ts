@@ -14,7 +14,9 @@ export const colors = {
   grayPlaceholder: '#d1d5db',
   blue: '#306ED0',
   blueLight: '#84D8FC',
-  blueButton: "#1DA1F2"
+  blueDark: '#557991',
+  blueButton: "#1DA1F2",
+  footerBlack: '#222222',
 } as const;
 
 export type ColorKey = keyof typeof colors;

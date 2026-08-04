@@ -22,7 +22,7 @@ export default function SectionHero() {
         Olá, somos a Sentia. <br />
       </h1>
       <p className="mt-2 text-[32px] leading-[1.1]" style={{ color: colors.black }}>
-        <b>Ajudamos empresas a reduzir Custos Trabalhistas</b> identificando e mitigando os riscos antes que estes se
+        <b>Ajudamos empresas a reduzir Passivos Trabalhistas</b> identificando e mitigando os riscos antes que estes se
         tornem problemas financeiros.
       </p>
 

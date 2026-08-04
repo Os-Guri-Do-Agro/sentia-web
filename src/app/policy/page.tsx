@@ -43,7 +43,7 @@ export default function PolicyPage() {
       <header className="sticky top-0 z-10 border-b border-neutral-200/80 bg-white">
         <div className={`grid h-14 grid-cols-[1fr_auto_1fr] items-center sm:h-16 ${pageShell}`}>
           <button
-            onClick={() => router.push('/')}
+            onClick={() => router.back()}
             className="justify-self-start flex items-center gap-2 text-sm font-medium transition-opacity hover:opacity-70"
             style={{ color: colors.black }}
           >

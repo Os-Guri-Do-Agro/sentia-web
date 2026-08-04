@@ -100,7 +100,7 @@ export default function Beta() {
 
       <div
         id={activeView === 'hero' ? 'inicio' : activeView}
-        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' || activeView === 'sobre' || activeView === 'pricing' || activeView === 'suporte' ? 'justify-center' : 'justify-start'}`}
+        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' || activeView === 'pricing' || activeView === 'suporte' ? 'justify-center' : 'justify-start'}`}
       >
         {activeView === 'hero' && <SectionHero />}
         {activeView !== 'hero' && activeView !== 'suporte' && (() => {
