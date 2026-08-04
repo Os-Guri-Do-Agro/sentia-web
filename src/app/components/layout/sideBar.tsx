@@ -14,9 +14,9 @@ import type { CentroCusto } from '@/types/models/centro-custo'
 import type { Empresa } from '@/types/models/empresa'
 import {
   IconeConfiguracoes,
+  IconeExposicao,
   IconeGuiasProduto,
   IconeHome,
-  IconeInsightsDRE,
   IconeRelatorios,
   IconeSuporte,
 } from '@/icons/icons'
@@ -39,7 +39,7 @@ const menu: {
   { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
   { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
   { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
-  { name: 'Insights DRE', href: '/insights-dre', Icon: IconeInsightsDRE, adminOnly: true },
+  { name: 'Exposição', href: '/exposicao', Icon: IconeExposicao, adminOnly: true },
   { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
   { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },
@@ -132,17 +132,30 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
     >
 
       <div className="w-full min-w-0">
-        <div className="p-6">
+        <div className="flex min-w-0 items-center gap-3 p-6">
           <EmpresaLogoAvatar
             logoUrl={logoEscopo?.logoUrl}
             nomeFantasia={logoEscopo?.nomeFantasia ?? (!logoEscopo ? 'Sentia' : null)}
             razaoSocial={logoEscopo?.razaoSocial}
-            className="h-10 w-10 text-[0.5em]"
+            className="h-10 w-10 shrink-0 text-[0.5em]"
             fallbackBg={colors.purple}
             onLogoError={() => {
               void carregarLogo()
             }}
           />
+          <p
+            className="min-w-0 truncate text-sm font-bold leading-tight"
+            style={{ color: colors.black }}
+            title={
+              logoEscopo?.nomeFantasia?.trim() ||
+              logoEscopo?.razaoSocial?.trim() ||
+              undefined
+            }
+          >
+            {logoEscopo?.nomeFantasia?.trim() ||
+              logoEscopo?.razaoSocial?.trim() ||
+              'Sentia'}
+          </p>
         </div>
 
         <nav className="flex w-full min-w-0 flex-col">

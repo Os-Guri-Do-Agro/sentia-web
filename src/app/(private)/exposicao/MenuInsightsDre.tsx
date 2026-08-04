@@ -6,7 +6,7 @@ import { ABAS_INSIGHTS_DRE, insightsDreAbaHref, type InsightsDreAbaId } from './
 
 export default function MenuInsightsDre({ ativa }: { ativa: InsightsDreAbaId }) {
   return (
-    <nav className="flex flex-wrap gap-2" aria-label="Seções Insights DRE">
+    <nav className="flex flex-wrap gap-2" aria-label="Seções Exposição">
       {ABAS_INSIGHTS_DRE.map(({ id, label }) => {
         const selecionada = ativa === id
         return (

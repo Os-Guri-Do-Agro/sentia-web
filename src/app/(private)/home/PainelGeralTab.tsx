@@ -21,7 +21,7 @@ import {
   HREF_DOCUMENTOS_TRABALHISTAS,
   HREF_INSIGHTS_RISCOS,
   HREF_TRANSPARENCIA_SALARIAL,
-} from '@/app/(private)/insights-dre/constants'
+} from '@/app/(private)/exposicao/constants'
 import { initialsFromName } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'

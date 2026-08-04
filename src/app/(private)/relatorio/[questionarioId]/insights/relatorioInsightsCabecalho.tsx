@@ -117,9 +117,7 @@ export default function RelatorioInsightsCabecalho({
               className="truncate text-2xl font-bold leading-none sm:text-[28px]"
               style={{ color: colors.black }}
             >
-              {questionario.empresa?.nomeFantasia?.trim() ||
-                questionario.empresa?.razaoSocial?.trim() ||
-                '—'}
+              {logo.nomeFantasia || logo.razaoSocial || '—'}
             </p>
           </div>
         </div>

@@ -13,7 +13,6 @@ import Button from '@/app/components/ui/appButton'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
-import { IconeInsightsDRE } from '@/icons/icons'
 import type {
   ApiSuccess,
   DocumentoTrabalhistaItem,
@@ -26,6 +25,7 @@ import {
 } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import { extrairData } from '@/utils/extrairData'
+import { IconeExposicao } from '@/icons/icons'
 
 function EstadoVazio({
   titulo,
@@ -38,7 +38,7 @@ function EstadoVazio({
 }) {
   return (
     <div className="mx-auto flex max-w-lg flex-col items-center gap-4 px-6 py-20 text-center">
-      <IconeInsightsDRE className="size-12 opacity-40" aria-hidden />
+      <IconeExposicao className="size-12 opacity-40" aria-hidden />
       <h1 className="text-xl font-bold text-slate-900">{titulo}</h1>
       <p className="text-sm text-slate-600">{mensagem}</p>
       {acao ? (

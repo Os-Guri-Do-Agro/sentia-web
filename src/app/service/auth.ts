@@ -1,6 +1,6 @@
 import { getRoleFromToken, getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 
-export const ADMIN_ONLY_PATH_PREFIXES = ['/questionnaire', '/relatorio', '/insights-dre', '/guias-produto'] as const
+export const ADMIN_ONLY_PATH_PREFIXES = ['/questionnaire', '/relatorio', '/exposicao', '/guias-produto'] as const
 export const ADMIN_HOME_PATH = '/home'
 export const USER_HOME_PATH = '/home/usuario'
 export const USER_DEFAULT_PATH = USER_HOME_PATH

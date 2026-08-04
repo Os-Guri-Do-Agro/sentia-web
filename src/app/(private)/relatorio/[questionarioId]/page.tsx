@@ -535,6 +535,8 @@ export default function RelatorioPage() {
     dados?.totalRespondentes,
   ])
 
+  const logoCabecalho = useMemo(() => logoDoQuestionario(questionario), [questionario])
+
   const resumoColaboradorExibicao = useMemo(() => {
     const api = questionario?.resumoColaborador?.trim()
     if (api) return api
@@ -625,17 +627,20 @@ export default function RelatorioPage() {
                   </p>
                   <div className="mt-1 flex min-w-0 items-center gap-3">
                     <EmpresaLogoAvatar
-                      {...logoDoQuestionario(questionario)}
+                      logoUrl={logoCabecalho.logoUrl}
+                      nomeFantasia={logoCabecalho.nomeFantasia}
+                      razaoSocial={logoCabecalho.razaoSocial}
                       onLogoError={() => {
                         if (questionarioId) {
                           void useRelatorioQuestionarioStore.getState().fetchQuestionario(questionarioId)
                         }
                       }}
                     />
-                    <p className="truncate text-2xl font-bold leading-none sm:text-[28px]" style={{ color: colors.black }}>
-                      {questionario?.empresa?.nomeFantasia?.trim() ||
-                        questionario?.empresa?.razaoSocial?.trim() ||
-                        '—'}
+                    <p
+                      className="truncate text-2xl font-bold leading-none sm:text-[28px]"
+                      style={{ color: colors.black }}
+                    >
+                      {logoCabecalho.nomeFantasia || logoCabecalho.razaoSocial || '—'}
                     </p>
                   </div>
                 </div>
