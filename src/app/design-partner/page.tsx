@@ -292,7 +292,7 @@ export default function DesignPartnerPage() {
 
               <button
                 type="submit"
-                className={`mt-1 w-full shrink-0 rounded-lg py-2 text-[13px] font-semibold transition sm:py-2.5 sm:text-sm 2xl:py-3 2xl:text-base ${isFormComplete
+                className={`mt-1 w-full shrink-0 rounded-lg py-2.5 text-[13px] font-semibold transition sm:py-2.5 sm:text-sm 2xl:py-3 2xl:text-base ${isFormComplete
                   ? 'text-white hover:brightness-95'
                   : 'text-neutral-800 hover:bg-neutral-200'
                   }`}
