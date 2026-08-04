@@ -8,10 +8,10 @@ export default function SectionPricing() {
   const router = useRouter()
 
   const inclusos = [
-    'Acesso integral a versao Beta',
-    'Case publico (nome, logo, depoimento)',
-    'Participacao em rodadas periodicas de feedback estruturado.',
-    'Disponibilidade para servir como referencia em vendas futuras',
+    'Acesso integral e grátis a módulos versão Beta.',
+    'Participação em rodadas periódicas de feedback estruturado com nossos CEO e CTO.',
+    'Disponibilidade para servir como referência em vendas futuras.',
+    'Case público (nome, logo, depoimento).',
   ]
 
   return (
@@ -37,10 +37,10 @@ export default function SectionPricing() {
           </p>
 
           <p className="mt-3.5 2xl:mt-4 text-[34px] 2xl:text-[40px] font-semibold leading-none text-white">
-            <span>R$ 40% Off</span>
+            <span>R$ 30% Off</span>
             <span className="ml-2 text-[17px] 2xl:text-[20px] font-semibold">Valor do plano anual</span>
           </p>
-          <p className="mt-1.5 2xl:mt-2 text-[14px] 2xl:text-[16px] font-medium leading-none">Acesso por 180 dias / Full price depois</p>
+          <p className="mt-1.5 2xl:mt-2 text-[14px] 2xl:text-[16px] font-medium leading-none">Válido por 180 dias / Full price depois</p>
 
           <p className="mt-4 2xl:mt-5 text-[14px] 2xl:text-[16px] font-medium">O que esta incluido:</p>
           <ul className="mt-2.5 2xl:mt-3 space-y-2 2xl:space-y-2.5">
@@ -76,15 +76,15 @@ export default function SectionPricing() {
 
 
             <p className="mt-2.5 2xl:mt-3 max-w-[470px] 2xl:max-w-[510px] text-[18px] 2xl:text-[20px] font-bold leading-tight text-black">
-              Seja nosso Design Partner e ganhe 40% de desconto
-              no plano anual por 180 diase acesso antecipado.
+              <span className="font-normal">Seja nosso Design Partner e ganhe</span> 30% de desconto
+              no plano anual por 180 diase acesso exclusivo.
             </p>
 
             <p className="mt-4 2xl:mt-5 max-w-[520px] 2xl:max-w-[560px] text-[18px] 2xl:text-[20px] leading-[1.28] text-black">
-              Mas mais do que isso: você vai moldar a versão Beta <br />
-              ao lado do nosso time — feedback direto com o CEO <br />
-              e CTO, suavoz vai estar no centro das decisões. <br />
-              <strong>Não é só entrar cedo;<br />
+              Aqui sua opinião conta! Participe em rodadas periódicas <br />
+              de feedback estruturado com nossos CEO e CTO, onde <br />
+              sua voz vai estar no centro das decisões.<br />
+              <strong>Não é só entrar cedo;
                 É ajudar a construir.</strong>
             </p>
 

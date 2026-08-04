@@ -39,7 +39,7 @@ export default function SectionSuporte({ onModalClose }: SectionSuporteProps) {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-5">
             <div className="shrink-0">
               <Image
-                src="/betaProfileMan3.png"
+                src="/betaProfileMan6.png"
                 alt=""
                 width={56}
                 height={56}
@@ -47,7 +47,7 @@ export default function SectionSuporte({ onModalClose }: SectionSuporteProps) {
               />
             </div>
             <div className="min-w-0 flex-1">
-              <h1 className="text-[32px] font-semibold leading-tight text-black sm:text-[32px]">Suporte</h1>
+              <h1 className="text-[32px] font-semibold leading-tight text-black sm:text-[32px]">Contato</h1>
               <p className="text-[20px] leading-snug text-[#7E7D79] sm:text-[20px]" >
                 Entre em contato, responderemos prontamente!
               </p>

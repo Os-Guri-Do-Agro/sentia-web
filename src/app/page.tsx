@@ -1,6 +1,9 @@
 'use client'
 
-import Link from "next/link";
+import Link from 'next/link'
+import { Suspense } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import Image from 'next/image'
 import { colors } from '@/app/colors'
 import SectionHero from '@/app/components/landing/sectionHero'
 import SectionPricing from '@/app/components/landing/sectionPricing'
@@ -8,35 +11,51 @@ import SectionSobre from '@/app/components/landing/sectionSobre'
 import SectionSolucoes from '@/app/components/landing/sectionSolucoes'
 import SectionSuporte from '@/app/components/landing/sectionSuporte'
 import LandingHeaderAuth from '@/app/components/landing/landingHeaderAuth'
-import Image from 'next/image'
-import { useState } from 'react'
-import { IconInstagram, IconLinkedIn } from "@/icons/icons";
+import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 
-type LandingViewId = 'hero' | 'sobre' | 'solucoes' | 'pricing' | 'suporte'
+type LandingViewId = 'hero' | 'sobre' | 'solucoes' | 'pricing' | 'contato'
 
 type NavSectionId = Exclude<LandingViewId, 'hero'>
+
+const NAV_SECTIONS: { id: NavSectionId; label: string }[] = [
+  { id: 'sobre', label: 'Sobre' },
+  { id: 'solucoes', label: 'Soluções' },
+  { id: 'pricing', label: 'Pricing' },
+  { id: 'contato', label: 'Contato' },
+]
 
 const VIEW_BY_NAV = {
   sobre: SectionSobre,
   solucoes: SectionSolucoes,
   pricing: SectionPricing,
+} as const
+
+function isNavSectionId(valor: string | null): valor is NavSectionId {
+  return NAV_SECTIONS.some((secao) => secao.id === valor)
 }
 
-export default function Beta() {
+function resolveLandingView(abaParam: string | null): LandingViewId {
+  return isNavSectionId(abaParam) ? abaParam : 'hero'
+}
 
-  const [activeView, setActiveView] = useState<LandingViewId>('hero')
+function landingHref(view: LandingViewId): string {
+  return view === 'hero' ? '/' : `/?aba=${view}`
+}
 
-  const secoes: { id: NavSectionId; label: string }[] = [
-    { id: 'sobre', label: 'Sobre' },
-    { id: 'solucoes', label: 'Soluções' },
-    { id: 'pricing', label: 'Pricing' },
-    { id: 'suporte', label: 'Suporte' },
-  ]
+function BetaInner() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const activeView = resolveLandingView(searchParams.get('aba'))
 
-  const navActiveUnderline = "relative inline-block pb-1 after:pointer-events-none after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-[calc(100%+1.3rem)] after:-translate-x-1/2 after:bg-black after:content-['']"
+  const goToView = (view: LandingViewId) => {
+    if (view === activeView) return
+    router.push(landingHref(view))
+  }
 
-  const pageBackground =
-    activeView === 'suporte' ? colors.white : colors.grayBackground
+  const navActiveUnderline =
+    "relative inline-block pb-1 after:pointer-events-none after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-[calc(100%+1.3rem)] after:-translate-x-1/2 after:bg-black after:content-['']"
+
+  const pageBackground = activeView === 'contato' ? colors.white : colors.grayBackground
 
   return (
     <div
@@ -55,7 +74,7 @@ export default function Beta() {
               type="button"
               className="cursor-pointer border-0 bg-transparent p-0 text-left text-2xl font-bold sm:text-3xl"
               style={{ color: colors.black }}
-              onClick={() => setActiveView('hero')}
+              onClick={() => goToView('hero')}
               aria-label="Ir para início"
             >
               <Image
@@ -73,23 +92,23 @@ export default function Beta() {
             className="mx-auto flex max-w-[calc(100vw-10rem)] flex-wrap items-center justify-center gap-8 sm:max-w-none"
             aria-label="Principal"
           >
-            {secoes.map(({ id, label }) => (
+            {NAV_SECTIONS.map(({ id, label }) => (
               <button
                 key={id}
                 type="button"
                 aria-pressed={activeView === id}
                 className={`inline-block shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black sm:text-base ${activeView === id ? navActiveUnderline : 'pb-1'}`}
-                onClick={() => setActiveView(id)}
+                onClick={() => goToView(id)}
               >
                 {label}
               </button>
             ))}
-
           </nav>
 
           <LandingHeaderAuth />
         </div>
       </header>
+
       <img
         src="/smile.png"
         alt=""
@@ -100,24 +119,21 @@ export default function Beta() {
 
       <div
         id={activeView === 'hero' ? 'inicio' : activeView}
-        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' || activeView === 'pricing' || activeView === 'suporte' ? 'justify-center' : 'justify-start'}`}
+        className={`relative z-10 flex min-h-0 flex-1 flex-col items-center gap-5 scroll-mt-[72px] px-8 pb-3 pt-0 ${activeView === 'hero' || activeView === 'pricing' || activeView === 'contato' ? 'justify-center' : 'justify-start'}`}
       >
         {activeView === 'hero' && <SectionHero />}
-        {activeView !== 'hero' && activeView !== 'suporte' && (() => {
+        {activeView !== 'hero' && activeView !== 'contato' && (() => {
           const ActiveSectionView = VIEW_BY_NAV[activeView]
           return <ActiveSectionView />
         })()}
-        {activeView === 'suporte' && (
-          <SectionSuporte onModalClose={() => setActiveView('hero')} />
+        {activeView === 'contato' && (
+          <SectionSuporte onModalClose={() => goToView('hero')} />
         )}
       </div>
 
-      {activeView == 'hero' && (
+      {activeView === 'hero' && (
         <footer className="fixed bottom-2 z-20 w-full shrink-0 overflow-hidden bg-transparent">
-          <div
-            className="pointer-events-none absolute inset-0 "
-            aria-hidden
-          />
+          <div className="pointer-events-none absolute inset-0" aria-hidden />
           <div className="relative z-20 mx-auto flex w-full max-w-screen-2xl flex-col items-center">
             <div className="flex items-center gap-6 text-white">
               <a
@@ -149,5 +165,17 @@ export default function Beta() {
         </footer>
       )}
     </div>
-  );
+  )
+}
+
+export default function Beta() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex h-screen w-full items-center justify-center" style={{ backgroundColor: colors.grayBackground }} />
+      }
+    >
+      <BetaInner />
+    </Suspense>
+  )
 }

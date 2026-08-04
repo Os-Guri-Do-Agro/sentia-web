@@ -9,7 +9,7 @@ import ModalEnviado from '@/app/components/modal-enviado/modalEnviado'
 import { maskCelularBR55 } from '@/utils/phoneMask'
 
 const inputClass =
-  'w-full rounded-lg border border-black bg-white px-2.5 py-1.5 text-[13px] text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 2xl:px-3 2xl:py-2 2xl:text-sm'
+  'w-full rounded-lg border border-black bg-white px-3.5 py-2.5 text-[13px] text-black outline-none transition placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10 2xl:px-4 2xl:py-3 2xl:text-sm'
 
 const opcoesColaboradores = [
   { full: 'Até 50 colaboradores', short: 'Até 50' },
@@ -139,18 +139,17 @@ export default function DesignPartnerPage() {
               </h1>
 
               <p className="mt-2 text-[17px] font-bold leading-snug text-black sm:text-[18px] 2xl:text-[20px]">
-                Seja nosso Design Partner e ganhe 40% de desconto <br /> no plano anual por 180 dias e acesso antecipado.
+                <span className='font-normal'>Seja nosso Design Partner e ganhe </span> 30% de desconto <br /> no plano anual por 180 dias e acesso exclusivo.
               </p>
 
-              <p className="mt-3.5 max-w-xl text-[17px] leading-snug text-black sm:text-[18px] 2xl:mt-4 2xl:text-[20px]">
-                Mas mais do que isso: você vai moldar a versão Beta <br /> ao lado do nosso time — feedback direto com o CEO <br />e
-                CTO, sua voz vai estar no centro das decisões.<br />
-                <strong>Não é só entrar cedo; <br />
-                  É ajudar a construir.
-                </strong>
+              <p className="mt-4 2xl:mt-5 max-w-[520px] 2xl:max-w-[560px] text-[18px] 2xl:text-[20px] leading-[1.28] text-black">
+                Aqui sua opinião conta! Participe em rodadas periódicas <br />
+                de feedback estruturado com nossos CEO e CTO, onde <br />
+                sua voz vai estar no centro das decisões.<br />
+                <strong>Não é só entrar cedo;
+                  É ajudar a construir.</strong>
               </p>
-
-              <p className="mt-2 text-[17px] text-black sm:text-[18px] 2xl:text-[20px]">
+              <p className="mt-4 text-[17px] text-black sm:text-[18px] 2xl:text-[20px]">
                 <strong>*Preencha seus dados </strong>para entendermos um pouco <br />mais o seu contexto atual. 👉
               </p>
             </div>
@@ -250,7 +249,7 @@ export default function DesignPartnerPage() {
                     type="button"
                     id="dp-colaboradores-trigger"
                     onClick={() => setIsColaboradoresOpen((prev) => !prev)}
-                    className={`${inputClass} mt-1 flex h-9 w-full items-center justify-between text-left 2xl:h-10`}
+                    className={`${inputClass} mt-1 flex w-full items-center justify-between text-left`}
                     aria-haspopup="listbox"
                     aria-expanded={isColaboradoresOpen}
                     aria-controls="dp-colaboradores-listbox"
