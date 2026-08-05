@@ -8,6 +8,7 @@ import {
   ChevronDown,
   FileStack,
   Info,
+  LineChart,
   Pencil,
   Search,
   ThumbsUp,
@@ -20,6 +21,7 @@ import { colors } from '@/app/colors'
 import { DRE_CORES } from '@/app/(private)/exposicao/constants'
 import {
   IconeDocumentacao,
+  IconeEstrela,
   IconeExposicao,
   IconeMapeamento,
   IconePlanoAcao,
@@ -66,14 +68,14 @@ function SolucoesHero() {
       </h1>
 
       <p
-        className="mt-2 max-w-2xl text-[22px] leading-[1.35]"
+        className="mt-3 max-w-2xl text-[22px] leading-[1.35]"
         style={{ color: colors.black }}
       >
         A Sentia reduz passivos trabalhistas antes <br />
         que virem multas, litígios ou afastamentos.
       </p>
 
-      <div className="mt-8 flex flex-col items-center gap-2">
+      <div className="mt-15 flex flex-col items-center gap-2">
         <p className="max-w-2xl text-[12px] leading-[1.35]" style={{ color: colors.black }}>
           Veja abaixo mais em detalhe nossas soluções 👋
         </p>
@@ -1772,123 +1774,126 @@ function MockPlanoAcao() {
 function MockTriagem() {
   const kpis = [
     {
-      titulo: 'Incluídos no plano',
-      subtitulo: 'Este mês',
+      label: 'Incluídos no plano · este mês',
       valor: '18',
-      pill: '▲ +5 vs Junho',
-      pillBg: '#E6FAF5',
-      pillFg: '#00A389',
+      desc: 'Colaboradores novos em cuidado',
+      pill: '▲ +6 vs. Junho',
+      pillBg: '#D1FAE5',
+      pillFg: '#047857',
     },
     {
-      titulo: 'Em cuidado ativo',
-      subtitulo: 'Acumulado',
+      label: 'Em cuidado ativo · acumulado',
       valor: '127',
-      pill: '▲ +2.4%',
-      pillBg: '#E6FAF5',
-      pillFg: '#00A389',
+      desc: 'Colaboradores desde o início do módulo',
+      pill: '▲ +14% vs. mês anterior',
+      pillBg: '#D1FAE5',
+      pillFg: '#047857',
     },
     {
-      titulo: 'Risco Alto/Crítico',
-      subtitulo: 'Base total',
+      label: 'Risco alto/crítico · base total',
       valor: '8.4%',
-      pill: '▼ -2.1 pp',
-      pillBg: '#FFF4E5',
-      pillFg: '#ED8936',
+      desc: 'Da força de trabalho (850 colabs)',
+      pill: '▼ -2,1 pp vs. Fevereiro',
+      pillBg: '#FFEDD5',
+      pillFg: '#C2410C',
     },
     {
-      titulo: 'Custo Evitado Projetado',
-      subtitulo: '2026',
-      valor: 'R$3.2M',
-      pill: '▲ R$1.2M',
-      pillBg: '#EBF8FF',
-      pillFg: '#3182CE',
+      label: 'Custo evitado projetado - 2026',
+      valor: 'R$ 3.2M',
+      desc: 'Estimativa acumulada anualizada',
+      pill: '▲ ROI 8,4x sobre o módulo',
+      pillBg: '#D1FAE5',
+      pillFg: '#047857',
     },
   ] as const
 
   const custos = [
     {
       tag: 'BOM',
-      tagBg: '#E6FAF5',
-      tagFg: '#00A389',
+      tagBg: '#D1FAE5',
+      tagFg: '#047857',
       titulo: 'Afastamentos INSS Evitados',
       valor: 'R$ 1.016.000',
-      calc: '127 colabs. em cuidado × R$8.000/afastamento estimado',
+      calc: '127 colabs. em cuidado × R$8.000/afastamento × taxa de conversão histórica 100%',
       destaque: false,
     },
     {
       tag: 'BOM',
-      tagBg: '#E6FAF5',
-      tagFg: '#00A389',
+      tagBg: '#D1FAE5',
+      tagFg: '#047857',
       titulo: 'Litígios Trabalhistas Evitados',
       valor: 'R$ 840.000',
-      calc: '14 casos evitados × R$60.000/litígio médio',
+      calc: '14 litígios prevenidos estimados × R$60.000/litígio (taxa setor Indústria/Logística)',
+      destaque: false,
+    },
+    {
+      tag: 'BOM',
+      tagBg: '#D1FAE5',
+      tagFg: '#047857',
+      titulo: 'Turnover Evitado',
+      valor: 'R$ 1.125.000',
+      calc: '45 desligamentos prevenidos estimados × R$25.000/desligamento (reposição + produtividade)',
       destaque: false,
     },
     {
       tag: 'ELEVADO',
-      tagBg: '#FFF4E5',
-      tagFg: '#ED8936',
-      titulo: 'Turnover Evitado',
-      valor: 'R$ 1.125.000',
-      calc: '45 retenções × R$25.000/substituição',
-      destaque: false,
-    },
-    {
-      tag: 'BOM',
-      tagBg: '#E6FAF5',
-      tagFg: '#00A389',
+      tagBg: '#D1FAE5',
+      tagFg: '#047857',
       titulo: 'Absenteísmo Reduzido',
       valor: 'R$ 228.000',
-      calc: '570 dias evitados × R$400/dia',
+      calc: 'Cálculo efetuado de 570 dias evitados × R$400/dia (produtividade perdida)',
       destaque: false,
     },
     {
-      tag: 'TOTAL',
-      tagBg: '#333333',
-      tagFg: '#FFFFFF',
-      titulo: 'Total Evitado Estimado — 2026',
+      tag: 'ELEVADO',
+      tagBg: '#D1FAE5',
+      tagFg: '#047857',
+      titulo: '💰 Total Evitado Estimado · 2026',
       valor: 'R$ 3.209.000',
-      calc: 'Soma dos 4 vetores de custo evitado',
+      calc: 'Cálculo do Acumulado Jan–Jul · 127 colaboradores total em cuidado Clínico',
       destaque: true,
     },
     {
-      tag: 'ROI',
-      tagBg: '#333333',
-      tagFg: '#FFFFFF',
-      titulo: 'ROI ao período — ICPA',
+      tag: 'ÓTIMO',
+      tagBg: '#EDE9FE',
+      tagFg: '#74218F',
+      titulo: '💰 ROI ao período · 2026',
       valor: 'ROI = 8.4X',
-      calc: 'Custo evitado ÷ investimento do módulo',
+      calc: 'Cálculo do Acumulado Jan–Jul · Investimento no período vs Retorno efetivo mensurável',
       destaque: true,
     },
   ] as const
 
   const barras = [
-    { label: 'Afast.', pct: 85, cor: '#00A389' },
-    { label: 'Turnover', pct: 95, cor: '#557991' },
-    { label: 'Litígios', pct: 70, cor: '#84D8FC' },
-    { label: 'Absent.', pct: 30, cor: '#A78BFA' },
+    { label: 'Afastamentos\nINSS', pct: 84, cor: '#83B8C0' },
+    { label: 'Turnover', pct: 96, cor: '#7C9CB9' },
+    { label: 'Litígios', pct: 42, cor: '#83A8E7' },
+    { label: 'Absenteísmo', pct: 21, cor: '#AF80C0' },
   ]
 
+  const yLabels = ['R$1200K', 'R$1000K', 'R$800K', 'R$600K', 'R$400K', 'R$200K']
+
   const projecao = [
-    { com: 28, sem: 32 },
-    { com: 34, sem: 42 },
-    { com: 40, sem: 55 },
-    { com: 48, sem: 68 },
-    { com: 54, sem: 80 },
-    { com: 60, sem: 92 },
+    { com: 12, sem: 25 },
+    { com: 14, sem: 32 },
+    { com: 16, sem: 40 },
+    { com: 18, sem: 48 },
+    { com: 21, sem: 56 },
+    { com: 25, sem: 65 },
   ]
   const meses = ['Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago']
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
+    <div className="overflow-hidden rounded-2xl border border-black/5 bg-[#F8FAFC] p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold text-black">
+          <p className="text-[11px] font-bold leading-tight text-black sm:text-[12px]">
             Triagem · Relatório Mensal · Julho 2026
           </p>
-          <p className="mt-0.5 text-[7px] text-slate-500">Gerado automaticamente em 01/07/2026</p>
+          <p className="mt-0.5 text-[7px] text-slate-500">Gerado automaticamente em 01/07/2026.</p>
           <p className="mt-0.5 text-[6px] leading-snug text-slate-400">
-            Dados agregados e anonimizados — 100% compliance LGPD.
+            Dados agregados e anonimizados — 100% compliance LGPD. Nenhum dado individual é
+            exibido.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-1">
@@ -1912,69 +1917,102 @@ function MockTriagem() {
         </div>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {kpis.map((kpi) => (
-          <div
-            key={kpi.titulo}
-            className="flex flex-col rounded-lg border border-slate-200 bg-white px-2 py-1.5"
-          >
-            <p className="text-[6px] font-semibold uppercase tracking-wide text-slate-500">
-              {kpi.titulo}
-            </p>
-            <p className="text-[5px] text-slate-400">{kpi.subtitulo}</p>
-            <p className="mt-1 text-[16px] font-bold leading-none text-black">{kpi.valor}</p>
-            <span
-              className="mt-auto inline-flex w-fit rounded px-1.5 py-0.5 text-[5px] font-bold"
-              style={{ backgroundColor: kpi.pillBg, color: kpi.pillFg }}
+      <div
+        className="mt-2.5 overflow-hidden rounded-xl pb-1.5"
+        style={{ backgroundColor: '#EDF3FD' }}
+      >
+        <div
+          className="inline-flex items-center gap-1 rounded-br-lg px-2 py-0.5"
+          style={{ backgroundColor: '#EDF3FD', color: '#74218F' }}
+        >
+          <LineChart className="size-2.5 shrink-0" aria-hidden />
+          <span className="text-[6px] font-bold uppercase tracking-wide">
+            Resumo executivo <span className="font-semibold normal-case">· Julho 2026</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4">
+          {kpis.map((kpi, index) => (
+            <div
+              key={kpi.label}
+              className="relative flex flex-col items-center px-1.5 py-1 text-center sm:px-2"
             >
-              {kpi.pill}
-            </span>
-          </div>
-        ))}
+              {index > 0 ? (
+                <span
+                  className={`absolute top-1.5 bottom-1.5 left-0 w-px bg-slate-300/70 ${index % 2 === 1 ? 'block' : 'hidden sm:block'
+                    }`}
+                  aria-hidden
+                />
+              ) : null}
+              <p className="text-[5px] font-bold uppercase leading-tight tracking-wide text-slate-700">
+                {kpi.label}
+              </p>
+              <p className="mt-1 text-[16px] font-bold leading-none text-black sm:text-[18px]">
+                {kpi.valor}
+              </p>
+              <p className="mt-0.5 text-[5px] leading-tight text-slate-500">{kpi.desc}</p>
+              <div
+                className="mt-1.5 w-full rounded-md px-1 py-0.5 text-[5px] font-bold"
+                style={{ backgroundColor: kpi.pillBg, color: kpi.pillFg }}
+              >
+                {kpi.pill}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="mt-2.5 flex items-center gap-1">
-        <span className="text-[9px]" aria-hidden>
-          🏆
+        <span className="text-[10px]" aria-hidden>
+          💰
         </span>
-        <p className="text-[8px] font-bold text-black">
+        <p className="text-[8px] font-bold text-black sm:text-[9px]">
           Impacto Financeiro e Redução de Custos Projetados
         </p>
       </div>
-      <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+      <p className="mt-0.5 text-[8px] font-bold leading-tight text-slate-800">
+        Custo Evitado · Módulo de Triagem · Acumulado 2026
+      </p>
+      <p className="mt-0.5 text-[6px] leading-snug text-slate-500">
+        Modelo de Colaboradores em cuidado ativo vs. cenário sem intervenção
+      </p>
+
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
         {custos.map((item) => (
           <div
             key={item.titulo}
-            className="rounded-lg border px-1.5 pt-0.5 pb-1"
+            className="flex min-h-[4.75rem] flex-col rounded-lg border px-2 pt-2 pb-1.5 sm:min-h-[5.25rem]"
             style={
               item.destaque
                 ? { borderColor: '#111111', backgroundColor: '#111111' }
                 : { borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' }
             }
           >
-            <span
-              className="inline-flex rounded px-1 py-px text-[5px] font-bold uppercase leading-none"
-              style={{ backgroundColor: item.tagBg, color: item.tagFg }}
-            >
-              {item.tag}
-            </span>
+            <div className="flex items-center gap-1">
+              <span
+                className="inline-flex shrink-0 rounded px-1 py-px text-[5px] font-bold uppercase leading-none"
+                style={{ backgroundColor: item.tagBg, color: item.tagFg }}
+              >
+                {item.tag}
+              </span>
+              <p
+                className="min-w-0 text-[5.5px] font-semibold uppercase leading-tight tracking-wide"
+                style={{ color: item.destaque ? '#FFFFFF' : '#64748B' }}
+              >
+                {item.titulo}
+              </p>
+            </div>
             <p
-              className="mt-0.5 text-[6px] font-semibold leading-tight"
-              style={{ color: item.destaque ? '#A3A3A3' : '#64748B' }}
-            >
-              {item.titulo}
-            </p>
-            <p
-              className="mt-0.5 text-[11px] font-bold leading-none"
-              style={{ color: item.destaque ? '#FFFFFF' : '#000000' }}
+              className="mt-1.5 text-[20px] font-bold leading-none"
+              style={{ color: item.destaque ? '#FFFFFF' : '#0F172A' }}
             >
               {item.valor}
             </p>
             <div
-              className="mt-1 rounded px-1 py-0.5 text-[5px] leading-[1.15]"
+              className="mt-auto rounded px-1.5 py-1 text-[5px] leading-[1.25]"
               style={{
-                backgroundColor: item.destaque ? '#222222' : '#F1F5F9',
-                color: item.destaque ? '#A3A3A3' : '#64748B',
+                backgroundColor: item.destaque ? '#FFFFFF' : '#EBEBEB',
+                color: '#64748B',
               }}
             >
               {item.calc}
@@ -1984,67 +2022,114 @@ function MockTriagem() {
       </div>
 
       <div
-        className="mt-1.5 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[6px] font-semibold"
-        style={{ backgroundColor: '#EBF8FF', color: '#2B6CB0' }}
+        className="mt-2 rounded-lg px-2.5 py-2 text-[6px] leading-relaxed"
+        style={{ backgroundColor: '#EEF4FF' }}
       >
-        <Check className="size-2.5 shrink-0" strokeWidth={3} aria-hidden />
-        <span>
-          Total projetado de R$ 3.209.000 evitados em 2026 · ROI 8.4X sobre o investimento do módulo
-        </span>
+        <p className="flex items-center gap-1 font-semibold" style={{ color: '#2B6CB0' }}>
+          <span className="inline-flex size-3.5 shrink-0 items-center justify-center rounded-full bg-white">
+            <IconeEstrela className="size-2" aria-hidden />
+          </span>
+          <span>Total estimado: ROI: 8,4x</span>
+        </p>
+        <p className="mt-0.5 pl-3.5 text-slate-700">
+          • R$3.209.000 | Custo anual do Módulo Triagem: ~R$382.500 |{' '}
+          <strong>ROI MODELO TRIAGEM: 8,4x</strong> ✓
+        </p>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-        <div className="rounded-lg border border-slate-200 p-2">
-          <p className="text-[7px] font-bold text-black">Composição do Custo Evitado na Folha</p>
-          <div className="mt-2 flex h-[4.5rem] items-end justify-between gap-2 px-1">
-            {barras.map((barra) => (
-              <div key={barra.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
-                <div
-                  className="w-full max-w-[1.75rem] rounded-t-sm"
-                  style={{ height: `${barra.pct}%`, backgroundColor: barra.cor }}
-                />
-                <span className="truncate text-[5px] text-slate-500">{barra.label}</span>
+      <p className="mt-2.5 text-[8px] font-bold text-black sm:text-[9px]">
+        Impacto na Folha de Pagamento
+      </p>
+      <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white p-2">
+          <p className="text-[9px] font-bold text-black">Composição do Custo Evitado na Folha</p>
+          <p className="mt-0.5 text-[6px] text-slate-400">Estimativa mensal média · Jul 2026</p>
+          <div className="mt-2 flex gap-1">
+            <div className="flex h-[4.75rem] flex-col justify-between py-0.5 text-[4.5px] text-slate-400">
+              {yLabels.map((label) => (
+                <span key={label}>{label}</span>
+              ))}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="relative h-[4.75rem]">
+                <div className="pointer-events-none absolute inset-0 flex flex-col justify-between py-0.5">
+                  {yLabels.map((label) => (
+                    <div key={label} className="border-t border-slate-100" />
+                  ))}
+                </div>
+                <div className="relative flex h-full items-end justify-between gap-1.5 px-1">
+                  {barras.map((barra) => (
+                    <div key={barra.label} className="flex h-full min-w-0 flex-1 items-end justify-center">
+                      <div
+                        className="w-full max-w-[1.6rem] rounded-t-sm"
+                        style={{ height: `${barra.pct}%`, backgroundColor: barra.cor }}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
+              <div className="mt-0.5 flex justify-between gap-1.5 px-1">
+                {barras.map((barra) => (
+                  <span
+                    key={barra.label}
+                    className="min-w-0 flex-1 whitespace-pre-line text-center text-[4.5px] leading-tight text-slate-500"
+                  >
+                    {barra.label}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
 
-        <div className="rounded-lg border border-slate-200 p-2">
-          <p className="text-[7px] font-bold text-black">Projeção: Cenário Com vs. Sem Módulo</p>
-          <div className="relative mt-1 h-[4.5rem]">
-            <svg viewBox="0 0 140 64" className="h-full w-full" aria-hidden>
-              {[12, 28, 44, 60].map((y) => (
-                <line
-                  key={y}
-                  x1="8"
-                  x2="132"
-                  y1={y}
-                  y2={y}
-                  stroke="#E2E8F0"
-                  strokeWidth="0.75"
-                />
-              ))}
+        <div className="rounded-xl border border-slate-200 bg-white p-2">
+          <p className="text-[9px] font-bold text-black">Projeção: Cenário Com vs. Sem Módulo</p>
+          <p className="mt-0.5 text-[6px] text-slate-400">
+            Custo acumulado estimado em R$ · 12 meses
+          </p>
+          <div className="relative mt-2 h-[5.5rem] w-full">
+            <svg
+              viewBox="0 0 240 72"
+              className="h-full w-full"
+              preserveAspectRatio="none"
+              aria-hidden
+            >
+              {[0, 20, 40, 60, 80, 100].map((pct, i) => {
+                const y = 8 + i * 10
+                return (
+                  <g key={pct}>
+                    <line x1="28" x2="234" y1={y} y2={y} stroke="#E2E8F0" strokeWidth="0.75" />
+                    <text x="24" y={y + 1.5} textAnchor="end" fontSize="4" fill="#94A3B8">
+                      {100 - pct}%
+                    </text>
+                  </g>
+                )
+              })}
               <polyline
                 fill="none"
-                stroke="#CBD5E1"
-                strokeWidth="1.75"
+                stroke="#C4B5FD"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 points={projecao
-                  .map((p, i) => `${12 + i * 22},${58 - p.sem * 0.5}`)
+                  .map((p, i) => `${36 + i * 38},${58 - p.sem * 0.5}`)
                   .join(' ')}
               />
               <polyline
                 fill="none"
-                stroke="#7C3AED"
+                stroke="#83A8E7"
                 strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 points={projecao
-                  .map((p, i) => `${12 + i * 22},${58 - p.com * 0.5}`)
+                  .map((p, i) => `${36 + i * 38},${58 - p.com * 0.5}`)
                   .join(' ')}
               />
               {meses.map((mes, i) => (
                 <text
                   key={mes}
-                  x={12 + i * 22}
-                  y="63"
+                  x={36 + i * 38}
+                  y="70"
                   textAnchor="middle"
                   fontSize="4.5"
                   fill="#94A3B8"
@@ -2054,12 +2139,14 @@ function MockTriagem() {
               ))}
             </svg>
           </div>
-          <div className="mt-1 flex justify-center gap-3 text-[5px] text-slate-500">
+          <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[5px] text-slate-500">
             <span className="inline-flex items-center gap-1">
-              <span className="h-0.5 w-2.5 rounded bg-[#7C3AED]" /> Com módulo
+              <span className="size-1.5 rounded-full bg-[#C4B5FD]" />
+              Sem Módulo (projeção)
             </span>
             <span className="inline-flex items-center gap-1">
-              <span className="h-0.5 w-2.5 rounded bg-slate-300" /> Sem módulo
+              <span className="size-1.5 rounded-full bg-[#83A8E7]" />
+              Com Módulo (projeção)
             </span>
           </div>
         </div>

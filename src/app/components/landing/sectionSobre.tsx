@@ -17,7 +17,7 @@ const FAQ_ITEMS = [
   {
     question: 'Como a Sentia ajuda na redução de Passivos Trabalhistas?',
     answer:
-      'Identificamos e quantificamos os vetores de risco — multas NR-1, litígios trabalhistas, afastamentos INSS e turnover — antes que se tornem perdas no resultado. Cada risco tem impacto estimado em R$ e um plano de ação associado, para que a empresa actue com antecedência em vez de remediar.',
+      'Identificamos e quantificamos os vetores de risco — multas NR-1, litígios trabalhistas, afastamentos INSS e turnover — antes que se tornem perdas no resultado. Cada risco tem impacto estimado em R$ e um plano de ação associado, para que a empresa atue com antecedência em vez de remediar.',
   },
   {
     question: 'A Sentia ajuda na adequação à NR-1?',
@@ -186,8 +186,8 @@ function SobreFaq() {
                 />
               </button>
               {isOpen ? (
-                <div className="px-4 pb-4">
-                  <p className="text-[15px] leading-[1.45] text-black sm:text-[15px]">{item.answer}</p>
+                <div className="px-4 pb-4 mt-[-15px]">
+                  <p className="text-[15px] leading-[1.45] text-black">{item.answer}</p>
                 </div>
               ) : null}
             </div>
