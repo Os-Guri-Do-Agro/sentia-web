@@ -360,3 +360,43 @@ export function IconeRelatorioInsightsRiscos(props: SVGProps<SVGSVGElement>) {
 
     )
 }
+
+
+export function IconeMapeamento(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M6.44425 3.24319L3.36381 4.26975C2.73463 4.47922 2.3103 5.06835 2.3103 5.73141V14.1564C2.3103 14.7286 2.91253 15.1013 3.42465 14.8449L6.24171 13.4364C6.67528 13.2192 7.18586 13.2192 7.61944 13.4364L10.8624 15.0582C11.2959 15.2754 11.8065 15.2754 12.2401 15.0582L15.3205 13.518C15.8427 13.2569 16.1723 12.7232 16.1723 12.1403V4.14884C16.1723 3.62286 15.6571 3.25166 15.1588 3.41801L12.0391 4.45765C11.7226 4.56316 11.3814 4.56316 11.0649 4.45765L7.41767 3.24319C7.10192 3.13769 6.75999 3.13769 6.44425 3.24319V3.24319Z" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M11.5516 7.33984V11.9143" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M6.93095 5.79883V10.3733" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}
+
+export function IconePlanoAcao(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M14.209 10.6972C14.5611 10.4447 14.8932 10.1652 15.2021 9.86133" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3.28809 9.86133C3.59691 10.166 3.92894 10.4463 4.28117 10.6996" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.0896 4.13659V2.69666C8.0896 2.05842 8.607 1.54102 9.24524 1.54102V1.54102C9.88349 1.54102 10.4009 2.05842 10.4009 2.69666V4.13737" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="9.24513" cy="6.16383" r="2.31129" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.94709 8.37034L13.8516 16.1794H15.4087V13.0977L11.4749 5.23084C11.0526 4.38625 10.1895 3.85267 9.24523 3.85254V3.85254C8.30098 3.85267 7.43783 4.38625 7.0156 5.23084L3.08179 13.0977V16.1794H4.62265L8.52719 8.37034" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M11.7359 11.9482C10.1082 12.4493 8.36701 12.4472 6.74048 11.9421" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M9.20656 6.16354C9.20656 6.18481 9.2238 6.20206 9.24508 6.20206C9.26635 6.20206 9.2836 6.18481 9.2836 6.16354C9.2836 6.14226 9.26635 6.12501 9.24508 6.12501C9.2238 6.12501 9.20656 6.14226 9.20656 6.16354" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    )
+}
+
+export function IconeDocumentacao(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M15.402 13.8626H5.39062" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M5.39065 16.1724H14.632C15.0571 16.1724 15.4021 15.8274 15.4021 15.4023V11.5518H5.39065C4.11458 11.5518 3.08032 12.586 3.08032 13.8621V13.8621C3.08032 15.1382 4.11458 16.1724 5.39065 16.1724Z" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.47119 5.39091H11.5516" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M8.47119 8.47099H11.5516" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5.39067 2.31055V11.5519" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3.08032 13.8622V4.62087C3.08032 3.3448 4.11458 2.31055 5.39065 2.31055H14.632C15.0571 2.31055 15.4021 2.65556 15.4021 3.08066V11.5519" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}
