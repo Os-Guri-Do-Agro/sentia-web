@@ -400,3 +400,23 @@ export function IconeDocumentacao(props: SVGProps<SVGSVGElement>) {
 
     )
 }
+
+export function IconeResumoPlanoAcao(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M3.96436 6.60784L5.35192 6.43649C5.44941 6.42454 5.54011 6.38035 5.60961 6.31095L8.97103 2.95173C9.34323 2.57934 9.34323 1.97577 8.97103 1.60337V1.60337C8.59863 1.23117 7.99506 1.23117 7.62267 1.60337L4.29252 4.93352C4.22508 5.00094 4.18133 5.08843 4.16786 5.18284L3.96436 6.60784Z" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="5.06574" cy="5.50593" r="3.74421" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+    )
+}
+
+export function IconePlanoSemResponsavel(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M5.28339 4.84437V3.52344" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5.28329 6.05379C5.26879 6.05379 5.25487 6.05955 5.24462 6.0698C5.23436 6.08006 5.22859 6.09397 5.22859 6.10848V6.10917C5.22873 6.13143 5.24226 6.15141 5.26288 6.15981C5.2835 6.1682 5.30715 6.16334 5.32279 6.1475C5.33843 6.13166 5.343 6.10796 5.33435 6.08745C5.3257 6.06694 5.30555 6.05365 5.28329 6.05379" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M1.11036 4.67595C0.78422 4.31514 0.808568 3.75922 1.165 3.4283C2.27429 2.36648 3.74827 1.77007 5.28382 1.76172C6.81938 1.77007 8.29336 2.36649 9.40264 3.42832C9.7591 3.75925 9.78343 4.31521 9.45724 4.67601L5.93278 8.52111C5.76598 8.7031 5.53045 8.80671 5.28358 8.8067C5.03672 8.80669 4.8012 8.70307 4.6344 8.52107L1.11036 4.67595Z" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+
+    )
+}

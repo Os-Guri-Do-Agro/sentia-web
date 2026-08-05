@@ -7,27 +7,44 @@ import {
   Check,
   ChevronDown,
   FileStack,
-  FileText,
-  Funnel,
   Info,
-  LayoutDashboard,
-  ListChecks,
+  Pencil,
   Search,
   ThumbsUp,
+  Trash2,
   Triangle,
   X,
 } from 'lucide-react'
 import Image from 'next/image'
 import { colors } from '@/app/colors'
 import { DRE_CORES } from '@/app/(private)/exposicao/constants'
-import { IconeDocumentacao, IconeExposicao, IconeMapeamento, IconePlanoAcao, IconeRelatorioTransparenciaSalarial, IconInstagram, IconLinkedIn } from '@/icons/icons'
+import {
+  IconeDocumentacao,
+  IconeExposicao,
+  IconeMapeamento,
+  IconePlanoAcao,
+  IconePlanoSemResponsavel,
+  IconeRelatorioDocumentosTrabalhistas,
+  IconeRelatorioExposicaoFinanceira,
+  IconeRelatorioInsightsRiscos,
+  IconeRelatorioTransparenciaSalarial,
+  IconeResumoPlanoAcao,
+  IconeUser,
+  IconInstagram,
+  IconLinkedIn,
+} from '@/icons/icons'
 import { maskCelularBR55 } from '@/utils/phoneMask'
 
 const BG_SECAO = '#C2C1C2'
 const APP_CHECKBOX_GREEN = '#047857'
 const APP_CHECKBOX_CHECKED_ROW_BG = '#E6F2EE'
 
-const HERO_PILLS = ['Compliance', 'Impacto R$', 'Visão 360', 'Triagem'] as const
+const HERO_PILLS = [
+  { label: 'Compliance', href: '#compliance' },
+  { label: 'Impacto R$', href: '#impacto' },
+  { label: 'Visão 360', href: '#visao-360' },
+  { label: 'Triagem', href: '#triagem' },
+] as const
 
 function SolucoesHero() {
   return (
@@ -61,14 +78,22 @@ function SolucoesHero() {
           Veja abaixo mais em detalhe nossas soluções 👋
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
-          {HERO_PILLS.map((label) => (
-            <span
-              key={label}
-              className="rounded-full bg-white/75 px-3 py-1 text-[13px] font-semibold sm:text-[14px]"
+          {HERO_PILLS.map(({ label, href }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={(e) => {
+                e.preventDefault()
+                const target = document.getElementById(href.slice(1))
+                if (!target) return
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                window.history.pushState(null, '', href)
+              }}
+              className="rounded-full bg-white/75 px-3 py-1 text-[13px] font-semibold transition-opacity hover:opacity-80 sm:text-[14px]"
               style={{ color: colors.black }}
             >
               {label}
-            </span>
+            </a>
           ))}
         </div>
       </div>
@@ -77,19 +102,24 @@ function SolucoesHero() {
 }
 
 function NivelDivider({
+  id,
   titulo,
   modulo,
   totalModulos = 3,
   descricao,
+  extra = false,
 }: {
+  id?: string
   titulo: string
-  modulo: number
+  modulo?: number
   totalModulos?: number
   descricao: string
+  extra?: boolean
 }) {
   return (
     <section
-      className="flex w-full flex-col items-center px-5 py-18 text-center"
+      id={id}
+      className="flex w-full scroll-mt-4 flex-col items-center px-5 py-18 text-center"
       style={{ backgroundColor: colors.blueDark }}
     >
       <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -100,7 +130,7 @@ function NivelDivider({
           className="rounded-[5px] px-3 py-1 text-[12px] font-semibold"
           style={{ backgroundColor: '#CC9BDC', color: '#74218F' }}
         >
-          Módulo {modulo}/{totalModulos}
+          {extra || modulo == null ? 'Módulo extra' : `Módulo ${modulo}/${totalModulos}`}
         </span>
       </div>
       <p className="mt-4 max-w-xl text-[17px] leading-[1.35] text-white sm:text-[19px] md:text-[20px]">
@@ -120,18 +150,24 @@ function NivelDivider({
 }
 
 function FeatureSection({
+  id,
   iconSrc = '/betaProfileMan2.png',
   title,
   description,
   visual,
 }: {
+  id?: string
   iconSrc?: string
   title: ReactNode
   description: ReactNode
   visual: ReactNode
 }) {
   return (
-    <section className="w-full py-12 sm:py-14 md:py-16" style={{ backgroundColor: BG_SECAO }}>
+    <section
+      id={id}
+      className="w-full scroll-mt-4 py-12 sm:py-14 md:py-16"
+      style={{ backgroundColor: BG_SECAO }}
+    >
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 sm:px-7 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.25fr)] lg:gap-10 xl:gap-12 2xl:max-w-7xl">
         <div className="min-w-0">
           <Image src={iconSrc} alt="" width={48} height={48} className="h-12 w-12" />
@@ -1199,202 +1235,833 @@ function MockInsightsRiscos() {
 
 function MockPainelGeral() {
   const kpis = [
-    { label: 'Total de ações', valor: '24' },
-    { label: 'Concluídas', valor: '11' },
-    { label: 'Sem responsável', valor: '3' },
-    { label: 'Progresso', valor: '46%' },
-  ]
+    {
+      badge: 'BAIXO',
+      badgeTone: 'ok' as const,
+      label: 'Planos de Ação',
+      valor: '8 planos',
+      descricao: '2 concluídos · 4 em andamento',
+      destaque: false,
+    },
+    {
+      badge: 'CRÍTICO',
+      badgeTone: 'critico' as const,
+      label: 'Sem Responsável',
+      valor: '2 planos',
+      descricao: 'planos sem ninguém alocado',
+      destaque: true,
+    },
+    {
+      badge: 'BAIXO',
+      badgeTone: 'ok' as const,
+      label: 'Impacto Total Mapeado',
+      valor: 'R$2,6M',
+      descricao: 'exposição anual se não resolvidos',
+      destaque: false,
+    },
+    {
+      badge: 'BAIXO',
+      badgeTone: 'ok' as const,
+      label: 'Progresso Geral',
+      valor: '38%',
+      descricao: 'média ponderada dos planos',
+      destaque: false,
+    },
+  ] as const
+
+  const filtros = ['Todas as áreas', 'Todos os responsáveis', 'Todos os status'] as const
+
   const acoes = [
-    { acao: 'Emitir Laudo NR-1', area: 'NR-1', status: 'CONCLUIDA' as const },
-    { acao: 'Atualizar PCMSO', area: 'Doc. Trab.', status: 'EM_CURSO' as const },
-    { acao: 'Relatório semestral', area: 'Trans. Sal.', status: 'ATRASADA' as const },
-    { acao: 'Plano turnover', area: 'Insights', status: 'NAO_INICIADO' as const },
+    {
+      plano: 'Contratação de PCDs — cota legal',
+      area: 'Regulatórios',
+      impacto: 'R$9.600/mês',
+      impactoOk: false,
+      responsavel: 'Maria S.',
+      iniciais: 'MS',
+      corAvatar: '#F472B6',
+      status: 'ATRASADA' as const,
+      progresso: '48%',
+      prazo: 'Jun 2026',
+    },
+    {
+      plano: 'Política de Prevenção ao Assédio',
+      area: 'Doc. Trabalhista',
+      impacto: 'R$60k/litígio',
+      impactoOk: false,
+      responsavel: 'Carlos L.',
+      iniciais: 'CL',
+      corAvatar: '#60A5FA',
+      status: 'EM_CURSO' as const,
+      progresso: '88%',
+      prazo: 'Set 2026',
+    },
+    {
+      plano: 'Revisão de contratos PJ',
+      area: 'Regulatórios',
+      impacto: 'R$180k/risco',
+      impactoOk: false,
+      responsavel: 'Ana F.',
+      iniciais: 'AF',
+      corAvatar: '#A78BFA',
+      status: 'EM_CURSO' as const,
+      progresso: '33%',
+      prazo: 'Set 2026',
+    },
+    {
+      plano: 'Canal de Denúncias',
+      area: 'Doc. Trabalhista',
+      impacto: 'R$40k/risco',
+      impactoOk: false,
+      responsavel: 'Maria S.',
+      iniciais: 'MS',
+      corAvatar: '#F472B6',
+      status: 'EM_CURSO' as const,
+      progresso: '73%',
+      prazo: 'Out 2026',
+    },
+    {
+      plano: 'Programa de Saúde Mental NR-1',
+      area: 'NR-1',
+      impacto: 'R$416k/ano',
+      impactoOk: true,
+      responsavel: 'João S.',
+      iniciais: 'JS',
+      corAvatar: '#34D399',
+      status: 'CONCLUIDA' as const,
+      progresso: '100%',
+      prazo: 'Jul 2026',
+    },
+    {
+      plano: 'Relatório de Transparência Salarial',
+      area: 'Trans. Salarial',
+      impacto: 'R$150k/multa',
+      impactoOk: false,
+      responsavel: null,
+      iniciais: null,
+      corAvatar: null,
+      status: 'NAO_INICIADO' as const,
+      progresso: '0%',
+      prazo: 'MM/AAAA',
+    },
   ]
 
-  const badge = (status: (typeof acoes)[number]['status']) => {
+  const badgeStatus = (status: (typeof acoes)[number]['status']) => {
     if (status === 'ATRASADA') return 'bg-[#FFEDD5] text-[#EA580C]'
     if (status === 'EM_CURSO') return 'bg-[#D2ECFC] text-[#1DA1F2]'
     if (status === 'CONCLUIDA') return 'bg-[#A7F3D0] text-[#047857]'
     return 'bg-[#F5F5F5] text-slate-500'
   }
 
-  const label = (status: (typeof acoes)[number]['status']) => {
+  const labelStatus = (status: (typeof acoes)[number]['status']) => {
     if (status === 'ATRASADA') return 'ATRASADO'
     if (status === 'EM_CURSO') return 'EM CURSO'
     if (status === 'CONCLUIDA') return 'CONCLUÍDO'
     return 'NÃO INICIADO'
   }
 
+  const relatorios = [
+    {
+      titulo: 'Relatório de Compliance',
+      descricao: 'NR-1 · PCD · Documentos Trabalhistas',
+      Icon: IconeRelatorioDocumentosTrabalhistas,
+    },
+    {
+      titulo: 'Relatório de Transparência Salarial',
+      descricao: 'Lei 14.611/2023 — formato MTE',
+      Icon: IconeRelatorioTransparenciaSalarial,
+    },
+    {
+      titulo: 'Resumo de Planos de Ação',
+      descricao: 'Todos os responsáveis · status atual',
+      Icon: IconeResumoPlanoAcao,
+    },
+    {
+      titulo: 'Relatório de Exposição Financeira',
+      descricao: 'Riscos mapeados e impacto estimado',
+      Icon: IconeRelatorioExposicaoFinanceira,
+    },
+    {
+      titulo: 'Relatório de Insights e Riscos',
+      descricao: 'Score de risco · alertas regulatórios',
+      Icon: IconeRelatorioInsightsRiscos,
+    },
+    {
+      titulo: 'Planos sem Responsável',
+      descricao: '2 ações aguardando alocação',
+      Icon: IconePlanoSemResponsavel,
+    },
+  ] as const
+
   return (
-    <div className="origin-top scale-[0.92] sm:scale-95 lg:scale-[0.88] xl:scale-95">
-      <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <LayoutDashboard className="h-4 w-4 text-slate-500" aria-hidden />
-          <p className="text-[13px] font-bold text-black">Painel Geral de controle</p>
+    <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
+      <div className="flex flex-col items-start gap-1.5">
+        <Image src="/betaProfileMan2.png" alt="" width={22} height={22} className="h-5 w-5 shrink-0" />
+        <div>
+          <p className="text-[12px] font-bold text-black">Painel Geral de Controle:</p>
+          <p className="mt-0.5 text-[9px] leading-snug text-black">
+            Acompanhe todos os planos de ação em curso, responsabilidades alocadas, impacto
+            financeiro e progresso de compliance da empresa.
+          </p>
         </div>
+      </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {kpis.map((kpi) => (
-            <div key={kpi.label} className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2">
-              <p className="text-[9px] font-semibold uppercase tracking-wide text-slate-500">
-                {kpi.label}
-              </p>
-              <p className="mt-1 text-[22px] font-bold leading-none text-black">{kpi.valor}</p>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-4 text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          Principais ações — Compliance & Riscos
-        </p>
-        <div className="mt-2 space-y-1.5">
-          {acoes.map((item) => (
-            <div
-              key={item.acao}
-              className="flex items-center gap-2 rounded-lg border border-slate-100 px-2.5 py-2"
+      <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.label}
+            className="rounded-lg border px-2 pt-1 pb-2 text-left"
+            style={
+              kpi.destaque
+                ? { borderColor: '#FBDCEA', backgroundColor: '#FBDCEA' }
+                : { borderColor: '#E5E7EB', backgroundColor: '#FFFFFF' }
+            }
+          >
+            <span
+              className="inline-flex rounded px-1.5 py-0.5 text-[6px] font-bold uppercase tracking-wide"
+              style={
+                kpi.badgeTone === 'critico'
+                  ? { backgroundColor: '#FFFFFF', color: '#E21571' }
+                  : { backgroundColor: '#D1FAE5', color: '#047857' }
+              }
             >
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-black">
-                {item.acao}
-              </span>
-              <span className="hidden shrink-0 rounded bg-[#F4F4F4] px-2 py-1 text-[9px] font-semibold uppercase text-black sm:inline">
-                {item.area}
-              </span>
-              <span
-                className={`inline-flex shrink-0 items-center justify-center rounded px-2 py-1 text-[9px] font-bold uppercase ${badge(item.status)}`}
-              >
-                {label(item.status)}
-              </span>
-            </div>
-          ))}
+              {kpi.badge}
+            </span>
+            <p
+              className="mt-0.5 text-[6px] font-semibold uppercase tracking-wide"
+              style={{ color: kpi.destaque ? '#E21571' : '#64748B' }}
+            >
+              {kpi.label}
+            </p>
+            <p className="mt-1 text-[16px] font-bold leading-none text-black">{kpi.valor}</p>
+            <p
+              className="mt-0.5 text-[7px] leading-snug"
+              style={{ color: kpi.destaque ? '#E21571' : '#64748B' }}
+            >
+              {kpi.descricao}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-hidden">
+        <div className="relative w-[8.5rem] shrink-0 sm:w-[9.5rem]">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3 -translate-y-1/2 text-slate-400"
+            aria-hidden
+          />
+          <div className="rounded-full bg-[#F2F2F2] py-2 pl-8 pr-3 text-[8px] text-slate-500">
+            Busca por palavra
+          </div>
         </div>
+        {filtros.map((filtro) => (
+          <div
+            key={filtro}
+            className="inline-flex min-w-0 shrink items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white py-2 pl-2.5 pr-2 text-[8px] text-slate-800 sm:min-w-[7.5rem]"
+          >
+            <span className="truncate">{filtro}</span>
+            <ChevronDown className="size-3 shrink-0 text-slate-400" aria-hidden />
+          </div>
+        ))}
+        <span className="shrink-0 whitespace-nowrap text-[8px] font-medium text-slate-500">
+          Limpar filtros
+        </span>
+      </div>
+
+      <p className="mt-3 text-[10px] font-semibold text-slate-900">
+        Principais ações — Compliance &amp; Riscos
+      </p>
+      <div className="mt-1.5 overflow-hidden rounded-lg border border-slate-200">
+        <table className="w-full table-fixed text-left">
+          <colgroup>
+            <col className="w-[28%]" />
+            <col className="w-[11%]" />
+            <col className="w-[11%]" />
+            <col className="w-[13%]" />
+            <col className="w-[13%]" />
+            <col className="w-[8%]" />
+            <col className="w-[10%]" />
+            <col className="w-[6%]" />
+          </colgroup>
+          <thead>
+            <tr className="bg-[#F5F5F5] text-[6px] font-semibold uppercase tracking-wide text-[#666666]">
+              <th className="px-1 py-1">Plano de ação</th>
+              <th className="px-1 py-1">Área</th>
+              <th className="px-1 py-1">Impacto (R$)</th>
+              <th className="px-1 py-1">Responsável</th>
+              <th className="px-1 py-1">Status</th>
+              <th className="px-1 py-1">Progresso</th>
+              <th className="px-1 py-1">Prazo</th>
+              <th className="px-1 py-1">PP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {acoes.map((acao) => {
+              const semResponsavel = !acao.responsavel
+              return (
+                <tr
+                  key={acao.plano}
+                  className={`border-b border-slate-100 last:border-0 ${semResponsavel ? 'opacity-50' : ''}`}
+                >
+                  <td className="px-1 py-1.5 align-middle text-[8px] font-bold leading-[1.15] text-black">
+                    <span className="line-clamp-2 break-words">{acao.plano}</span>
+                  </td>
+                  <td className="px-1 py-1.5">
+                    <span className="block truncate rounded bg-[#F4F4F4] px-1 py-0.5 text-center text-[6px] font-semibold uppercase text-black">
+                      {acao.area}
+                    </span>
+                  </td>
+                  <td
+                    className={`truncate px-1 py-1.5 text-[7px] font-semibold ${acao.impactoOk ? 'text-[#047857]' : 'text-black'}`}
+                  >
+                    {acao.impacto}
+                  </td>
+                  <td className="px-1 py-1.5">
+                    {semResponsavel ? (
+                      <div className="flex min-w-0 items-center gap-0.5">
+                        <span className="flex size-3.5 shrink-0 items-center justify-center rounded-full bg-slate-100">
+                          <IconeUser className="size-2.5 text-slate-500" />
+                        </span>
+                        <span className="truncate text-[6px] text-slate-400">Sem resp.</span>
+                      </div>
+                    ) : (
+                      <div className="flex min-w-0 items-center gap-0.5">
+                        <span
+                          className="flex size-3.5 shrink-0 items-center justify-center rounded-full text-[5px] font-bold text-white"
+                          style={{ backgroundColor: acao.corAvatar ?? '#94A3B8' }}
+                        >
+                          {acao.iniciais}
+                        </span>
+                        <span className="truncate text-[6px] text-black">{acao.responsavel}</span>
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-1 py-1.5">
+                    <span
+                      className={`inline-flex max-w-full truncate rounded px-1 py-0.5 text-[6px] font-bold uppercase ${badgeStatus(acao.status)}`}
+                    >
+                      {labelStatus(acao.status)}
+                    </span>
+                  </td>
+                  <td className="px-1 py-1.5 text-[7px] text-black">{acao.progresso}</td>
+                  <td
+                    className={`truncate px-1 py-1.5 text-[6px] ${acao.prazo === 'MM/AAAA' ? 'text-slate-300' : 'text-black'}`}
+                  >
+                    {acao.prazo}
+                  </td>
+                  <td className="px-1 py-1.5">
+                    <span className="inline-flex rounded border border-slate-300 px-1 py-0.5 text-[6px] font-semibold uppercase text-slate-700">
+                      Ver
+                    </span>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <p className="mt-3 text-[10px] font-semibold text-black">Relatórios disponíveis</p>
+      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {relatorios.map(({ titulo, descricao, Icon }) => (
+          <div
+            key={titulo}
+            className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-2 py-1.5"
+          >
+            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-[#F5F5F5]">
+              <Icon className="size-3.5 text-slate-500" />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-[8px] font-extrabold text-black">{titulo}</p>
+              <p className="truncate text-[7px] text-slate-600">{descricao}</p>
+            </div>
+          </div>
+        ))}
       </div>
     </div>
   )
 }
 
 function MockPlanoAcao() {
-  const rows = [
-    { acao: 'Adequar PGR às dimensões críticas', responsavel: 'Ana Souza', status: 'CONCLUIDA' },
-    { acao: 'Protocolar PCMSO atualizado', responsavel: 'Carlos Lima', status: 'EM_CURSO' },
-    { acao: 'Comunicar colaboradores — NR-1', responsavel: 'Marina Reis', status: 'EM_CURSO' },
-    { acao: 'Corrigir gap salarial Diretoria', responsavel: 'Joel Lopes', status: 'ATRASADA' },
-    { acao: 'Abrir vagas PCD (cota legal)', responsavel: 'RH Central', status: 'NAO_INICIADO' },
+  const resumo = [
+    { valor: '5', label: 'Total de ações' },
+    { valor: '1', label: 'Ações em curso' },
+    { valor: '3', label: 'Ações concluídas' },
+    { valor: '0', label: 'Ações atrasadas' },
+    { valor: '60%', label: 'Progresso geral do Plano' },
   ] as const
 
-  const badge = (status: (typeof rows)[number]['status']) => {
-    if (status === 'ATRASADA') return 'bg-[#FFEDD5] text-[#EA580C]'
-    if (status === 'EM_CURSO') return 'bg-[#D2ECFC] text-[#1DA1F2]'
+  const rows = [
+    {
+      acao: 'CIPA — constituição e atas',
+      area: 'Doc. Trabalhista',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '15/04/2026',
+      progresso: 0,
+      status: 'INICIAR' as const,
+    },
+    {
+      acao: 'Cota PCD — abertura de vagas',
+      area: 'Regulatórios',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '30/05/2026',
+      progresso: 32,
+      status: 'EM_CURSO' as const,
+    },
+    {
+      acao: 'Taxa de PJ — revisão contratual',
+      area: 'Regulatórios',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '10/06/2026',
+      progresso: 0,
+      status: 'INICIAR' as const,
+    },
+    {
+      acao: 'PCMSO — protocolo atualizado',
+      area: 'Doc. Trabalhista',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '02/03/2026',
+      progresso: 100,
+      status: 'CONCLUIDA' as const,
+    },
+    {
+      acao: 'PGR — dimensões críticas NR-1',
+      area: 'NR-1',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '18/02/2026',
+      progresso: 100,
+      status: 'CONCLUIDA' as const,
+    },
+    {
+      acao: 'Comunicação aos colaboradores',
+      area: 'NR-1',
+      responsavel: 'Clóvis S.',
+      iniciais: 'CS',
+      prazo: '22/02/2026',
+      progresso: 100,
+      status: 'CONCLUIDA' as const,
+    },
+  ]
+
+  const badgeStatus = (status: (typeof rows)[number]['status']) => {
     if (status === 'CONCLUIDA') return 'bg-[#A7F3D0] text-[#047857]'
-    return 'bg-[#F5F5F5] text-slate-500'
+    if (status === 'EM_CURSO') return 'bg-[#D2ECFC] text-[#1DA1F2]'
+    return 'bg-[#F5F5F5] text-[#1DA1F2]'
   }
 
-  const label = (status: (typeof rows)[number]['status']) => {
-    if (status === 'ATRASADA') return 'Atrasado'
-    if (status === 'EM_CURSO') return 'Em curso'
-    if (status === 'CONCLUIDA') return 'Concluído'
-    return 'Não iniciado'
+  const labelStatus = (status: (typeof rows)[number]['status']) => {
+    if (status === 'CONCLUIDA') return 'CONCLUÍDA'
+    if (status === 'EM_CURSO') return 'EM CURSO'
+    return 'INICIAR AGORA'
+  }
+
+  const corBarra = (progresso: number) => {
+    if (progresso >= 100) return '#14B8A6'
+    if (progresso > 0) return '#EA580C'
+    return '#E5E7EB'
   }
 
   return (
-    <div className="origin-top scale-[0.92] sm:scale-95 lg:scale-[0.88] xl:scale-95">
-      <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <ListChecks className="h-4 w-4 text-slate-500" aria-hidden />
-          <p className="text-[13px] font-bold text-black">Plano de ação</p>
+    <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
+      <div className="flex flex-col items-start gap-1.5">
+        <Image src="/betaProfileMan2.png" alt="" width={22} height={22} className="h-5 w-5 shrink-0" />
+        <div>
+          <p className="text-[12px] font-bold text-black">Meus Planos de Ação</p>
+          <p className="mt-0.5 text-[8px] leading-snug text-slate-600">
+            Réguas de acompanhamento formais com rastreabilidade dos planos <br /> de ação estabelecidos
+            com a minha responsabilidade.
+          </p>
         </div>
+      </div>
 
-        <div className="overflow-hidden rounded-lg border border-[#E8E8E8]">
-          <table className="w-full text-left">
-            <thead>
-              <tr className="bg-[#F5F5F5] text-[9px] font-bold uppercase tracking-wide text-[#666666]">
-                <th className="px-2.5 py-2">Ação</th>
-                <th className="hidden px-2.5 py-2 sm:table-cell">Responsável</th>
-                <th className="px-2.5 py-2 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.acao} className="border-t border-[#E8E8E8]">
-                  <td className="px-2.5 py-2.5 text-[11px] font-semibold text-black">{row.acao}</td>
-                  <td className="hidden px-2.5 py-2.5 text-[11px] text-slate-600 sm:table-cell">
-                    {row.responsavel}
-                  </td>
-                  <td className="px-2.5 py-2.5 text-right">
-                    <span
-                      className={`inline-flex rounded px-2 py-1 text-[9px] font-bold uppercase ${badge(row.status)}`}
-                    >
-                      {label(row.status)}
+      <div className="mt-3 grid grid-cols-5 overflow-hidden rounded-lg border border-slate-200">
+        {resumo.map((item, i) => (
+          <div
+            key={item.label}
+            className={`relative flex flex-col items-center justify-center px-1 py-2.5 text-center ${i > 0 ? 'border-l border-slate-200' : ''}`}
+          >
+            <p className="text-[14px] font-bold leading-none text-black sm:text-[16px]">{item.valor}</p>
+            <p className="mt-1 text-[6px] leading-snug text-slate-500">{item.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-3 overflow-hidden rounded-lg border border-slate-200">
+        <table className="w-full table-fixed text-left">
+          <colgroup>
+            <col className="w-[24%]" />
+            <col className="w-[14%]" />
+            <col className="w-[16%]" />
+            <col className="w-[12%]" />
+            <col className="w-[14%]" />
+            <col className="w-[12%]" />
+            <col className="w-[8%]" />
+          </colgroup>
+          <thead>
+            <tr className="bg-[#F5F5F5] text-[5px] font-semibold uppercase tracking-wide text-[#666666]">
+              <th className="px-1 py-1">Ações</th>
+              <th className="px-1 py-1">Área</th>
+              <th className="px-1 py-1">Responsável</th>
+              <th className="px-1 py-1">Prazo</th>
+              <th className="px-1 py-1">Progresso</th>
+              <th className="px-1 py-1">Status</th>
+              <th className="px-1 py-1" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={row.acao} className="border-t border-slate-100">
+                <td className="px-1 py-0.5 align-middle text-[7px] font-bold leading-tight text-black">
+                  <span className="line-clamp-2">{row.acao}</span>
+                </td>
+                <td className="px-1 py-0.5 align-middle">
+                  <span className="block truncate rounded bg-[#F4F4F4] px-1 py-0.5 text-center text-[5px] font-semibold uppercase text-black">
+                    {row.area}
+                  </span>
+                </td>
+                <td className="px-1 py-0.5 align-middle">
+                  <div className="flex min-w-0 items-center gap-0.5">
+                    <span className="flex size-3.5 shrink-0 items-center justify-center rounded-full bg-[#A78BFA] text-[5px] font-bold text-white">
+                      {row.iniciais}
                     </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                    <span className="truncate text-[6px] text-black">{row.responsavel}</span>
+                  </div>
+                </td>
+                <td className="px-1 py-0.5 align-middle text-[6px] text-black">{row.prazo}</td>
+                <td className="px-1 py-0.5 align-middle">
+                  <div className="flex items-center gap-1">
+                    <div className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-slate-200">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.max(row.progresso, row.progresso === 0 ? 0 : 8)}%`,
+                          backgroundColor: corBarra(row.progresso),
+                        }}
+                      />
+                    </div>
+                    <span className="shrink-0 text-[6px] tabular-nums text-black">{row.progresso}%</span>
+                  </div>
+                </td>
+                <td className="px-1 py-0.5 align-middle">
+                  <span
+                    className={`inline-flex max-w-full truncate rounded px-1 py-0.5 text-[5px] font-bold uppercase ${badgeStatus(row.status)}`}
+                  >
+                    {labelStatus(row.status)}
+                  </span>
+                </td>
+                <td className="px-1 py-0.5 align-middle">
+                  <div className="flex items-center justify-end gap-0.5">
+                    <Pencil className="size-2.5 text-slate-400" aria-hidden />
+                    <Trash2 className="size-2.5 text-slate-400" aria-hidden />
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
     </div>
   )
 }
 
 function MockTriagem() {
-  const arquivos = [
-    { nome: 'holerite_jan_2026.pdf', status: 'ok' as const },
-    { nome: 'folha_fev_2026.xlsx', status: 'ok' as const },
-    { nome: 'afastamentos_q1.csv', status: 'processando' as const },
-    { nome: 'pcd_quadro.pdf', status: 'erro' as const },
-    { nome: 'turnover_2025.xlsx', status: 'fila' as const },
+  const kpis = [
+    {
+      titulo: 'Incluídos no plano',
+      subtitulo: 'Este mês',
+      valor: '18',
+      pill: '▲ +5 vs Junho',
+      pillBg: '#E6FAF5',
+      pillFg: '#00A389',
+    },
+    {
+      titulo: 'Em cuidado ativo',
+      subtitulo: 'Acumulado',
+      valor: '127',
+      pill: '▲ +2.4%',
+      pillBg: '#E6FAF5',
+      pillFg: '#00A389',
+    },
+    {
+      titulo: 'Risco Alto/Crítico',
+      subtitulo: 'Base total',
+      valor: '8.4%',
+      pill: '▼ -2.1 pp',
+      pillBg: '#FFF4E5',
+      pillFg: '#ED8936',
+    },
+    {
+      titulo: 'Custo Evitado Projetado',
+      subtitulo: '2026',
+      valor: 'R$3.2M',
+      pill: '▲ R$1.2M',
+      pillBg: '#EBF8FF',
+      pillFg: '#3182CE',
+    },
+  ] as const
+
+  const custos = [
+    {
+      tag: 'BOM',
+      tagBg: '#E6FAF5',
+      tagFg: '#00A389',
+      titulo: 'Afastamentos INSS Evitados',
+      valor: 'R$ 1.016.000',
+      calc: '127 colabs. em cuidado × R$8.000/afastamento estimado',
+      destaque: false,
+    },
+    {
+      tag: 'BOM',
+      tagBg: '#E6FAF5',
+      tagFg: '#00A389',
+      titulo: 'Litígios Trabalhistas Evitados',
+      valor: 'R$ 840.000',
+      calc: '14 casos evitados × R$60.000/litígio médio',
+      destaque: false,
+    },
+    {
+      tag: 'ELEVADO',
+      tagBg: '#FFF4E5',
+      tagFg: '#ED8936',
+      titulo: 'Turnover Evitado',
+      valor: 'R$ 1.125.000',
+      calc: '45 retenções × R$25.000/substituição',
+      destaque: false,
+    },
+    {
+      tag: 'BOM',
+      tagBg: '#E6FAF5',
+      tagFg: '#00A389',
+      titulo: 'Absenteísmo Reduzido',
+      valor: 'R$ 228.000',
+      calc: '570 dias evitados × R$400/dia',
+      destaque: false,
+    },
+    {
+      tag: 'TOTAL',
+      tagBg: '#333333',
+      tagFg: '#FFFFFF',
+      titulo: 'Total Evitado Estimado — 2026',
+      valor: 'R$ 3.209.000',
+      calc: 'Soma dos 4 vetores de custo evitado',
+      destaque: true,
+    },
+    {
+      tag: 'ROI',
+      tagBg: '#333333',
+      tagFg: '#FFFFFF',
+      titulo: 'ROI ao período — ICPA',
+      valor: 'ROI = 8.4X',
+      calc: 'Custo evitado ÷ investimento do módulo',
+      destaque: true,
+    },
+  ] as const
+
+  const barras = [
+    { label: 'Afast.', pct: 85, cor: '#00A389' },
+    { label: 'Turnover', pct: 95, cor: '#557991' },
+    { label: 'Litígios', pct: 70, cor: '#84D8FC' },
+    { label: 'Absent.', pct: 30, cor: '#A78BFA' },
   ]
 
+  const projecao = [
+    { com: 28, sem: 32 },
+    { com: 34, sem: 42 },
+    { com: 40, sem: 55 },
+    { com: 48, sem: 68 },
+    { com: 54, sem: 80 },
+    { com: 60, sem: 92 },
+  ]
+  const meses = ['Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago']
+
   return (
-    <div className="origin-top scale-[0.92] sm:scale-95 lg:scale-[0.88] xl:scale-95">
-      <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-4 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <Funnel className="h-4 w-4 text-slate-500" aria-hidden />
-          <p className="text-[13px] font-bold text-black">Triagem inteligente</p>
+    <div className="overflow-hidden rounded-2xl border border-black/5 bg-white p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-[11px] font-bold text-black">
+            Triagem · Relatório Mensal · Julho 2026
+          </p>
+          <p className="mt-0.5 text-[7px] text-slate-500">Gerado automaticamente em 01/07/2026</p>
+          <p className="mt-0.5 text-[6px] leading-snug text-slate-400">
+            Dados agregados e anonimizados — 100% compliance LGPD.
+          </p>
         </div>
-
-        <div
-          className="mb-3 rounded-lg px-3 py-2 text-[11px] font-semibold"
-          style={{ backgroundColor: '#DDF1FD', color: colors.blueDark }}
-        >
-          Motor OCR + cruzamento de dados — redução de ~80% na análise manual
-        </div>
-
-        <div className="space-y-2">
-          {arquivos.map((arquivo) => (
-            <div
-              key={arquivo.nome}
-              className="flex items-center gap-2.5 rounded-lg border border-slate-100 px-3 py-2.5"
-            >
-              <FileText className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
-              <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-black">
-                {arquivo.nome}
-              </span>
-              {arquivo.status === 'ok' ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
-                  <Check className="h-3.5 w-3.5" strokeWidth={3} />
-                  Validado
-                </span>
-              ) : null}
-              {arquivo.status === 'processando' ? (
-                <span
-                  className="rounded-full px-2 py-0.5 text-[10px] font-bold text-white"
-                  style={{ backgroundColor: colors.blueButton }}
-                >
-                  Processando
-                </span>
-              ) : null}
-              {arquivo.status === 'erro' ? (
-                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-600">
-                  <X className="h-3.5 w-3.5" strokeWidth={3} />
-                  Revisar
-                </span>
-              ) : null}
-              {arquivo.status === 'fila' ? (
-                <span className="text-[10px] font-semibold text-slate-400">Na fila</span>
-              ) : null}
+        <div className="flex flex-wrap items-center gap-1">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-1.5 size-2.5 -translate-y-1/2 text-slate-400"
+              aria-hidden
+            />
+            <div className="rounded-md border border-slate-200 bg-white py-1 pl-5 pr-2 text-[6px] text-slate-500">
+              Busca por palavra
             </div>
-          ))}
+          </div>
+          <div className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[6px] text-slate-700">
+            Julho
+            <ChevronDown className="size-2.5 text-slate-400" aria-hidden />
+          </div>
+          <div className="inline-flex items-center gap-0.5 rounded-md border border-slate-200 bg-white px-1.5 py-1 text-[6px] text-slate-700">
+            2026
+            <ChevronDown className="size-2.5 text-slate-400" aria-hidden />
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.titulo}
+            className="flex flex-col rounded-lg border border-slate-200 bg-white px-2 py-1.5"
+          >
+            <p className="text-[6px] font-semibold uppercase tracking-wide text-slate-500">
+              {kpi.titulo}
+            </p>
+            <p className="text-[5px] text-slate-400">{kpi.subtitulo}</p>
+            <p className="mt-1 text-[16px] font-bold leading-none text-black">{kpi.valor}</p>
+            <span
+              className="mt-auto inline-flex w-fit rounded px-1.5 py-0.5 text-[5px] font-bold"
+              style={{ backgroundColor: kpi.pillBg, color: kpi.pillFg }}
+            >
+              {kpi.pill}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-2.5 flex items-center gap-1">
+        <span className="text-[9px]" aria-hidden>
+          🏆
+        </span>
+        <p className="text-[8px] font-bold text-black">
+          Impacto Financeiro e Redução de Custos Projetados
+        </p>
+      </div>
+      <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
+        {custos.map((item) => (
+          <div
+            key={item.titulo}
+            className="rounded-lg border px-1.5 pt-0.5 pb-1"
+            style={
+              item.destaque
+                ? { borderColor: '#111111', backgroundColor: '#111111' }
+                : { borderColor: '#E2E8F0', backgroundColor: '#FFFFFF' }
+            }
+          >
+            <span
+              className="inline-flex rounded px-1 py-px text-[5px] font-bold uppercase leading-none"
+              style={{ backgroundColor: item.tagBg, color: item.tagFg }}
+            >
+              {item.tag}
+            </span>
+            <p
+              className="mt-0.5 text-[6px] font-semibold leading-tight"
+              style={{ color: item.destaque ? '#A3A3A3' : '#64748B' }}
+            >
+              {item.titulo}
+            </p>
+            <p
+              className="mt-0.5 text-[11px] font-bold leading-none"
+              style={{ color: item.destaque ? '#FFFFFF' : '#000000' }}
+            >
+              {item.valor}
+            </p>
+            <div
+              className="mt-1 rounded px-1 py-0.5 text-[5px] leading-[1.15]"
+              style={{
+                backgroundColor: item.destaque ? '#222222' : '#F1F5F9',
+                color: item.destaque ? '#A3A3A3' : '#64748B',
+              }}
+            >
+              {item.calc}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div
+        className="mt-1.5 flex items-center gap-1.5 rounded-md px-2 py-1.5 text-[6px] font-semibold"
+        style={{ backgroundColor: '#EBF8FF', color: '#2B6CB0' }}
+      >
+        <Check className="size-2.5 shrink-0" strokeWidth={3} aria-hidden />
+        <span>
+          Total projetado de R$ 3.209.000 evitados em 2026 · ROI 8.4X sobre o investimento do módulo
+        </span>
+      </div>
+
+      <div className="mt-2.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="rounded-lg border border-slate-200 p-2">
+          <p className="text-[7px] font-bold text-black">Composição do Custo Evitado na Folha</p>
+          <div className="mt-2 flex h-[4.5rem] items-end justify-between gap-2 px-1">
+            {barras.map((barra) => (
+              <div key={barra.label} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1">
+                <div
+                  className="w-full max-w-[1.75rem] rounded-t-sm"
+                  style={{ height: `${barra.pct}%`, backgroundColor: barra.cor }}
+                />
+                <span className="truncate text-[5px] text-slate-500">{barra.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-slate-200 p-2">
+          <p className="text-[7px] font-bold text-black">Projeção: Cenário Com vs. Sem Módulo</p>
+          <div className="relative mt-1 h-[4.5rem]">
+            <svg viewBox="0 0 140 64" className="h-full w-full" aria-hidden>
+              {[12, 28, 44, 60].map((y) => (
+                <line
+                  key={y}
+                  x1="8"
+                  x2="132"
+                  y1={y}
+                  y2={y}
+                  stroke="#E2E8F0"
+                  strokeWidth="0.75"
+                />
+              ))}
+              <polyline
+                fill="none"
+                stroke="#CBD5E1"
+                strokeWidth="1.75"
+                points={projecao
+                  .map((p, i) => `${12 + i * 22},${58 - p.sem * 0.5}`)
+                  .join(' ')}
+              />
+              <polyline
+                fill="none"
+                stroke="#7C3AED"
+                strokeWidth="2"
+                points={projecao
+                  .map((p, i) => `${12 + i * 22},${58 - p.com * 0.5}`)
+                  .join(' ')}
+              />
+              {meses.map((mes, i) => (
+                <text
+                  key={mes}
+                  x={12 + i * 22}
+                  y="63"
+                  textAnchor="middle"
+                  fontSize="4.5"
+                  fill="#94A3B8"
+                >
+                  {mes}
+                </text>
+              ))}
+            </svg>
+          </div>
+          <div className="mt-1 flex justify-center gap-3 text-[5px] text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <span className="h-0.5 w-2.5 rounded bg-[#7C3AED]" /> Com módulo
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <span className="h-0.5 w-2.5 rounded bg-slate-300" /> Sem módulo
+            </span>
+          </div>
         </div>
       </div>
     </div>
@@ -1548,6 +2215,7 @@ export default function SectionSolucoes() {
         <SolucoesHero />
 
         <NivelDivider
+          id="compliance"
           titulo="Compliance"
           modulo={1}
           descricao="Módulo de adequação da empresa com automações e monitoramento contínuo para proteção judicial."
@@ -1596,6 +2264,7 @@ export default function SectionSolucoes() {
         />
 
         <NivelDivider
+          id="impacto"
           titulo="Impacto na folha"
           modulo={2}
           descricao="Acompanhamento de dados reais do negócio com detalhamento de cada aspecto por segmentação, traduzido sempre o impacto na folha — em R$."
@@ -1643,55 +2312,80 @@ export default function SectionSolucoes() {
         />
 
         <NivelDivider
+          id="visao-360"
           titulo="Gerenciamento 360"
           modulo={3}
-          descricao="Controle total e visibilidade centralizada de todos os processos e fluxos de compliance."
+          descricao="Identifique e gerencie riscos em um único só lugar! Tenha visibilidade do que importa para se antecipar e reduzir passivos, protegendo o resultado."
         />
         <FeatureSection
+          iconSrc="/betaProfileManFundoBranco.png"
           title="Painel Geral de Controle:"
           description={
             <>
               <p>
-                Visão macro da performance de compliance com <strong>KPIs</strong>, status das ações e
-                acompanhamento em tempo real.
+                Painel de <strong>gerenciamento do progresso </strong>geral da empresa com{' '}
+                <strong>rastreamento de responsabilidades</strong> das tarefas:
               </p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                <li>Principais ações (compliance + riscos)</li>
+                <li>Qual o impacto de cada ação (R$)</li>
+                <li>Quem está responsável (planos de ação)</li>
+                <li>Relatórios disponíveis (on demand)</li>
+              </ul>
               <p>
-                Centralize NR-1, documentos, transparência salarial e insights em um único painel
-                operacional.
+                <strong>
+                  Transbordo para áreas individuais</strong> de Planos de Ação por responsabilidades
+                alocadas.
+
               </p>
             </>
           }
           visual={<MockPainelGeral />}
         />
         <FeatureSection
-          iconSrc="/betaProfileMan6.png"
-          title="Plano de ação:"
+          iconSrc="/betaProfileManFundoBranco.png"
+          title="Planos de ação:"
           description={
             <>
+              <p>Presentes em todas as tarefas importantes ou que requerem ação imediata.</p>
+              <ul className="list-disc space-y-0.5 pl-5">
+                <li>Status</li>
+                <li>Acompanhamento</li>
+                <li>Responsabilidades</li>
+              </ul>
               <p>
-                Atribua responsabilidade, defina prazos e acompanhe o progresso de cada ação de
-                mitigação.
-              </p>
-              <p>
-                Do diagnóstico à execução: transforme achados em <strong>tarefas rastreáveis</strong>{' '}
-                com status claros para o time.
+                Alguns planos de ação são <strong>criados automaticamente através da
+                  inteligência Sentia</strong> e outros podem ser criados / ajustados
+                manualmente conforme as necessidades,{' '}
+                <strong>rastreáveis e com painel de evolução.</strong>
               </p>
             </>
           }
           visual={<MockPlanoAcao />}
         />
 
+        <NivelDivider
+          id="triagem"
+          titulo="Triagem:"
+          extra
+          descricao="Módulo extra com transbordo para Régua de Cuidado Clínico para o colaborador em risco Elevado e/ou Crítico."
+        />
         <FeatureSection
           title="Triagem:"
+          iconSrc="/betaProfileManFundoBranco.png"
           description={
             <>
               <p>
-                Reduza em até <strong>80% a análise manual</strong> com motor OCR e cruzamento
-                automático de dados da folha, afastamentos e documentos.
+                Módulo com parceria estratégica externa de <strong>transbordo de
+                  colaboradores com Risco elevado e/ou crítico para linha de cuidado
+                  clínico.</strong>
               </p>
               <p>
-                Arquivos entram, a Sentia valida e destaca o que precisa de revisão humana — mais
-                velocidade, menos passivo.
+                Permitindo assim um cuidado integral de ponta a ponta do(s) colaborador(es)
+                identificados e uma <strong>redução de risco associado mais rápido.</strong>
+              </p>
+              <p className="text-[14px] sm:text-[15px]">
+                Transbordo executado com 100% compliance com as normas requeridas da LGPD.
               </p>
             </>
           }
