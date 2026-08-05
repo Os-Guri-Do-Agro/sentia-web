@@ -2157,6 +2157,7 @@ function MockTriagem() {
 
 function SecaoContatoFinal() {
   const [celular, setCelular] = useState('')
+  const [colaboradores, setColaboradores] = useState('')
   const [enviado, setEnviado] = useState(false)
   const formRef = useRef<HTMLFormElement | null>(null)
 
@@ -2165,6 +2166,9 @@ function SecaoContatoFinal() {
     const t = window.setTimeout(() => setEnviado(false), 4000)
     return () => window.clearTimeout(t)
   }, [enviado])
+
+  const inputClass =
+    'mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none'
 
   return (
     <section
@@ -2176,7 +2180,7 @@ function SecaoContatoFinal() {
           Quer reduzir passivos trabalhistas?
         </h3>
         <p className="mt-2 text-center text-[16px] sm:text-[18px]" style={{ color: '#D1D5DB' }}>
-          Conte-nos um pouco mais sobre você e entramos em contato em até 1 dia útil.
+          Conte-nos um pouco mais sobre você e entramos em contato prontamente!
         </p>
 
         <form
@@ -2187,6 +2191,7 @@ function SecaoContatoFinal() {
             setEnviado(true)
             formRef.current?.reset()
             setCelular('')
+            setColaboradores('')
           }}
         >
           <div className="grid grid-cols-1 gap-3 md:grid-cols-5">
@@ -2197,17 +2202,7 @@ function SecaoContatoFinal() {
                 name="nome"
                 required
                 placeholder="Nome"
-                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
-              />
-            </label>
-            <label className="text-xs font-semibold">
-              E-mail
-              <input
-                type="email"
-                name="email"
-                required
-                placeholder="E-mail"
-                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+                className={inputClass}
               />
             </label>
             <label className="text-xs font-semibold">
@@ -2217,30 +2212,61 @@ function SecaoContatoFinal() {
                 name="empresa"
                 required
                 placeholder="Empresa"
-                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+                className={inputClass}
               />
             </label>
             <label className="text-xs font-semibold">
-              Cargo
+              Email
               <input
-                type="text"
-                name="cargo"
-                placeholder="Cargo"
-                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
+                type="email"
+                name="email"
+                required
+                placeholder="Email"
+                className={inputClass}
               />
             </label>
             <label className="text-xs font-semibold">
-              Telefone
-              <input
-                type="text"
-                name="telefone"
-                inputMode="tel"
-                autoComplete="tel"
-                placeholder="+55 (11) 99999-9999"
-                value={celular}
-                onChange={(event) => setCelular(maskCelularBR55(event.target.value))}
-                className="mt-1.5 h-10 w-full rounded-md border border-white/15 bg-white px-3 text-sm text-black outline-none"
-              />
+              Celular
+              <div className="mt-1.5 flex h-10 items-center gap-2 rounded-md border border-white/15 bg-white px-3">
+                <img
+                  src="/brasil.svg"
+                  alt=""
+                  className="h-4 w-4 shrink-0 object-contain"
+                  aria-hidden
+                />
+                <input
+                  type="text"
+                  name="celular"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+55"
+                  value={celular}
+                  onChange={(event) => setCelular(maskCelularBR55(event.target.value))}
+                  className="h-full min-w-0 flex-1 bg-transparent text-sm leading-none text-black outline-none"
+                  required
+                />
+              </div>
+            </label>
+            <label className="text-xs font-semibold">
+              # de colaboradores
+              <select
+                name="colaboradores"
+                required
+                value={colaboradores}
+                onChange={(event) => setColaboradores(event.target.value)}
+                className={`${inputClass} ${colaboradores ? 'text-black' : 'text-neutral-500'}`}
+              >
+                <option value="" disabled>
+                  Selecione
+                </option>
+                <option value="ate-50">Até 50</option>
+                <option value="51-100">51 a 100</option>
+                <option value="101-150">101 a 150</option>
+                <option value="151-200">151 a 200</option>
+                <option value="201-300">201 a 300</option>
+                <option value="301-500">301 a 500</option>
+                <option value="501+">Acima de 501</option>
+              </select>
             </label>
           </div>
 
@@ -2249,38 +2275,29 @@ function SecaoContatoFinal() {
             className="mt-4 h-11 w-full rounded-[8px] text-[18px] font-bold text-black transition-opacity hover:opacity-90"
             style={{ backgroundColor: colors.blueLight }}
           >
-            {enviado ? 'Enviado! Em breve falamos com você :)' : 'Quero falar com a Sentia'}
+            {enviado ? 'Enviado! Em breve falamos com você :)' : 'Enviar :)'}
           </button>
         </form>
 
-        <div className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
-          <Image
-            src="/logoSentiaWhite.png"
-            alt="Sentia"
-            width={90}
-            height={40}
-            className="opacity-90"
-          />
-          <div className="flex justify-center gap-4">
-            <a
-              href="https://www.instagram.com/sentia.health/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-white"
-              aria-label="Instagram"
-            >
-              <IconInstagram className="h-[34px] w-[34px]" />
-            </a>
-            <a
-              href="https://www.linkedin.com/company/wearesentia"
-              target="_blank"
-              rel="noreferrer"
-              className="text-white"
-              aria-label="LinkedIn"
-            >
-              <IconLinkedIn className="h-[34px] w-[34px]" />
-            </a>
-          </div>
+        <div className="mt-8 flex justify-center gap-4">
+          <a
+            href="https://www.instagram.com/sentia.health/"
+            target="_blank"
+            rel="noreferrer"
+            className="text-white"
+            aria-label="Instagram"
+          >
+            <IconInstagram className="h-[34px] w-[34px]" />
+          </a>
+          <a
+            href="https://www.linkedin.com/company/wearesentia"
+            target="_blank"
+            rel="noreferrer"
+            className="text-white"
+            aria-label="LinkedIn"
+          >
+            <IconLinkedIn className="h-[34px] w-[34px]" />
+          </a>
         </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: '#E5E7EB' }}>
@@ -2289,6 +2306,15 @@ function SecaoContatoFinal() {
         <p className="mt-1 text-center text-[14px]" style={{ color: '#9CA3AF' }}>
           Feito com muito carinho pelo time da Sentia no{' '}
           <img src="/brasil.svg" alt="" className="inline-block h-[16px] w-[16px]" />
+        </p>
+        <p className="mt-1 text-center text-[14px]" style={{ color: '#9CA3AF' }}>
+          Dúvidas ou feedbacks? Mande um 👋 para{' '}
+          <a
+            href="mailto:ola@wearesentia.com.br"
+            className="underline underline-offset-2 transition-opacity hover:opacity-80"
+          >
+            ola@wearesentia.com.br
+          </a>
         </p>
       </div>
     </section>

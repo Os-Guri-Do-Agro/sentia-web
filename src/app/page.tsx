@@ -62,7 +62,10 @@ function BetaInner() {
       className="relative flex h-screen w-full flex-col overflow-x-hidden overflow-y-auto"
       style={{ backgroundColor: pageBackground }}
     >
-      <header className="relative z-50 w-full shrink-0" style={{ backgroundColor: colors.white }}>
+      <header
+        className={`relative z-50 w-full shrink-0 ${activeView === 'contato' ? 'border-b border-neutral-200' : ''}`}
+        style={{ backgroundColor: colors.white }}
+      >
         <div
           className="mx-auto grid h-[72px] w-full max-w-screen-2xl items-center gap-x-3 px-8 sm:px-10 md:px-14 lg:px-16 xl:px-20 2xl:px-28"
           style={{

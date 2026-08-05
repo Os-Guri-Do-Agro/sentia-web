@@ -365,9 +365,9 @@ export function IconeRelatorioInsightsRiscos(props: SVGProps<SVGSVGElement>) {
 export function IconeMapeamento(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M6.44425 3.24319L3.36381 4.26975C2.73463 4.47922 2.3103 5.06835 2.3103 5.73141V14.1564C2.3103 14.7286 2.91253 15.1013 3.42465 14.8449L6.24171 13.4364C6.67528 13.2192 7.18586 13.2192 7.61944 13.4364L10.8624 15.0582C11.2959 15.2754 11.8065 15.2754 12.2401 15.0582L15.3205 13.518C15.8427 13.2569 16.1723 12.7232 16.1723 12.1403V4.14884C16.1723 3.62286 15.6571 3.25166 15.1588 3.41801L12.0391 4.45765C11.7226 4.56316 11.3814 4.56316 11.0649 4.45765L7.41767 3.24319C7.10192 3.13769 6.75999 3.13769 6.44425 3.24319V3.24319Z" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M11.5516 7.33984V11.9143" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M6.93095 5.79883V10.3733" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M6.44425 3.24319L3.36381 4.26975C2.73463 4.47922 2.3103 5.06835 2.3103 5.73141V14.1564C2.3103 14.7286 2.91253 15.1013 3.42465 14.8449L6.24171 13.4364C6.67528 13.2192 7.18586 13.2192 7.61944 13.4364L10.8624 15.0582C11.2959 15.2754 11.8065 15.2754 12.2401 15.0582L15.3205 13.518C15.8427 13.2569 16.1723 12.7232 16.1723 12.1403V4.14884C16.1723 3.62286 15.6571 3.25166 15.1588 3.41801L12.0391 4.45765C11.7226 4.56316 11.3814 4.56316 11.0649 4.45765L7.41767 3.24319C7.10192 3.13769 6.75999 3.13769 6.44425 3.24319V3.24319Z" stroke="black" strokeWidth="1.15516" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.5516 7.33984V11.9143" stroke="black" strokeWidth="1.15516" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M6.93095 5.79883V10.3733" stroke="black" strokeWidth="1.15516" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
     )
@@ -376,13 +376,13 @@ export function IconeMapeamento(props: SVGProps<SVGSVGElement>) {
 export function IconePlanoAcao(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M14.209 10.6972C14.5611 10.4447 14.8932 10.1652 15.2021 9.86133" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.28809 9.86133C3.59691 10.166 3.92894 10.4463 4.28117 10.6996" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8.0896 4.13659V2.69666C8.0896 2.05842 8.607 1.54102 9.24524 1.54102V1.54102C9.88349 1.54102 10.4009 2.05842 10.4009 2.69666V4.13737" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="9.24513" cy="6.16383" r="2.31129" stroke="black" stroke-width="1.15516" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M9.94709 8.37034L13.8516 16.1794H15.4087V13.0977L11.4749 5.23084C11.0526 4.38625 10.1895 3.85267 9.24523 3.85254V3.85254C8.30098 3.85267 7.43783 4.38625 7.0156 5.23084L3.08179 13.0977V16.1794H4.62265L8.52719 8.37034" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M11.7359 11.9482C10.1082 12.4493 8.36701 12.4472 6.74048 11.9421" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M9.20656 6.16354C9.20656 6.18481 9.2238 6.20206 9.24508 6.20206C9.26635 6.20206 9.2836 6.18481 9.2836 6.16354C9.2836 6.14226 9.26635 6.12501 9.24508 6.12501C9.2238 6.12501 9.20656 6.14226 9.20656 6.16354" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M14.209 10.6972C14.5611 10.4447 14.8932 10.1652 15.2021 9.86133" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.28809 9.86133C3.59691 10.166 3.92894 10.4463 4.28117 10.6996" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8.0896 4.13659V2.69666C8.0896 2.05842 8.607 1.54102 9.24524 1.54102V1.54102C9.88349 1.54102 10.4009 2.05842 10.4009 2.69666V4.13737" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="9.24513" cy="6.16383" r="2.31129" stroke="black" strokeWidth="1.15516" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9.94709 8.37034L13.8516 16.1794H15.4087V13.0977L11.4749 5.23084C11.0526 4.38625 10.1895 3.85267 9.24523 3.85254V3.85254C8.30098 3.85267 7.43783 4.38625 7.0156 5.23084L3.08179 13.0977V16.1794H4.62265L8.52719 8.37034" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.7359 11.9482C10.1082 12.4493 8.36701 12.4472 6.74048 11.9421" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M9.20656 6.16354C9.20656 6.18481 9.2238 6.20206 9.24508 6.20206C9.26635 6.20206 9.2836 6.18481 9.2836 6.16354C9.2836 6.14226 9.26635 6.12501 9.24508 6.12501C9.2238 6.12501 9.20656 6.14226 9.20656 6.16354" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
     )
 }
@@ -390,12 +390,12 @@ export function IconePlanoAcao(props: SVGProps<SVGSVGElement>) {
 export function IconeDocumentacao(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M15.402 13.8626H5.39062" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M5.39065 16.1724H14.632C15.0571 16.1724 15.4021 15.8274 15.4021 15.4023V11.5518H5.39065C4.11458 11.5518 3.08032 12.586 3.08032 13.8621V13.8621C3.08032 15.1382 4.11458 16.1724 5.39065 16.1724Z" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8.47119 5.39091H11.5516" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M8.47119 8.47099H11.5516" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M5.39067 2.31055V11.5519" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M3.08032 13.8622V4.62087C3.08032 3.3448 4.11458 2.31055 5.39065 2.31055H14.632C15.0571 2.31055 15.4021 2.65556 15.4021 3.08066V11.5519" stroke="black" stroke-width="1.00114" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M15.402 13.8626H5.39062" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M5.39065 16.1724H14.632C15.0571 16.1724 15.4021 15.8274 15.4021 15.4023V11.5518H5.39065C4.11458 11.5518 3.08032 12.586 3.08032 13.8621V13.8621C3.08032 15.1382 4.11458 16.1724 5.39065 16.1724Z" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8.47119 5.39091H11.5516" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8.47119 8.47099H11.5516" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5.39067 2.31055V11.5519" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.08032 13.8622V4.62087C3.08032 3.3448 4.11458 2.31055 5.39065 2.31055H14.632C15.0571 2.31055 15.4021 2.65556 15.4021 3.08066V11.5519" stroke="black" strokeWidth="1.00114" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
     )
@@ -404,8 +404,8 @@ export function IconeDocumentacao(props: SVGProps<SVGSVGElement>) {
 export function IconeResumoPlanoAcao(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M3.96436 6.60784L5.35192 6.43649C5.44941 6.42454 5.54011 6.38035 5.60961 6.31095L8.97103 2.95173C9.34323 2.57934 9.34323 1.97577 8.97103 1.60337V1.60337C8.59863 1.23117 7.99506 1.23117 7.62267 1.60337L4.29252 4.93352C4.22508 5.00094 4.18133 5.08843 4.16786 5.18284L3.96436 6.60784Z" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="5.06574" cy="5.50593" r="3.74421" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M3.96436 6.60784L5.35192 6.43649C5.44941 6.42454 5.54011 6.38035 5.60961 6.31095L8.97103 2.95173C9.34323 2.57934 9.34323 1.97577 8.97103 1.60337V1.60337C8.59863 1.23117 7.99506 1.23117 7.62267 1.60337L4.29252 4.93352C4.22508 5.00094 4.18133 5.08843 4.16786 5.18284L3.96436 6.60784Z" stroke="#323232" strokeWidth="0.660468" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="5.06574" cy="5.50593" r="3.74421" stroke="#323232" strokeWidth="0.660468" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
     )
 }
@@ -413,9 +413,9 @@ export function IconeResumoPlanoAcao(props: SVGProps<SVGSVGElement>) {
 export function IconePlanoSemResponsavel(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="11" height="11" viewBox="0 0 11 11" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
-            <path d="M5.28339 4.84437V3.52344" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M5.28329 6.05379C5.26879 6.05379 5.25487 6.05955 5.24462 6.0698C5.23436 6.08006 5.22859 6.09397 5.22859 6.10848V6.10917C5.22873 6.13143 5.24226 6.15141 5.26288 6.15981C5.2835 6.1682 5.30715 6.16334 5.32279 6.1475C5.33843 6.13166 5.343 6.10796 5.33435 6.08745C5.3257 6.06694 5.30555 6.05365 5.28329 6.05379" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
-            <path fill-rule="evenodd" clip-rule="evenodd" d="M1.11036 4.67595C0.78422 4.31514 0.808568 3.75922 1.165 3.4283C2.27429 2.36648 3.74827 1.77007 5.28382 1.76172C6.81938 1.77007 8.29336 2.36649 9.40264 3.42832C9.7591 3.75925 9.78343 4.31521 9.45724 4.67601L5.93278 8.52111C5.76598 8.7031 5.53045 8.80671 5.28358 8.8067C5.03672 8.80669 4.8012 8.70307 4.6344 8.52107L1.11036 4.67595Z" stroke="#323232" stroke-width="0.660468" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M5.28339 4.84437V3.52344" stroke="#323232" strokeWidth="0.660468" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M5.28329 6.05379C5.26879 6.05379 5.25487 6.05955 5.24462 6.0698C5.23436 6.08006 5.22859 6.09397 5.22859 6.10848V6.10917C5.22873 6.13143 5.24226 6.15141 5.26288 6.15981C5.2835 6.1682 5.30715 6.16334 5.32279 6.1475C5.33843 6.13166 5.343 6.10796 5.33435 6.08745C5.3257 6.06694 5.30555 6.05365 5.28329 6.05379" stroke="#323232" strokeWidth="0.660468" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M1.11036 4.67595C0.78422 4.31514 0.808568 3.75922 1.165 3.4283C2.27429 2.36648 3.74827 1.77007 5.28382 1.76172C6.81938 1.77007 8.29336 2.36649 9.40264 3.42832C9.7591 3.75925 9.78343 4.31521 9.45724 4.67601L5.93278 8.52111C5.76598 8.7031 5.53045 8.80671 5.28358 8.8067C5.03672 8.80669 4.8012 8.70307 4.6344 8.52107L1.11036 4.67595Z" stroke="#323232" strokeWidth="0.660468" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
 
     )
