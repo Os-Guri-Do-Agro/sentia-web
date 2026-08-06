@@ -2,11 +2,11 @@
 
 import { useState } from 'react'
 import { Avatar } from '@heroui/react'
-import { ChevronDown, Mail } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { colors } from '@/app/colors'
-import { IconInstagram } from '@/icons/icons'
+import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 
 const FAQ_ITEMS = [
   {
@@ -216,10 +216,18 @@ function SobreFooter() {
           <IconInstagram className="h-6 w-6" />
         </a>
         <a
-          href="mailto:ola@wearesentia.com.br"
-          className="inline-flex items-center gap-2 text-[14px] text-white transition-opacity hover:opacity-80 sm:text-[15px]"
+          href="https://www.linkedin.com/company/wearesentia"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-white transition-opacity hover:opacity-80"
+          aria-label="LinkedIn"
         >
-          <Mail className="h-5 w-5 shrink-0" aria-hidden />
+          <IconLinkedIn className="h-6 w-6" />
+        </a>
+        <a
+          href="mailto:ola@wearesentia.com.br"
+          className="text-[14px] text-white underline underline-offset-2 transition-opacity hover:opacity-80 sm:text-[15px]"
+        >
           ola@wearesentia.com.br
         </a>
       </div>

@@ -139,7 +139,7 @@ export default function DesignPartnerPage() {
               </h1>
 
               <p className="mt-2 text-[17px] font-bold leading-snug text-black sm:text-[18px] 2xl:text-[20px]">
-                <span className='font-normal'>Seja nosso Design Partner e ganhe </span> 30% de desconto <br /> no plano anual por 180 dias e acesso exclusivo.
+                <span className='font-normal'>Seja nosso Design Partner e ganhe </span> 30% de desconto <br /> no plano anual por 180 dias de acesso exclusivo.
               </p>
 
               <p className="mt-4 2xl:mt-5 max-w-[520px] 2xl:max-w-[560px] text-[18px] 2xl:text-[20px] leading-[1.28] text-black">

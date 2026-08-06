@@ -77,7 +77,7 @@ export default function SectionPricing() {
 
             <p className="mt-2.5 2xl:mt-3 max-w-[470px] 2xl:max-w-[510px] text-[18px] 2xl:text-[20px] font-bold leading-tight text-black">
               <span className="font-normal">Seja nosso Design Partner e ganhe</span> 30% de desconto
-              no plano anual por 180 diase acesso exclusivo.
+              no plano anual por 180 dias de acesso exclusivo.
             </p>
 
             <p className="mt-4 2xl:mt-5 max-w-[520px] 2xl:max-w-[560px] text-[18px] 2xl:text-[20px] leading-[1.28] text-black">
