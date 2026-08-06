@@ -1075,7 +1075,7 @@ function MockInsightsRiscos() {
         {alertas.map((alerta) => (
           <div
             key={alerta.titulo}
-            className="rounded-md border p-3"
+            className="rounded-md border p-2.5"
             style={{
               borderColor: '#E3E3E3',
               backgroundColor: alerta.critico ? '#FBDCEA' : '#FFFFFF',
@@ -1885,24 +1885,21 @@ function MockTriagem() {
 
   return (
     <div className="overflow-hidden rounded-2xl border border-black/5 bg-[#F8FAFC] p-3 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.18)] sm:p-3.5">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold leading-tight text-black sm:text-[12px]">
-            Triagem · Relatório Mensal · Julho 2026
-          </p>
-          <p className="mt-0.5 text-[7px] text-slate-500">Gerado automaticamente em 01/07/2026.</p>
-          <p className="mt-0.5 text-[6px] leading-snug text-slate-400">
-            Dados agregados e anonimizados — 100% compliance LGPD. Nenhum dado individual é
-            exibido.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-start justify-between gap-2">
+        <Image
+          src="/betaProfileMan2.png"
+          alt=""
+          width={22}
+          height={22}
+          className="h-5 w-5 shrink-0 rounded-full"
+        />
+        <div className="flex flex-wrap items-center justify-end gap-1">
           <div className="relative">
             <Search
               className="pointer-events-none absolute top-1/2 left-1.5 size-2.5 -translate-y-1/2 text-slate-400"
               aria-hidden
             />
-            <div className="rounded-md border border-slate-200 bg-white py-1 pl-5 pr-2 text-[6px] text-slate-500">
+            <div className="rounded-full bg-[#F2F2F2] py-1 pl-5 pr-2.5 text-[6px] text-slate-500">
               Busca por palavra
             </div>
           </div>
@@ -1917,48 +1914,60 @@ function MockTriagem() {
         </div>
       </div>
 
-      <div
-        className="mt-2.5 overflow-hidden rounded-xl pb-1.5"
-        style={{ backgroundColor: '#EDF3FD' }}
-      >
-        <div
-          className="inline-flex items-center gap-1 rounded-br-lg px-2 py-0.5"
-          style={{ backgroundColor: '#EDF3FD', color: '#74218F' }}
-        >
-          <LineChart className="size-2.5 shrink-0" aria-hidden />
-          <span className="text-[6px] font-bold uppercase tracking-wide">
-            Resumo executivo <span className="font-semibold normal-case">· Julho 2026</span>
-          </span>
+      <p className="mt-2 text-[11px] font-bold leading-tight text-black sm:text-[12px]">
+        Triagem · Relatório Mensal · Julho 2026
+      </p>
+      <p className="mt-0.5 text-[10px] text-black">Gerado automaticamente em 01/07/2026.</p>
+      <p className="mt-1.5 text-[8px] leading-snug text-slate-500">
+        100% LGPD Compliant — Nenhum colaborador é identificado individualmente neste relatório.
+        Todos os dados são apresentados de forma agregada por área/GHE. Consentimentos registados
+        com timestamp e auditáveis.
+      </p>
+
+      <div className="mt-2.5 overflow-hidden rounded-xl">
+        <div className="flex items-end">
+          <div
+            className="inline-flex items-center gap-1.5 rounded-t-lg px-2.5 py-1"
+            style={{ backgroundColor: '#EDF3FD', color: '#74218F' }}
+          >
+            <LineChart className="size-2.5 shrink-0" aria-hidden />
+            <span className="text-[6px] font-bold uppercase tracking-wide">
+              Resumo executivo <span className="font-semibold normal-case">· Julho 2026</span>
+            </span>
+          </div>
+          <div className="min-h-[1px] flex-1" aria-hidden />
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4">
-          {kpis.map((kpi, index) => (
-            <div
-              key={kpi.label}
-              className="relative flex flex-col items-center px-1.5 py-1 text-center sm:px-2"
-            >
-              {index > 0 ? (
-                <span
-                  className={`absolute top-1.5 bottom-1.5 left-0 w-px bg-slate-300/70 ${index % 2 === 1 ? 'block' : 'hidden sm:block'
-                    }`}
-                  aria-hidden
-                />
-              ) : null}
-              <p className="text-[5px] font-bold uppercase leading-tight tracking-wide text-slate-700">
-                {kpi.label}
-              </p>
-              <p className="mt-1 text-[16px] font-bold leading-none text-black sm:text-[18px]">
-                {kpi.valor}
-              </p>
-              <p className="mt-0.5 text-[5px] leading-tight text-slate-500">{kpi.desc}</p>
+        <div className="rounded-b-xl rounded-tr-xl pt-1.5 pb-2" style={{ backgroundColor: '#EDF3FD' }}>
+          <div className="grid grid-cols-2 sm:grid-cols-4">
+            {kpis.map((kpi, index) => (
               <div
-                className="mt-1.5 w-full rounded-md px-1 py-0.5 text-[5px] font-bold"
-                style={{ backgroundColor: kpi.pillBg, color: kpi.pillFg }}
+                key={kpi.label}
+                className="relative flex flex-col items-center px-1.5 py-1.5 text-center sm:px-2"
               >
-                {kpi.pill}
+                {index > 0 ? (
+                  <span
+                    className={`absolute top-1.5 bottom-1.5 left-0 w-px bg-slate-300/70 ${index % 2 === 1 ? 'block' : 'hidden sm:block'
+                      }`}
+                    aria-hidden
+                  />
+                ) : null}
+                <p className="text-[5px] font-bold uppercase leading-tight tracking-wide text-slate-700">
+                  {kpi.label}
+                </p>
+                <p className="mt-1 text-[16px] font-bold leading-none text-black sm:text-[18px]">
+                  {kpi.valor}
+                </p>
+                <p className="mt-0.5 text-[5px] leading-tight text-slate-500">{kpi.desc}</p>
+                <div
+                  className="mt-1.5 w-full rounded-md px-1 py-0.5 text-[5px] font-bold"
+                  style={{ backgroundColor: kpi.pillBg, color: kpi.pillFg }}
+                >
+                  {kpi.pill}
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
@@ -2344,7 +2353,7 @@ export default function SectionSolucoes() {
                 passivos trabalhistas.
               </p>
               <p>
-                Análise da cobertura e criação de planos de ação para a empresa ficar mais protegida
+                <span className="font-bold">Análise da cobertura</span> e criação de <span className="font-bold">planos de ação</span> para a empresa ficar mais protegida
                 e no controle em casos de ação legal.
               </p>
             </>
@@ -2411,7 +2420,7 @@ export default function SectionSolucoes() {
                 empresa dividindo em <strong>Alertas Regulatórios</strong> e{' '}
                 <strong>Riscos Elevados</strong>.
               </p>
-              <p>Exibe ainda na granularidade:</p>
+              <p className='mt-3 mb-0'>Exibe ainda na granularidade:</p>
               <ul className="list-disc space-y-0.5 pl-5">
                 <li>Alertas regulatórios de ação imediata</li>
                 <li>Insights com risco associado</li>
