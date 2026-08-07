@@ -75,8 +75,7 @@ export function dadosCadastroDoQuestionario(
     const cnaeEmp = emp?.cnaeSetorSentia ?? null
     return {
       cnpj: strOrNull(cc?.cnpj) ?? strOrNull(emp?.cnpj),
-      razaoSocial:
-        strOrNull(cc?.razaoSocial) ?? strOrNull(cc?.nome) ?? strOrNull(emp?.razaoSocial),
+      razaoSocial: strOrNull(cc?.razaoSocial) ?? strOrNull(emp?.razaoSocial),
       nomeFantasia: strOrNull(cc?.nomeFantasia) ?? strOrNull(emp?.nomeFantasia),
       cep: strOrNull(cc?.cep) ?? strOrNull(emp?.cep),
       uf: strOrNull(cc?.uf) ?? strOrNull(emp?.uf),

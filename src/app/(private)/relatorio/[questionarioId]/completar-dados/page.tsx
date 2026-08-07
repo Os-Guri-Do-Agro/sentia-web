@@ -183,11 +183,10 @@ type CompletarDadosPayload = {
     }
     centroCusto?: {
       id: string
-      nome: string
       cnpj: string | null
       ativo: boolean
-      razaoSocial?: string | null
-      nomeFantasia?: string | null
+      razaoSocial: string
+      nomeFantasia: string | null
       totalColaboradores?: number | null
       cep?: string | null
       uf?: string | null
@@ -259,7 +258,6 @@ function montarPayloadCompletarDados(
   if (escopoCc && cc?.id) {
     questionario.centroCusto = {
       id: cc.id,
-      nome: razaoSocial || cc.nome,
       cnpj: cnpjDigits || null,
       ativo: cc.ativo,
       razaoSocial,

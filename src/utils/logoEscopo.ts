@@ -10,11 +10,7 @@ export function logoDoQuestionario(questionario: QuestionarioRelatorioDetalhe | 
   const empresa = questionario?.empresa
   return {
     logoUrl: centro?.logoUrl?.trim() || empresa?.logoUrl?.trim() || null,
-    nomeFantasia:
-      centro?.nomeFantasia?.trim() ||
-      empresa?.nomeFantasia?.trim() ||
-      centro?.nome?.trim() ||
-      null,
+    nomeFantasia: centro?.nomeFantasia?.trim() || empresa?.nomeFantasia?.trim() || null,
     razaoSocial: centro?.razaoSocial?.trim() || empresa?.razaoSocial?.trim() || null,
   }
 }

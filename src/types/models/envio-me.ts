@@ -4,7 +4,8 @@ export type EnvioMeQuestionarioEmpresa = {
 } | null
 
 export type EnvioMeQuestionarioCentroCusto = {
-  nome: string
+  razaoSocial: string | null
+  nomeFantasia: string | null
 } | null
 
 export type EnvioMeQuestionario = {

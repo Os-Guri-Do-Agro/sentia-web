@@ -15,13 +15,15 @@ const PAGE_SIZE = 5
 
 function empresaOuCentroLabel(questionario: EnvioMeItem['questionario'] | undefined): string {
   if (!questionario) return '—'
-  const centro = questionario.centroCusto?.nome?.trim()
-  if (centro) return centro
+  const centro = questionario.centroCusto
+  if (centro) {
+    const label =
+      centro.nomeFantasia?.trim() || centro.razaoSocial?.trim() || ''
+    if (label) return label
+  }
   const empresa = questionario.empresa
   if (!empresa) return '—'
-  const nome = empresa.nomeFantasia?.trim()
-  const razao = empresa.razaoSocial?.trim()
-  return nome || razao || '—'
+  return empresa.nomeFantasia?.trim() || empresa.razaoSocial?.trim() || '—'
 }
 
 function formatEnvioDate(iso: string): string {

@@ -8,7 +8,12 @@ export type ResponsavelVinculoPlanoAcao = {
   id: string
   nome: string | null
   tipo: TipoResponsavelVinculo
-  centroCusto?: { id: string; nome: string }
+  centroCusto?: {
+    id: string
+    nome?: string
+    nomeFantasia?: string | null
+    razaoSocial?: string | null
+  }
 }
 
 export interface PlanoAcaoAcao {

@@ -7,20 +7,19 @@ import type { CnaeSetorSentia } from "./cnae-setor-sentia";
 
 /**
  * Centro de custo (unidade operacional).
- * Campos de compliance espelham `Empresa` e podem ainda não vir da API
- * (paridade backend em andamento) — o front já tipa e faz fallback na matriz.
+ * Identidade de display: `nomeFantasia` || `razaoSocial` (campo `nome` removido da API).
+ * Auth/acesso ainda podem expor `nome` calculado em alocações — fora deste modelo.
  */
 export interface CentroCusto {
   id: string;
   empresaId: string;
-  nome: string;
   cnpj: string | null;
   /** URL assinada da logo (~1h). Null se o centro ainda não tem logo. */
   logoUrl: string | null;
   ativo: boolean;
 
-  razaoSocial?: string | null;
-  nomeFantasia?: string | null;
+  razaoSocial: string | null;
+  nomeFantasia: string | null;
   totalColaboradores?: number | null;
   cep?: string | null;
   uf?: string | null;
@@ -39,4 +38,3 @@ export interface CentroCusto {
   questionarios?: Questionario[];
   usuariosCentroCusto?: UsuarioCentroCusto[];
 }
-

@@ -94,7 +94,6 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
             logoUrl: logoCentro || logoEmpresaAninhada,
             nomeFantasia:
               centro.nomeFantasia?.trim() ||
-              centro.nome?.trim() ||
               centro.empresa?.nomeFantasia?.trim() ||
               null,
             razaoSocial:
@@ -113,7 +112,6 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
               logoUrl: empresa.logoUrl?.trim() || null,
               nomeFantasia:
                 centro.nomeFantasia?.trim() ||
-                centro.nome?.trim() ||
                 empresa.nomeFantasia?.trim() ||
                 null,
               razaoSocial:
@@ -127,7 +125,7 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
 
         setLogoEscopo({
           logoUrl: null,
-          nomeFantasia: centro.nomeFantasia?.trim() || centro.nome?.trim() || null,
+          nomeFantasia: centro.nomeFantasia?.trim() || null,
           razaoSocial: centro.razaoSocial?.trim() || null,
         })
         return
