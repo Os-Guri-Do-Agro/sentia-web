@@ -4,7 +4,8 @@ import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
 
 export type PlanoAcaoDocumentoTrabalhista = {
   id: string
-  empresaId: string
+  empresaId?: string
+  centroCustoId?: string
   documentoTrabalhistaId: string
   descricao: string
   origem: OrigemPlanoAcaoAcao
@@ -29,7 +30,8 @@ export type ResumoPlanoAcaoDocumentoTrabalhista = {
 }
 
 export type PlanoAcaoDocumentosTrabalhistasResponse = {
-  empresaId: string
+  empresaId?: string
+  centroCustoId?: string
   planos: PlanoAcaoDocumentoTrabalhista[]
   resumo: ResumoPlanoAcaoDocumentoTrabalhista
 }

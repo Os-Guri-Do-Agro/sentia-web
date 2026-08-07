@@ -15,6 +15,11 @@ import AppLoading from '@/app/components/ui/appLoading'
 import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import { extrairData } from '@/utils/extrairData'
 import { logoDoQuestionario } from '@/utils/logoEscopo'
+import {
+  cadastroEstaIncompleto,
+  dadosCadastroDoQuestionario,
+  rotuloEscopoOperacional,
+} from '@/utils/escopoOperacional'
 import { formatarDataCabecalho } from '@/utils/formatarData'
 import { valorNumero, valorPercentual } from '@/utils/formatarNumero'
 import {
@@ -358,34 +363,19 @@ export default function RelatorioPage() {
     else if (errs?.estatisticas) toast.danger(errs.estatisticas)
   }
 
-  const dadosIncompletos = useMemo(() => {
-    if (!questionario) return false
-    const emp = questionario.empresa
-    const semCepUf = !emp?.cep?.trim() && !emp?.uf?.trim()
-    const semCnae = !emp?.cnaeSetorSentiaId?.trim()
-    const semGrauRisco = !emp?.grauRisco?.trim()
-    const nomeResp =
-      questionario.nomeResponsavelInterno?.trim() ||
-      questionario.responsavel?.nome?.trim() ||
-      ''
-    const emailResp =
-      questionario.emailResponsavelInterno?.trim() ||
-      questionario.responsavel?.email?.trim() ||
-      ''
+  const cadastroEscopo = useMemo(
+    () => dadosCadastroDoQuestionario(questionario),
+    [questionario],
+  )
+  const rotuloEscopo = rotuloEscopoOperacional(questionario)
 
-    const semUf = !emp?.uf?.trim()
-
-    const semColaboradoresConvidados = !questionario.colaboradoresConvidados
-
-    const semRepresentanteLegal = !emp?.representanteLegal?.nome?.trim()
-    const semRepresentanteLegalCpf = !emp?.representanteLegal?.cpf?.trim()
-    const semRepresentanteLegalCargo = !emp?.representanteLegal?.cargo?.trim()
-
-    return semCepUf || semCnae || semGrauRisco || !nomeResp || !emailResp || semUf || semRepresentanteLegal || semRepresentanteLegalCpf || semRepresentanteLegalCargo || semColaboradoresConvidados
-  }, [questionario])
+  const dadosIncompletos = useMemo(
+    () => cadastroEstaIncompleto(cadastroEscopo, questionario),
+    [cadastroEscopo, questionario],
+  )
 
   const representanteLegalAssinatura = useMemo(() => {
-    const rep = questionario?.empresa?.representanteLegal
+    const rep = cadastroEscopo?.representanteLegal
     const nome = rep?.nome?.trim() ?? ''
     if (!nome) return null
 
@@ -396,10 +386,10 @@ export default function RelatorioPage() {
     if (cpfFormatado) detalhePartes.push(`CPF ${cpfFormatado}`)
 
     return { nome, detalhe: detalhePartes.join(' | ') }
-  }, [questionario])
+  }, [cadastroEscopo])
 
   const profissionalHabilitadoAssinatura = useMemo(() => {
-    const prof = questionario?.empresa?.profissionalHabilitado
+    const prof = cadastroEscopo?.profissionalHabilitado
     const nome = prof?.nome?.trim() ?? ''
     if (!nome) return null
 
@@ -423,10 +413,10 @@ export default function RelatorioPage() {
     if (registro) detalhePartes.push(registro)
 
     return { nome, detalhe: detalhePartes.join(' | ') }
-  }, [questionario])
+  }, [cadastroEscopo])
 
   const assinaturaProfissionalIncompleta = useMemo(() => {
-    const prof = questionario?.empresa?.profissionalHabilitado
+    const prof = cadastroEscopo?.profissionalHabilitado
     if (!prof?.nome?.trim()) return true
     if (!prof.especialidade?.trim()) return true
     if (!prof.tipoDocumento?.trim()) return true
@@ -434,12 +424,12 @@ export default function RelatorioPage() {
     if (!prof.numeroDocumento?.trim()) return true
     if (prof.tipoDocumento.trim().toUpperCase() === 'CRM' && !prof.rqe?.trim()) return true
     return false
-  }, [questionario])
+  }, [cadastroEscopo])
 
   const assinaturaRepresentanteIncompleta = useMemo(() => {
-    const rep = questionario?.empresa?.representanteLegal
+    const rep = cadastroEscopo?.representanteLegal
     return !rep?.nome?.trim() || !rep?.cargo?.trim() || !rep?.cpf?.trim()
-  }, [questionario])
+  }, [cadastroEscopo])
 
   function irCompletarAssinaturas() {
     if (questionarioId) {
@@ -528,12 +518,7 @@ export default function RelatorioPage() {
     const taxaResposta = convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
 
     return { convidados, respondentes, naoRespondentes, taxaResposta }
-  }, [
-    questionario?.totalEnvios,
-    questionario?.maximoEnvios,
-    questionario?.empresa?.totalColaboradores,
-    dados?.totalRespondentes,
-  ])
+  }, [questionario?.colaboradoresConvidados, dados?.totalRespondentes])
 
   const logoCabecalho = useMemo(() => logoDoQuestionario(questionario), [questionario])
 
@@ -623,7 +608,7 @@ export default function RelatorioPage() {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                 <div className="min-w-0">
                   <p className="text-[12px] font-medium" style={{ color: colors.grayText }}>
-                    Empresa
+                    {rotuloEscopo}
                   </p>
                   <div className="mt-1 flex min-w-0 items-center gap-3">
                     <EmpresaLogoAvatar
@@ -702,29 +687,29 @@ export default function RelatorioPage() {
                 </div>
 
                 <div className="mt-1 flex w-full min-w-0 flex-wrap items-start justify-between gap-y-4 px-4 py-4 sm:px-5 *:shrink-0 [&>*:not(:last-child)]:pr-5 [&>*+*]:border-l [&>*+*]:border-slate-200 [&>*+*]:pl-5">
-                  <MiniField label="CNPJ" value={textoCnpjExibicao(questionario?.empresa?.cnpj)} />
-                  <MiniField label="Razão Social" value={questionario?.empresa?.razaoSocial?.trim() || '—'} />
-                  <MiniField label="Nome fantasia" value={questionario?.empresa?.nomeFantasia?.trim() || '—'} />
+                  <MiniField label="CNPJ" value={textoCnpjExibicao(cadastroEscopo?.cnpj)} />
+                  <MiniField label="Razão Social" value={cadastroEscopo?.razaoSocial?.trim() || '—'} />
+                  <MiniField label="Nome fantasia" value={cadastroEscopo?.nomeFantasia?.trim() || '—'} />
                   <MiniField
                     label="CEP"
-                    value={textoCepUfExibicao(questionario?.empresa?.cep, questionario?.empresa?.uf)}
+                    value={textoCepUfExibicao(cadastroEscopo?.cep, cadastroEscopo?.uf)}
                   />
                   <MiniField
                     label="CNAE principal"
-                    value={questionario?.empresa?.cnaeSetorSentia?.codigoCnae?.trim() || '—'}
+                    value={cadastroEscopo?.cnaeSetorSentia?.codigoCnae?.trim() || '—'}
                   />
-                  <MiniField label="Grau de Risco" value={questionario?.empresa?.grauRisco?.trim() || '—'} />
+                  <MiniField label="Grau de Risco" value={cadastroEscopo?.grauRisco?.trim() || '—'} />
                   <MiniField
                     label="# Total Colaboradores"
                     value={
-                      questionario?.empresa?.totalColaboradores != null
-                        ? String(questionario?.empresa?.totalColaboradores)
+                      cadastroEscopo?.totalColaboradores != null
+                        ? String(cadastroEscopo.totalColaboradores)
                         : '—'
                     }
                   />
                   <MiniField
                     label="Representante Legal"
-                    value={questionario?.empresa?.representanteLegal?.nome?.trim() || '—'}
+                    value={cadastroEscopo?.representanteLegal?.nome?.trim() || '—'}
                   />
                 </div>
               </div>

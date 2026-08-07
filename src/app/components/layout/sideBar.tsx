@@ -29,6 +29,16 @@ type LogoEscopo = {
   razaoSocial: string | null
 }
 
+/** Cache em módulo: sobrevive a remount do Sidebar (ex.: rotas sem menu). */
+let logoEscopoCache: LogoEscopo | null = null
+let logoEscopoCacheKey: string | null = null
+
+function cacheKeyParaEscopo(centroCustoId?: string | null, empresaId?: string | null): string | null {
+  if (centroCustoId?.trim()) return `cc:${centroCustoId.trim()}`
+  if (empresaId?.trim()) return `emp:${empresaId.trim()}`
+  return null
+}
+
 const menu: {
   name: string
   href: string
@@ -52,7 +62,22 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
     () => getUserClaimsFromToken(cookies.token),
     [cookies.token],
   )
-  const [logoEscopo, setLogoEscopo] = useState<LogoEscopo | null>(null)
+  const escopoKey = useMemo(
+    () => cacheKeyParaEscopo(centroCustoId, empresaId),
+    [centroCustoId, empresaId],
+  )
+  const [logoEscopo, setLogoEscopoState] = useState<LogoEscopo | null>(() =>
+    escopoKey && logoEscopoCacheKey === escopoKey ? logoEscopoCache : null,
+  )
+
+  const setLogoEscopo = useCallback(
+    (next: LogoEscopo | null) => {
+      logoEscopoCache = next
+      logoEscopoCacheKey = escopoKey
+      setLogoEscopoState(next)
+    },
+    [escopoKey],
+  )
 
   const carregarLogo = useCallback(async () => {
     try {
@@ -67,8 +92,13 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
         if (logoCentro || logoEmpresaAninhada) {
           setLogoEscopo({
             logoUrl: logoCentro || logoEmpresaAninhada,
-            nomeFantasia: centro.nome?.trim() || centro.empresa?.nomeFantasia?.trim() || null,
-            razaoSocial: centro.empresa?.razaoSocial?.trim() || null,
+            nomeFantasia:
+              centro.nomeFantasia?.trim() ||
+              centro.nome?.trim() ||
+              centro.empresa?.nomeFantasia?.trim() ||
+              null,
+            razaoSocial:
+              centro.razaoSocial?.trim() || centro.empresa?.razaoSocial?.trim() || null,
           })
           return
         }
@@ -81,8 +111,13 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
             const empresa = extrairData(empRaw)
             setLogoEscopo({
               logoUrl: empresa.logoUrl?.trim() || null,
-              nomeFantasia: centro.nome?.trim() || empresa.nomeFantasia?.trim() || null,
-              razaoSocial: empresa.razaoSocial?.trim() || null,
+              nomeFantasia:
+                centro.nomeFantasia?.trim() ||
+                centro.nome?.trim() ||
+                empresa.nomeFantasia?.trim() ||
+                null,
+              razaoSocial:
+                centro.razaoSocial?.trim() || empresa.razaoSocial?.trim() || null,
             })
             return
           } catch {
@@ -92,8 +127,8 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
 
         setLogoEscopo({
           logoUrl: null,
-          nomeFantasia: centro.nome?.trim() || null,
-          razaoSocial: null,
+          nomeFantasia: centro.nomeFantasia?.trim() || centro.nome?.trim() || null,
+          razaoSocial: centro.razaoSocial?.trim() || null,
         })
         return
       }
@@ -111,9 +146,9 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
       }
       setLogoEscopo(null)
     } catch {
-      setLogoEscopo(null)
+      // Mantém o que já está na tela se o refetch falhar
     }
-  }, [centroCustoId, empresaId])
+  }, [centroCustoId, empresaId, setLogoEscopo])
 
   useEffect(() => {
     void carregarLogo()
@@ -143,19 +178,21 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
               void carregarLogo()
             }}
           />
-          <p
-            className="min-w-0 truncate text-sm font-bold leading-tight"
-            style={{ color: colors.black }}
-            title={
-              logoEscopo?.nomeFantasia?.trim() ||
-              logoEscopo?.razaoSocial?.trim() ||
-              undefined
-            }
-          >
-            {logoEscopo?.nomeFantasia?.trim() ||
-              logoEscopo?.razaoSocial?.trim() ||
-              'Sentia'}
-          </p>
+          <div className="min-w-0 flex-1">
+            <p
+              className="min-w-0 truncate text-sm font-bold leading-tight"
+              style={{ color: colors.black }}
+              title={
+                logoEscopo?.nomeFantasia?.trim() ||
+                logoEscopo?.razaoSocial?.trim() ||
+                undefined
+              }
+            >
+              {logoEscopo?.nomeFantasia?.trim() ||
+                logoEscopo?.razaoSocial?.trim() ||
+                'Sentia'}
+            </p>
+          </div>
         </div>
 
         <nav className="flex w-full min-w-0 flex-col">

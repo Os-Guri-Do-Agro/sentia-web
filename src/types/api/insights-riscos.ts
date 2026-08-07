@@ -54,6 +54,8 @@ export type DistribuicaoCategoria = {
 export interface InsightsRiscosData {
   questionarioId: string
   empresaId: string | null
+  /** Presente quando o escopo operacional é centro de custo. */
+  centroCustoId?: string | null
   totalContribuicoes: number
   headcount: number | null
   scoreRisco: {

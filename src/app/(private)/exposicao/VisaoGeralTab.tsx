@@ -19,6 +19,7 @@ import type {
 } from '@/types/api/impacto-financeiro'
 import { DRE_CORES, type InsightsDreAbaId } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
+import { useEscopoExposicao } from './useEscopoExposicao'
 
 const ORDEM_MARCOS_PROTECAO: ImpactoFinanceiroMarco['id'][] = [
   'laudo_emitido',
@@ -660,6 +661,7 @@ export default function VisaoGeralTab({
   >
   abaAtiva: InsightsDreAbaId
 }) {
+  const { possessivo, escopoCentroCusto } = useEscopoExposicao()
   const { custoEvitavel, protecaoSentia, decomposicao, banner } = data
   const exibirPlaceholderDimensoes =
     data.estado === 'sem_questionario_finalizado' || data.estado === 'sem_laudo'
@@ -700,7 +702,9 @@ export default function VisaoGeralTab({
               aria-hidden
             />
             <h1 className="max-w-4xl text-2xl font-bold leading-snug text-white sm:text-[1.75rem]">
-              Sua empresa está exposta a{' '}
+              {escopoCentroCusto
+                ? 'Seu centro de custo está exposto a'
+                : 'Sua empresa está exposta a'}{' '}
               <span className="font-extrabold">
                 {formatarMoedaCompacta(custoEvitavel.totalAnual)}
               </span>{' '}
@@ -735,7 +739,7 @@ export default function VisaoGeralTab({
 
           {textoBanner ? (
             <p className="text-xs italic text-white">
-              *Estimativas calculadas a partir do perfil setorial da sua empresa. {textoBanner}
+              *Estimativas calculadas a partir do perfil setorial {possessivo === 'sua empresa' ? 'da sua empresa' : 'do seu centro de custo'}. {textoBanner}
             </p>
           ) : null}
         </div>

@@ -1372,17 +1372,19 @@ function OpcaoPeriodicidadeRevisao({
   children?: React.ReactNode
 }) {
   return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selecionada}
-      onClick={onSelecionar}
-      className={`w-full rounded-xl border p-3 text-left transition-colors hover:cursor-pointer ${selecionada
+    <div
+      className={`w-full rounded-xl border p-3 transition-colors ${selecionada
         ? 'border-[#1DA1F2] bg-[#E8F4FD]'
         : 'border-slate-200 bg-white hover:border-slate-300'
         }`}
     >
-      <div className="flex items-start gap-3">
+      <button
+        type="button"
+        role="radio"
+        aria-checked={selecionada}
+        onClick={onSelecionar}
+        className="flex w-full items-start gap-3 text-left hover:cursor-pointer"
+      >
         <span
           aria-hidden
           className={[
@@ -1399,10 +1401,10 @@ function OpcaoPeriodicidadeRevisao({
             {titulo}
           </p>
           <p className="mt-1 text-[13px] leading-snug text-slate-600">{descricao}</p>
-          {children}
         </div>
-      </div>
-    </button>
+      </button>
+      {children}
+    </div>
   )
 }
 

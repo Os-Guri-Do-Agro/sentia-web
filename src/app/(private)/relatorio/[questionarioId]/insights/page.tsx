@@ -156,10 +156,7 @@ export default function RelatorioInsightsPage() {
   const cabecalhoPdfRef = useRef<HTMLDivElement>(null)
 
   const enviosPainel = useMemo(() => {
-    const convidadosRaw =
-      questionario?.totalEnvios ??
-      questionario?.maximoEnvios ??
-      questionario?.empresa?.totalColaboradores
+    const convidadosRaw = questionario?.colaboradoresConvidados
     const convidados =
       typeof convidadosRaw === 'number' && !Number.isNaN(convidadosRaw) ? convidadosRaw : 0
     const respondentes = estatisticas?.totalRespondentes ?? 0
@@ -167,12 +164,7 @@ export default function RelatorioInsightsPage() {
     const taxaResposta =
       convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
     return { convidados, respondentes, naoRespondentes, taxaResposta }
-  }, [
-    questionario?.totalEnvios,
-    questionario?.maximoEnvios,
-    questionario?.empresa?.totalColaboradores,
-    estatisticas?.totalRespondentes,
-  ])
+  }, [questionario?.colaboradoresConvidados, estatisticas?.totalRespondentes])
 
   const outrosInsights = useMemo(() => {
     const valor = insights?.outrosInsights

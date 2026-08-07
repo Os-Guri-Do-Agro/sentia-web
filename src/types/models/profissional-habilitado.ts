@@ -1,8 +1,12 @@
 import type { Empresa } from "./empresa";
+import type { CentroCusto } from "./centro-custo";
 
 export interface ProfissionalHabilitado {
   id: string;
-  empresaId: string;
+  /** Presente quando vinculado à empresa; opcional após paridade CC. */
+  empresaId?: string | null;
+  /** Presente quando vinculado ao centro de custo. */
+  centroCustoId?: string | null;
   nome: string;
   especialidade: string;
   tipoDocumento: string;
@@ -15,4 +19,5 @@ export interface ProfissionalHabilitado {
   updatedBy: string | null;
 
   empresa?: Empresa;
+  centroCusto?: CentroCusto;
 }

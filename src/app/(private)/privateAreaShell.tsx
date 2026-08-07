@@ -107,26 +107,16 @@ export default function PrivateAreaShell({
     <div className="private-area-shell h-screen overflow-hidden">
       <PrivateRoleGuard />
       <ProfileSetupModals />
-      {noSidebar ? (
-        <div className="flex h-full min-h-0 flex-col">
-          <div data-pdf-chrome>{topBar}</div>
-          <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
-            {children}
-          </main>
-        </div>
-      ) : (
-        <>
-          <div data-pdf-chrome>
-            <Sidebar isAdmin={isAdmin} />
-          </div>
-          <div className="ml-64 flex h-full min-h-0 flex-col">
-            <div data-pdf-chrome>{topBar}</div>
-            <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
-              {children}
-            </main>
-          </div>
-        </>
-      )}
+      {/* Mantém o Sidebar montado (só oculta) para não perder logo/estado ao ir a rotas sem menu. */}
+      <div data-pdf-chrome className={noSidebar ? 'hidden' : undefined}>
+        <Sidebar isAdmin={isAdmin} />
+      </div>
+      <div className={`${noSidebar ? '' : 'ml-64 '}flex h-full min-h-0 flex-col`}>
+        <div data-pdf-chrome>{topBar}</div>
+        <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
+          {children}
+        </main>
+      </div>
     </div>
   )
 }

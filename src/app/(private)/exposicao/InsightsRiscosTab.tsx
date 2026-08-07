@@ -37,6 +37,7 @@ import {
   DADOS_INSIGHTS_RISCOS_VAZIO,
 } from './insightsRiscos.constants'
 import MenuInsightsDre from './MenuInsightsDre'
+import { useEscopoExposicao } from './useEscopoExposicao'
 
 const HREF_NOVO_QUESTIONARIO = '/questionnaire/new'
 const BORDA_CARD = '#E8E8E8'
@@ -776,6 +777,7 @@ export default function InsightsRiscosTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [semQuestionario, setSemQuestionario] = useState(false)
@@ -836,7 +838,8 @@ export default function InsightsRiscosTab({
               <span className="font-bold">
                 Análise dos dados coletados nas pesquisas com colaboradores,
               </span>{' '}
-              cruzados com riscos trabalhistas e regulatórios da sua empresa.
+              cruzados com riscos trabalhistas e regulatórios{' '}
+              {possessivo === 'sua empresa' ? 'da sua empresa' : 'do seu centro de custo'}.
             </h1>
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-white/90">
               <span>Iniciativa de Compliance</span>

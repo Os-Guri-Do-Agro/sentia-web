@@ -23,6 +23,7 @@ import {
   type InsightsDreAbaId,
 } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
+import { useEscopoExposicao } from './useEscopoExposicao'
 import {
   aplicarFaixasDaApi,
   calcularGapGenero,
@@ -306,6 +307,7 @@ export default function TransparenciaSalarialTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [etapaSalvando, setEtapaSalvando] = useState<NumeroEtapa | null>(null)
@@ -588,7 +590,7 @@ export default function TransparenciaSalarialTab({
             <img className="mb-3 h-10 w-10" src="/betaProfileMan2.png" alt="" aria-hidden />
             <h1 className="text-2xl font-normal leading-tight text-white sm:text-[1.85rem]">
               <span className="font-bold">
-                Acompanhe os indicadores de equidade salarial da sua empresa e a conformidade com a
+                Acompanhe os indicadores de equidade salarial {possessivo === 'sua empresa' ? 'da sua empresa' : 'do seu centro de custo'} e a conformidade com a
                 Lei 14.611/2023.
               </span>{' '}
               Preencha os dados abaixo — os cálculos são automáticos.

@@ -20,6 +20,11 @@ import type { CnaeSetorSentia } from '@/types/models/cnae-setor-sentia'
 import { rotuloCnaeSetorSentia } from '@/utils/cnaeRotulo'
 import { ufBrasilValida } from '@/utils/brasilUfs'
 import { extrairData } from '@/utils/extrairData'
+import {
+  dadosCadastroDoQuestionario,
+  questionarioEhEscopoCentroCusto,
+  rotuloEscopoOperacional,
+} from '@/utils/escopoOperacional'
 
 type CompletarDadosCampos = {
   cnpj: string
@@ -158,7 +163,7 @@ type CompletarDadosPayload = {
     colaboradoresConvidados?: number | null
     nomeResponsavelInterno?: string | null
     emailResponsavelInterno?: string | null
-    empresa: {
+    empresa?: {
       id: string
       cnpj: string
       razaoSocial: string
@@ -181,6 +186,18 @@ type CompletarDadosPayload = {
       nome: string
       cnpj: string | null
       ativo: boolean
+      razaoSocial?: string | null
+      nomeFantasia?: string | null
+      totalColaboradores?: number | null
+      cep?: string | null
+      uf?: string | null
+      cnaeSetorSentiaId?: string | null
+      grauRisco?: string | null
+      representanteLegal?: {
+        nome: string
+        cpf: string
+        cargo: string
+      }
     }
   }
 }
@@ -189,9 +206,15 @@ function montarPayloadCompletarDados(
   q: Questionario,
   campos: CompletarDadosCampos,
 ): CompletarDadosPayload {
+  const escopoCc = questionarioEhEscopoCentroCusto(q)
   const emp = q.empresa
-  if (!emp?.id) {
+  const cc = q.centroCusto
+
+  if (!escopoCc && !emp?.id) {
     throw new Error('Questionário sem empresa vinculada.')
+  }
+  if (escopoCc && !cc?.id) {
+    throw new Error('Questionário sem centro de custo vinculado.')
   }
 
   const totalStr = campos.totalColab.trim()
@@ -199,31 +222,23 @@ function montarPayloadCompletarDados(
   const totalColaboradores = Number.isFinite(totalParsed) ? totalParsed : null
 
   const colaboradoresConvidadosStr = campos.colabConvidados.trim()
-  const colaboradoresConvidadosParsed = colaboradoresConvidadosStr === '' ? NaN : Number.parseInt(colaboradoresConvidadosStr, 10)
-  const colaboradoresConvidados = Number.isFinite(colaboradoresConvidadosParsed) ? colaboradoresConvidadosParsed : null
+  const colaboradoresConvidadosParsed =
+    colaboradoresConvidadosStr === '' ? NaN : Number.parseInt(colaboradoresConvidadosStr, 10)
+  const colaboradoresConvidados = Number.isFinite(colaboradoresConvidadosParsed)
+    ? colaboradoresConvidadosParsed
+    : null
 
   const repNome = campos.repNome.trim()
   const repCpf = apenasDigitos(campos.repCpf)
   const repCargo = campos.repCargo.trim()
-
-  const empresa: CompletarDadosPayload['questionario']['empresa'] = {
-    id: emp.id,
-    cnpj: apenasDigitos(campos.cnpj),
-    razaoSocial: campos.razaoSocial.trim(),
-    nomeFantasia: campos.nomeFantasia.trim() || null,
-    matriz: emp.matriz,
-    ativo: emp.ativo,
-    totalColaboradores,
-    cep: apenasDigitos(campos.cep),
-    uf: campos.uf.trim().toUpperCase().slice(0, 2),
-    cnaeSetorSentiaId: campos.cnaeSetorSentiaId.trim() || null,
-    grauRisco: campos.grauRisco.trim() || null,
-    representanteLegal: {
-      nome: repNome,
-      cpf: repCpf,
-      cargo: repCargo,
-    },
-  }
+  const cnpjDigits = apenasDigitos(campos.cnpj)
+  const cepDigits = apenasDigitos(campos.cep)
+  const uf = campos.uf.trim().toUpperCase().slice(0, 2)
+  const razaoSocial = campos.razaoSocial.trim()
+  const nomeFantasia = campos.nomeFantasia.trim() || null
+  const cnaeSetorSentiaId = campos.cnaeSetorSentiaId.trim() || null
+  const grauRisco = campos.grauRisco.trim() || null
+  const representanteLegal = { nome: repNome, cpf: repCpf, cargo: repCargo }
 
   const dataInicio = dataInputParaIsoFusoBr(campos.abertura)
   const dataFim = dataInputParaIsoFusoBr(campos.encerramento)
@@ -233,22 +248,49 @@ function montarPayloadCompletarDados(
     nomeResponsavelInterno: campos.respNome.trim() || null,
     emailResponsavelInterno: campos.respEmail.trim() || null,
     colaboradoresConvidados,
-    empresa,
   }
 
-  if (q.empresaId) questionario.empresaId = q.empresaId
   if (q.centroCustoId) questionario.centroCustoId = q.centroCustoId
+  else if (q.empresaId) questionario.empresaId = q.empresaId
   if (dataInicio) questionario.dataInicio = dataInicio
   if (dataFim) questionario.dataFim = dataFim
 
-  const cc = q.centroCusto
-  if (cc?.id) {
+  // Q de centro: compliance só em centroCusto (enviar empresa gera erro na API).
+  if (escopoCc && cc?.id) {
     questionario.centroCusto = {
       id: cc.id,
-      nome: cc.nome,
-      cnpj: cc.cnpj != null && String(cc.cnpj).trim() !== '' ? apenasDigitos(String(cc.cnpj)) : null,
+      nome: razaoSocial || cc.nome,
+      cnpj: cnpjDigits || null,
       ativo: cc.ativo,
+      razaoSocial,
+      nomeFantasia,
+      totalColaboradores,
+      cep: cepDigits,
+      uf,
+      cnaeSetorSentiaId,
+      grauRisco,
+      representanteLegal,
     }
+    return { questionario }
+  }
+
+  if (!emp?.id) {
+    throw new Error('Questionário sem empresa vinculada.')
+  }
+
+  questionario.empresa = {
+    id: emp.id,
+    cnpj: cnpjDigits,
+    razaoSocial,
+    nomeFantasia,
+    matriz: emp.matriz,
+    ativo: emp.ativo,
+    totalColaboradores,
+    cep: cepDigits,
+    uf,
+    cnaeSetorSentiaId,
+    grauRisco,
+    representanteLegal,
   }
 
   return { questionario }
@@ -352,6 +394,9 @@ export default function CompletarDadosRelatorioPage() {
 
   const errosCalculados = useMemo(() => errosCamposObrigatorios(campos), [campos])
   const errosValidacao = mostrarErrosValidacao ? errosCalculados : {}
+  const rotuloEscopo = rotuloEscopoOperacional(questionarioBase)
+  const possessivo =
+    rotuloEscopo === 'Centro de custo' ? 'do centro de custo' : 'da empresa'
 
   const atualizarCampos = (patch: Partial<CompletarDadosCampos>) => {
     setCampos((prev) => ({ ...prev, ...patch }))
@@ -378,33 +423,34 @@ export default function CompletarDadosRelatorioPage() {
         if (cancelado) return
         const q = extrairData(raw)
         setQuestionarioBase(q)
-        const emp = q.empresa
-        const rep = emp?.representanteLegal
-        const total = emp?.totalColaboradores
+        const cadastro = dadosCadastroDoQuestionario(q)
+        const rep = cadastro?.representanteLegal
+        const total = cadastro?.totalColaboradores
         const convidados = q.colaboradoresConvidados
 
-        const cnaeVinculado = emp?.cnaeSetorSentia ?? null
-        const cnaeId = emp?.cnaeSetorSentiaId?.trim() || cnaeVinculado?.id || ''
+        const cnaeVinculado = cadastro?.cnaeSetorSentia ?? null
+        const cnaeId = cadastro?.cnaeSetorSentiaId?.trim() || cnaeVinculado?.id || ''
         const cnaeLabel = cnaeVinculado ? rotuloCnaeSetorSentia(cnaeVinculado) : ''
         const grauRiscoInicial =
-          emp?.grauRisco != null && String(emp.grauRisco).trim() !== ''
-            ? String(emp.grauRisco)
+          cadastro?.grauRisco != null && String(cadastro.grauRisco).trim() !== ''
+            ? String(cadastro.grauRisco)
             : cnaeVinculado?.grauRiscoNr4 != null
               ? String(cnaeVinculado.grauRiscoNr4)
               : ''
 
         setCampos({
           ...CAMPOS_VAZIOS,
-          cnpj: emp?.cnpj ? maskCnpjBR(String(emp.cnpj)) : '',
-          razaoSocial: emp?.razaoSocial != null ? String(emp.razaoSocial) : '',
-          nomeFantasia: emp?.nomeFantasia != null ? String(emp.nomeFantasia) : '',
-          cep: emp?.cep ? maskCepBR(String(emp.cep)) : '',
-          uf: emp?.uf ? String(emp.uf).toUpperCase().slice(0, 2) : '',
+          cnpj: cadastro?.cnpj ? maskCnpjBR(String(cadastro.cnpj)) : '',
+          razaoSocial: cadastro?.razaoSocial != null ? String(cadastro.razaoSocial) : '',
+          nomeFantasia: cadastro?.nomeFantasia != null ? String(cadastro.nomeFantasia) : '',
+          cep: cadastro?.cep ? maskCepBR(String(cadastro.cep)) : '',
+          uf: cadastro?.uf ? String(cadastro.uf).toUpperCase().slice(0, 2) : '',
           cnaeSetorSentiaId: cnaeId,
           cnaeLabel,
           grauRisco: grauRiscoInicial,
           totalColab: total != null && !Number.isNaN(Number(total)) ? String(total) : '',
-          colabConvidados: convidados != null && !Number.isNaN(Number(convidados)) ? String(convidados) : '',
+          colabConvidados:
+            convidados != null && !Number.isNaN(Number(convidados)) ? String(convidados) : '',
           repNome: rep?.nome != null ? String(rep.nome) : '',
           repCargo: rep?.cargo != null ? String(rep.cargo) : '',
           repCpf: rep?.cpf ? maskCpfBR(String(rep.cpf)) : '',
@@ -503,7 +549,7 @@ export default function CompletarDadosRelatorioPage() {
         <form onSubmit={handleSubmit} className="mx-auto max-w-[min(100%,1360px)] space-y-10 px-[30px]">
           <section className="space-y-5">
             <h1 className="text-lg font-semibold" style={{ color: colors.black }}>
-              Dados da empresa
+              Dados {possessivo}
             </h1>
 
             <div
@@ -609,7 +655,11 @@ export default function CompletarDadosRelatorioPage() {
                 value={campos.repCargo}
                 onChange={(v) => atualizarCampos({ repCargo: v })}
                 erro={errosValidacao.repCargo}
-                placeholder="Cargo na empresa"
+                placeholder={
+                  rotuloEscopo === 'Centro de custo'
+                    ? 'Cargo no centro de custo'
+                    : 'Cargo na empresa'
+                }
               />
               <FieldWithPencil
                 id="repCpf"
@@ -631,13 +681,21 @@ export default function CompletarDadosRelatorioPage() {
               </p>
               <div className="grid gap-4 sm:grid-cols-3">
                 <p>
-                  <span className="font-semibold text-neutral-700">CNAE principal:</span> Obrigatório na abertura do CNPJ, é o código que identifica a atividade de maior faturamento ou foco central de uma empresa. Determina o enquadramento tributário, obrigações fiscais e sindicais.
+                  <span className="font-semibold text-neutral-700">CNAE principal:</span> Obrigatório
+                  na abertura do CNPJ, é o código que identifica a atividade de maior faturamento ou
+                  foco central {possessivo === 'do centro de custo' ? 'do centro de custo' : 'de uma empresa'}.
+                  Determina o enquadramento tributário, obrigações fiscais e sindicais.
                 </p>
                 <p>
-                  <span className="font-semibold text-neutral-700"># Colaboradores:</span>  Número total de colaboradores regularmente expostos ao ambiente e à organização do trabalho da empresa — independentemente do vínculo — CLT, PJ fixos e terceirizados permanentes.
+                  <span className="font-semibold text-neutral-700"># Colaboradores:</span> Número total
+                  de colaboradores regularmente expostos ao ambiente e à organização do trabalho{' '}
+                  {possessivo} — independentemente do vínculo — CLT, PJ fixos e terceirizados
+                  permanentes.
                 </p>
                 <p>
-                  <span className="font-semibold text-neutral-700">Representante Legal:</span> O representante legal é a figura representativa da empresa e que assume a responsabilidade pela veracidade das informações e pela implementação das medidas de segurança.
+                  <span className="font-semibold text-neutral-700">Representante Legal:</span> Figura
+                  representativa {possessivo} que assume a responsabilidade pela veracidade das
+                  informações e pela implementação das medidas de segurança.
                 </p>
               </div>
             </div>

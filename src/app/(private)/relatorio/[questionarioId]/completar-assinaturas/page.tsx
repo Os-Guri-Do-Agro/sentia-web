@@ -15,6 +15,7 @@ import UfSelect from '@/app/components/ui/ufSelect'
 import type { Questionario } from '@/types/models/questionario'
 import { ufBrasilValida } from '@/utils/brasilUfs'
 import { extrairData } from '@/utils/extrairData'
+import { dadosCadastroDoQuestionario, rotuloEscopoOperacional } from '@/utils/escopoOperacional'
 
 const TIPOS_DOCUMENTO = ['CREA', 'CRM'] as const
 
@@ -348,6 +349,10 @@ export default function CompletarAssinaturasRelatorioPage() {
 
   const errosCalculados = useMemo(() => errosCamposObrigatorios(campos), [campos])
   const errosValidacao = mostrarErrosValidacao ? errosCalculados : {}
+  const possessivo =
+    rotuloEscopoOperacional(questionarioBase) === 'Centro de custo'
+      ? 'do centro de custo'
+      : 'da empresa'
 
   const atualizarCampos = (patch: Partial<CompletarAssinaturasCampos>) => {
     setCampos((prev) => ({ ...prev, ...patch }))
@@ -375,8 +380,9 @@ export default function CompletarAssinaturasRelatorioPage() {
 
         const q = extrairData(raw)
         setQuestionarioBase(q)
-        const prof = q.empresa?.profissionalHabilitado
-        const rep = q.empresa?.representanteLegal
+        const cadastro = dadosCadastroDoQuestionario(q)
+        const prof = cadastro?.profissionalHabilitado
+        const rep = cadastro?.representanteLegal
 
         const tipoDoc = prof?.tipoDocumento != null ? String(prof.tipoDocumento).trim().toUpperCase() : ''
         const tipoDocValido = (TIPOS_DOCUMENTO as readonly string[]).includes(tipoDoc) ? tipoDoc : ''
@@ -536,7 +542,7 @@ export default function CompletarAssinaturasRelatorioPage() {
 
           <section className="space-y-5">
             <h2 className="text-lg font-semibold" style={{ color: colors.black }}>
-              Dados do representante legal da empresa
+              Dados do representante legal {possessivo}
             </h2>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:max-w-[1000px] xl:grid-cols-[minmax(0,1.35fr)_minmax(0,0.7fr)_minmax(0,1fr)] xl:gap-x-3">
@@ -575,8 +581,9 @@ export default function CompletarAssinaturasRelatorioPage() {
                 Informações úteis</p>
               <div className="grid gap-2 max-w-[450px]">
                 <p className="text-balance">
-                  <span className='font-bold'>Representante Legal:</span> O representante legal é a figura representativa da
-                  empresa e que assume a responsabilidade pela veracidade das informações e pela implementação das medidas de segurança.
+                  <span className="font-bold">Representante Legal:</span> Figura representativa{' '}
+                  {possessivo} que assume a responsabilidade pela veracidade das informações e pela
+                  implementação das medidas de segurança.
                 </p>
               </div>
             </div>

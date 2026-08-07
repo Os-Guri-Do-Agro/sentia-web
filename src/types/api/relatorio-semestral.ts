@@ -61,7 +61,8 @@ export type RelatorioSemestralHistoricoItem = {
 }
 
 export type RelatorioSemestralPainel = {
-  empresaId: string
+  empresaId?: string
+  centroCustoId?: string
   cicloAtual: RelatorioSemestralCicloAtual
   indicadores: RelatorioSemestralIndicadores | null
   gapSalarialPorRaca: RelatorioSemestralGapRaca | null

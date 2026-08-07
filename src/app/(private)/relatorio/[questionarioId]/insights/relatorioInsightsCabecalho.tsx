@@ -5,6 +5,7 @@ import { Download, Loader2 } from 'lucide-react'
 import { colors } from '@/app/colors'
 import EmpresaLogoAvatar from '@/app/components/ui/empresaLogoAvatar'
 import type { QuestionarioRelatorioDetalhe } from '@/types/models/questionario'
+import { rotuloEscopoOperacional } from '@/utils/escopoOperacional'
 import { logoDoQuestionario } from '@/utils/logoEscopo'
 import {
   duracaoTextoColeta,
@@ -79,10 +80,7 @@ export default function RelatorioInsightsCabecalho({
   )
 
   const enviosPainel = useMemo(() => {
-    const convidadosRaw =
-      questionario?.totalEnvios ??
-      questionario?.maximoEnvios ??
-      questionario?.empresa?.totalColaboradores
+    const convidadosRaw = questionario?.colaboradoresConvidados
     const convidados =
       typeof convidadosRaw === 'number' && !Number.isNaN(convidadosRaw) ? convidadosRaw : 0
     const respondentes = estatisticas?.totalRespondentes ?? 0
@@ -90,21 +88,17 @@ export default function RelatorioInsightsCabecalho({
     const taxaResposta =
       convidados > 0 ? `${Math.round((respondentes / convidados) * 100)}%` : '—'
     return { convidados, respondentes, naoRespondentes, taxaResposta }
-  }, [
-    questionario?.totalEnvios,
-    questionario?.maximoEnvios,
-    questionario?.empresa?.totalColaboradores,
-    estatisticas?.totalRespondentes,
-  ])
+  }, [questionario?.colaboradoresConvidados, estatisticas?.totalRespondentes])
 
   const logo = useMemo(() => logoDoQuestionario(questionario), [questionario])
+  const rotuloEscopo = rotuloEscopoOperacional(questionario)
 
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-3">
         <div className="min-w-0">
           <p className="text-[12px] font-medium" style={{ color: colors.grayText }}>
-            Empresa
+            {rotuloEscopo}
           </p>
           <div className="mt-1 flex min-w-0 items-center gap-3">
             <EmpresaLogoAvatar

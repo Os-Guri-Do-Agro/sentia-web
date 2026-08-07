@@ -22,7 +22,10 @@ export interface CategoriaDocumentoTrabalhista {
 }
 
 export interface DocumentosTrabalhistasResponse {
-  empresaId: string
+  /** Presente em perfil empresa. */
+  empresaId?: string
+  /** Presente em perfil centro de custo. */
+  centroCustoId?: string
   categorias: CategoriaDocumentoTrabalhista[]
   cobertura: {
     marcados: number

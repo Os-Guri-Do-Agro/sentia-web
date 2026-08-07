@@ -26,6 +26,7 @@ import {
 import MenuInsightsDre from './MenuInsightsDre'
 import { extrairData } from '@/utils/extrairData'
 import { IconeExposicao } from '@/icons/icons'
+import { useEscopoExposicao } from './useEscopoExposicao'
 
 function EstadoVazio({
   titulo,
@@ -233,6 +234,7 @@ export default function DocumentosTrabalhistasTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [dados, setDados] = useState<DocumentosTrabalhistasResponse | null>(null)
@@ -326,7 +328,7 @@ export default function DocumentosTrabalhistasTab({
               aria-hidden
             />
             <h1 className=" text-2xl font-normal leading-tight text-white sm:text-[1.85rem]">
-              <span className="font-bold">Lista dos documentos legais que protegem sua empresa de autuações, litígios e
+              <span className="font-bold">Lista dos documentos legais que protegem {possessivo} de autuações, litígios e
                 passivos trabalhistas.</span> Marque abaixo os que você já possui para acompanhar sua
               cobertura.
             </h1>

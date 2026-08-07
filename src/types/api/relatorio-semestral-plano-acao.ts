@@ -6,7 +6,8 @@ export type EtapaPlanoAcaoRelatorioSemestral = 'QUESTIONARIO' | 'PDF' | 'PUBLICA
 
 export type PlanoAcaoRelatorioSemestral = {
   id: string
-  empresaId: string
+  empresaId?: string
+  centroCustoId?: string
   relatorioSemestralId: string
   etapa: EtapaPlanoAcaoRelatorioSemestral
   descricao: string
@@ -32,7 +33,8 @@ export type ResumoPlanoAcaoRelatorioSemestral = {
 }
 
 export type PlanoAcaoRelatorioSemestralListResponse = {
-  empresaId: string
+  empresaId?: string
+  centroCustoId?: string
   relatorioSemestralId: string
   planos: PlanoAcaoRelatorioSemestral[]
   resumo: ResumoPlanoAcaoRelatorioSemestral
