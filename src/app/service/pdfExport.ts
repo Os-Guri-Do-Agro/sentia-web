@@ -166,5 +166,59 @@ export async function baixarElementoComoPdfA4(
   }
 }
 
+/**
+ * Gera PDF A4 com uma imagem por página HTML já paginada (sem slice vertical).
+ * Cada elemento deve ser uma folha completa (ex.: `.laudo-pdf-page`).
+ */
+export async function baixarPaginasComoPdfA4(
+  paginas: HTMLElement[],
+  nomeArquivoBase: string,
+  options?: PdfExportOptions,
+): Promise<void> {
+  if (paginas.length === 0) {
+    throw new Error('Nenhuma página para exportar')
+  }
+
+  const { tituloDocumento, jpegQuality, pixelRatio } = options ?? {}
+  const nome = sanitizarNomeArquivoPdf(tituloDocumento ?? nomeArquivoBase)
+  const q = jpegQuality ?? 0.92
+  const escalaPixels = pixelRatio ?? 2
+
+  await (document.fonts?.ready ?? Promise.resolve())
+
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' })
+  const pageWidth = pdf.internal.pageSize.getWidth()
+  const pageHeight = pdf.internal.pageSize.getHeight()
+
+  for (let i = 0; i < paginas.length; i++) {
+    const pagina = paginas[i]
+    pagina.querySelectorAll('[data-pdf-exclude]').forEach((el) => el.remove())
+    await aguardarLayout(pagina)
+
+    const canvas = await toCanvas(pagina, {
+      pixelRatio: escalaPixels,
+      backgroundColor: '#ffffff',
+      cacheBust: true,
+      width: pagina.scrollWidth || LARGURA_CONTEUDO_PDF_PX,
+      height: pagina.scrollHeight || Math.round((LARGURA_CONTEUDO_PDF_PX * 297) / 210),
+    })
+
+    if (i > 0) pdf.addPage()
+
+    const data = canvas.toDataURL('image/jpeg', q)
+    const proporcao = canvas.height / canvas.width
+    let w = pageWidth
+    let h = w * proporcao
+    if (h > pageHeight) {
+      h = pageHeight
+      w = h / proporcao
+    }
+    const x = (pageWidth - w) / 2
+    pdf.addImage(data, 'JPEG', x, 0, w, h)
+  }
+
+  pdf.save(`${nome}.pdf`)
+}
+
 /** @deprecated Use `baixarElementoComoPdfA4`. */
 export const imprimirElementoComoPdf = baixarElementoComoPdfA4

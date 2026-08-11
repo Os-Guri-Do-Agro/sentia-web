@@ -213,6 +213,31 @@ html:has(.private-area-shell) [data-slot="modal-dialog"] {
   }
 }
 
+/* Folhas A4 do Laudo NR-1 (exportação paginada) — proporção 210×297 em 1240px de largura */
+.laudo-pdf-document {
+  width: 1240px;
+  background: #fff;
+}
+
+.laudo-pdf-page {
+  box-sizing: border-box;
+  width: 1240px;
+  min-height: calc(1240px * 297 / 210);
+  padding: 36px 40px 28px;
+  overflow: visible;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.laudo-pdf-page-body {
+  min-height: 0;
+}
+
+.laudo-pdf-footer {
+  flex-shrink: 0;
+}
+
 /* Raiz off-screen — captura PDF sem alterar a tela visível */
 .pdf-capture-root {
   position: fixed !important;

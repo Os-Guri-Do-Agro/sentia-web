@@ -1,13 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { Download, Info, Loader2, Pencil, RefreshCw } from 'lucide-react'
 import { colors } from '@/app/colors'
 import { nextClient } from '@/app/service/nextClient'
 import { useRelatorioQuestionarioStore } from '@/stores/relatorioQuestionarioStore'
-import { baixarElementoComoPdfA4 } from '@/app/service/pdfExport'
 import { nomeArquivoPdfRelatorio } from '@/app/(private)/relatorio/relatorioPaths'
+import { baixarLaudoNr1Pdf } from '@/app/(private)/relatorio/[questionarioId]/laudoPdf'
 import { Modal, toast } from '@heroui/react'
 import { extrairMensagemErro } from '@/app/service/error'
 import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
@@ -277,8 +277,8 @@ function duracaoTextoColeta(dataInicio?: string | Date | null, dataFim?: string 
   if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return '—'
   const dias = Math.max(0, Math.round((b.getTime() - a.getTime()) / 86400000))
   if (dias === 0) return 'Menos de 1 dia'
-  if (dias === 1) return '1 dia'
-  return `${dias} dias`
+  if (dias === 1) return '1 dia corrido'
+  return `${dias} dias corridos`
 }
 
 function partesTituloCorpoSugestao(texto: string): { titulo: string | null; corpo: string } {
@@ -335,24 +335,6 @@ export default function RelatorioPage() {
     open: false,
     texto: '',
   })
-  const relatorioPdfRef = useRef<HTMLDivElement>(null)
-
-  async function baixarPdf() {
-    if (!relatorioPdfRef.current || gerandoPdf || !dados) return
-    setGerandoPdf(true)
-    try {
-      const alvo = relatorioPdfRef.current
-      await baixarElementoComoPdfA4(
-        alvo,
-        nomeArquivoPdfRelatorio('laudo', questionario?.titulo, questionarioId),
-      )
-      toast.success('PDF baixado.')
-    } catch (e) {
-      toast.danger(extrairMensagemErro(e, 'Erro ao gerar o PDF'))
-    } finally {
-      setGerandoPdf(false)
-    }
-  }
 
   async function carregarTudo() {
     if (!questionarioId) return
@@ -572,6 +554,47 @@ export default function RelatorioPage() {
   const textoResumoIAAposFinalizar =
     'O resumo e as ações recomendadas geradas pela IA serão disponibilizados quando o questionário for finalizado.'
 
+  async function baixarPdf() {
+    if (gerandoPdf || !dados) return
+    setGerandoPdf(true)
+    try {
+      await baixarLaudoNr1Pdf(
+        {
+          rotuloEscopo,
+          logoUrl: logoCabecalho.logoUrl,
+          nomeFantasiaLogo: logoCabecalho.nomeFantasia,
+          razaoSocialLogo: logoCabecalho.razaoSocial,
+          tituloRelatorio: questionario?.titulo ?? 'Relatório',
+          dataEmissaoRelatorio: questionario?.dataEmissaoRelatorio,
+          cadastroEscopo,
+          nomeResponsavel: nomeResponsavelExibicao,
+          emailResponsavel: emailResponsavelExibicao,
+          dataInicio: questionario?.dataInicio,
+          dataFim: questionario?.dataFim,
+          duracaoColeta: duracaoTextoColeta(questionario?.dataInicio, questionario?.dataFim),
+          convidados: enviosPainel.convidados,
+          respondentes: enviosPainel.respondentes,
+          naoRespondentes: enviosPainel.naoRespondentes,
+          taxaResposta: enviosPainel.taxaResposta,
+          departamentos: dados.porDepartamento?.departamentos ?? [],
+          mediaGeralDepartamento: dados.porDepartamento?.mediaGeral,
+          riscoGeralDepartamento: dados.porDepartamento?.riscoGeral,
+          somaRespondentesDepartamentos: totaisLinhaDepartamentos.somaRespondentes,
+          dimensoes: dados.porSecao ?? [],
+          inventario: inventarioRiscosPorGhe,
+          profissionalAssinatura: profissionalHabilitadoAssinatura,
+          representanteAssinatura: representanteLegalAssinatura,
+        },
+        nomeArquivoPdfRelatorio('laudo', questionario?.titulo, questionarioId),
+      )
+      toast.success('PDF baixado.')
+    } catch (e) {
+      toast.danger(extrairMensagemErro(e, 'Erro ao gerar o PDF'))
+    } finally {
+      setGerandoPdf(false)
+    }
+  }
+
   if (bloquearRelatorioNaoFinalizado) {
     return <div className="min-h-dvh w-full bg-white" aria-hidden />
   }
@@ -579,7 +602,7 @@ export default function RelatorioPage() {
   return (
     <div className="w-full min-w-0 p-4 sm:p-6" style={{ backgroundColor: colors.white }}>
       <div className="mx-auto w-full min-w-0 max-w-[1240px]">
-        <div ref={relatorioPdfRef} className="min-w-0 space-y-4 pb-6">
+        <div className="min-w-0 space-y-4 pb-6">
           {loading ? (
             <AppLoading
               text="Carregando relatório..."
