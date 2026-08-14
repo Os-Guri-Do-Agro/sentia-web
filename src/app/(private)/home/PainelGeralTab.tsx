@@ -16,12 +16,7 @@ import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
 import PaginationControls from '@/app/(private)/questionnaire/list/PaginationControls'
 import { formatarDataPtBR } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
-import { relatorioAbaHref } from '@/app/(private)/relatorio/relatorioPaths'
-import {
-  HREF_DOCUMENTOS_TRABALHISTAS,
-  HREF_INSIGHTS_RISCOS,
-  HREF_TRANSPARENCIA_SALARIAL,
-} from '@/app/(private)/exposicao/constants'
+import { hrefPaginaAcaoMe } from '@/app/components/plano-acao/planoAcaoPaths'
 import { initialsFromName } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
@@ -124,16 +119,6 @@ function labelAreaBadge(area: string, tipo: PlanoAcaoPainelTipo): string {
     return 'Trans. Salarial'
   }
   return area
-}
-
-function hrefVerAcao(item: PlanoAcaoPainelItem): string {
-  if (item.tipo === 'NR1' && item.questionarioId) {
-    return relatorioAbaHref(item.questionarioId, 'planos')
-  }
-  if (item.tipo === 'REGULATORIOS') return HREF_INSIGHTS_RISCOS
-  if (item.tipo === 'DOC_TRABALHISTA') return HREF_DOCUMENTOS_TRABALHISTAS
-  if (item.tipo === 'TRANSPARENCIA_SALARIAL') return HREF_TRANSPARENCIA_SALARIAL
-  return '/questionnaire/list'
 }
 
 function corAvatar(nome: string): string {
@@ -468,6 +453,7 @@ export default function PainelGeralTab() {
                             itens.map((acao) => {
                               const nome = nomeResponsavel(acao)
                               const semResponsavel = !nome
+                              const hrefAcao = hrefPaginaAcaoMe(acao)
                               return (
                                 <tr
                                   key={`${acao.tipo}-${acao.id}`}
@@ -534,8 +520,11 @@ export default function PainelGeralTab() {
                                   <td className="px-3 py-4 sm:px-4">
                                     <button
                                       type="button"
-                                      onClick={() => router.push(hrefVerAcao(acao))}
-                                      className="rounded-md border border-black bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-700 uppercase transition-colors hover:cursor-pointer hover:bg-slate-50"
+                                      disabled={!hrefAcao}
+                                      onClick={() => {
+                                        if (hrefAcao) router.push(hrefAcao)
+                                      }}
+                                      className="rounded-md border border-black bg-white px-4 py-1.5 text-xs font-semibold tracking-wide text-slate-700 uppercase transition-colors hover:cursor-pointer hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                                     >
                                       Ver
                                     </button>

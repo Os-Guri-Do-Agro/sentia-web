@@ -26,6 +26,8 @@ export type PlanoAcaoMeItem = {
   status: StatusPlanoAcaoAcao | null
   responsavel: string | null
   responsavelVinculo: ResponsavelVinculoPlanoAcao | null
+  /** Presente em NR-1; necessário para abrir a página da ação. */
+  questionarioId?: string | null
 }
 
 export type PlanoAcaoMeListResponse = {

@@ -210,7 +210,10 @@ export function acaoSemStatusIniciado(status: PlanoAcaoAcao['status']): status i
 }
 
 /** Nome exibido do responsável: vínculo selecionado tem precedência sobre o texto livre. */
-export function nomeResponsavelAcao(acao: PlanoAcaoAcao): string {
+export function nomeResponsavelAcao(acao: {
+  responsavelVinculo?: { nome?: string | null } | null
+  responsavel?: string | null
+}): string {
   return acao.responsavelVinculo?.nome?.trim() || acao.responsavel?.trim() || ''
 }
 

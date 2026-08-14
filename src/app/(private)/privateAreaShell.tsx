@@ -7,7 +7,9 @@ import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
 import InsightsDreHeader from '@/app/components/layout/insightsDreHeader'
+import PlanoAcaoDetalheHeader from '@/app/components/layout/planoAcaoDetalheHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
+import { isPlanoAcaoDetalhePath } from '@/app/components/plano-acao/planoAcaoPaths'
 import ProfileSetupModals from '@/app/components/auth/profileSetupModals'
 import Sidebar from '@/app/components/layout/sideBar'
 
@@ -47,6 +49,7 @@ function isRelatorioInsightsComentariosPath(pathname: string | null): boolean {
 
 function isInsightsDrePath(pathname: string | null): boolean {
   if (!pathname) return false
+  if (isPlanoAcaoDetalhePath(pathname)) return false
   return pathname === '/exposicao' || pathname.startsWith('/exposicao/')
 }
 
@@ -55,6 +58,7 @@ function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
   if (isLaudoSimpleHeaderPath(pathname)) return false
   if (isRelatorioInsightsComentariosPath(pathname)) return false
   if (isInsightsDrePath(pathname)) return false
+  if (isPlanoAcaoDetalhePath(pathname)) return false
   return PATHS_LAUDO_RELATORIO_HEADER.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
   )
@@ -88,6 +92,7 @@ export default function PrivateAreaShell({
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
   const insightsDreHeader = isInsightsDrePath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
+  const planoAcaoDetalheHeader = isPlanoAcaoDetalhePath(pathname)
 
   const topBar = questionnaireModeloHeader ? (
     <BackOnlyHeader />
@@ -95,6 +100,8 @@ export default function PrivateAreaShell({
     <LaudoSimpleHeader />
   ) : relatorioInsightsComentariosHeader ? (
     <RelatorioInsightsComentariosHeader />
+  ) : planoAcaoDetalheHeader ? (
+    <PlanoAcaoDetalheHeader />
   ) : insightsDreHeader ? (
     <InsightsDreHeader />
   ) : laudoRelatorioHeader ? (

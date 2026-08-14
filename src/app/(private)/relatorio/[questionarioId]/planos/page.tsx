@@ -3,12 +3,15 @@
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Check, Download, Info, Loader2, Pencil, Plus, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { Check, Download, Info, Loader2, Pencil, Plus, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
+import { PlanoAcaoStatusEMenu } from '@/app/components/plano-acao/planoAcaoLinhaMenu'
+import { hrefPaginaAcaoRelatorio } from '@/app/components/plano-acao/planoAcaoPaths'
+import { usePlanoAcaoAnexarArquivo } from '@/app/components/plano-acao/usePlanoAcaoAnexarArquivo'
 import CampoDataDiaMesAno from './campoDataDiaMesAno'
 import CampoResponsavelAcao from './campoResponsavelAcao'
 import { nextClient } from '@/app/service/nextClient'
@@ -43,10 +46,7 @@ import {
   formatarTimestamp,
   formatDateInput,
   isoParaDataDiaMesAno,
-  acaoSemStatusIniciado,
   classesBadgeOrigem,
-  classesBadgeStatus,
-  labelBadgeStatus,
   labelPeriodicidade,
   nomeResponsavelAcao,
   OPCOES_PERIODICIDADE_REVISAO,
@@ -107,6 +107,7 @@ export default function RelatorioPlanosPage() {
   const [canais, setCanais] = useState<CanalComunicacaoPlanoAcao[]>([])
   const [vinculos, setVinculos] = useState<AcessoVinculo[]>([])
   const [salvando, setSalvando] = useState(false)
+  const anexar = usePlanoAcaoAnexarArquivo('relatorio')
 
   const [modalComunicacao, setModalComunicacao] = useState(false)
   const [modalRevisao, setModalRevisao] = useState(false)
@@ -516,6 +517,7 @@ export default function RelatorioPlanosPage() {
 
   return (
     <div className="w-full min-w-0 bg-white p-4 sm:p-6">
+      {anexar.input}
       <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
         {loading ? (
           <>
@@ -764,43 +766,20 @@ export default function RelatorioPlanosPage() {
                                 )}
                               </td>
                               <td className="px-4 py-4 sm:px-5">
-                                <div className="flex items-center gap-2">
-                                  {acaoSemStatusIniciado(acao.status) ? (
-                                    <button
-                                      type="button"
-                                      disabled={salvando}
-                                      onClick={() => abrirEditarAcao(acao)}
-                                      className={`${classesBadgeStatus(acao.status)} hover:cursor-pointer disabled:opacity-50`}
-                                      aria-label="Iniciar ação"
-                                    >
-                                      {labelBadgeStatus(acao.status)}
-                                    </button>
-                                  ) : (
-                                    <span className={classesBadgeStatus(acao.status)}>
-                                      {labelBadgeStatus(acao.status)}
-                                    </span>
-                                  )}
-                                  <button
-                                    type="button"
-                                    data-pdf-exclude
-                                    aria-label="Editar ação"
-                                    disabled={salvando}
-                                    onClick={() => abrirEditarAcao(acao)}
-                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:cursor-pointer disabled:opacity-50"
-                                  >
-                                    <Pencil className="size-4" aria-hidden />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    data-pdf-exclude
-                                    aria-label="Excluir ação"
-                                    disabled={salvando}
-                                    onClick={() => setAcaoParaExcluir(acao)}
-                                    className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:cursor-pointer disabled:opacity-50"
-                                  >
-                                    <Trash2 className="size-4" aria-hidden />
-                                  </button>
-                                </div>
+                                <PlanoAcaoStatusEMenu
+                                  status={acao.status}
+                                  salvando={salvando || anexar.anexando}
+                                  anexando={anexar.anexandoId === acao.id}
+                                  mostrarExcluir
+                                  pdfExclude
+                                  onIniciar={() => abrirEditarAcao(acao)}
+                                  onEditar={() => abrirEditarAcao(acao)}
+                                  onExcluir={() => setAcaoParaExcluir(acao)}
+                                  onIrParaPagina={() =>
+                                    router.push(hrefPaginaAcaoRelatorio(questionarioId, acao.id))
+                                  }
+                                  onAnexar={() => anexar.solicitarAnexar(acao.id)}
+                                />
                               </td>
                             </tr>
                           ))

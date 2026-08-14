@@ -2,8 +2,9 @@
 
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useCookies } from 'react-cookie'
-import { Pencil, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { Pencil, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
@@ -22,6 +23,12 @@ import {
   labelBadgeStatus,
   OPCOES_STATUS_ACAO,
 } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
+import PlanoAcaoLinhaMenu from '@/app/components/plano-acao/planoAcaoLinhaMenu'
+import {
+  contextoPlanoAcaoMe,
+  hrefPaginaAcaoMe,
+} from '@/app/components/plano-acao/planoAcaoPaths'
+import { usePlanoAcaoAnexarArquivo } from '@/app/components/plano-acao/usePlanoAcaoAnexarArquivo'
 import { getUserClaimsFromToken, initialsFromName } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
@@ -130,6 +137,8 @@ function nomeResponsavel(item: PlanoAcaoMeItem): string {
 }
 
 export default function MeusPlanosAcaoTab() {
+  const router = useRouter()
+  const anexar = usePlanoAcaoAnexarArquivo()
   const [cookies] = useCookies(['token'])
   const escopoCentroCusto = useMemo(
     () => Boolean(getUserClaimsFromToken(cookies.token).centroCustoId),
@@ -317,6 +326,7 @@ export default function MeusPlanosAcaoTab() {
 
   return (
     <div className="w-full min-w-0 bg-white p-10">
+      {anexar.input}
       <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
         <header className="flex flex-col gap-4">
           <div className="flex min-w-0 flex-col items-start gap-4">
@@ -474,27 +484,29 @@ export default function MeusPlanosAcaoTab() {
                                   )}
                                 </td>
                                 <td className="px-3 py-4 sm:px-4">
-                                  <div className="flex items-center justify-end gap-1">
-                                    <button
-                                      type="button"
-                                      aria-label={`Editar ${item.descricao ?? 'ação'}`}
-                                      disabled={salvando || excluindo}
-                                      onClick={() => abrirEditarAcao(item)}
-                                      className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                    >
-                                      <Pencil className="size-4" aria-hidden />
-                                    </button>
-                                    {podeExcluirPlano(item.tipo) ? (
-                                      <button
-                                        type="button"
-                                        aria-label={`Excluir ${item.descricao ?? 'ação'}`}
-                                        disabled={salvando || excluindo}
-                                        onClick={() => setItemParaExcluir(item)}
-                                        className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                      >
-                                        <Trash2 className="size-4" aria-hidden />
-                                      </button>
-                                    ) : null}
+                                  <div className="flex items-center justify-end">
+                                    <PlanoAcaoLinhaMenu
+                                      disabled={salvando || excluindo || anexar.anexando}
+                                      anexando={anexar.anexandoId === item.id}
+                                      mostrarExcluir={podeExcluirPlano(item.tipo)}
+                                      mostrarIrParaPagina={Boolean(hrefPaginaAcaoMe(item))}
+                                      onEditar={() => abrirEditarAcao(item)}
+                                      onExcluir={
+                                        podeExcluirPlano(item.tipo)
+                                          ? () => setItemParaExcluir(item)
+                                          : undefined
+                                      }
+                                      onIrParaPagina={() => {
+                                        const href = hrefPaginaAcaoMe(item)
+                                        if (href) router.push(href)
+                                      }}
+                                      onAnexar={() =>
+                                        anexar.solicitarAnexar(
+                                          item.id,
+                                          contextoPlanoAcaoMe(item.tipo),
+                                        )
+                                      }
+                                    />
                                   </div>
                                 </td>
                               </tr>

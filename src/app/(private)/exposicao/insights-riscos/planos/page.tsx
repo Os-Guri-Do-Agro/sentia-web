@@ -3,24 +3,25 @@
 import Image from 'next/image'
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react'
 import { useCookies } from 'react-cookie'
-import { Pencil, RefreshCw, Trash2, TriangleAlert } from 'lucide-react'
+import { useRouter } from 'next/navigation'
+import { Pencil, RefreshCw, TriangleAlert } from 'lucide-react'
 import { Modal, toast } from '@heroui/react'
 import { colors } from '@/app/colors'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
+import { PlanoAcaoStatusEMenu } from '@/app/components/plano-acao/planoAcaoLinhaMenu'
+import { hrefPaginaAcaoInsightsRiscos } from '@/app/components/plano-acao/planoAcaoPaths'
+import { usePlanoAcaoAnexarArquivo } from '@/app/components/plano-acao/usePlanoAcaoAnexarArquivo'
 import CampoDataDiaMesAno from '@/app/(private)/relatorio/[questionarioId]/planos/campoDataDiaMesAno'
 import CampoResponsavelAcao from '@/app/(private)/relatorio/[questionarioId]/planos/campoResponsavelAcao'
 import {
-  acaoSemStatusIniciado,
   classesBadgeOrigem,
-  classesBadgeStatus,
   dataInputParaIso,
   dataRevisaoValida,
   extrairData,
   formatarDataPtBR,
   isoParaDataDiaMesAno,
-  labelBadgeStatus,
   OPCOES_STATUS_ACAO,
 } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
@@ -56,6 +57,7 @@ function nomeResponsavelPlano(plano: PlanoAcaoInsightsRiscos): string {
 }
 
 export default function PlanosInsightsRiscosPage() {
+  const router = useRouter()
   const [cookies] = useCookies(['token'])
   const escopoCentroCusto = useMemo(
     () => Boolean(getUserClaimsFromToken(cookies.token).centroCustoId),
@@ -68,6 +70,7 @@ export default function PlanosInsightsRiscosPage() {
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const [salvando, setSalvando] = useState(false)
+  const anexar = usePlanoAcaoAnexarArquivo('insights-riscos')
   const [modalAcao, setModalAcao] = useState<{
     open: boolean
     plano: PlanoAcaoInsightsRiscos | null
@@ -209,6 +212,7 @@ export default function PlanosInsightsRiscosPage() {
 
   return (
     <div className="w-full min-w-0 bg-white p-4 sm:p-6">
+      {anexar.input}
       <div className="mx-auto w-full min-w-0 max-w-[1240px] space-y-5">
         <header className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 flex-col items-start gap-4">
@@ -347,43 +351,19 @@ export default function PlanosInsightsRiscosPage() {
                                   )}
                                 </td>
                                 <td className="px-4 py-4 sm:px-5">
-                                  <div className="flex items-center justify-between gap-2">
-                                    {acaoSemStatusIniciado(plano.status) ? (
-                                      <button
-                                        type="button"
-                                        disabled={salvando}
-                                        onClick={() => abrirEditarAcao(plano)}
-                                        className={`${classesBadgeStatus(plano.status)} hover:cursor-pointer disabled:opacity-50`}
-                                        aria-label="Iniciar ação"
-                                      >
-                                        {labelBadgeStatus(plano.status)}
-                                      </button>
-                                    ) : (
-                                      <span className={classesBadgeStatus(plano.status)}>
-                                        {labelBadgeStatus(plano.status)}
-                                      </span>
-                                    )}
-                                    <div className="flex items-center gap-1">
-                                      <button
-                                        type="button"
-                                        aria-label="Editar ação"
-                                        disabled={salvando}
-                                        onClick={() => abrirEditarAcao(plano)}
-                                        className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                      >
-                                        <Pencil className="size-4" aria-hidden />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        aria-label="Excluir ação"
-                                        disabled={salvando}
-                                        onClick={() => setPlanoParaExcluir(plano)}
-                                        className="rounded p-1 text-slate-500 hover:cursor-pointer hover:bg-slate-100 disabled:opacity-50"
-                                      >
-                                        <Trash2 className="size-4" aria-hidden />
-                                      </button>
-                                    </div>
-                                  </div>
+                                  <PlanoAcaoStatusEMenu
+                                    status={plano.status}
+                                    salvando={salvando || anexar.anexando}
+                                    anexando={anexar.anexandoId === plano.id}
+                                    mostrarExcluir
+                                    onIniciar={() => abrirEditarAcao(plano)}
+                                    onEditar={() => abrirEditarAcao(plano)}
+                                    onExcluir={() => setPlanoParaExcluir(plano)}
+                                    onIrParaPagina={() =>
+                                      router.push(hrefPaginaAcaoInsightsRiscos(plano.id))
+                                    }
+                                    onAnexar={() => anexar.solicitarAnexar(plano.id)}
+                                  />
                                 </td>
                               </tr>
                             )
