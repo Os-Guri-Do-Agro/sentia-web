@@ -14,6 +14,7 @@ import type { CentroCusto } from '@/types/models/centro-custo'
 import type { Empresa } from '@/types/models/empresa'
 import {
   IconeConfiguracoes,
+  IconeDocsExternos,
   IconeExposicao,
   IconeGuiasProduto,
   IconeHome,
@@ -50,6 +51,7 @@ const menu: {
   { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
   { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
   { name: 'Exposição', href: '/exposicao', Icon: IconeExposicao, adminOnly: true },
+  { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
   { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
   { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
   { name: 'Suporte', href: '/support', Icon: IconeSuporte },

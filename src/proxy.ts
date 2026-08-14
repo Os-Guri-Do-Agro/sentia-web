@@ -88,6 +88,8 @@ export const config = {
     '/relatorio/:path*',
     '/settings',
     '/settings/:path*',
+    '/docs-externos',
+    '/docs-externos/:path*',
     '/support',
     '/support/:path*',
   ],

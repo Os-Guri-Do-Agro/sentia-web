@@ -78,6 +78,7 @@ Fluxos principais: área logada (`/home`, `/questionnaire`, `/relatorio`), quest
 | Auth e OAuth | [docs/auth-api-frontend.md](docs/auth-api-frontend.md) |
 | Google OAuth (resumo) | [docs/GOOGLE_LOGIN_FRONT.md](docs/GOOGLE_LOGIN_FRONT.md) |
 | Domínio Supabase | [docs/custom-domain-supabase.md](docs/custom-domain-supabase.md) |
+| Documentos externos | [docs/documentos-externos-front.md](docs/documentos-externos-front.md) |
 
 
 

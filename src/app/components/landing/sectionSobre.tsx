@@ -60,8 +60,8 @@ function SobreHero() {
         className="mt-10 w-full max-w-2xl rounded-2xl px-6 py-4 text-left "
         style={{ backgroundColor: 'rgba(255,255,255,0.72)' }}
       >
-        <p className="text-[18px] font-medium leading-snug sm:text-[20px]" style={{ color: colors.black }}>
-          &ldquo;A sentia é espetacular, Super recomendo&rdquo;
+        <p className="text-[16px] font-medium leading-snug" style={{ color: colors.black }}>
+          &ldquo;A Sentia vai além do relatório técnico de NR-1 — entrega um mapa completo de GRO e passivos trabalhistas. Ganhamos previsibilidade e conseguimos tomar ações em conjunto com os gestores. Muito intuitiva e organizada.&rdquo;
         </p>
         <footer className="mt-2 text-right text-[13px] sm:text-[14px]" style={{ color: colors.black }}>
           Gabriela C. Sousa, OSS Pirangi
