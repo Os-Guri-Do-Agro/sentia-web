@@ -27,6 +27,7 @@ import MenuInsightsDre from './MenuInsightsDre'
 import { extrairData } from '@/utils/extrairData'
 import { IconeExposicao } from '@/icons/icons'
 import { useEscopoExposicao } from './useEscopoExposicao'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 
 function EstadoVazio({
   titulo,
@@ -234,6 +235,7 @@ export default function DocumentosTrabalhistasTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  useRegistrarUsoPlataformaMount('DOC_TRABALHISTAS')
   const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)

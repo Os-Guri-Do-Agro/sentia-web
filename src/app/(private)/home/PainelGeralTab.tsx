@@ -30,6 +30,7 @@ import type {
   ResumoPlanoAcaoPainel,
 } from '@/types/api/plano-acao-painel'
 import type { StatusPlanoAcaoAcao } from '@/types/models/status-plano-acao-acao'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import { extrairData } from '@/utils/extrairData'
 
 const PAGE_SIZE = 5
@@ -133,6 +134,7 @@ function sufixoPlanos(n: number): string {
 }
 
 export default function PainelGeralTab() {
+  useRegistrarUsoPlataformaMount('PAINEL_GERAL_CONTROLE')
   const router = useRouter()
   const [busca, setBusca] = useState('')
   const [buscaDebounced, setBuscaDebounced] = useState('')

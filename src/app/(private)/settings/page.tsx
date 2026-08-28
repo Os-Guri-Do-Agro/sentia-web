@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { useCookies } from "react-cookie"
 import { getUserClaimsFromToken, initialsFromName } from "@/app/service/decodeJwtPayload"
 import { nextClient } from "@/app/service/nextClient"
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import { toast } from "@heroui/react"
 import { getPasswordRules, isPasswordValid } from "@/utils/passwordRules"
 import type { ReactNode } from "react"
@@ -150,6 +151,7 @@ function PasswordRulesHint({ password }: { password: string }) {
 }
 
 export default function Settings() {
+  useRegistrarUsoPlataformaMount('CONFIGURACOES')
   const router = useRouter()
   const [cookies, setCookie] = useCookies(['token'])
   const claims = useMemo(() => getUserClaimsFromToken(cookies.token), [cookies.token])

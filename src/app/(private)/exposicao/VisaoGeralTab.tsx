@@ -5,6 +5,7 @@ import { Check, Info, Plus, X } from 'lucide-react'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
 import { relatorioAbaHref } from '@/app/(private)/relatorio/relatorioPaths'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import { formatarMoedaCompacta } from '@/utils/formatarMoedaCompacta'
 import { IconeOndeEstaRisco } from '@/icons/icons'
 import type {
@@ -661,6 +662,7 @@ export default function VisaoGeralTab({
   >
   abaAtiva: InsightsDreAbaId
 }) {
+  useRegistrarUsoPlataformaMount('EXPOSICAO')
   const { possessivo, escopoCentroCusto } = useEscopoExposicao()
   const { custoEvitavel, protecaoSentia, decomposicao, banner } = data
   const exibirPlaceholderDimensoes =

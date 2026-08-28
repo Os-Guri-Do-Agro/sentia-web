@@ -30,6 +30,7 @@ import {
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
+import { registrarCtaAnexarDocumentos } from '@/app/service/registrarUsoPlataforma'
 import { dataEmissaoRelatorioHoje } from '@/app/service/questionarioDataFormat'
 import type { AcessoVinculo } from '@/types/api/acesso-vinculos'
 import type { PlanoAcaoGetResponse } from '@/types/api/plano-acao'
@@ -470,6 +471,7 @@ export default function PlanoAcaoPaginaAcao({ contexto }: { contexto: PlanoAcaoC
       toast.warning(`Cada ação pode ter no máximo ${MAX_ANEXOS} anexos.`)
       return
     }
+    registrarCtaAnexarDocumentos()
     fileRef.current?.click()
   }
 

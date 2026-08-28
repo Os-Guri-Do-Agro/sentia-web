@@ -10,6 +10,7 @@ import Button from '@/app/components/ui/appButton'
 import AppConfirmModal from "./appConfirmModal"
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import { nextClient } from '@/app/service/nextClient'
+import { registrarCtaNovoQuestionario } from '@/app/service/registrarUsoPlataforma'
 import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
 import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
 import QuestionarioCreatedByBadge from '@/app/components/ui/questionarioCreatedByBadge'
@@ -184,7 +185,10 @@ export default function QuestList({
                             className="mt-4"
                             text="Novo questionário"
                             icon={Plus}
-                            onPress={() => router.push('/questionnaire/new')}
+                            onPress={() => {
+                              registrarCtaNovoQuestionario()
+                              router.push('/questionnaire/new')
+                            }}
                             style={{ backgroundColor: colors.blueButton, color: colors.white }}
                         />
                     </div>

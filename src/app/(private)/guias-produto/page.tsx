@@ -3,8 +3,10 @@
 import { colors } from '@/app/colors'
 import Image from 'next/image'
 import { GUIAS_PRODUTO } from './guiasProdutoData'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 
 export default function GuiasProdutoPage() {
+  useRegistrarUsoPlataformaMount('GUIAS_PRODUTO')
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col px-6 py-8 sm:px-10 sm:py-10">
       <div className="mb-10 flex flex-col items-center text-center">

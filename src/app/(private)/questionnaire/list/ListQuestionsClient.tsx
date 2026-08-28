@@ -12,6 +12,7 @@ import QuestTableList, {
 } from '../../../components/ui/questTableList'
 import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
 import { nextClient } from '../../../service/nextClient'
+import { registrarCtaNovoQuestionario, useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import PaginationControls from './PaginationControls'
 import QuestionarioRelatorioFilterBar, {
   type RelatorioFiltro,
@@ -49,6 +50,7 @@ function buildPaginadoUrl(filtro: RelatorioFiltro, page: number): string {
 }
 
 export default function ListQuestionsClient() {
+  useRegistrarUsoPlataformaMount('RELATORIOS')
   const router = useRouter()
   const [page, setPage] = useState(1)
   const [filtro, setFiltro] = useState<RelatorioFiltro>('todos')
@@ -137,7 +139,7 @@ export default function ListQuestionsClient() {
                 Lista completa dos seus relatórios
               </span>
             </div>
-            <Link href="/questionnaire/new" className="shrink-0">
+            <Link href="/questionnaire/new" className="shrink-0" onClick={registrarCtaNovoQuestionario}>
               <Button text="Novo questionário" style={{ backgroundColor: colors.blueButton }} />
             </Link>
           </div>
@@ -181,7 +183,10 @@ export default function ListQuestionsClient() {
                 className="mt-4"
                 text="Novo questionário"
                 icon={Plus}
-                onPress={() => router.push('/questionnaire/new')}
+                onPress={() => {
+                  registrarCtaNovoQuestionario()
+                  router.push('/questionnaire/new')
+                }}
                 style={{ backgroundColor: colors.blueButton, color: colors.white }}
               />
             </div>

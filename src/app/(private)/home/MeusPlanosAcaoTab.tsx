@@ -29,6 +29,7 @@ import {
   hrefPaginaAcaoMe,
 } from '@/app/components/plano-acao/planoAcaoPaths'
 import { usePlanoAcaoAnexarArquivo } from '@/app/components/plano-acao/usePlanoAcaoAnexarArquivo'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import { getUserClaimsFromToken, initialsFromName } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
@@ -137,6 +138,7 @@ function nomeResponsavel(item: PlanoAcaoMeItem): string {
 }
 
 export default function MeusPlanosAcaoTab() {
+  useRegistrarUsoPlataformaMount('MEUS_PLANOS_ACAO')
   const router = useRouter()
   const anexar = usePlanoAcaoAnexarArquivo()
   const [cookies] = useCookies(['token'])

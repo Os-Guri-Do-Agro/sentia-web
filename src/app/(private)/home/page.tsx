@@ -9,6 +9,7 @@ import Button from '@/app/components/ui/appButton'
 import QuestList, { type QuestListItem } from '@/app/components/ui/questList'
 import AppLoading from '@/app/components/ui/appLoading'
 import { nextClient } from '@/app/service/nextClient'
+import { registrarCtaNovoQuestionario } from '@/app/service/registrarUsoPlataforma'
 import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { mapQuestionarioToQuestListItem } from '@/app/service/questionarioListMap'
@@ -91,7 +92,10 @@ function MeusQuestionariosTab() {
                 <Button
                   text="Novo questionário"
                   className="mt-4"
-                  onPress={() => router.push('/questionnaire/new')}
+                  onPress={() => {
+                    registrarCtaNovoQuestionario()
+                    router.push('/questionnaire/new')
+                  }}
                   style={{ backgroundColor: colors.blueButton }}
                   icon={Plus}
                 />

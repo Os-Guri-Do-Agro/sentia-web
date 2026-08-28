@@ -6,6 +6,8 @@ import type { PlanoAcaoContexto } from '@/app/components/plano-acao/planoAcaoPat
 import { urlArquivosPlanoAcao } from '@/app/components/plano-acao/planoAcaoPaths'
 import AppLoading from '@/app/components/ui/appLoading'
 import { extrairMensagemErro } from '@/app/service/error'
+import { registrarCtaAnexarDocumentos } from '@/app/service/registrarUsoPlataforma'
+
 import { nextClient } from '@/app/service/nextClient'
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -27,6 +29,7 @@ export function usePlanoAcaoAnexarArquivo(contextoPadrao?: PlanoAcaoContexto) {
   function solicitarAnexar(acaoId: string, contexto?: PlanoAcaoContexto) {
     const ctx = contexto ?? contextoPadrao
     if (!ctx) return
+    registrarCtaAnexarDocumentos()
     contextoRef.current = ctx
     acaoIdRef.current = acaoId
     inputRef.current?.click()

@@ -38,6 +38,7 @@ import {
 } from './insightsRiscos.constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import { useEscopoExposicao } from './useEscopoExposicao'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 
 const HREF_NOVO_QUESTIONARIO = '/questionnaire/new'
 const BORDA_CARD = '#E8E8E8'
@@ -777,6 +778,7 @@ export default function InsightsRiscosTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  useRegistrarUsoPlataformaMount('INSIGHTS_RISCOS')
   const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)

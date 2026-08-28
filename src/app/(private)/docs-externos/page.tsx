@@ -9,6 +9,10 @@ import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import AppLoading from '@/app/components/ui/appLoading'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
+import {
+  registrarCtaAnexarDocumentos,
+  useRegistrarUsoPlataformaMount,
+} from '@/app/service/registrarUsoPlataforma'
 import type { DocumentoExterno, DocumentoExternoListagem } from '@/types/api/documento-externo'
 import { extrairData } from '@/utils/extrairData'
 
@@ -67,6 +71,7 @@ function mapearDocumento(raw: unknown): DocumentoExterno | null {
 }
 
 export default function DocsExternosPage() {
+  useRegistrarUsoPlataformaMount('DOCS_EXTERNOS')
   const fileRef = useRef<HTMLInputElement>(null)
   const [documentos, setDocumentos] = useState<DocumentoExterno[]>([])
   const [loading, setLoading] = useState(true)
@@ -231,7 +236,10 @@ export default function DocsExternosPage() {
                   <button
                     type="button"
                     disabled={enviando}
-                    onClick={() => fileRef.current?.click()}
+                    onClick={() => {
+                      registrarCtaAnexarDocumentos()
+                      fileRef.current?.click()
+                    }}
                     className="my-2 inline-flex items-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold text-white hover:cursor-pointer disabled:opacity-50"
                     style={{ backgroundColor: colors.blueButton }}
                   >

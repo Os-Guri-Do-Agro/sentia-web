@@ -24,6 +24,7 @@ import {
 } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import { useEscopoExposicao } from './useEscopoExposicao'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import {
   aplicarFaixasDaApi,
   calcularGapGenero,
@@ -307,6 +308,7 @@ export default function TransparenciaSalarialTab({
 }: {
   abaAtiva: InsightsDreAbaId
 }) {
+  useRegistrarUsoPlataformaMount('TRANSP_SALARIAL')
   const { possessivo } = useEscopoExposicao()
   const [loading, setLoading] = useState(true)
   const [erro, setErro] = useState<string | null>(null)

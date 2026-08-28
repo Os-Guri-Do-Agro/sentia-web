@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation'
 import { useCookies } from 'react-cookie'
 import { privateHomePathForToken } from '@/app/service/auth'
 import { nextClient } from '@/app/service/nextClient'
+import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
 import { toast } from '@heroui/react'
 
 const MAX_LEN = 1000
@@ -103,6 +104,7 @@ async function validateAttachment(
 }
 
 export default function Support() {
+    useRegistrarUsoPlataformaMount('SUPORTE')
     const router = useRouter()
     const [cookies] = useCookies(['token'])
     const fileInputRef = useRef<HTMLInputElement>(null)
