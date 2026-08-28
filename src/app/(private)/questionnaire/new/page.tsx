@@ -15,8 +15,13 @@ import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
 import { nextClient } from '@/app/service/nextClient'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import {
+  canAccessQuestionarioPersonalizacao,
+  questionarioPreviewPersonalizarPath,
+} from '@/app/service/questionarioPersonalizacaoAccess'
 import { Copy } from 'lucide-react'
 import { toast } from '@heroui/react'
+import { useCookies } from 'react-cookie'
 import { usePathname, useRouter } from 'next/navigation'
 
 function dataCalendarioMeiaNoite(d: DateValue): string {
@@ -40,6 +45,7 @@ function readStoredModeloLabel(): string {
 export default function NovoQuestionario() {
     const router = useRouter()
     const pathname = usePathname()
+    const [cookies] = useCookies(['token'])
     const [titulo, setTitulo] = useState('')
     const [duracao, setDuracao] = useState('')
     const [dataInicio, setDataInicio] = useState<string | null>(null)
@@ -167,6 +173,10 @@ export default function NovoQuestionario() {
     function handleVisualizar() {
         const slug = getQuestionarioSlug(urlPersonalizada)
         if (!slug) return
+        if (canAccessQuestionarioPersonalizacao(cookies.token)) {
+            router.push(questionarioPreviewPersonalizarPath(slug))
+            return
+        }
         router.push(`/questionario/preview/${encodeURIComponent(slug)}?readonly=1`)
     }
 

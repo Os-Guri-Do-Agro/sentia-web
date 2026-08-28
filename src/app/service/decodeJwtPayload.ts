@@ -1,4 +1,6 @@
 export type JwtUserClaims = {
+  /** Id do usuário (API / JWT: userId, user.id ou sub). */
+  userId: string | null
   email: string | null
   name: string | null
   googleLogin: boolean
@@ -11,6 +13,7 @@ export type JwtUserClaims = {
 }
 
 const EMPTY_CLAIMS: JwtUserClaims = {
+  userId: null,
   email: null,
   name: null,
   googleLogin: false,
@@ -73,6 +76,12 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
     const payload = JSON.parse(json) as Record<string, unknown>
     const user = nestedUser(payload)
 
+    const userId =
+      readStringClaim(payload.userId) ||
+      readStringClaim(user?.id) ||
+      readStringClaim(user?.userId) ||
+      readStringClaim(payload.sub) ||
+      null
     const email = (typeof user?.email === 'string' && user.email.trim()) || null
     const name = (typeof user?.nome === 'string' && user.nome.trim()) || null
     const googleLogin = readTruthyClaim(payload, user, 'googleLogin', 'GoogleLogin')
@@ -88,6 +97,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
     const centroCustoId = readStringClaim(payload.centroCustoId)
 
     return {
+      userId,
       email,
       name: name || null,
       googleLogin,

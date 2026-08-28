@@ -18,6 +18,11 @@ import {
 } from '../constants'
 import { nextClient } from '@/app/service/nextClient'
 import { toast } from '@heroui/react'
+import { useCookies } from 'react-cookie'
+import {
+  canAccessQuestionarioPersonalizacao,
+  questionarioPreviewPersonalizarPath,
+} from '@/app/service/questionarioPersonalizacaoAccess'
 
 const faixaSalarial = [
   'ATÉ R$3 mil',
@@ -98,6 +103,7 @@ function readStoredModeloLabel(): string {
 
 export default function PreviewSecaoPage() {
   const router = useRouter()
+  const [cookies] = useCookies(['token'])
   const [departamentos, setDepartamentos] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
 
@@ -177,7 +183,14 @@ export default function PreviewSecaoPage() {
         sessionStorage.setItem(QUESTIONNAIRE_NEW_DRAFT_KEY, JSON.stringify(nextDraft))
         sessionStorage.setItem(QUESTIONNAIRE_NEW_HYDRATE_KEY, '1')
         toast.success('Questionário criado com sucesso!')
-        router.push('/questionnaire/new')
+        if (
+          novaUrl.trim() &&
+          canAccessQuestionarioPersonalizacao(cookies.token)
+        ) {
+          router.push(questionarioPreviewPersonalizarPath(novaUrl))
+        } else {
+          router.push('/questionnaire/new')
+        }
       }
     } catch (error) {
       console.error(error)
