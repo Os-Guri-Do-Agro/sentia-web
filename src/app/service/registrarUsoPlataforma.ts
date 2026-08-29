@@ -3,24 +3,15 @@
 import { useEffect } from 'react'
 import { getUserClaimsFromToken } from '@/app/service/decodeJwtPayload'
 import { nextClient } from '@/app/service/nextClient'
+import {
+  jaRegistradoUsoPlataformaNaSessao,
+  limparRegistroUsoPlataformaSessao,
+  marcarUsoPlataformaNaSessao,
+  readCookieToken,
+} from '@/app/service/usoPlataformaSessaoCache'
 import type { UsoPlataformaFeatureFront } from '@/types/api/uso-plataforma'
 
-function readCookieToken(): string | null {
-  if (typeof document === 'undefined') return null
-  const prefix = 'token='
-  for (const part of document.cookie.split(';')) {
-    const trimmed = part.trim()
-    if (!trimmed.startsWith(prefix)) continue
-    const raw = trimmed.slice(prefix.length)
-    if (!raw) return null
-    try {
-      return decodeURIComponent(raw)
-    } catch {
-      return raw
-    }
-  }
-  return null
-}
+export { limparRegistroUsoPlataformaSessao } from '@/app/service/usoPlataformaSessaoCache'
 
 function podeRegistrarUsoPlataforma(): boolean {
   const claims = getUserClaimsFromToken(readCookieToken())
@@ -28,9 +19,23 @@ function podeRegistrarUsoPlataforma(): boolean {
   return Boolean(claims.empresaId?.trim() || claims.centroCustoId?.trim())
 }
 
+type RegistrarUsoPlataformaOptions = {
+  /** Navegação: no máximo 1 POST por feature por aba/sessão (sobrevive a F5). */
+  umaVezPorSessao?: boolean
+}
+
 /** Registra acesso à feature; falha silenciosa (não bloqueia UX). */
-export async function registrarUsoPlataforma(feature: UsoPlataformaFeatureFront): Promise<void> {
+export async function registrarUsoPlataforma(
+  feature: UsoPlataformaFeatureFront,
+  opts?: RegistrarUsoPlataformaOptions,
+): Promise<void> {
   if (!podeRegistrarUsoPlataforma()) return
+
+  if (opts?.umaVezPorSessao) {
+    if (jaRegistradoUsoPlataformaNaSessao(feature)) return
+    marcarUsoPlataformaNaSessao(feature)
+  }
+
   try {
     await nextClient('/api/uso-plataforma/eventos', {
       method: 'POST',
@@ -41,10 +46,10 @@ export async function registrarUsoPlataforma(feature: UsoPlataformaFeatureFront)
   }
 }
 
-/** Dispara +1 ao montar a rota/tab (seção 5 do handoff). */
+/** Dispara +1 ao montar a rota/tab — deduplicado por sessão da aba. */
 export function useRegistrarUsoPlataformaMount(feature: UsoPlataformaFeatureFront): void {
   useEffect(() => {
-    void registrarUsoPlataforma(feature)
+    void registrarUsoPlataforma(feature, { umaVezPorSessao: true })
   }, [feature])
 }
 

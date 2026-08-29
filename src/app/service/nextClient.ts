@@ -1,3 +1,5 @@
+import { limparRegistroUsoPlataformaSessao } from '@/app/service/usoPlataformaSessaoCache'
+
 export class NextClientError extends Error {
   status: number
 
@@ -28,6 +30,10 @@ export async function nextClient<T>(
   })
 
   if (!res.ok) {
+    if (res.status === 401) {
+      limparRegistroUsoPlataformaSessao()
+    }
+
     const text = await res.text().catch(() => '')
     let message = text
     try {

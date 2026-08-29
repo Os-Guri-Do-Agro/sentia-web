@@ -13,6 +13,7 @@ import {
 } from '@/app/service/decodeJwtPayload'
 import { ADMIN_HOME_PATH, USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
 import { clearPostAuthRedirectClient } from '@/app/service/postLoginRedirect'
+import { limparRegistroUsoPlataformaSessao } from '@/app/service/registrarUsoPlataforma'
 import { IconeConfiguracoes, IconeHome, IconeLogout, IconeUser } from '@/icons/icons'
 import { supabase } from '@/app/service/supabaseClient'
 
@@ -52,6 +53,7 @@ export default function UserProfileDropdown() {
 
   async function handleLogout() {
     await supabase.auth.signOut()
+    limparRegistroUsoPlataformaSessao()
     removeCookie('token', { path: '/', sameSite: 'lax' })
     clearPostAuthRedirectClient()
     window.location.assign('/')
