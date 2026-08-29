@@ -46,7 +46,6 @@ export async function registrarUsoPlataforma(
   }
 }
 
-/** Dispara +1 ao montar a rota/tab — deduplicado por sessão da aba. */
 export function useRegistrarUsoPlataformaMount(feature: UsoPlataformaFeatureFront): void {
   useEffect(() => {
     void registrarUsoPlataforma(feature, { umaVezPorSessao: true })
