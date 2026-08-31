@@ -31,15 +31,15 @@ export function hrefPaginaAcaoRelatorio(questionarioId: string, acaoId: string):
 }
 
 export function hrefPaginaAcaoDocumentosTrabalhistas(planoAcaoId: string): string {
-  return `/exposicao/documentos-trabalhistas/planos/${encodeURIComponent(planoAcaoId)}`
+  return `/compliance/documentos-trabalhistas/planos/${encodeURIComponent(planoAcaoId)}`
 }
 
 export function hrefPaginaAcaoTransparenciaSalarial(planoAcaoId: string): string {
-  return `/exposicao/transparencia-salarial/planos/${encodeURIComponent(planoAcaoId)}`
+  return `/compliance/transparencia-salarial/planos/${encodeURIComponent(planoAcaoId)}`
 }
 
 export function hrefPaginaAcaoInsightsRiscos(planoAcaoId: string): string {
-  return `/exposicao/insights-riscos/planos/${encodeURIComponent(planoAcaoId)}`
+  return `/compliance/insights-riscos/planos/${encodeURIComponent(planoAcaoId)}`
 }
 
 export function urlArquivosPlanoAcao(contexto: PlanoAcaoContexto, acaoId: string): string {
@@ -56,12 +56,12 @@ export function urlArquivosPlanoAcao(contexto: PlanoAcaoContexto, acaoId: string
 
 const RELATORIO_DETALHE =
   /^\/relatorio\/([^/]+)\/planos\/([^/]+)\/?$/
-const EXPOSICAO_DETALHE =
-  /^\/exposicao\/(documentos-trabalhistas|transparencia-salarial|insights-riscos)\/planos\/([^/]+)\/?$/
+const COMPLIANCE_DETALHE =
+  /^\/compliance\/(documentos-trabalhistas|transparencia-salarial|insights-riscos)\/planos\/([^/]+)\/?$/
 
 export function isPlanoAcaoDetalhePath(pathname: string | null): boolean {
   if (!pathname) return false
-  return RELATORIO_DETALHE.test(pathname) || EXPOSICAO_DETALHE.test(pathname)
+  return RELATORIO_DETALHE.test(pathname) || COMPLIANCE_DETALHE.test(pathname)
 }
 
 export function voltarHrefPlanoAcaoDetalhe(pathname: string | null): string {
@@ -70,9 +70,9 @@ export function voltarHrefPlanoAcaoDetalhe(pathname: string | null): string {
   if (relatorio?.[1]) {
     return `/relatorio/${relatorio[1]}/planos`
   }
-  const exposicao = EXPOSICAO_DETALHE.exec(pathname)
-  if (exposicao?.[1]) {
-    return `/exposicao/${exposicao[1]}/planos`
+  const compliance = COMPLIANCE_DETALHE.exec(pathname)
+  if (compliance?.[1]) {
+    return `/compliance/${compliance[1]}/planos`
   }
   return '/home'
 }

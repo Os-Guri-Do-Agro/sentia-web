@@ -47,15 +47,15 @@ const menu: {
   adminOnly?: boolean
   userOnly?: boolean
 }[] = [
-  { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
-  { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
-  { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
-  { name: 'Exposição', href: '/exposicao', Icon: IconeExposicao, adminOnly: true },
-  { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
-  { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
-  { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
-  { name: 'Suporte', href: '/support', Icon: IconeSuporte },
-]
+    { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
+    { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
+    { name: 'Laudos NR1', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
+    { name: 'Compliance', href: '/compliance', Icon: IconeExposicao, adminOnly: true },
+    { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
+    { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
+    { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
+    { name: 'Suporte', href: '/support', Icon: IconeSuporte },
+  ]
 
 export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const pathname = usePathname()
@@ -207,7 +207,7 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
                   ${active ? '' : 'hover:bg-[#F5F5F5] hover:text-black'}`}
                   style={{
                     backgroundColor: active ? '#F5F5F5' : undefined,
-                    color: colors.black 
+                    color: colors.black
                   }}
                 >
                   <Icon className="shrink-0" aria-hidden />

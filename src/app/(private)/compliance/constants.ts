@@ -12,15 +12,15 @@ export const ABAS_INSIGHTS_DRE: { id: InsightsDreAbaId; label: string }[] = [
 ]
 
 export const HREF_PLANOS_DOCUMENTOS_TRABALHISTAS =
-  '/exposicao/documentos-trabalhistas/planos'
+  '/compliance/documentos-trabalhistas/planos'
 
 export const HREF_PLANOS_TRANSPARENCIA_SALARIAL =
-  '/exposicao/transparencia-salarial/planos'
+  '/compliance/transparencia-salarial/planos'
 
-export const HREF_PLANOS_INSIGHTS_RISCOS = '/exposicao/insights-riscos/planos'
+export const HREF_PLANOS_INSIGHTS_RISCOS = '/compliance/insights-riscos/planos'
 
 export function insightsDreAbaHref(aba: InsightsDreAbaId): string {
-  return `/exposicao?aba=${aba}`
+  return `/compliance?aba=${aba}`
 }
 
 export const HREF_DOCUMENTOS_TRABALHISTAS = insightsDreAbaHref('documentos-trabalhistas')

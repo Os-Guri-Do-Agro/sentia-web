@@ -10,7 +10,7 @@ import {
   HREF_INSIGHTS_RISCOS,
   HREF_TRANSPARENCIA_SALARIAL,
   type InsightsDreAbaId,
-} from '@/app/(private)/exposicao/constants'
+} from '@/app/(private)/compliance/constants'
 
 function abaPlanosFromPathname(pathname: string | null): InsightsDreAbaId | null {
   if (!pathname) return null

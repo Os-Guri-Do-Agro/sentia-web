@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import { colors } from '@/app/colors'
-import { DRE_CORES } from '@/app/(private)/exposicao/constants'
+import { DRE_CORES } from '@/app/(private)/compliance/constants'
 import {
   IconeDocumentacao,
   IconeEstrela,
