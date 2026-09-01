@@ -86,6 +86,8 @@ export const config = {
     '/forbidden',
     '/questionario/:path*',
     '/relatorio/:path*',
+    '/relatorios',
+    '/relatorios/:path*',
     '/compliance',
     '/compliance/:path*',
     '/guias-produto',

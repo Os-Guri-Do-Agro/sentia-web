@@ -146,6 +146,11 @@ export async function baixarElementoComoPdfA4(
   const { tituloDocumento, margemPaginaMm, jpegQuality, pixelRatio } = options ?? {}
   const nome = sanitizarNomeArquivoPdf(tituloDocumento ?? nomeArquivoBase)
   const container = encontrarContainerImpressao(element)
+  const larguraCaptura =
+    element.hasAttribute('data-relatorio-compliance-pdf') ||
+    container.hasAttribute('data-relatorio-compliance-pdf')
+      ? LARGURA_CONTEUDO_PDF_PX
+      : container.scrollWidth
   const { clone, remover } = prepararCloneParaCaptura(container)
 
   try {
@@ -156,7 +161,7 @@ export async function baixarElementoComoPdfA4(
       pixelRatio: pixelRatio ?? 2,
       backgroundColor: '#ffffff',
       cacheBust: true,
-      width: clone.scrollWidth,
+      width: larguraCaptura,
       height: clone.scrollHeight,
     })
 

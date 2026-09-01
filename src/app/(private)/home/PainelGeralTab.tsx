@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -16,7 +17,13 @@ import AppLoading from '@/app/components/ui/appLoading'
 import RadioPopoverSelect from '@/app/components/ui/radioPopoverSelect'
 import PaginationControls from '@/app/(private)/questionnaire/list/PaginationControls'
 import { formatarDataPtBR } from '@/app/(private)/relatorio/[questionarioId]/planos/planosUtils'
+import {
+  RELATORIO_COMPLIANCE_TIPOS,
+  RELATORIOS_COMPLIANCE,
+  type RelatorioComplianceTipo,
+} from '@/app/(private)/relatorios/constants'
 import { hrefPaginaAcaoMe } from '@/app/components/plano-acao/planoAcaoPaths'
+import { colors } from '@/app/colors'
 import { initialsFromName } from '@/app/service/decodeJwtPayload'
 import { extrairMensagemErro } from '@/app/service/error'
 import { nextClient } from '@/app/service/nextClient'
@@ -43,32 +50,26 @@ const RESUMO_VAZIO: ResumoPlanoAcaoPainel = {
   progressoGeralPercentual: 0,
 }
 
-const RELATORIOS = [
-  {
-    id: 'exposicao',
-    titulo: 'Relatório de Exposição Financeira',
-    descricao: 'Riscos mapeados e impacto estimado',
-    Icon: IconeRelatorioExposicaoFinanceira,
-  },
-  {
-    id: 'transparencia',
-    titulo: 'Relatório de Transparência Salarial',
-    descricao: 'Conformidade com lei 14.611/2023',
-    Icon: IconeRelatorioTransparenciaSalarial,
-  },
-  {
-    id: 'documentos',
-    titulo: 'Relatório de Documentos Trabalhistas',
-    descricao: 'Documentos legais e cobertura',
-    Icon: IconeRelatorioDocumentosTrabalhistas,
-  },
-  {
-    id: 'insights',
-    titulo: 'Relatório de Insights e Riscos',
-    descricao: 'Score de risco e alertas regulatórios',
-    Icon: IconeRelatorioInsightsRiscos,
-  },
-] as const
+const RELATORIO_ICONS: Record<
+  RelatorioComplianceTipo,
+  typeof IconeRelatorioExposicaoFinanceira
+> = {
+  'exposicao-financeira': IconeRelatorioExposicaoFinanceira,
+  'transparencia-salarial': IconeRelatorioTransparenciaSalarial,
+  'documentos-trabalhistas': IconeRelatorioDocumentosTrabalhistas,
+  'insights-riscos': IconeRelatorioInsightsRiscos,
+}
+
+const RELATORIOS = RELATORIO_COMPLIANCE_TIPOS.map((tipo) => {
+  const meta = RELATORIOS_COMPLIANCE[tipo]
+  return {
+    id: tipo,
+    titulo: meta.tituloCard,
+    descricao: meta.descricaoCard,
+    href: meta.href,
+    Icon: RELATORIO_ICONS[tipo],
+  }
+})
 
 const AREAS_FILTRO: { value: PlanoAcaoPainelTipo | ''; label: string }[] = [
   { value: '', label: 'Todas as áreas' },
@@ -554,13 +555,14 @@ export default function PainelGeralTab() {
                     Relatórios disponíveis
                   </h2>
                   <div className="grid w-full auto-rows-fr grid-cols-1 items-stretch gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {RELATORIOS.map(({ id, titulo, descricao, Icon }) => (
-                      <div
+                    {RELATORIOS.map(({ id, titulo, descricao, href, Icon }) => (
+                      <Link
                         key={id}
-                        className="box-border flex h-full min-h-[104px] w-full min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3"
+                        href={href}
+                        className="group box-border flex h-full min-h-[104px] w-full min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 no-underline transition-colors hover:border-[#1DA1F2]/45 hover:bg-[#F8FBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DA1F2]/35"
                       >
                         <span
-                          className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F5F5F5]"
+                          className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F5F5F5] transition-colors group-hover:bg-[#EAF6FE]"
                           aria-hidden
                         >
                           <Icon className="size-5 shrink-0 text-slate-500" />
@@ -572,8 +574,14 @@ export default function PainelGeralTab() {
                           <p className="mt-1 text-[13px] leading-snug text-black">
                             {descricao}
                           </p>
+                          <p
+                            className="mt-2 text-[13px] font-semibold leading-snug"
+                            style={{ color: colors.blueButton }}
+                          >
+                            Relatório disponível
+                          </p>
                         </div>
-                      </div>
+                      </Link>
                     ))}
                   </div>
                 </section>

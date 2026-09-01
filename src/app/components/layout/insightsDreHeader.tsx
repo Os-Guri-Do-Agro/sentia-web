@@ -5,6 +5,7 @@ import { ArrowLeft } from 'lucide-react'
 import { colors } from '@/app/colors'
 import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
 import { ADMIN_HOME_PATH } from '@/app/service/auth'
+import { homeAbaHref } from '@/app/(private)/home/constants'
 import {
   HREF_DOCUMENTOS_TRABALHISTAS,
   HREF_INSIGHTS_RISCOS,
@@ -27,14 +28,24 @@ function destinoVoltarAba(aba: InsightsDreAbaId): string {
   return ADMIN_HOME_PATH
 }
 
+function isRelatorioCompliancePath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return pathname === '/relatorios' || pathname.startsWith('/relatorios/')
+}
+
 export default function InsightsDreHeader() {
   const router = useRouter()
   const pathname = usePathname()
   const abaPlanos = abaPlanosFromPathname(pathname)
+  const relatorioCompliance = isRelatorioCompliancePath(pathname)
 
   function handleVoltar() {
     if (abaPlanos) {
       window.location.assign(destinoVoltarAba(abaPlanos))
+      return
+    }
+    if (relatorioCompliance) {
+      router.push(homeAbaHref('painel'))
       return
     }
     router.push(ADMIN_HOME_PATH)

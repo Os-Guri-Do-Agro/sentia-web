@@ -15,6 +15,7 @@ import Sidebar from '@/app/components/layout/sideBar'
 
 const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/relatorio',
+  '/relatorios',
   '/compliance',
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
@@ -50,7 +51,12 @@ function isRelatorioInsightsComentariosPath(pathname: string | null): boolean {
 function isInsightsDrePath(pathname: string | null): boolean {
   if (!pathname) return false
   if (isPlanoAcaoDetalhePath(pathname)) return false
-  return pathname === '/compliance' || pathname.startsWith('/compliance/')
+  return (
+    pathname === '/compliance' ||
+    pathname.startsWith('/compliance/') ||
+    pathname === '/relatorios' ||
+    pathname.startsWith('/relatorios/')
+  )
 }
 
 function isLaudoRelatorioTabsPath(pathname: string | null): boolean {

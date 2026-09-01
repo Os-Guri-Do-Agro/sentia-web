@@ -3,6 +3,7 @@ import { getRoleFromToken, getUserClaimsFromToken } from '@/app/service/decodeJw
 export const ADMIN_ONLY_PATH_PREFIXES = [
   '/questionnaire',
   '/relatorio',
+  '/relatorios',
   '/compliance',
   '/docs-externos',
   '/guias-produto',

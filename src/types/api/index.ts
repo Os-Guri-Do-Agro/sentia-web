@@ -47,3 +47,7 @@ export type {
   PlanoAcaoPainelTipo,
   ResumoPlanoAcaoPainel,
 } from './plano-acao-painel'
+export type {
+  RelatorioComplianceData,
+  RelatorioComplianceSecao,
+} from './relatorio-compliance'
