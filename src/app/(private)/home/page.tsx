@@ -62,7 +62,9 @@ function MeusQuestionariosTab() {
   return (
     <div
       className={`flex w-full justify-center overflow-x-hidden p-15 ${
-        estadoVazioHome ? 'min-h-full items-center py-8' : 'items-start pt-4'
+        estadoVazioHome
+          ? 'min-h-[calc(100vh-4rem)] items-center py-8'
+          : 'min-h-[calc(100vh-4rem)] items-center py-10'
       }`}
       style={{ backgroundColor: colors.white }}
     >
