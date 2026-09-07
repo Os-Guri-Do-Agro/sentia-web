@@ -4,14 +4,20 @@ import {
   formatTotalRespostas,
   getQuestionarioStatusDisplay,
 } from '@/app/components/ui/questionarioStatusDisplay'
-import { formatQuestionarioDataListaPtBR } from '@/app/service/questionarioDataFormat'
+import {
+  formatQuestionarioDataCurtaPtBR,
+  formatQuestionarioDataListaPtBR,
+} from '@/app/service/questionarioDataFormat'
 import type { QuestListItem } from '@/app/components/ui/questList'
 import type { Questionario as QuestTableRow } from '@/app/components/ui/questTableList'
 
 export type QuestionarioListRow = {
   id: string
   titulo: string
+  /** Campo futuro na API; por enquanto sempre NR-1. */
+  tipo: string
   dataLista: string
+  dataCurta: string
   respostasLabel: string
   statusLabel: string
   statusVariant: QuestionarioStatusVariant
@@ -30,7 +36,9 @@ export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioLis
   return {
     id: item.id,
     titulo: item.titulo,
+    tipo: 'NR-1',
     dataLista: formatQuestionarioDataListaPtBR(dataInicio),
+    dataCurta: formatQuestionarioDataCurtaPtBR(dataInicio) || '—',
     respostasLabel: formatTotalRespostas(total),
     statusLabel: status.label,
     statusVariant: status.variant,
@@ -47,7 +55,7 @@ export function listRowToQuestListItem(row: QuestionarioListRow): QuestListItem 
   return {
     id: row.id,
     title: row.titulo,
-    data: row.dataLista,
+    data: row.dataCurta,
     respostasLabel: row.respostasLabel,
     statusLabel: row.statusLabel,
     statusVariant: row.statusVariant,
@@ -63,6 +71,7 @@ export function listRowToQuestTableRow(row: QuestionarioListRow): QuestTableRow 
   return {
     id: row.id,
     nome: row.titulo,
+    tipo: row.tipo,
     lancamento: row.dataLista,
     respostasLabel: row.respostasLabel,
     statusLabel: row.statusLabel,

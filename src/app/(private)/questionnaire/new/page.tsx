@@ -7,17 +7,21 @@ import {
     QUESTIONNAIRE_NEW_DRAFT_KEY,
     QUESTIONNAIRE_NEW_HYDRATE_KEY,
     QUESTIONNAIRE_NEW_MODELO_KEY,
+    QUESTIONNAIRE_NEW_TIPOS,
+    QUESTIONNAIRE_NEW_TIPO_DEFAULT,
     formatModeloSelecionadoLabel,
+    isQuestionnaireNewTipoId,
     type ModeloSelecionado,
     type QuestionnaireNewDraft,
+    type QuestionnaireNewTipoId,
 } from './constants'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
 import { nextClient } from '@/app/service/nextClient'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
 import {
-  canAccessQuestionarioPersonalizacao,
-  questionarioPreviewPersonalizarPath,
+    canAccessQuestionarioPersonalizacao,
+    questionarioPreviewPersonalizarPath,
 } from '@/app/service/questionarioPersonalizacaoAccess'
 import { Copy } from 'lucide-react'
 import { toast } from '@heroui/react'
@@ -55,6 +59,9 @@ export default function NovoQuestionario() {
     const [loading, setLoading] = useState(false)
     const [urlPersonalizada, setUrlPersonalizada] = useState('')
     const [modeloLabel, setModeloLabel] = useState('')
+    const [tipoSelecionado, setTipoSelecionado] = useState<QuestionnaireNewTipoId>(
+        QUESTIONNAIRE_NEW_TIPO_DEFAULT,
+    )
 
     useEffect(() => {
         if (pathname !== '/questionnaire/new') return
@@ -70,6 +77,7 @@ export default function NovoQuestionario() {
                 if (draft.dataInicio) setDataInicio(draft.dataInicio)
                 if (draft.dataFim) setDataFim(draft.dataFim)
                 if (draft.urlPersonalizada) setUrlPersonalizada(draft.urlPersonalizada)
+                if (isQuestionnaireNewTipoId(draft.tipo)) setTipoSelecionado(draft.tipo)
                 const labelModelo = draft.modeloLabel || readStoredModeloLabel()
                 if (labelModelo) setModeloLabel(labelModelo)
             } else {
@@ -94,6 +102,7 @@ export default function NovoQuestionario() {
             dataInicio,
             dataFim,
             urlPersonalizada,
+            tipo: tipoSelecionado,
             ...(modeloLabel ? { modeloLabel } : {}),
         }
         sessionStorage.setItem(QUESTIONNAIRE_NEW_DRAFT_KEY, JSON.stringify(draft))
@@ -107,6 +116,15 @@ export default function NovoQuestionario() {
         if (formularioBloqueado || !duracao || !titulo.trim()) return
         saveDraft()
         router.push('/questionnaire/new/modelo')
+    }
+
+    function handleSelecionarTipo(tipoId: QuestionnaireNewTipoId) {
+        if (formularioBloqueado) return
+        if (tipoId === 'personalizado') {
+            router.push('/questionnaire/new/personalizado')
+            return
+        }
+        setTipoSelecionado(tipoId)
     }
 
     const handleDateSelect = (start: DateValue, end: DateValue) => {
@@ -219,6 +237,35 @@ export default function NovoQuestionario() {
                                 </button>
                             </div>
 
+                            <div
+                                className="mt-4 flex flex-wrap items-center justify-center gap-2"
+                                role="tablist"
+                                aria-label="Tipo de questionário"
+                            >
+                                {QUESTIONNAIRE_NEW_TIPOS.map((tipo) => {
+                                    const ativo = tipoSelecionado === tipo.id
+                                    return (
+                                        <button
+                                            key={tipo.id}
+                                            type="button"
+                                            role="tab"
+                                            aria-selected={ativo}
+                                            disabled={formularioBloqueado}
+                                            onClick={() => handleSelecionarTipo(tipo.id)}
+                                            className={`rounded-full px-4 py-2 text-[13px] font-semibold tracking-wide transition-colors ${formularioBloqueado
+                                                    ? 'cursor-not-allowed opacity-60'
+                                                    : 'cursor-pointer'
+                                                }`}
+                                            style={{
+                                                backgroundColor: ativo ? colors.black : '#F3F4F6',
+                                                color: ativo ? colors.white : colors.black,
+                                            }}
+                                        >
+                                            {tipo.label}
+                                        </button>
+                                    )
+                                })}
+                            </div>
                         </div>
 
                         <div className="mx-auto max-w-[420px] space-y-4">

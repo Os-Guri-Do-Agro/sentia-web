@@ -19,7 +19,7 @@ export default function QuestionarioMenuInformacoes({
   return (
     <div className="pt-2">
       <div
-        className="w-full rounded-[10px] px-3 py-2.5"
+        className="w-full rounded-[10px] px-4 py-3"
         style={{ backgroundColor: '#f5f5f5' }}
       >
         <p className="mb-2 text-sm font-bold" style={{ color: colors.black }}>

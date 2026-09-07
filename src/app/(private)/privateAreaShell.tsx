@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import Appbar from '@/app/components/layout/appBar'
 import LaudoRelatorioHeader from '@/app/components/layout/laudoRelatorioHeader'
 import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
+import PreviaQuestionarioPersonalizadoHeader from '@/app/components/layout/previaQuestionarioPersonalizadoHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
 import InsightsDreHeader from '@/app/components/layout/insightsDreHeader'
@@ -19,6 +20,7 @@ const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/compliance',
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
+  '/questionnaire/new/personalizado/criar',
 ]
 
 const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
@@ -36,6 +38,10 @@ function isRelatorioCompletarPath(pathname: string | null): boolean {
 
 function isQuestionnaireModeloPath(pathname: string | null): boolean {
   return pathname === '/questionnaire/new/modelo' || pathname === '/questionnaire/new/preview'
+}
+
+function isPersonalizadoCriarPath(pathname: string | null): boolean {
+  return pathname === '/questionnaire/new/personalizado/criar'
 }
 
 function isLaudoSimpleHeaderPath(pathname: string | null): boolean {
@@ -93,6 +99,7 @@ export default function PrivateAreaShell({
 }) {
   const pathname = usePathname()
   const noSidebar = shouldHideSidebar(pathname)
+  const personalizadoCriarHeader = isPersonalizadoCriarPath(pathname)
   const questionnaireModeloHeader = isQuestionnaireModeloPath(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
@@ -100,7 +107,9 @@ export default function PrivateAreaShell({
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
   const planoAcaoDetalheHeader = isPlanoAcaoDetalhePath(pathname)
 
-  const topBar = questionnaireModeloHeader ? (
+  const topBar = personalizadoCriarHeader ? (
+    <PreviaQuestionarioPersonalizadoHeader />
+  ) : questionnaireModeloHeader ? (
     <BackOnlyHeader />
   ) : laudoSimpleHeader ? (
     <LaudoSimpleHeader />

@@ -445,3 +445,27 @@ export function IconeRelatorioEstrela(props: SVGProps<SVGSVGElement>) {
         </svg>
     )
 }
+
+export function IconePublicarQuestionario(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg
+            width="25"
+            height="25"
+            viewBox="0 0 25 25"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden
+            {...props}
+        >
+            <path
+                fillRule="evenodd"
+                clipRule="evenodd"
+                d="M11.0875 8.9548C6.19949 9.50645 2.50451 13.6397 2.50195 18.5588V19.1711C4.62633 16.6119 7.76201 15.1077 11.0875 15.0523V18.2807C11.0876 18.7491 11.3554 19.1763 11.7769 19.3805C12.1985 19.5848 12.6996 19.5303 13.0674 19.2401L21.0607 12.9285C21.3445 12.7048 21.5101 12.3634 21.5101 12.0021C21.5101 11.6407 21.3445 11.2993 21.0607 11.0757L13.0674 4.76405C12.6996 4.47388 12.1985 4.41933 11.7769 4.6236C11.3554 4.82787 11.0876 5.25504 11.0875 5.72345V8.9548Z"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    )
+}

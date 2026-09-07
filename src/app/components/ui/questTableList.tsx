@@ -20,6 +20,8 @@ import { IconeOndeEstaRisco } from '@/icons/icons'
 export type Questionario = {
   id: string
   nome: string
+  /** Ex.: NR-1 — campo futuro na API; por enquanto sempre NR-1. */
+  tipo: string
   lancamento: string
   respostasLabel: string
   statusLabel: string
@@ -46,12 +48,13 @@ const rowSelectedBg = '#e8f0fe'
 const selectionBarBg = '#e8f0fe'
 const combinarButtonColor = '#098DDE'
 
-/** Checkbox | badge | nome | lançamento | respostas | status | menu */
+/** Checkbox | badge | nome | tipo | lançamento | respostas | status | menu */
 const QUEST_TABLE_GRID_COLUMNS =
-  'auto 3.5rem minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 9rem) auto'
+  'auto 3.5rem minmax(0, 1.35fr) 4.5rem minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 9rem) auto'
+
 
 const QUEST_TABLE_SHELL_CLASS = 'grid'
-const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-3 pl-4 pr-4'
+const QUEST_TABLE_ROW_CLASS = 'col-span-full grid grid-cols-subgrid items-center gap-x-5 gap-y-3 pl-4 pr-4'
 
 const CREATED_BY_BADGE_SLOT_CLASS = 'size-9 shrink-0'
 
@@ -109,6 +112,20 @@ function QuestTableCreatedBySlot({
   )
 }
 
+function QuestionarioTipoTag({ tipo = 'NR-1' }: { tipo?: string }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+      style={{
+        borderColor: colors.black,
+        color: colors.black,
+      }}
+    >
+      {tipo}
+    </span>
+  )
+}
+
 function QuestTableHeader() {
   return (
     <div
@@ -118,6 +135,7 @@ function QuestTableHeader() {
       <span aria-hidden />
       <span aria-hidden />
       <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
+      <span className="text-xs font-medium uppercase tracking-wide">Tipo</span>
       <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
       <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
       <span className="text-xs font-medium uppercase tracking-wide">Status</span>
@@ -348,6 +366,8 @@ export default function QuestTableList({
               <span className="min-w-0 truncate font-bold text-[15px]" style={{ color: colors.black }}>
                 {q.nome}
               </span>
+
+              <QuestionarioTipoTag tipo={q.tipo} />
 
               <span className="min-w-0 text-[15px]" style={{ color: colors.black }}>
                 {q.lancamento}
