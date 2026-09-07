@@ -63,6 +63,8 @@ type QuestionarioPersonalizadoState = {
   salvarModelo: (createdBy?: string | null) => ModeloPersonalizado | null
   /** Descarta o rascunho em edição (Zustand + sessionStorage). */
   descartarRascunho: () => void
+  /** Limpa rascunho e modelos do Zustand e do sessionStorage. */
+  limparSessao: () => void
   apagarModelo: (modeloId: string) => void
   publicarModelo: (modeloId: string, dataInicio: string, dataFim: string) => void
 }
@@ -265,6 +267,12 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
     descartarRascunho: () => {
       removerJson(STORAGE_RASCUNHO_KEY)
       set({ rascunho: rascunhoVazio() })
+    },
+
+    limparSessao: () => {
+      removerJson(STORAGE_RASCUNHO_KEY)
+      removerJson(STORAGE_MODELOS_KEY)
+      set({ modelos: [], rascunho: rascunhoVazio(), hydrated: false })
     },
 
     apagarModelo: (modeloId) => {

@@ -36,8 +36,8 @@ export default function PreviaQuestionarioPersonalizadoPage() {
   const [excluirTarget, setExcluirTarget] = useState<PerguntaPersonalizada | null>(null)
 
   useEffect(() => {
-    hydrate()
-  }, [hydrate])
+    if (!hydrated) hydrate()
+  }, [hydrate, hydrated])
 
   const semPerguntas = rascunho.perguntas.length === 0
 

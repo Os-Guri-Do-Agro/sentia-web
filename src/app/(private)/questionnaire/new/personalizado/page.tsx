@@ -39,8 +39,8 @@ export default function QuestionariosPersonalizadosPage() {
   const [apagarTarget, setApagarTarget] = useState<ModeloPersonalizado | null>(null)
 
   useEffect(() => {
-    hydrate()
-  }, [hydrate])
+    if (!hydrated) hydrate()
+  }, [hydrate, hydrated])
 
   function handleComecarNovo() {
     iniciarNovo()
