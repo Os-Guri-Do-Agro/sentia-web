@@ -66,7 +66,7 @@ type QuestionarioPersonalizadoState = {
   /** Limpa rascunho e modelos do Zustand e do sessionStorage. */
   limparSessao: () => void
   apagarModelo: (modeloId: string) => void
-  publicarModelo: (modeloId: string, dataInicio: string, dataFim: string, titulo?: string) => void
+  publicarModelo: (modeloId: string, dataInicio: string, dataFim: string) => void
 }
 
 const STORAGE_MODELOS_KEY = 'questionario-personalizado-modelos'
@@ -281,17 +281,10 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
       set({ modelos: nextModelos })
     },
 
-    publicarModelo: (modeloId, dataInicio, dataFim, titulo) => {
-      const tituloTrim = titulo?.trim()
+    publicarModelo: (modeloId, dataInicio, dataFim) => {
       const nextModelos = get().modelos.map((m) =>
         m.id === modeloId
-          ? {
-              ...m,
-              dataInicio,
-              dataFim,
-              publicado: true,
-              ...(tituloTrim ? { titulo: tituloTrim } : {}),
-            }
+          ? { ...m, dataInicio, dataFim, publicado: true }
           : m,
       )
       salvarJson(STORAGE_MODELOS_KEY, nextModelos)

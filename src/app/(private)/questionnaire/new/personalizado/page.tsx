@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { Dropdown, Label, toast } from '@heroui/react'
+import { Dropdown, toast } from '@heroui/react'
 import { MoreVertical, Pencil, Trash2, TriangleAlert } from 'lucide-react'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
@@ -49,7 +49,7 @@ export default function QuestionariosPersonalizadosPage() {
 
   function handlePublicar(payload: { titulo: string; dataInicio: string; dataFim: string }) {
     if (!publicarTarget) return
-    publicarModelo(publicarTarget.id, payload.dataInicio, payload.dataFim, payload.titulo)
+    publicarModelo(publicarTarget.id, payload.dataInicio, payload.dataFim)
     toast.success(`“${payload.titulo}” publicado.`)
     setPublicarTarget(null)
   }
@@ -133,66 +133,65 @@ export default function QuestionariosPersonalizadosPage() {
                         shouldFlip
                         className="max-h-none! overflow-y-visible! min-w-[300px] rounded-xl p-3!"
                       >
-                        <Dropdown.Menu className="gap-1 p-0">
+                        <Dropdown.Menu
+                          className="gap-1 p-0"
+                          onAction={(key) => {
+                            const k = String(key)
+                            if (k === 'publicar') setPublicarTarget(modelo)
+                            if (k === 'editar') handleEditar(modelo)
+                            if (k === 'apagar') setApagarTarget(modelo)
+                          }}
+                        >
                           <Dropdown.Item
                             id="publicar"
                             textValue="Publicar questionário"
-                            className="cursor-pointer rounded-lg p-0!"
+                            className="cursor-pointer rounded-lg px-2 py-2"
                           >
-                            <div
-                              className="flex min-w-0 items-center gap-2.5 px-2 py-2"
-                              onClick={() => setPublicarTarget(modelo)}
-                            >
+                            <div className="flex w-full min-w-0 items-center gap-2.5">
                               <div
                                 className="flex size-9 shrink-0 items-center justify-center rounded-full"
                                 style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}
                               >
                                 <IconePublicarQuestionario className="size-4 shrink-0" />
                               </div>
-                              <Label className="font-medium" style={{ color: colors.black }}>
+                              <span className="font-medium" style={{ color: colors.black }}>
                                 Publicar questionário
-                              </Label>
+                              </span>
                             </div>
                           </Dropdown.Item>
                           <Dropdown.Item
                             id="editar"
                             textValue="Editar modelo"
-                            className="cursor-pointer rounded-lg p-0!"
+                            className="cursor-pointer rounded-lg px-2 py-2"
                           >
-                            <div
-                              className="flex min-w-0 items-center gap-2.5 px-2 py-2"
-                              onClick={() => handleEditar(modelo)}
-                            >
+                            <div className="flex w-full min-w-0 items-center gap-2.5">
                               <div
                                 className="flex size-9 shrink-0 items-center justify-center rounded-full"
                                 style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}
                               >
                                 <Pencil className="size-4 shrink-0" />
                               </div>
-                              <Label className="font-medium" style={{ color: colors.black }}>
+                              <span className="font-medium" style={{ color: colors.black }}>
                                 Editar modelo
-                              </Label>
+                              </span>
                             </div>
                           </Dropdown.Item>
                           <Dropdown.Item
                             id="apagar"
                             textValue="Apagar modelo"
                             variant="danger"
-                            className="cursor-pointer rounded-lg p-0!"
+                            className="cursor-pointer rounded-lg px-2 py-2"
                           >
-                            <div
-                              className="flex min-w-0 items-center gap-2.5 px-2 py-2"
-                              onClick={() => setApagarTarget(modelo)}
-                            >
+                            <div className="flex w-full min-w-0 items-center gap-2.5">
                               <div
                                 className="flex size-9 shrink-0 items-center justify-center rounded-full"
                                 style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}
                               >
                                 <Trash2 className="size-4 shrink-0" />
                               </div>
-                              <Label className="font-medium" style={{ color: colors.black }}>
+                              <span className="font-medium" style={{ color: colors.black }}>
                                 Apagar modelo
-                              </Label>
+                              </span>
                             </div>
                           </Dropdown.Item>
                         </Dropdown.Menu>
@@ -212,7 +211,6 @@ export default function QuestionariosPersonalizadosPage() {
 
       <PublicarQuestionarioPersonalizadoModal
         isOpen={Boolean(publicarTarget)}
-        tituloInicial={publicarTarget?.titulo ?? ''}
         onClose={() => setPublicarTarget(null)}
         onPublicar={handlePublicar}
       />

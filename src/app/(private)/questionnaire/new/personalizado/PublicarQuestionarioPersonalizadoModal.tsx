@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { getLocalTimeZone, type DateValue } from '@internationalized/date'
-import { toast } from '@heroui/react'
 import { colors } from '@/app/colors'
+import Button from '@/app/components/ui/appButton'
 import DualCalendar from '@/app/components/ui/dualCalendar'
 
 type PublicarQuestionarioPersonalizadoModalProps = {
   isOpen: boolean
-  tituloInicial?: string
   onClose: () => void
   onPublicar: (payload: {
     titulo: string
@@ -26,11 +25,10 @@ function dataCalendarioIso(d: DateValue): string {
 
 export default function PublicarQuestionarioPersonalizadoModal({
   isOpen,
-  tituloInicial = '',
   onClose,
   onPublicar,
 }: PublicarQuestionarioPersonalizadoModalProps) {
-  const [titulo, setTitulo] = useState(tituloInicial)
+  const [titulo, setTitulo] = useState('')
   const [duracao, setDuracao] = useState('')
   const [dataInicio, setDataInicio] = useState<string | null>(null)
   const [dataFim, setDataFim] = useState<string | null>(null)
@@ -38,14 +36,17 @@ export default function PublicarQuestionarioPersonalizadoModal({
 
   useEffect(() => {
     if (!isOpen) return
-    setTitulo(tituloInicial)
+    setTitulo('')
     setDuracao('')
     setDataInicio(null)
     setDataFim(null)
     setCalendarOpen(false)
-  }, [isOpen, tituloInicial])
+  }, [isOpen])
 
   if (!isOpen) return null
+
+  const tituloTrim = titulo.trim()
+  const podePublicar = Boolean(tituloTrim && dataInicio && dataFim)
 
   const inputBase =
     'h-11 w-full rounded-[10px] border bg-white px-4 text-sm outline-none placeholder:text-neutral-400 focus-visible:border-black focus-visible:ring-2 focus-visible:ring-black/10'
@@ -53,20 +54,18 @@ export default function PublicarQuestionarioPersonalizadoModal({
   function handleDateSelect(start: DateValue, end: DateValue) {
     const tz = getLocalTimeZone()
     const fmt = (d: DateValue) => d.toDate(tz).toLocaleDateString('pt-BR')
-    const inicio = dataCalendarioIso(start)
-    const fim = dataCalendarioIso(end)
     setDuracao(`${fmt(start)} - ${fmt(end)}`)
-    setDataInicio(inicio)
-    setDataFim(fim)
+    setDataInicio(dataCalendarioIso(start))
+    setDataFim(dataCalendarioIso(end))
     setCalendarOpen(false)
+  }
 
-    const tituloTrim = titulo.trim()
-    if (!tituloTrim) return
-
+  function handlePublicar() {
+    if (!tituloTrim || !dataInicio || !dataFim) return
     onPublicar({
       titulo: tituloTrim,
-      dataInicio: inicio,
-      dataFim: fim,
+      dataInicio,
+      dataFim,
     })
   }
 
@@ -116,13 +115,7 @@ export default function PublicarQuestionarioPersonalizadoModal({
               </label>
               <button
                 type="button"
-                onClick={() => {
-                  if (!titulo.trim()) {
-                    toast.warning('Informe o título antes de definir a duração.')
-                    return
-                  }
-                  setCalendarOpen(true)
-                }}
+                onClick={() => setCalendarOpen(true)}
                 className={`${inputBase} cursor-pointer text-left`}
                 style={{
                   borderColor: '#d7dbe1',
@@ -132,6 +125,14 @@ export default function PublicarQuestionarioPersonalizadoModal({
                 {duracao || 'Duração aqui'}
               </button>
             </div>
+
+            <Button
+              text="Publicar"
+              isDisabled={!podePublicar}
+              onPress={handlePublicar}
+              className="mt-2 h-[46px] w-full text-[16px] font-medium"
+              style={{ backgroundColor: colors.black }}
+            />
           </div>
         </div>
       </div>
