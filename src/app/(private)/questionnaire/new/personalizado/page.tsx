@@ -4,10 +4,8 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dropdown, Label, toast } from '@heroui/react'
 import { MoreVertical, Pencil, Trash2, TriangleAlert } from 'lucide-react'
-import type { DateValue } from '@internationalized/date'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
-import DualCalendar from '@/app/components/ui/dualCalendar'
 import QuestionarioMenuInformacoes from '@/app/components/ui/questionarioMenuInformacoes'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
 import { IconePublicarQuestionario } from '@/icons/icons'
@@ -16,13 +14,7 @@ import {
   useQuestionarioPersonalizadoStore,
   type ModeloPersonalizado,
 } from '@/stores/questionarioPersonalizadoStore'
-
-function dataCalendarioIso(d: DateValue): string {
-  const y = d.year
-  const m = String(d.month).padStart(2, '0')
-  const day = String(d.day).padStart(2, '0')
-  return `${y}-${m}-${day}T00:00:00`
-}
+import PublicarQuestionarioPersonalizadoModal from './PublicarQuestionarioPersonalizadoModal'
 
 export default function QuestionariosPersonalizadosPage() {
   const router = useRouter()
@@ -55,10 +47,10 @@ export default function QuestionariosPersonalizadosPage() {
     router.push('/questionnaire/new/personalizado/criar')
   }
 
-  function handlePublicarSalvar(start: DateValue, end: DateValue) {
+  function handlePublicar(payload: { titulo: string; dataInicio: string; dataFim: string }) {
     if (!publicarTarget) return
-    publicarModelo(publicarTarget.id, dataCalendarioIso(start), dataCalendarioIso(end))
-    toast.success(`“${publicarTarget.titulo}” publicado.`)
+    publicarModelo(publicarTarget.id, payload.dataInicio, payload.dataFim, payload.titulo)
+    toast.success(`“${payload.titulo}” publicado.`)
     setPublicarTarget(null)
   }
 
@@ -218,10 +210,11 @@ export default function QuestionariosPersonalizadosPage() {
         ) : null}
       </div>
 
-      <DualCalendar
+      <PublicarQuestionarioPersonalizadoModal
         isOpen={Boolean(publicarTarget)}
+        tituloInicial={publicarTarget?.titulo ?? ''}
         onClose={() => setPublicarTarget(null)}
-        onSelect={handlePublicarSalvar}
+        onPublicar={handlePublicar}
       />
 
       <AppConfirmModal
