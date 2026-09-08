@@ -15,6 +15,8 @@ export type QuestionarioPersonalizadoPerguntaBody = {
   subTitulo?: string | null
   colWidth?: number | null
   maxLength?: number | null
+  /** Se a pergunta exige resposta ao enviar. Default na API costuma ser `true`. */
+  obrigatorio?: boolean
   alternativas?: QuestionarioPersonalizadoAlternativaBody[]
 }
 

@@ -11,6 +11,8 @@ export interface Pergunta {
   secaoId: string | null;
   ordem: number | null;
   tipo: string | null;
+  /** Se a pergunta exige resposta. Ausente/`undefined` → tratar como obrigatória. */
+  obrigatorio?: boolean | null;
   colWidth?: number | null;
   maxLength?: number | null;
   createdAt: Date;

@@ -1,38 +1,92 @@
 import type { PerguntaPersonalizada } from '@/stores/questionarioPersonalizadoStore'
+import {
+  opcoesFromLabels,
+  type AlternativaPersonalizadoOpcao,
+} from './tipoPerguntasPersonalizado/alternativaPersonalizado'
 import PerguntaRadioPersonalizado from './tipoPerguntasPersonalizado/perguntaRadioPersonalizado'
 import PerguntaCheckboxPersonalizado from './tipoPerguntasPersonalizado/perguntaCheckboxPersonalizado'
 import PerguntaEscalaNumericaPersonalizado from './tipoPerguntasPersonalizado/perguntaEscalaNumericaPersonalizado'
 import PerguntaEscalaReacaoPersonalizado from './tipoPerguntasPersonalizado/perguntaEscalaReacaoPersonalizado'
 import PerguntaTextoLivrePersonalizado from './tipoPerguntasPersonalizado/perguntaTextoLivrePersonalizado'
+import type { TipoPerguntaPersonalizadoId } from '@/stores/questionarioPersonalizadoTipos'
 
 export type PerguntaFieldPersonalizadoProps = {
-  pergunta: PerguntaPersonalizada
-  /** Prévia / resposta futura. */
+  /** Prévia do editor (labels sem id de API). */
+  pergunta?: PerguntaPersonalizada
+  /** Resposta: tipo + opções com id da API. */
+  tipo?: TipoPerguntaPersonalizadoId
+  opcoes?: AlternativaPersonalizadoOpcao[]
+  perguntaId?: string
   value?: string
+  values?: string[]
   onChange?: (value: string) => void
+  onChangeValues?: (values: string[]) => void
   readOnly?: boolean
 }
 
 /**
- * Roteia `pergunta.tipo` → componentes de `tipoPerguntasPersonalizado`.
- * Usar na prévia e, depois, no fluxo de resposta do questionário personalizado
- * (não misturar com `PerguntaField` dos tipos NR1/COPSOQ).
+ * Roteia tipo → componentes de `tipoPerguntasPersonalizado`.
+ * Prévia (criar) ou resposta interativa (por-url PERSONALIZADO).
  */
 export default function PerguntaFieldPersonalizado({
   pergunta,
+  tipo: tipoProp,
+  opcoes: opcoesProp,
+  perguntaId,
   value = '',
+  values = [],
   onChange,
+  onChangeValues,
   readOnly = true,
 }: PerguntaFieldPersonalizadoProps) {
-  switch (pergunta.tipo) {
+  const tipo = tipoProp ?? pergunta?.tipo
+  if (!tipo) return null
+
+  const opcoes =
+    opcoesProp ??
+    (pergunta ? opcoesFromLabels(pergunta.alternativas) : [])
+
+  const name = perguntaId ?? pergunta?.id ?? 'pers'
+
+  switch (tipo) {
     case 'radio':
-      return <PerguntaRadioPersonalizado alternativas={pergunta.alternativas} />
+      return (
+        <PerguntaRadioPersonalizado
+          name={`radio-${name}`}
+          alternativas={opcoes}
+          value={value}
+          onChange={onChange}
+          readOnly={readOnly}
+        />
+      )
     case 'checkbox':
-      return <PerguntaCheckboxPersonalizado alternativas={pergunta.alternativas} />
+      return (
+        <PerguntaCheckboxPersonalizado
+          name={`check-${name}`}
+          alternativas={opcoes}
+          value={values}
+          onChange={onChangeValues}
+          readOnly={readOnly}
+        />
+      )
     case 'escala-numerica':
-      return <PerguntaEscalaNumericaPersonalizado />
+      return (
+        <PerguntaEscalaNumericaPersonalizado
+          alternativas={opcoes.length > 0 ? opcoes : undefined}
+          value={value}
+          onChange={onChange}
+          readOnly={readOnly}
+        />
+      )
     case 'escala-reacao':
-      return <PerguntaEscalaReacaoPersonalizado />
+      return (
+        <PerguntaEscalaReacaoPersonalizado
+          alternativas={opcoes.length > 0 ? opcoes : undefined}
+          value={value}
+          onChange={onChange}
+          readOnly={readOnly}
+        />
+      )
     case 'texto-livre':
       return (
         <PerguntaTextoLivrePersonalizado
@@ -42,7 +96,7 @@ export default function PerguntaFieldPersonalizado({
         />
       )
     default: {
-      const _exhaustive: never = pergunta.tipo
+      const _exhaustive: never = tipo
       return _exhaustive
     }
   }

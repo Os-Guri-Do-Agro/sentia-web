@@ -13,6 +13,7 @@ import {
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
 import PerguntaFieldPersonalizado from '@/app/components/questionario/perguntaFieldPersonalizado'
+import PerguntaObrigatoriaSuffix from '@/app/components/questionario/perguntaObrigatoriaSuffix'
 import {
   useQuestionarioPersonalizadoStore,
   type PerguntaPersonalizada,
@@ -190,15 +191,9 @@ export default function PreviaQuestionarioPersonalizadoPage() {
               </div>
 
               <div className="mx-auto w-full max-w-[560px]">
-                <h2 className="text-[18px] font-bold leading-snug" style={{ color: colors.black }}>
+                  <h2 className="text-[18px] font-bold leading-snug" style={{ color: colors.black }}>
                   {pergunta.questao}
-                  {pergunta.obrigatoria ? (
-                    '*'
-                  ) : (
-                    <span className="ml-1 font-normal" style={{ color: colors.grayMuted }}>
-                      (opcional)
-                    </span>
-                  )}
+                  <PerguntaObrigatoriaSuffix obrigatorio={pergunta.obrigatoria} />
                 </h2>
                 {pergunta.descricao ? (
                   <p className="mt-1 text-[14px] leading-snug" style={{ color: colors.grayMuted }}>

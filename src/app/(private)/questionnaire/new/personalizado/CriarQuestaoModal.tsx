@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { colors } from '@/app/colors'
 import {
+  alternativasPadraoDoTipo,
   TIPOS_PERGUNTA_PERSONALIZADO,
   type PerguntaPersonalizada,
   type TipoPerguntaPersonalizadoId,
@@ -222,13 +223,16 @@ export default function CriarQuestaoForm({
 
   function handleSalvar() {
     if (!podeSalvar || !tipo) return
+    const padrao = alternativasPadraoDoTipo(tipo)
     onSalvar({
       id: perguntaInicial?.id,
       questao,
       descricao,
       tipo,
       obrigatoria,
-      alternativas: precisaAlternativas(tipo) ? alternativasValidas : [],
+      alternativas: precisaAlternativas(tipo)
+        ? alternativasValidas
+        : (padrao ?? []),
     })
   }
 

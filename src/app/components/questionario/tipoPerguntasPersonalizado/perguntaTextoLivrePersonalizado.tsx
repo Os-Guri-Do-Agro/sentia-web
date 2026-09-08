@@ -25,7 +25,7 @@ export default function PerguntaTextoLivrePersonalizado({
   readOnly = true,
 }: PerguntaTextoLivrePersonalizadoProps) {
   return (
-    <div className={`relative w-full rounded-2xl ${className}`} style={{ backgroundColor: TEXTAREA_BG }}>
+    <div className={`relative w-full rounded-xl ${className}`} style={{ backgroundColor: TEXTAREA_BG }}>
       <textarea
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
@@ -33,7 +33,7 @@ export default function PerguntaTextoLivrePersonalizado({
         rows={5}
         maxLength={maxLength}
         placeholder={placeholder}
-        className="w-full min-h-[140px] resize-none rounded-2xl border-0 bg-transparent px-5 pt-5 pb-11 text-sm outline-none placeholder:text-(--textarea-ph) focus-visible:ring-2 focus-visible:ring-black/10"
+        className="w-full min-h-[140px] resize-none rounded-xl border-0 bg-transparent px-5 pt-5 pb-11 text-sm outline-none ring-0 placeholder:text-(--textarea-ph) focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
         style={
           {
             color: colors.black,

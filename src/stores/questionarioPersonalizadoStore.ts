@@ -8,6 +8,7 @@ import type {
 import type { Pergunta } from '@/types/models/pergunta'
 import type { Questionario } from '@/types/models/questionario'
 import {
+  alternativasPadraoDoTipo,
   isTipoPerguntaPersonalizado,
   type TipoPerguntaPersonalizadoId,
 } from './questionarioPersonalizadoTipos'
@@ -20,6 +21,7 @@ import {
 export {
   TIPOS_PERGUNTA_PERSONALIZADO,
   TIPOS_RESPOSTA_PERSONALIZADO,
+  alternativasPadraoDoTipo,
   isTipoPerguntaPersonalizado,
   type TipoPerguntaPersonalizadoId,
   type TipoRespostaPersonalizadoId,
@@ -32,7 +34,7 @@ export type PerguntaPersonalizada = {
   /** Mesmo contrato de `Pergunta.tipo` na API. */
   tipo: TipoPerguntaPersonalizadoId
   obrigatoria: boolean
-  /** Opções para radio/checkbox; vazio nos demais tipos. */
+  /** Opções: radio/checkbox (usuário); escala-numerica/escala-reacao (fixas). */
   alternativas: string[]
 }
 
@@ -131,7 +133,7 @@ function normalizarPergunta(raw: Record<string, unknown>): PerguntaPersonalizada
     questao: String(raw.questao ?? ''),
     descricao: String(raw.descricao ?? ''),
     tipo: tipoBruto,
-    obrigatoria: Boolean(raw.obrigatoria),
+    obrigatoria: (raw.obrigatorio ?? raw.obrigatoria) !== false,
     alternativas: Array.isArray(raw.alternativas)
       ? raw.alternativas.map((a) =>
           typeof a === 'string'
@@ -163,13 +165,19 @@ function perguntaApiParaUi(p: Pergunta): PerguntaPersonalizada | null {
     questao: p.descricao ?? '',
     descricao: p.subTitulo?.trim() ?? '',
     tipo,
-    obrigatoria: true,
+    obrigatoria: p.obrigatorio !== false,
     alternativas: (p.alternativas ?? [])
       .slice()
       .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
       .map((a) => a.descricao)
       .filter(Boolean),
   }
+}
+
+function textosAlternativasParaApi(p: PerguntaPersonalizada): string[] {
+  const padrao = alternativasPadraoDoTipo(p.tipo)
+  if (padrao) return padrao
+  return p.alternativas.map((texto) => texto.trim()).filter(Boolean)
 }
 
 export function perguntasUiParaApi(
@@ -180,10 +188,11 @@ export function perguntasUiParaApi(
     subTitulo: p.descricao.trim() || null,
     ordem: index + 1,
     tipo: p.tipo,
-    alternativas: p.alternativas
-      .map((texto) => texto.trim())
-      .filter(Boolean)
-      .map((descricao, i) => ({ descricao, ordem: i + 1 })),
+    obrigatorio: p.obrigatoria,
+    alternativas: textosAlternativasParaApi(p).map((descricao, i) => ({
+      descricao,
+      ordem: i + 1,
+    })),
   }))
 }
 
@@ -290,13 +299,16 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
     upsertPergunta: (perguntaInput) => {
       const { rascunho } = get()
       const id = perguntaInput.id?.trim() || novoId()
+      const padrao = alternativasPadraoDoTipo(perguntaInput.tipo)
       const pergunta: PerguntaPersonalizada = {
         id,
         questao: perguntaInput.questao.trim(),
         descricao: perguntaInput.descricao.trim(),
         tipo: perguntaInput.tipo,
         obrigatoria: perguntaInput.obrigatoria,
-        alternativas: perguntaInput.alternativas.map((a) => a.trim()).filter(Boolean),
+        alternativas: padrao
+          ? padrao
+          : perguntaInput.alternativas.map((a) => a.trim()).filter(Boolean),
       }
 
       const idx = rascunho.perguntas.findIndex((p) => p.id === id)

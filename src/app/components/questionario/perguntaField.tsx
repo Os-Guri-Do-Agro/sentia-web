@@ -16,14 +16,16 @@ export type PerguntaFieldProps = {
 
 export function isPerguntaAnswered(
   pergunta: Pergunta,
-  alternativas: Alternativa[],
+  _alternativas: Alternativa[],
   raw: string | undefined,
 ): boolean {
-  if (pergunta.tipo === 'sugestao') {
+  if (pergunta.obrigatorio === false) {
     return true
   }
+
   const v = raw ?? ''
-  if (pergunta.tipo === 'textarea') {
+  const tipo = (pergunta.tipo ?? '').trim().toLowerCase()
+  if (tipo === 'textarea' || tipo === 'text' || tipo === 'sugestao') {
     return v.trim().length > 0
   }
   return v.length > 0

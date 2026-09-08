@@ -1,6 +1,7 @@
 'use client'
 
 import ResponderQuestionarioForm from '@/app/components/questionario/responderQuestionarioForm'
+import ResponderQuestionarioPersonalizadoForm from '@/app/components/questionario/responderQuestionarioPersonalizadoForm'
 import {
   clearQuestionarioClientState,
   normalizeSecoesPayload,
@@ -225,6 +226,20 @@ export default function ResponderQuestionarioPage() {
   useEffect(() => {
     let cancelled = false
 
+    async function resolveStarted() {
+      if (forceIntro) {
+        setIniciado(false)
+        return
+      }
+      try {
+        const started = sessionStorage.getItem(startKey) === '1'
+        const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
+        setIniciado(started || hasProgress)
+      } catch {
+        setIniciado(false)
+      }
+    }
+
     async function run() {
       if (!urlPersonalizada || !startKey) {
         if (!cancelled) {
@@ -238,13 +253,36 @@ export default function ResponderQuestionarioPage() {
 
       if (!cancelled) setVerificando(true)
 
+      let tipoFromValidar: string | null = null
+      let tituloFromValidar: string | null = null
+      let statusFromValidar: string | null = null
+
       try {
-        const resp = await nextClient<any>(
+        const resp = await nextClient<{
+          success?: boolean
+          data?: {
+            jaRespondeu?: boolean
+            limiteEnviosAtingido?: boolean
+            tipo?: string | null
+            titulo?: string | null
+            status?: string | null
+          }
+        }>(
           `/api/questionario/por-url/${encodeURIComponent(urlPersonalizada)}/validar-questionario`,
         )
         if (cancelled) return
-        setJaRespondeu(resp?.data?.jaRespondeu)
-        setLimiteEnviosAtingido(resp?.data?.limiteEnviosAtingido)
+        setJaRespondeu(Boolean(resp?.data?.jaRespondeu))
+        setLimiteEnviosAtingido(Boolean(resp?.data?.limiteEnviosAtingido))
+        tipoFromValidar =
+          typeof resp?.data?.tipo === 'string' ? resp.data.tipo.trim() : null
+        tituloFromValidar =
+          typeof resp?.data?.titulo === 'string' ? resp.data.titulo.trim() : null
+        statusFromValidar =
+          typeof resp?.data?.status === 'string' ? resp.data.status.trim() : null
+
+        if (tipoFromValidar) setIntroTipo(tipoFromValidar)
+        if (tituloFromValidar) setIntroTitulo(tituloFromValidar)
+
         if (resp?.data?.jaRespondeu || resp?.data?.limiteEnviosAtingido) {
           setVerificando(false)
           return
@@ -255,6 +293,46 @@ export default function ResponderQuestionarioPage() {
         setLimiteEnviosAtingido(false)
       }
 
+      const ehPersonalizado = tipoFromValidar === 'PERSONALIZADO'
+
+      // PERSONALIZADO não tem seções: metadados da intro vêm do validar (ou por-url).
+      if (ehPersonalizado) {
+        if (!tituloFromValidar) {
+          try {
+            const qResp = await nextClient<{
+              success?: boolean
+              data?: { titulo?: string; tipo?: string; status?: string }
+            }>(`/api/questionario/por-url/${encodeURIComponent(urlPersonalizada)}`)
+            if (cancelled) return
+            const titulo = qResp?.data?.titulo?.trim()
+            if (titulo) setIntroTitulo(titulo)
+            if (!tipoFromValidar && qResp?.data?.tipo?.trim()) {
+              setIntroTipo(qResp.data.tipo.trim())
+            }
+            statusFromValidar =
+              statusFromValidar ??
+              (typeof qResp?.data?.status === 'string' ? qResp.data.status.trim() : null)
+          } catch {
+            if (!cancelled) setIntroTitulo((t) => t || 'Questionário')
+          }
+        }
+
+        const situacao = parseQuestionarioSituacao(statusFromValidar)
+        if (
+          situacao === QuestionarioSituacao.Finalizado ||
+          situacao === QuestionarioSituacao.Rascunho
+        ) {
+          setIniciado(true)
+          setVerificando(false)
+          return
+        }
+
+        await resolveStarted()
+        if (!cancelled) setVerificando(false)
+        return
+      }
+
+      // NR1 / demais: intro e status via seções (com fallback de tipo/título no por-url).
       try {
         const raw = await nextClient<unknown>(
           `/api/secao/por-url-questionario/${encodeURIComponent(urlPersonalizada)}`,
@@ -263,7 +341,7 @@ export default function ResponderQuestionarioPage() {
 
         const list = sortByOrdem(normalizeSecoesPayload(raw))
         const first = list[0]
-        const situacaoRaw = first?.questionario?.status
+        const situacaoRaw = first?.questionario?.status ?? statusFromValidar
         const situacao = parseQuestionarioSituacao(situacaoRaw)
         if (
           situacao === QuestionarioSituacao.Finalizado ||
@@ -274,12 +352,14 @@ export default function ResponderQuestionarioPage() {
           return
         }
 
-        const tituloApi = first?.questionario?.titulo?.trim()
+        const tituloApi = first?.questionario?.titulo?.trim() || tituloFromValidar
         setIntroTitulo(tituloApi || 'Questionário')
+
         let tipoApi =
-          typeof first?.questionario?.tipo === 'string'
+          tipoFromValidar ||
+          (typeof first?.questionario?.tipo === 'string'
             ? first.questionario.tipo.trim()
-            : null
+            : null)
 
         if (!tipoApi) {
           try {
@@ -295,41 +375,34 @@ export default function ResponderQuestionarioPage() {
               }
             }
           } catch {
-            // intro segue com o que veio das seções
+            // intro segue com o que já temos
           }
         }
         if (!cancelled) setIntroTipo(tipoApi)
 
-        if (forceIntro) {
-          setIniciado(false)
-          setVerificando(false)
-          return
-        }
-
-        try {
-          const started = sessionStorage.getItem(startKey) === '1'
-          const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
-          setIniciado(started || hasProgress)
-        } catch {
-          setIniciado(false)
-        }
+        await resolveStarted()
       } catch {
-        if (forceIntro) {
-          setIniciado(false)
-        } else {
+        if (!tipoFromValidar) {
           try {
-            const started = sessionStorage.getItem(startKey) === '1'
-            const hasProgress = !!localStorage.getItem(storageKeyForUrl(urlPersonalizada, userScope))
-            setIniciado(started || hasProgress)
+            const qResp = await nextClient<{
+              success?: boolean
+              data?: { tipo?: string; titulo?: string }
+            }>(`/api/questionario/por-url/${encodeURIComponent(urlPersonalizada)}`)
+            if (!cancelled) {
+              if (qResp?.data?.tipo?.trim()) setIntroTipo(qResp.data.tipo.trim())
+              if (qResp?.data?.titulo?.trim()) setIntroTitulo(qResp.data.titulo.trim())
+            }
           } catch {
-            setIniciado(false)
+            if (!cancelled) {
+              setIntroTitulo((t) => t || 'Questionário')
+              setIntroTipo(null)
+            }
           }
         }
-        setIntroTitulo('Questionário')
-        setIntroTipo(null)
+        await resolveStarted()
       }
 
-      setVerificando(false)
+      if (!cancelled) setVerificando(false)
     }
 
     void run()
@@ -492,5 +565,12 @@ export default function ResponderQuestionarioPage() {
     )
   }
 
-  return <ResponderQuestionarioForm urlPersonalizada={urlPersonalizada} userScope={userScope} />
+  return introTipo === 'PERSONALIZADO' ? (
+    <ResponderQuestionarioPersonalizadoForm
+      urlPersonalizada={urlPersonalizada}
+      userScope={userScope}
+    />
+  ) : (
+    <ResponderQuestionarioForm urlPersonalizada={urlPersonalizada} userScope={userScope} />
+  )
 }

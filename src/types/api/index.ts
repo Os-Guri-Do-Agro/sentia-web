@@ -59,3 +59,7 @@ export type {
   QuestionarioPersonalizadoPaginadoData,
   QuestionarioPersonalizadoPerguntaBody,
 } from './questionario-personalizado'
+export type {
+  ValidarQuestionarioData,
+  ValidarQuestionarioResponse,
+} from './validar-questionario'
