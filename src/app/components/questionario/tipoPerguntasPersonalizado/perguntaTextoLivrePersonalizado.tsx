@@ -4,7 +4,7 @@ import { colors } from '@/app/colors'
 const TEXTAREA_BG = '#f5f5f5'
 
 const PLACEHOLDER_PADRAO =
-  'Eu acho que deveríamos ter férias infinitas e aumento de 100% do salário.. super funcionaria para mim :D Agradeço desde já!'
+  'Digite sua resposta aqui...'
 
 export type PerguntaTextoLivrePersonalizadoProps = {
   className?: string

@@ -19,6 +19,8 @@ import QuestionarioMenuInformacoes from '@/app/components/ui/questionarioMenuInf
 export type QuestListItem = {
     id: string
     title: string
+    /** Label de exibição do `tipo` da API (ex.: NR-1, Personalizado). */
+    tipo: string
     data: string
     respostasLabel: string
     statusLabel: string
@@ -98,14 +100,20 @@ const rowBorderTransparent = '1px solid transparent'
 const rowHighlightBlue = '#306ED0'
 const rowTriggerOpenBg = 'rgba(48, 110, 208, 0.15)'
 
-/** Badge | título | tag NR-1 | data início | respostas | status | menu */
+/** Badge | título | tag tipo | data início | respostas | status | menu */
 const QUEST_LIST_GRID_CLASS =
     'grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1.4fr)_auto_minmax(0,1fr)_minmax(0,1fr)_auto_auto]'
 
 const QUEST_ROW_GRID_CLASS =
     'col-span-full grid grid-cols-1 gap-y-3 rounded-xl py-6 pl-3 pr-6 sm:grid-cols-subgrid sm:items-center sm:gap-x-6 sm:gap-y-0'
 
-function QuestionarioNr1Tag({ highlighted = false }: { highlighted?: boolean }) {
+function QuestionarioTipoTag({
+    tipo = 'NR-1',
+    highlighted = false,
+}: {
+    tipo?: string
+    highlighted?: boolean
+}) {
     return (
         <span
             className="inline-flex shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
@@ -114,7 +122,7 @@ function QuestionarioNr1Tag({ highlighted = false }: { highlighted?: boolean }) 
                 color: highlighted ? rowHighlightBlue : colors.black,
             }}
         >
-            NR-1
+            {tipo}
         </span>
     )
 }
@@ -255,7 +263,7 @@ export default function QuestList({
                                         </span>
                                     </div>
 
-                                    <QuestionarioNr1Tag highlighted={menuOpen} />
+                                    <QuestionarioTipoTag tipo={q.tipo} highlighted={menuOpen} />
 
                                     <span className="min-w-0 text-sm text-center" style={{ color: rowMetaColor }}>
                                         {q.data}

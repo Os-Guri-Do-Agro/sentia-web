@@ -1,4 +1,7 @@
-import type { QuestionarioListagem as QuestionarioApi } from '@/types/models/questionario'
+import type {
+  QuestionarioListagem as QuestionarioApi,
+  TipoQuestionario,
+} from '@/types/models/questionario'
 import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
 import {
   formatTotalRespostas,
@@ -8,13 +11,19 @@ import {
   formatQuestionarioDataCurtaPtBR,
   formatQuestionarioDataListaPtBR,
 } from '@/app/service/questionarioDataFormat'
+import {
+  labelTipoQuestionario,
+  normalizeTipoQuestionario,
+} from '@/app/service/questionarioTipo'
 import type { QuestListItem } from '@/app/components/ui/questList'
 import type { Questionario as QuestTableRow } from '@/app/components/ui/questTableList'
 
 export type QuestionarioListRow = {
   id: string
   titulo: string
-  /** Campo futuro na API; por enquanto sempre NR-1. */
+  /** Valor do enum na API. */
+  tipoApi: TipoQuestionario
+  /** Label para exibição (ex.: NR-1). */
   tipo: string
   dataLista: string
   dataCurta: string
@@ -33,10 +42,12 @@ export function mapQuestionarioToListRow(item: QuestionarioApi): QuestionarioLis
   const dataInicio = item.dataInicio != null ? String(item.dataInicio) : null
   const status = getQuestionarioStatusDisplay(item)
   const total = item.totalEnvios ?? item.envios?.length ?? 0
+  const tipoApi = normalizeTipoQuestionario(item.tipo)
   return {
     id: item.id,
     titulo: item.titulo,
-    tipo: 'NR-1',
+    tipoApi,
+    tipo: labelTipoQuestionario(tipoApi),
     dataLista: formatQuestionarioDataListaPtBR(dataInicio),
     dataCurta: formatQuestionarioDataCurtaPtBR(dataInicio) || '—',
     respostasLabel: formatTotalRespostas(total),
@@ -55,6 +66,7 @@ export function listRowToQuestListItem(row: QuestionarioListRow): QuestListItem 
   return {
     id: row.id,
     title: row.titulo,
+    tipo: row.tipo,
     data: row.dataCurta,
     respostasLabel: row.respostasLabel,
     statusLabel: row.statusLabel,
@@ -72,6 +84,7 @@ export function listRowToQuestTableRow(row: QuestionarioListRow): QuestTableRow 
     id: row.id,
     nome: row.titulo,
     tipo: row.tipo,
+    tipoApi: row.tipoApi,
     lancamento: row.dataLista,
     respostasLabel: row.respostasLabel,
     statusLabel: row.statusLabel,

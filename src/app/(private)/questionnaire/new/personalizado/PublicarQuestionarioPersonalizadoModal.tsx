@@ -8,12 +8,13 @@ import DualCalendar from '@/app/components/ui/dualCalendar'
 
 type PublicarQuestionarioPersonalizadoModalProps = {
   isOpen: boolean
+  isPending?: boolean
   onClose: () => void
   onPublicar: (payload: {
     titulo: string
     dataInicio: string
     dataFim: string
-  }) => void
+  }) => void | Promise<void>
 }
 
 function dataCalendarioIso(d: DateValue): string {
@@ -25,6 +26,7 @@ function dataCalendarioIso(d: DateValue): string {
 
 export default function PublicarQuestionarioPersonalizadoModal({
   isOpen,
+  isPending = false,
   onClose,
   onPublicar,
 }: PublicarQuestionarioPersonalizadoModalProps) {
@@ -61,8 +63,8 @@ export default function PublicarQuestionarioPersonalizadoModal({
   }
 
   function handlePublicar() {
-    if (!tituloTrim || !dataInicio || !dataFim) return
-    onPublicar({
+    if (!tituloTrim || !dataInicio || !dataFim || isPending) return
+    void onPublicar({
       titulo: tituloTrim,
       dataInicio,
       dataFim,
@@ -127,8 +129,8 @@ export default function PublicarQuestionarioPersonalizadoModal({
             </div>
 
             <Button
-              text="Publicar"
-              isDisabled={!podePublicar}
+              text={isPending ? 'Publicando…' : 'Publicar'}
+              isDisabled={!podePublicar || isPending}
               onPress={handlePublicar}
               className="mt-2 h-[46px] w-full text-[16px] font-medium"
               style={{ backgroundColor: colors.black }}

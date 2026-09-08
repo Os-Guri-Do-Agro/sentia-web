@@ -34,6 +34,7 @@ export default function PreviaQuestionarioPersonalizadoPage() {
   const [editando, setEditando] = useState<PerguntaPersonalizada | null>(null)
   const [editandoTitulo, setEditandoTitulo] = useState(false)
   const [excluirTarget, setExcluirTarget] = useState<PerguntaPersonalizada | null>(null)
+  const [salvando, setSalvando] = useState(false)
 
   useEffect(() => {
     if (!hydrated) hydrate()
@@ -63,7 +64,8 @@ export default function PreviaQuestionarioPersonalizadoPage() {
     toast.success(payload.id ? 'Questão atualizada.' : 'Questão adicionada.')
   }
 
-  function handleSalvarQuestionario() {
+  async function handleSalvarQuestionario() {
+    if (salvando) return
     if (!rascunho.titulo.trim()) {
       toast.warning('Informe o título do modelo.')
       return
@@ -72,15 +74,20 @@ export default function PreviaQuestionarioPersonalizadoPage() {
       toast.warning('Adicione pelo menos uma questão.')
       return
     }
-    const claims = getUserClaimsFromToken(cookies.token)
-    const createdBy = claims?.email?.trim() || claims?.name?.trim() || null
-    const modelo = salvarModelo(createdBy)
-    if (!modelo) {
-      toast.danger('Não foi possível salvar o questionário.')
-      return
+    setSalvando(true)
+    try {
+      const modelo = await salvarModelo()
+      if (!modelo) {
+        toast.danger('Não foi possível salvar o questionário.')
+        return
+      }
+      toast.success('Questionário salvo.')
+      router.push('/questionnaire/new/personalizado')
+    } catch (e) {
+      toast.danger(e instanceof Error ? e.message : 'Não foi possível salvar o questionário.')
+    } finally {
+      setSalvando(false)
     }
-    toast.success('Questionário salvo.')
-    router.push('/questionnaire/new/personalizado')
   }
 
   if (!hydrated) return null
@@ -209,13 +216,15 @@ export default function PreviaQuestionarioPersonalizadoPage() {
             text="Nova questão"
             className="h-[46px] min-w-[150px] text-[15px] font-medium"
             style={{ backgroundColor: colors.blueButton }}
+            isDisabled={salvando}
             onPress={abrirNovaQuestao}
           />
           <Button
-            text="Salvar Questionário"
+            text={salvando ? 'Salvando…' : 'Salvar Questionário'}
+            loading={salvando}
             className="h-[46px] min-w-[180px] text-[15px] font-medium"
             style={{ backgroundColor: colors.black }}
-            onPress={handleSalvarQuestionario}
+            onPress={() => void handleSalvarQuestionario()}
           />
         </div>
       </div>

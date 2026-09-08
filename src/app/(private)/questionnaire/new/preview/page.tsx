@@ -158,8 +158,10 @@ export default function PreviewSecaoPage() {
           body: JSON.stringify({
             titulo,
             descricao: '',
-            status: null,
+            status: 'publicado',
             ativo: true,
+            tipo: 'NR1_COPSOQ',
+            ehModelo: false,
             dataInicio,
             dataFim,
             departamentos: buildDepartamentosPayload(departamentos),

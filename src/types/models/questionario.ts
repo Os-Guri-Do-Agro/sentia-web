@@ -5,6 +5,14 @@ import type { Secao } from "./secao";
 import type { Envio } from "./envio";
 import { PlanoAcao } from "./plano-acao";
 
+/** Enum `tipo` do Questionário na API. */
+export type TipoQuestionario =
+  | "NR1_COPSOQ"
+  | "PESQUISA_CLIMA"
+  | "PESQUISA_PULSO"
+  | "ENPS"
+  | "PERSONALIZADO";
+
 export interface Questionario {
   id: string;
   titulo: string;
@@ -18,6 +26,7 @@ export interface Questionario {
   ativo: boolean;
   urlPersonalizada: string | null;
   maximoEnvios: number | null;
+  tipo?: TipoQuestionario;
   ehModelo: boolean;
   resumoColaborador: string | null;
   resumoDepartamento: string | null;

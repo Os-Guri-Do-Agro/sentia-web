@@ -1,25 +1,29 @@
 import { create } from 'zustand'
+import { nextClient } from '@/app/service/nextClient'
+import type {
+  CreateQuestionarioPersonalizadoBody,
+  QuestionarioPersonalizadoPaginadoData,
+  QuestionarioPersonalizadoPerguntaBody,
+} from '@/types/api/questionario-personalizado'
+import type { Pergunta } from '@/types/models/pergunta'
+import type { Questionario } from '@/types/models/questionario'
+import {
+  isTipoPerguntaPersonalizado,
+  type TipoPerguntaPersonalizadoId,
+} from './questionarioPersonalizadoTipos'
 
 /**
  * Tipos de pergunta do questionário personalizado.
  * Persistidos em `PerguntaPersonalizada.tipo` e, na API, em `Pergunta.tipo`.
  * Ao responder, roteiam para `tipoPerguntasPersonalizado/*` (via PerguntaFieldPersonalizado).
  */
-export const TIPOS_PERGUNTA_PERSONALIZADO = [
-  { id: 'radio', label: 'Radio button (escolha única)', labelCurto: 'Radio button' },
-  { id: 'checkbox', label: 'Checkbox (múltipla escolha)', labelCurto: 'Checkbox' },
-  { id: 'escala-numerica', label: 'Escala numérica (0 a 10)', labelCurto: 'Escala numérica' },
-  { id: 'escala-reacao', label: 'Escala de reação (5 Smiles)', labelCurto: 'Escala de reação' },
-  { id: 'texto-livre', label: 'Texto livre (Resposta aberta)', labelCurto: 'Texto livre' },
-] as const
-
-export type TipoPerguntaPersonalizadoId =
-  (typeof TIPOS_PERGUNTA_PERSONALIZADO)[number]['id']
-
-/** @deprecated Use TIPOS_PERGUNTA_PERSONALIZADO */
-export const TIPOS_RESPOSTA_PERSONALIZADO = TIPOS_PERGUNTA_PERSONALIZADO
-/** @deprecated Use TipoPerguntaPersonalizadoId */
-export type TipoRespostaPersonalizadoId = TipoPerguntaPersonalizadoId
+export {
+  TIPOS_PERGUNTA_PERSONALIZADO,
+  TIPOS_RESPOSTA_PERSONALIZADO,
+  isTipoPerguntaPersonalizado,
+  type TipoPerguntaPersonalizadoId,
+  type TipoRespostaPersonalizadoId,
+} from './questionarioPersonalizadoTipos'
 
 export type PerguntaPersonalizada = {
   id: string
@@ -38,9 +42,9 @@ export type ModeloPersonalizado = {
   perguntas: PerguntaPersonalizada[]
   createdBy: string | null
   createdAt: string
-  /** Preenchido ao publicar (intervalo de coleta). */
   dataInicio: string | null
   dataFim: string | null
+  /** Modelos da listagem não são questionários publicados. */
   publicado: boolean
 }
 
@@ -50,35 +54,36 @@ type RascunhoEditor = {
   perguntas: PerguntaPersonalizada[]
 }
 
+type ApiEnvelope<T> = {
+  success?: boolean
+  data?: T
+}
+
 type QuestionarioPersonalizadoState = {
   modelos: ModeloPersonalizado[]
   rascunho: RascunhoEditor
   hydrated: boolean
+  loadingModelos: boolean
   hydrate: () => void
-  iniciarNovo: (tituloInicial?: string, createdBy?: string | null) => void
-  carregarModeloParaEdicao: (modeloId: string) => boolean
+  carregarModelos: () => Promise<void>
+  iniciarNovo: (tituloInicial?: string) => void
+  carregarModeloParaEdicao: (modeloId: string) => Promise<boolean>
   setTituloRascunho: (titulo: string) => void
   upsertPergunta: (pergunta: Omit<PerguntaPersonalizada, 'id'> & { id?: string }) => void
   removerPergunta: (perguntaId: string) => void
-  salvarModelo: (createdBy?: string | null) => ModeloPersonalizado | null
-  /** Descarta o rascunho em edição (Zustand + sessionStorage). */
+  salvarModelo: () => Promise<ModeloPersonalizado | null>
   descartarRascunho: () => void
-  /** Limpa rascunho e modelos do Zustand e do sessionStorage. */
   limparSessao: () => void
-  apagarModelo: (modeloId: string) => void
-  publicarModelo: (modeloId: string, dataInicio: string, dataFim: string) => void
+  apagarModelo: (modeloId: string) => Promise<void>
+  publicarModelo: (
+    modeloId: string,
+    payload: { titulo: string; dataInicio: string; dataFim: string },
+  ) => Promise<void>
 }
 
-const STORAGE_MODELOS_KEY = 'questionario-personalizado-modelos'
 const STORAGE_RASCUNHO_KEY = 'questionario-personalizado-rascunho'
-
-const TIPOS_SET = new Set<string>(TIPOS_PERGUNTA_PERSONALIZADO.map((t) => t.id))
-
-export function isTipoPerguntaPersonalizado(
-  tipo: string | null | undefined,
-): tipo is TipoPerguntaPersonalizadoId {
-  return Boolean(tipo && TIPOS_SET.has(tipo))
-}
+/** Chave legada — limpa no hydrate para não misturar mock antigo. */
+const STORAGE_MODELOS_LEGACY_KEY = 'questionario-personalizado-modelos'
 
 function novoId(): string {
   return `pers-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
@@ -128,7 +133,13 @@ function normalizarPergunta(raw: Record<string, unknown>): PerguntaPersonalizada
     tipo: tipoBruto,
     obrigatoria: Boolean(raw.obrigatoria),
     alternativas: Array.isArray(raw.alternativas)
-      ? raw.alternativas.map((a) => String(a))
+      ? raw.alternativas.map((a) =>
+          typeof a === 'string'
+            ? a
+            : a && typeof a === 'object' && 'descricao' in a
+              ? String((a as { descricao: unknown }).descricao ?? '')
+              : String(a),
+        )
       : [],
   }
 }
@@ -144,21 +155,82 @@ function normalizarPerguntas(lista: unknown): PerguntaPersonalizada[] {
     .filter((p): p is PerguntaPersonalizada => p != null)
 }
 
+function perguntaApiParaUi(p: Pergunta): PerguntaPersonalizada | null {
+  const tipo = p.tipo
+  if (!isTipoPerguntaPersonalizado(tipo)) return null
+  return {
+    id: p.id,
+    questao: p.descricao ?? '',
+    descricao: p.subTitulo?.trim() ?? '',
+    tipo,
+    obrigatoria: true,
+    alternativas: (p.alternativas ?? [])
+      .slice()
+      .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+      .map((a) => a.descricao)
+      .filter(Boolean),
+  }
+}
+
+export function perguntasUiParaApi(
+  perguntas: PerguntaPersonalizada[],
+): QuestionarioPersonalizadoPerguntaBody[] {
+  return perguntas.map((p, index) => ({
+    descricao: p.questao.trim(),
+    subTitulo: p.descricao.trim() || null,
+    ordem: index + 1,
+    tipo: p.tipo,
+    alternativas: p.alternativas
+      .map((texto) => texto.trim())
+      .filter(Boolean)
+      .map((descricao, i) => ({ descricao, ordem: i + 1 })),
+  }))
+}
+
+function modeloFromQuestionario(
+  q: Questionario,
+  perguntas?: PerguntaPersonalizada[],
+): ModeloPersonalizado {
+  return {
+    id: q.id,
+    titulo: q.titulo,
+    perguntas: perguntas ?? [],
+    createdBy: q.createdBy?.trim() || null,
+    createdAt: q.createdAt != null ? String(q.createdAt) : new Date().toISOString(),
+    dataInicio: q.dataInicio != null ? String(q.dataInicio) : null,
+    dataFim: q.dataFim != null ? String(q.dataFim) : null,
+    publicado: false,
+  }
+}
+
+async function fetchQuestionarioById(id: string): Promise<Questionario> {
+  const res = await nextClient<ApiEnvelope<Questionario>>(
+    `/api/questionario/${encodeURIComponent(id)}`,
+  )
+  const data = res.data
+  if (!data?.id) throw new Error('Questionário não encontrado.')
+  return data
+}
+
+function perguntasFromQuestionario(q: Questionario): PerguntaPersonalizada[] {
+  return (q.perguntas ?? [])
+    .slice()
+    .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
+    .map(perguntaApiParaUi)
+    .filter((p): p is PerguntaPersonalizada => p != null)
+}
+
 export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizadoState>(
   (set, get) => ({
     modelos: [],
     rascunho: rascunhoVazio(),
     hydrated: false,
+    loadingModelos: false,
 
     hydrate: () => {
       if (get().hydrated) return
-      const modelosRaw = lerJson<ModeloPersonalizado[]>(STORAGE_MODELOS_KEY) ?? []
+      removerJson(STORAGE_MODELOS_LEGACY_KEY)
       const rascunhoRaw = lerJson<RascunhoEditor>(STORAGE_RASCUNHO_KEY)
-
-      const modelos = modelosRaw.map((m) => ({
-        ...m,
-        perguntas: normalizarPerguntas(m.perguntas),
-      }))
       const rascunho: RascunhoEditor = rascunhoRaw
         ? {
             id: rascunhoRaw.id,
@@ -166,27 +238,47 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
             perguntas: normalizarPerguntas(rascunhoRaw.perguntas),
           }
         : rascunhoVazio()
-
-      set({ modelos, rascunho, hydrated: true })
+      set({ rascunho, hydrated: true })
     },
 
-    iniciarNovo: (tituloInicial = '', _createdBy) => {
+    carregarModelos: async () => {
+      set({ loadingModelos: true })
+      try {
+        const res = await nextClient<ApiEnvelope<QuestionarioPersonalizadoPaginadoData>>(
+          '/api/questionario/personalizado/paginado?page=1&pageSize=100',
+        )
+        const itens = res.data?.itens ?? []
+        const modelos = itens.map((item) =>
+          modeloFromQuestionario(item as Questionario, normalizarPerguntas(item.perguntas)),
+        )
+        set({ modelos, loadingModelos: false })
+      } catch (e) {
+        set({ loadingModelos: false })
+        throw e
+      }
+    },
+
+    iniciarNovo: (tituloInicial = '') => {
       const rascunho = rascunhoVazio(tituloInicial.trim())
       salvarJson(STORAGE_RASCUNHO_KEY, rascunho)
       set({ rascunho })
     },
 
-    carregarModeloParaEdicao: (modeloId) => {
-      const modelo = get().modelos.find((m) => m.id === modeloId)
-      if (!modelo) return false
-      const rascunho: RascunhoEditor = {
-        id: modelo.id,
-        titulo: modelo.titulo,
-        perguntas: modelo.perguntas.map((p) => ({ ...p, alternativas: [...p.alternativas] })),
+    carregarModeloParaEdicao: async (modeloId) => {
+      try {
+        const q = await fetchQuestionarioById(modeloId)
+        const perguntas = perguntasFromQuestionario(q)
+        const rascunho: RascunhoEditor = {
+          id: q.id,
+          titulo: q.titulo,
+          perguntas,
+        }
+        salvarJson(STORAGE_RASCUNHO_KEY, rascunho)
+        set({ rascunho })
+        return true
+      } catch {
+        return false
       }
-      salvarJson(STORAGE_RASCUNHO_KEY, rascunho)
-      set({ rascunho })
-      return true
     },
 
     setTituloRascunho: (titulo) => {
@@ -204,9 +296,7 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
         descricao: perguntaInput.descricao.trim(),
         tipo: perguntaInput.tipo,
         obrigatoria: perguntaInput.obrigatoria,
-        alternativas: perguntaInput.alternativas
-          .map((a) => a.trim())
-          .filter(Boolean),
+        alternativas: perguntaInput.alternativas.map((a) => a.trim()).filter(Boolean),
       }
 
       const idx = rascunho.perguntas.findIndex((p) => p.id === id)
@@ -229,38 +319,63 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
       set({ rascunho })
     },
 
-    salvarModelo: (createdBy = null) => {
-      const { rascunho, modelos } = get()
+    salvarModelo: async () => {
+      const { rascunho } = get()
       if (!rascunho.titulo.trim()) return null
       if (rascunho.perguntas.length === 0) return null
 
-      const now = new Date().toISOString()
-      const existente = rascunho.id
-        ? modelos.find((m) => m.id === rascunho.id)
-        : undefined
-
-      const modelo: ModeloPersonalizado = {
-        id: existente?.id ?? novoId(),
+      const perguntasBody = perguntasUiParaApi(rascunho.perguntas)
+      const bodyBase: CreateQuestionarioPersonalizadoBody = {
         titulo: rascunho.titulo.trim(),
-        perguntas: rascunho.perguntas.map((p) => ({
+        status: 'rascunho',
+        ativo: true,
+        ehModelo: true,
+        perguntas: perguntasBody,
+      }
+
+      let saved: Questionario
+      if (rascunho.id) {
+        const res = await nextClient<ApiEnvelope<Questionario>>(
+          `/api/questionario/personalizado/${encodeURIComponent(rascunho.id)}`,
+          {
+            method: 'PATCH',
+            body: JSON.stringify({
+              titulo: bodyBase.titulo,
+              perguntas: perguntasBody,
+            }),
+          },
+        )
+        if (!res.data?.id) throw new Error('Não foi possível atualizar o modelo.')
+        saved = res.data
+      } else {
+        const res = await nextClient<ApiEnvelope<Questionario>>(
+          '/api/questionario/personalizado',
+          {
+            method: 'POST',
+            body: JSON.stringify(bodyBase),
+          },
+        )
+        if (!res.data?.id) throw new Error('Não foi possível criar o modelo.')
+        saved = res.data
+      }
+
+      const modelo = modeloFromQuestionario(
+        saved,
+        rascunho.perguntas.map((p) => ({
           ...p,
           alternativas: [...p.alternativas],
         })),
-        createdBy: existente?.createdBy ?? createdBy,
-        createdAt: existente?.createdAt ?? now,
-        dataInicio: existente?.dataInicio ?? null,
-        dataFim: existente?.dataFim ?? null,
-        publicado: existente?.publicado ?? false,
-      }
-
-      const nextModelos = existente
-        ? modelos.map((m) => (m.id === modelo.id ? modelo : m))
-        : [modelo, ...modelos]
+      )
 
       const nextRascunho = rascunhoVazio()
-      salvarJson(STORAGE_MODELOS_KEY, nextModelos)
       salvarJson(STORAGE_RASCUNHO_KEY, nextRascunho)
-      set({ modelos: nextModelos, rascunho: nextRascunho })
+      set((state) => {
+        const exists = state.modelos.some((m) => m.id === modelo.id)
+        const modelos = exists
+          ? state.modelos.map((m) => (m.id === modelo.id ? modelo : m))
+          : [modelo, ...state.modelos]
+        return { modelos, rascunho: nextRascunho }
+      })
       return modelo
     },
 
@@ -271,24 +386,32 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
 
     limparSessao: () => {
       removerJson(STORAGE_RASCUNHO_KEY)
-      removerJson(STORAGE_MODELOS_KEY)
-      set({ modelos: [], rascunho: rascunhoVazio(), hydrated: false })
+      removerJson(STORAGE_MODELOS_LEGACY_KEY)
+      set({
+        modelos: [],
+        rascunho: rascunhoVazio(),
+        hydrated: false,
+        loadingModelos: false,
+      })
     },
 
-    apagarModelo: (modeloId) => {
-      const nextModelos = get().modelos.filter((m) => m.id !== modeloId)
-      salvarJson(STORAGE_MODELOS_KEY, nextModelos)
-      set({ modelos: nextModelos })
+    apagarModelo: async (modeloId) => {
+      await nextClient(`/api/questionario/personalizado/${encodeURIComponent(modeloId)}`, {
+        method: 'DELETE',
+      })
+      set({ modelos: get().modelos.filter((m) => m.id !== modeloId) })
     },
 
-    publicarModelo: (modeloId, dataInicio, dataFim) => {
-      const nextModelos = get().modelos.map((m) =>
-        m.id === modeloId
-          ? { ...m, dataInicio, dataFim, publicado: true }
-          : m,
-      )
-      salvarJson(STORAGE_MODELOS_KEY, nextModelos)
-      set({ modelos: nextModelos })
+    publicarModelo: async (modeloId, payload) => {
+      await nextClient<ApiEnvelope<Questionario>>('/api/questionario/personalizado/publicar', {
+        method: 'POST',
+        body: JSON.stringify({
+          modeloId,
+          titulo: payload.titulo.trim(),
+          dataInicio: payload.dataInicio,
+          dataFim: payload.dataFim,
+        }),
+      })
     },
   }),
 )

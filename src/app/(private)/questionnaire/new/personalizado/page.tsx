@@ -8,8 +8,10 @@ import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
 import QuestionarioMenuInformacoes from '@/app/components/ui/questionarioMenuInformacoes'
 import AppConfirmModal from '@/app/components/ui/appConfirmModal'
+import AppLoading from '@/app/components/ui/appLoading'
 import { IconePublicarQuestionario } from '@/icons/icons'
 import { formatQuestionarioDataCurtaPtBR } from '@/app/service/questionarioDataFormat'
+import { NextClientError } from '@/app/service/nextClient'
 import {
   useQuestionarioPersonalizadoStore,
   type ModeloPersonalizado,
@@ -21,6 +23,8 @@ export default function QuestionariosPersonalizadosPage() {
   const hydrate = useQuestionarioPersonalizadoStore((s) => s.hydrate)
   const hydrated = useQuestionarioPersonalizadoStore((s) => s.hydrated)
   const modelos = useQuestionarioPersonalizadoStore((s) => s.modelos)
+  const loadingModelos = useQuestionarioPersonalizadoStore((s) => s.loadingModelos)
+  const carregarModelos = useQuestionarioPersonalizadoStore((s) => s.carregarModelos)
   const iniciarNovo = useQuestionarioPersonalizadoStore((s) => s.iniciarNovo)
   const carregarModeloParaEdicao = useQuestionarioPersonalizadoStore((s) => s.carregarModeloParaEdicao)
   const apagarModelo = useQuestionarioPersonalizadoStore((s) => s.apagarModelo)
@@ -29,32 +33,79 @@ export default function QuestionariosPersonalizadosPage() {
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null)
   const [publicarTarget, setPublicarTarget] = useState<ModeloPersonalizado | null>(null)
   const [apagarTarget, setApagarTarget] = useState<ModeloPersonalizado | null>(null)
+  const [editandoId, setEditandoId] = useState<string | null>(null)
+  const [publicando, setPublicando] = useState(false)
+  const [erroLista, setErroLista] = useState<string | null>(null)
 
   useEffect(() => {
     if (!hydrated) hydrate()
   }, [hydrate, hydrated])
+
+  useEffect(() => {
+    if (!hydrated) return
+    let cancelled = false
+      ; (async () => {
+        setErroLista(null)
+        try {
+          await carregarModelos()
+        } catch (e) {
+          if (cancelled) return
+          const msg =
+            e instanceof NextClientError
+              ? e.message
+              : e instanceof Error
+                ? e.message
+                : 'Não foi possível carregar os modelos.'
+          setErroLista(msg)
+        }
+      })()
+    return () => {
+      cancelled = true
+    }
+  }, [hydrated, carregarModelos])
 
   function handleComecarNovo() {
     iniciarNovo()
     router.push('/questionnaire/new/personalizado/criar')
   }
 
-  function handleEditar(modelo: ModeloPersonalizado) {
-    if (!carregarModeloParaEdicao(modelo.id)) {
-      toast.danger('Modelo não encontrado.')
-      return
+  async function handleEditar(modelo: ModeloPersonalizado) {
+    setEditandoId(modelo.id)
+    try {
+      const ok = await carregarModeloParaEdicao(modelo.id)
+      if (!ok) {
+        toast.danger('Modelo não encontrado.')
+        return
+      }
+      router.push('/questionnaire/new/personalizado/criar')
+    } finally {
+      setEditandoId(null)
     }
-    router.push('/questionnaire/new/personalizado/criar')
   }
 
-  function handlePublicar(payload: { titulo: string; dataInicio: string; dataFim: string }) {
+  async function handlePublicar(payload: { titulo: string; dataInicio: string; dataFim: string }) {
     if (!publicarTarget) return
-    publicarModelo(publicarTarget.id, payload.dataInicio, payload.dataFim)
-    toast.success(`“${payload.titulo}” publicado.`)
-    setPublicarTarget(null)
+    setPublicando(true)
+    try {
+      await publicarModelo(publicarTarget.id, payload)
+      toast.success(`“${payload.titulo}” publicado.`)
+      setPublicarTarget(null)
+    } catch (e) {
+      toast.danger(
+        e instanceof Error ? e.message : 'Não foi possível publicar o questionário.',
+      )
+    } finally {
+      setPublicando(false)
+    }
   }
 
-  if (!hydrated) return null
+  if (!hydrated || loadingModelos) {
+    return (
+      <div className="flex min-h-[40vh] w-full items-center justify-center bg-white">
+        <AppLoading />
+      </div>
+    )
+  }
 
   return (
     <div className="min-h-full w-full bg-white px-10 py-4 lg:px-14">
@@ -88,6 +139,12 @@ export default function QuestionariosPersonalizadosPage() {
           onPress={handleComecarNovo}
         />
 
+        {erroLista ? (
+          <p className="mt-6 text-[14px]" style={{ color: colors.pink }}>
+            {erroLista}
+          </p>
+        ) : null}
+
         {modelos.length > 0 ? (
           <div className="mt-8 grid w-full grid-cols-2 gap-3">
             {modelos.map((modelo) => {
@@ -100,11 +157,6 @@ export default function QuestionariosPersonalizadosPage() {
                 >
                   <span className="min-w-0 truncate text-[15px] font-semibold" style={{ color: colors.black }}>
                     {modelo.titulo}
-                    {modelo.publicado ? (
-                      <span className="ml-2 text-xs font-medium" style={{ color: colors.grayMuted }}>
-                        · Publicado
-                      </span>
-                    ) : null}
                   </span>
 
                   <div className="flex shrink-0 items-center gap-4">
@@ -138,7 +190,7 @@ export default function QuestionariosPersonalizadosPage() {
                           onAction={(key) => {
                             const k = String(key)
                             if (k === 'publicar') setPublicarTarget(modelo)
-                            if (k === 'editar') handleEditar(modelo)
+                            if (k === 'editar') void handleEditar(modelo)
                             if (k === 'apagar') setApagarTarget(modelo)
                           }}
                         >
@@ -172,7 +224,7 @@ export default function QuestionariosPersonalizadosPage() {
                                 <Pencil className="size-4 shrink-0" />
                               </div>
                               <span className="font-medium" style={{ color: colors.black }}>
-                                Editar modelo
+                                {editandoId === modelo.id ? 'Carregando…' : 'Editar modelo'}
                               </span>
                             </div>
                           </Dropdown.Item>
@@ -211,7 +263,10 @@ export default function QuestionariosPersonalizadosPage() {
 
       <PublicarQuestionarioPersonalizadoModal
         isOpen={Boolean(publicarTarget)}
-        onClose={() => setPublicarTarget(null)}
+        isPending={publicando}
+        onClose={() => {
+          if (!publicando) setPublicarTarget(null)
+        }}
         onPublicar={handlePublicar}
       />
 
@@ -233,8 +288,13 @@ export default function QuestionariosPersonalizadosPage() {
         }}
         onConfirm={async () => {
           if (apagarTarget) {
-            apagarModelo(apagarTarget.id)
-            toast.success('Modelo apagado.')
+            try {
+              await apagarModelo(apagarTarget.id)
+              toast.success('Modelo apagado.')
+            } catch (e) {
+              toast.danger(e instanceof Error ? e.message : 'Não foi possível apagar o modelo.')
+              throw e
+            }
           }
           setApagarTarget(null)
         }}

@@ -51,3 +51,11 @@ export type {
   RelatorioComplianceData,
   RelatorioComplianceSecao,
 } from './relatorio-compliance'
+export type {
+  CreateQuestionarioPersonalizadoBody,
+  PatchQuestionarioPersonalizadoBody,
+  PublicarQuestionarioPersonalizadoBody,
+  QuestionarioPersonalizadoAlternativaBody,
+  QuestionarioPersonalizadoPaginadoData,
+  QuestionarioPersonalizadoPerguntaBody,
+} from './questionario-personalizado'

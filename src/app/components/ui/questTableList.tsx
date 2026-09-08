@@ -16,12 +16,15 @@ import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge
 import QuestionarioCreatedByBadge from '@/app/components/ui/questionarioCreatedByBadge'
 import QuestionarioMenuInformacoes from '@/app/components/ui/questionarioMenuInformacoes'
 import { IconeOndeEstaRisco } from '@/icons/icons'
+import type { TipoQuestionario } from '@/types/models/questionario'
 
 export type Questionario = {
   id: string
   nome: string
-  /** Ex.: NR-1 — campo futuro na API; por enquanto sempre NR-1. */
+  /** Label de exibição (ex.: NR-1). */
   tipo: string
+  /** Valor do enum na API. */
+  tipoApi: TipoQuestionario
   lancamento: string
   respostasLabel: string
   statusLabel: string
@@ -32,6 +35,10 @@ export type Questionario = {
   createdBy: string | null
   createdAt: string | null
   ehCombinado?: boolean
+}
+
+function podeSelecionarParaCombinar(q: Questionario): boolean {
+  return q.isFinalizado && q.tipoApi === 'NR1_COPSOQ'
 }
 
 interface QuestTableListProps {
@@ -62,10 +69,12 @@ function QuestTableCheckbox({
   checked,
   onChange,
   label,
+  disabled = false,
 }: {
   checked: boolean
   onChange: () => void
   label: string
+  disabled?: boolean
 }) {
   return (
     <button
@@ -73,8 +82,11 @@ function QuestTableCheckbox({
       role="checkbox"
       aria-checked={checked}
       aria-label={label}
+      aria-disabled={disabled && !checked}
       onClick={onChange}
-      className="flex h-[18px] w-[18px] shrink-0 cursor-pointer items-center justify-center rounded-[3px] border transition-colors"
+      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
+        disabled && !checked ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
+      }`}
       style={{
         backgroundColor: checked ? colors.blue : colors.white,
         borderColor: checked ? colors.blue : '#CBD5E1',
@@ -259,7 +271,7 @@ export default function QuestTableList({
       toggleSelected(q.id)
       return
     }
-    if (!q.isFinalizado) {
+    if (!podeSelecionarParaCombinar(q)) {
       setCombinarAvisoModalOpen(true)
       return
     }
@@ -359,6 +371,7 @@ export default function QuestTableList({
             >
               <QuestTableCheckbox
                 checked={isSelected}
+                disabled={!podeSelecionarParaCombinar(q)}
                 onChange={() => handleToggleSelected(q)}
                 label={`Selecionar ${q.nome}`}
               />

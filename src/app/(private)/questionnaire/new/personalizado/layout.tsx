@@ -9,8 +9,8 @@ let personalizadoActiveMounts = 0
 let personalizadoClearTimeoutId: ReturnType<typeof setTimeout> | null = null
 
 /**
- * Mantém sessionStorage só para F5 dentro do fluxo personalizado.
- * Ao sair das rotas `/questionnaire/new/personalizado*`, limpa Zustand + sessionStorage.
+ * Mantém rascunho do editor em sessionStorage só para F5 dentro do fluxo personalizado.
+ * Ao sair das rotas `/questionnaire/new/personalizado*`, limpa o rascunho (modelos vêm da API).
  */
 export default function QuestionarioPersonalizadoLayout({
   children,

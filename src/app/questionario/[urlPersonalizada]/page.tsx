@@ -189,6 +189,7 @@ export default function ResponderQuestionarioPage() {
   const [limiteEnviosAtingido, setLimiteEnviosAtingido] = useState(false)
   const [iniciado, setIniciado] = useState(false)
   const [introTitulo, setIntroTitulo] = useState('Questionário')
+  const [introTipo, setIntroTipo] = useState<string | null>(null)
   const limiteToastRef = useRef(false)
 
   useEffect(() => {
@@ -275,6 +276,29 @@ export default function ResponderQuestionarioPage() {
 
         const tituloApi = first?.questionario?.titulo?.trim()
         setIntroTitulo(tituloApi || 'Questionário')
+        let tipoApi =
+          typeof first?.questionario?.tipo === 'string'
+            ? first.questionario.tipo.trim()
+            : null
+
+        if (!tipoApi) {
+          try {
+            const qResp = await nextClient<{
+              success?: boolean
+              data?: { tipo?: string; titulo?: string }
+            }>(`/api/questionario/por-url/${encodeURIComponent(urlPersonalizada)}`)
+            if (!cancelled) {
+              const t = qResp?.data?.tipo?.trim()
+              if (t) tipoApi = t
+              if (!tituloApi && qResp?.data?.titulo?.trim()) {
+                setIntroTitulo(qResp.data.titulo.trim())
+              }
+            }
+          } catch {
+            // intro segue com o que veio das seções
+          }
+        }
+        if (!cancelled) setIntroTipo(tipoApi)
 
         if (forceIntro) {
           setIniciado(false)
@@ -302,6 +326,7 @@ export default function ResponderQuestionarioPage() {
           }
         }
         setIntroTitulo('Questionário')
+        setIntroTipo(null)
       }
 
       setVerificando(false)
@@ -375,21 +400,41 @@ export default function ResponderQuestionarioPage() {
               </h1>
 
               <div className="mb-4 space-y-2.5 text-base text-black leading-snug sm:text-[18px] sm:leading-[1.1]">
-                <p>
-                  A saúde mental dos nossos colaboradores é uma prioridade para nós e {' '}
-                  <strong className="font-bold">
-                    este questionário é uma forma de vos escutar.
-                  </strong>{' '}
-                  Para tomarmos decisões melhores e mais humanas, precisamos entender como cada um de vocês se sente no
-                  dia a dia.
-                </p>
-                <p>
-                  Contamos com a participação de vocês. Juntos, construímos um lugar onde trabalhar bem é também viver
-                  mais saudável.
-                </p>
-                <p className=" m-0">
-                  <span className="font-bold">Todas as respostas são completamente anônimas —</span>
-                  sem identificação, sem rastreamento, sem julgamento.</p>
+                {introTipo === 'PERSONALIZADO' ? (
+                  <>
+                    <p>
+                      Para tomarmos decisões melhores e mais próximas da realidade de quem faz essa
+                      empresa acontecer, precisamos entender como cada um de vocês vive o dia a dia no
+                      trabalho.
+                    </p>
+                    <p>
+                      Sua opinião importa. Responda este breve questionário para juntos, construímos um
+                      ambiente onde decisões são tomadas com mais contexto e cuidado.
+                    </p>
+                    <p className="m-0">
+                      <span className="font-bold">Todas as respostas são completamente anônimas.</span>
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      A saúde mental dos nossos colaboradores é uma prioridade para nós e{' '}
+                      <strong className="font-bold">
+                        este questionário é uma forma de vos escutar.
+                      </strong>{' '}
+                      Para tomarmos decisões melhores e mais humanas, precisamos entender como cada um
+                      de vocês se sente no dia a dia.
+                    </p>
+                    <p>
+                      Contamos com a participação de vocês. Juntos, construímos um lugar onde trabalhar
+                      bem é também viver mais saudável.
+                    </p>
+                    <p className="m-0">
+                      <span className="font-bold">Todas as respostas são completamente anônimas —</span>
+                      sem identificação, sem rastreamento, sem julgamento.
+                    </p>
+                  </>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
