@@ -67,7 +67,9 @@ export function listRowToQuestListItem(row: QuestionarioListRow): QuestListItem 
     id: row.id,
     title: row.titulo,
     tipo: row.tipo,
-    data: row.dataCurta,
+    tipoApi: row.tipoApi,
+    /** Home: finalizado = data curta; em andamento = EM CURSO (sem ícone). */
+    data: row.isFinalizado ? row.dataCurta : 'Em curso',
     respostasLabel: row.respostasLabel,
     statusLabel: row.statusLabel,
     statusVariant: row.statusVariant,

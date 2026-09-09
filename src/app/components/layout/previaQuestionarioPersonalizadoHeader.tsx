@@ -10,14 +10,25 @@ import { useQuestionarioPersonalizadoStore } from '@/stores/questionarioPersonal
 
 export default function PreviaQuestionarioPersonalizadoHeader() {
   const router = useRouter()
-  const descartarRascunho = useQuestionarioPersonalizadoStore((s) => s.descartarRascunho)
+  const editandoModelo = useQuestionarioPersonalizadoStore((s) => Boolean(s.rascunho.id?.trim()))
   const [sairSemSalvarAberto, setSairSemSalvarAberto] = useState(false)
+
+  /** Só navega — limpar rascunho antes re-renderiza a prévia como “Criar questão”. */
+  function voltarParaLista() {
+    router.push('/questionnaire/new/personalizado')
+  }
 
   return (
     <>
       <BackOnlyHeader
         title="Prévia do questionário"
-        onBack={() => setSairSemSalvarAberto(true)}
+        onBack={() => {
+          if (editandoModelo) {
+            voltarParaLista()
+            return
+          }
+          setSairSemSalvarAberto(true)
+        }}
       />
       <AppConfirmModal
         isOpen={sairSemSalvarAberto}
@@ -39,10 +50,7 @@ export default function PreviaQuestionarioPersonalizadoHeader() {
           fontWeight: '400',
           width: '100%',
         }}
-        onConfirm={() => {
-          descartarRascunho()
-          router.push('/questionnaire/new/personalizado')
-        }}
+        onConfirm={voltarParaLista}
       />
     </>
   )

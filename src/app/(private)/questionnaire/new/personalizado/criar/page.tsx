@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Trash2 } from 'lucide-react'
-import { Avatar, toast } from '@heroui/react'
+import { Avatar, Dropdown, toast } from '@heroui/react'
 import { useCookies } from 'react-cookie'
 import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
@@ -42,9 +42,10 @@ export default function PreviaQuestionarioPersonalizadoPage() {
   }, [hydrate, hydrated])
 
   const semPerguntas = rascunho.perguntas.length === 0
+  /** Edição de modelo existente: sempre a prévia (não o form de 1ª questão). */
+  const editandoModelo = Boolean(rascunho.id?.trim())
 
   function abrirNovaQuestao() {
-    if (semPerguntas) return
     setEditando(null)
     setModalAberta(true)
   }
@@ -98,7 +99,7 @@ export default function PreviaQuestionarioPersonalizadoPage() {
   const emailUsuario = claims.email?.trim() || ''
   const iniciais = initialsFromName(claims.name)
 
-  if (semPerguntas) {
+  if (semPerguntas && !editandoModelo) {
     return (
       <CriarQuestaoForm
         variant="page"
@@ -165,29 +166,78 @@ export default function PreviaQuestionarioPersonalizadoPage() {
         </div>
 
         <div className="space-y-4">
-          {rascunho.perguntas.map((pergunta) => (
+          {semPerguntas ? (
+            <p className="py-10 text-center text-[15px]" style={{ color: colors.grayMuted }}>
+              Nenhuma questão neste modelo. Adicione a primeira com &ldquo;Nova questão&rdquo;.
+            </p>
+          ) : (
+            rascunho.perguntas.map((pergunta) => (
             <div
               key={pergunta.id}
               className="relative rounded-[12px] border bg-white px-5 py-5 pr-14"
               style={{ borderColor: '#e5e7eb' }}
             >
-              <div className="absolute right-3 top-1/2 flex -translate-y-1/2 flex-col gap-2">
-                <button
-                  type="button"
-                  aria-label="Editar questão"
-                  onClick={() => abrirEditar(pergunta)}
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] transition-opacity hover:opacity-80"
-                >
-                  <Pencil className="size-4" style={{ color: colors.grayText }} />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Excluir questão"
-                  onClick={() => setExcluirTarget(pergunta)}
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] transition-opacity hover:opacity-80"
-                >
-                  <Trash2 className="size-4" style={{ color: colors.grayText }} />
-                </button>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                <Dropdown>
+                  <Dropdown.Trigger className="rounded-full">
+                    <button
+                      type="button"
+                      aria-label="Opções da questão"
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-[#F5F5F5] transition-opacity hover:opacity-80"
+                    >
+                      <Pencil className="size-4" style={{ color: colors.grayText }} />
+                    </button>
+                  </Dropdown.Trigger>
+                  <Dropdown.Popover
+                    placement="bottom end"
+                    shouldFlip
+                    className="max-h-none! overflow-y-visible! min-w-[220px] rounded-xl p-2!"
+                  >
+                    <Dropdown.Menu
+                      className="gap-0.5 p-0"
+                      onAction={(key) => {
+                        const k = String(key)
+                        if (k === 'editar') abrirEditar(pergunta)
+                        if (k === 'apagar') setExcluirTarget(pergunta)
+                      }}
+                    >
+                      <Dropdown.Item
+                        id="editar"
+                        textValue="Editar questão"
+                        className="cursor-pointer rounded-lg px-2 py-2"
+                      >
+                        <div className="flex w-full min-w-0 items-center gap-2.5">
+                          <div
+                            className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                            style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}
+                          >
+                            <Pencil className="size-4 shrink-0" />
+                          </div>
+                          <span className="font-medium" style={{ color: colors.black }}>
+                            Editar questão
+                          </span>
+                        </div>
+                      </Dropdown.Item>
+                      <Dropdown.Item
+                        id="apagar"
+                        textValue="Apagar questão"
+                        className="cursor-pointer rounded-lg px-2 py-2"
+                      >
+                        <div className="flex w-full min-w-0 items-center gap-2.5">
+                          <div
+                            className="flex size-9 shrink-0 items-center justify-center rounded-full"
+                            style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}
+                          >
+                            <Trash2 className="size-4 shrink-0" />
+                          </div>
+                          <span className="font-medium" style={{ color: colors.black }}>
+                            Apagar questão
+                          </span>
+                        </div>
+                      </Dropdown.Item>
+                    </Dropdown.Menu>
+                  </Dropdown.Popover>
+                </Dropdown>
               </div>
 
               <div className="mx-auto w-full max-w-[560px]">
@@ -203,7 +253,8 @@ export default function PreviaQuestionarioPersonalizadoPage() {
                 <PerguntaFieldPersonalizado pergunta={pergunta} readOnly />
               </div>
             </div>
-          ))}
+            ))
+          )}
         </div>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -245,14 +296,10 @@ export default function PreviaQuestionarioPersonalizadoPage() {
           if (!open) setExcluirTarget(null)
         }}
         icon={Trash2}
-        title="Excluir questão!"
-        description={
-          <>
-            A questão &ldquo;{excluirTarget?.questao}&rdquo; será removida deste questionário.
-          </>
-        }
-        confirmText="Excluir questão"
-        pendingText="Excluindo..."
+        title="Apagar questão"
+        description="Deseja mesmo apagar esta questão? Esta ação é permanente."
+        confirmText="Apagar questão"
+        pendingText="Apagando..."
         confirmStyle={{
           backgroundColor: colors.black,
           padding: '25px 20px',

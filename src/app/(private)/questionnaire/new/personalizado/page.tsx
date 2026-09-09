@@ -26,6 +26,7 @@ export default function QuestionariosPersonalizadosPage() {
   const loadingModelos = useQuestionarioPersonalizadoStore((s) => s.loadingModelos)
   const carregarModelos = useQuestionarioPersonalizadoStore((s) => s.carregarModelos)
   const iniciarNovo = useQuestionarioPersonalizadoStore((s) => s.iniciarNovo)
+  const descartarRascunho = useQuestionarioPersonalizadoStore((s) => s.descartarRascunho)
   const carregarModeloParaEdicao = useQuestionarioPersonalizadoStore((s) => s.carregarModeloParaEdicao)
   const apagarModelo = useQuestionarioPersonalizadoStore((s) => s.apagarModelo)
   const publicarModelo = useQuestionarioPersonalizadoStore((s) => s.publicarModelo)
@@ -40,6 +41,11 @@ export default function QuestionariosPersonalizadosPage() {
   useEffect(() => {
     if (!hydrated) hydrate()
   }, [hydrate, hydrated])
+
+  /** Limpa rascunho do editor ao voltar para a lista (evita flash da tela Criar questão). */
+  useEffect(() => {
+    descartarRascunho()
+  }, [descartarRascunho])
 
   useEffect(() => {
     if (!hydrated) return

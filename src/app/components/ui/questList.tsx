@@ -15,12 +15,15 @@ import type { QuestionarioStatusVariant } from '@/app/components/ui/questionario
 import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
 import QuestionarioCreatedByBadge from '@/app/components/ui/questionarioCreatedByBadge'
 import QuestionarioMenuInformacoes from '@/app/components/ui/questionarioMenuInformacoes'
+import type { TipoQuestionario } from '@/types/models/questionario'
 
 export type QuestListItem = {
     id: string
     title: string
     /** Label de exibição do `tipo` da API (ex.: NR-1, Personalizado). */
     tipo: string
+    /** Valor do enum na API. */
+    tipoApi?: TipoQuestionario
     data: string
     respostasLabel: string
     statusLabel: string
@@ -116,7 +119,7 @@ function QuestionarioTipoTag({
 }) {
     return (
         <span
-            className="inline-flex shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+            className="inline-flex w-fit max-w-16 shrink-0 items-center justify-center justify-self-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
             style={{
                 borderColor: highlighted ? rowHighlightBlue : colors.black,
                 color: highlighted ? rowHighlightBlue : colors.black,
@@ -147,6 +150,10 @@ export default function QuestList({
         if (!q.isFinalizado) return
         if (onVerRelatorio) {
             onVerRelatorio(q)
+            return
+        }
+        if (q.tipoApi === 'PERSONALIZADO') {
+            router.push(`/relatorio/${encodeURIComponent(q.id)}/personalizado`)
             return
         }
         router.push(`/relatorio/${q.id}`)
@@ -207,8 +214,8 @@ export default function QuestList({
                             text="Novo questionário"
                             icon={Plus}
                             onPress={() => {
-                              registrarCtaNovoQuestionario()
-                              router.push('/questionnaire/new')
+                                registrarCtaNovoQuestionario()
+                                router.push('/questionnaire/new')
                             }}
                             style={{ backgroundColor: colors.blueButton, color: colors.white }}
                         />
@@ -254,7 +261,17 @@ export default function QuestList({
                                     }}
                                 >
                                     <div className="flex min-w-0 items-center gap-4 sm:contents">
-                                        <QuestionarioCreatedByBadge name={q.createdBy} className="shrink-0 sm:justify-self-start" />
+                                        {q.createdBy?.trim() ? (
+                                            <QuestionarioCreatedByBadge
+                                                name={q.createdBy}
+                                                className="shrink-0 sm:justify-self-start"
+                                            />
+                                        ) : (
+                                            <span
+                                                className="size-9 shrink-0 sm:justify-self-start"
+                                                aria-hidden
+                                            />
+                                        )}
                                         <span
                                             className="min-w-0 truncate font-semibold text-base sm:min-w-0"
                                             style={{ color: rowTextColor }}

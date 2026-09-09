@@ -7,6 +7,7 @@ import type {
 } from '@/types/api/questionario-personalizado'
 import type { Pergunta } from '@/types/models/pergunta'
 import type { Questionario } from '@/types/models/questionario'
+import { extrairData } from '@/utils/extrairData'
 import {
   alternativasPadraoDoTipo,
   isTipoPerguntaPersonalizado,
@@ -212,17 +213,23 @@ function modeloFromQuestionario(
   }
 }
 
-async function fetchQuestionarioById(id: string): Promise<Questionario> {
-  const res = await nextClient<ApiEnvelope<Questionario>>(
-    `/api/questionario/${encodeURIComponent(id)}`,
+async function fetchQuestionarioPersonalizadoById(id: string): Promise<Questionario> {
+  const raw = await nextClient<Questionario | { data: Questionario }>(
+    `/api/questionario/personalizado/${encodeURIComponent(id)}`,
   )
-  const data = res.data
+  const data = extrairData(raw)
   if (!data?.id) throw new Error('Questionário não encontrado.')
   return data
 }
 
 function perguntasFromQuestionario(q: Questionario): PerguntaPersonalizada[] {
-  return (q.perguntas ?? [])
+  const daRaiz = q.perguntas ?? []
+  const dasSecoes = (q.secaos ?? []).flatMap((s) => s.perguntas ?? [])
+  const mapa = new Map<string, Pergunta>()
+  for (const p of [...daRaiz, ...dasSecoes]) {
+    if (p?.id) mapa.set(p.id, p)
+  }
+  return [...mapa.values()]
     .slice()
     .sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))
     .map(perguntaApiParaUi)
@@ -274,9 +281,23 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
     },
 
     carregarModeloParaEdicao: async (modeloId) => {
+      const local = get().modelos.find((m) => m.id === modeloId)
+      if (local) {
+        const seed: RascunhoEditor = {
+          id: local.id,
+          titulo: local.titulo,
+          perguntas: local.perguntas,
+        }
+        salvarJson(STORAGE_RASCUNHO_KEY, seed)
+        set({ rascunho: seed })
+      }
+
       try {
-        const q = await fetchQuestionarioById(modeloId)
-        const perguntas = perguntasFromQuestionario(q)
+        const q = await fetchQuestionarioPersonalizadoById(modeloId)
+        let perguntas = perguntasFromQuestionario(q)
+        if (perguntas.length === 0 && local?.perguntas?.length) {
+          perguntas = local.perguntas
+        }
         const rascunho: RascunhoEditor = {
           id: q.id,
           titulo: q.titulo,
@@ -286,6 +307,7 @@ export const useQuestionarioPersonalizadoStore = create<QuestionarioPersonalizad
         set({ rascunho })
         return true
       } catch {
+        if (local) return true
         return false
       }
     },

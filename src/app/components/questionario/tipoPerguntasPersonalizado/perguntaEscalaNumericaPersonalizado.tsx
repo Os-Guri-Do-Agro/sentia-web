@@ -40,7 +40,7 @@ export default function PerguntaEscalaNumericaPersonalizado({
               key={alt.id}
               type="button"
               onClick={() => onChange?.(alt.id)}
-              className="flex size-10 cursor-pointer items-center justify-center rounded-[8px] border-1 text-[15px] font-medium transition-colors"
+              className="flex size-10 cursor-pointer items-center justify-center rounded-[8px] border text-[15px] font-medium transition-colors"
               style={{
                 borderColor: colors.black,
                 color: selected ? colors.white : colors.black,
@@ -62,7 +62,7 @@ export default function PerguntaEscalaNumericaPersonalizado({
       {valores.map((n) => (
         <span
           key={n}
-          className="flex size-10 items-center justify-center rounded-[8px] border-2 text-[15px] font-medium"
+          className="flex size-10 items-center justify-center rounded-[8px] border text-[15px] font-medium"
           style={{ borderColor: colors.black, color: colors.black, backgroundColor: colors.white }}
         >
           {n}

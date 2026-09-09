@@ -84,9 +84,8 @@ function QuestTableCheckbox({
       aria-label={label}
       aria-disabled={disabled && !checked}
       onClick={onChange}
-      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border transition-colors ${
-        disabled && !checked ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
-      }`}
+      className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-[3px] border transition-colors ${disabled && !checked ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'
+        }`}
       style={{
         backgroundColor: checked ? colors.blue : colors.white,
         borderColor: checked ? colors.blue : '#CBD5E1',
@@ -127,7 +126,7 @@ function QuestTableCreatedBySlot({
 function QuestionarioTipoTag({ tipo = 'NR-1' }: { tipo?: string }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
+      className="inline-flex w-fit max-w-16 shrink-0 items-center justify-center justify-self-center rounded border px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap"
       style={{
         borderColor: colors.black,
         color: colors.black,
@@ -282,6 +281,10 @@ export default function QuestTableList({
     if (!q.isFinalizado) return
     if (onVerRelatorio) {
       onVerRelatorio(q)
+      return
+    }
+    if (q.tipoApi === 'PERSONALIZADO') {
+      router.push(`/relatorio/${encodeURIComponent(q.id)}/personalizado`)
       return
     }
     router.push(`/relatorio/${q.id}`)

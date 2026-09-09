@@ -7,6 +7,7 @@ import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
 import PreviaQuestionarioPersonalizadoHeader from '@/app/components/layout/previaQuestionarioPersonalizadoHeader'
 import LaudoSimpleHeader from '@/app/components/layout/laudoSimpleHeader'
 import RelatorioInsightsComentariosHeader from '@/app/components/layout/relatorioInsightsComentariosHeader'
+import RelatorioPersonalizadoHeader from '@/app/components/layout/relatorioPersonalizadoHeader'
 import InsightsDreHeader from '@/app/components/layout/insightsDreHeader'
 import PlanoAcaoDetalheHeader from '@/app/components/layout/planoAcaoDetalheHeader'
 import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
@@ -31,9 +32,16 @@ const RELATORIO_COMPLETAR_PATH =
 const RELATORIO_INSIGHTS_COMENTARIOS_PATH =
   /^\/relatorio\/[^/]+\/insights\/comentarios\/?$/
 
+const RELATORIO_PERSONALIZADO_PATH = /^\/relatorio\/[^/]+\/personalizado\/?$/
+
 function isRelatorioCompletarPath(pathname: string | null): boolean {
   if (!pathname) return false
   return RELATORIO_COMPLETAR_PATH.test(pathname)
+}
+
+function isRelatorioPersonalizadoPath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return RELATORIO_PERSONALIZADO_PATH.test(pathname)
 }
 
 function isQuestionnaireModeloPath(pathname: string | null): boolean {
@@ -69,6 +77,7 @@ function isLaudoRelatorioTabsPath(pathname: string | null): boolean {
   if (!pathname) return false
   if (isLaudoSimpleHeaderPath(pathname)) return false
   if (isRelatorioInsightsComentariosPath(pathname)) return false
+  if (isRelatorioPersonalizadoPath(pathname)) return false
   if (isInsightsDrePath(pathname)) return false
   if (isPlanoAcaoDetalhePath(pathname)) return false
   return PATHS_LAUDO_RELATORIO_HEADER.some(
@@ -103,6 +112,7 @@ export default function PrivateAreaShell({
   const questionnaireModeloHeader = isQuestionnaireModeloPath(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
+  const relatorioPersonalizadoHeader = isRelatorioPersonalizadoPath(pathname)
   const insightsDreHeader = isInsightsDrePath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
   const planoAcaoDetalheHeader = isPlanoAcaoDetalhePath(pathname)
@@ -115,6 +125,8 @@ export default function PrivateAreaShell({
     <LaudoSimpleHeader />
   ) : relatorioInsightsComentariosHeader ? (
     <RelatorioInsightsComentariosHeader />
+  ) : relatorioPersonalizadoHeader ? (
+    <RelatorioPersonalizadoHeader />
   ) : planoAcaoDetalheHeader ? (
     <PlanoAcaoDetalheHeader />
   ) : insightsDreHeader ? (
