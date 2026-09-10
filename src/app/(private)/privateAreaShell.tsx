@@ -1,6 +1,6 @@
 'use client'
 
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import Appbar from '@/app/components/layout/appBar'
 import LaudoRelatorioHeader from '@/app/components/layout/laudoRelatorioHeader'
 import BackOnlyHeader from '@/app/components/layout/backOnlyHeader'
@@ -22,6 +22,7 @@ const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
   '/questionnaire/new/personalizado/criar',
+  '/questionnaire/new/template',
 ]
 
 const PATHS_LAUDO_RELATORIO_HEADER: readonly string[] = ['/relatorio']
@@ -50,6 +51,11 @@ function isQuestionnaireModeloPath(pathname: string | null): boolean {
 
 function isPersonalizadoCriarPath(pathname: string | null): boolean {
   return pathname === '/questionnaire/new/personalizado/criar'
+}
+
+function isTemplatePreviaPath(pathname: string | null): boolean {
+  if (!pathname) return false
+  return pathname === '/questionnaire/new/template' || pathname.startsWith('/questionnaire/new/template/')
 }
 
 function isLaudoSimpleHeaderPath(pathname: string | null): boolean {
@@ -107,8 +113,10 @@ export default function PrivateAreaShell({
   isAdmin: boolean
 }) {
   const pathname = usePathname()
+  const router = useRouter()
   const noSidebar = shouldHideSidebar(pathname)
   const personalizadoCriarHeader = isPersonalizadoCriarPath(pathname)
+  const templatePreviaHeader = isTemplatePreviaPath(pathname)
   const questionnaireModeloHeader = isQuestionnaireModeloPath(pathname)
   const laudoSimpleHeader = isLaudoSimpleHeaderPath(pathname)
   const relatorioInsightsComentariosHeader = isRelatorioInsightsComentariosPath(pathname)
@@ -119,6 +127,11 @@ export default function PrivateAreaShell({
 
   const topBar = personalizadoCriarHeader ? (
     <PreviaQuestionarioPersonalizadoHeader />
+  ) : templatePreviaHeader ? (
+    <BackOnlyHeader
+      title="Prévia do questionário"
+      onBack={() => router.push('/questionnaire/new/personalizado')}
+    />
   ) : questionnaireModeloHeader ? (
     <BackOnlyHeader />
   ) : laudoSimpleHeader ? (

@@ -16,6 +16,7 @@ import {
   useQuestionarioPersonalizadoStore,
   type ModeloPersonalizado,
 } from '@/stores/questionarioPersonalizadoStore'
+import { QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS } from '../constants'
 import PublicarQuestionarioPersonalizadoModal from './PublicarQuestionarioPersonalizadoModal'
 
 export default function QuestionariosPersonalizadosPage() {
@@ -130,8 +131,43 @@ export default function QuestionariosPersonalizadosPage() {
       <div className="flex w-full flex-col items-start text-left">
         <img className="mb-3 h-[45px] w-[45px]" src="/betaProfileMan2.png" alt="" />
         <h1 className="text-[32px] font-bold leading-tight" style={{ color: colors.black }}>
-          Questionários personalizados
+          Templates
         </h1>
+        <p
+          className="mt-2 text-[15px] font-medium leading-snug"
+          style={{ color: colors.black }}
+        >
+          Escolha um template ou personalize :D
+        </p>
+
+        <div className="mt-6 grid w-full grid-cols-1 gap-3 sm:grid-cols-3">
+          {QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS.map((template) => (
+            <button
+              key={template.id}
+              type="button"
+              onClick={() => router.push(`/questionnaire/new/template/${template.id}`)}
+              className="flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[4px] px-4 py-4 text-left transition-opacity hover:opacity-90"
+              style={{ backgroundColor: '#DDF1FD' }}
+            >
+              <span
+                className="min-w-0 truncate text-[15px] font-semibold"
+                style={{ color: '#1DA1F2' }}
+              >
+                {template.titulo}
+              </span>
+              <span className="rounded-full p-1.5" aria-hidden>
+                <MoreVertical size={16} color={colors.black} />
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <h2
+          className="mt-10 text-[28px] font-bold leading-tight"
+          style={{ color: colors.black }}
+        >
+          Questionários personalizados
+        </h2>
         <p
           className="mt-2 text-[15px] font-medium leading-snug"
           style={{ color: colors.black }}
@@ -140,7 +176,7 @@ export default function QuestionariosPersonalizadosPage() {
         </p>
         <Button
           text="Começar novo"
-          className="mt-5 h-[46px] min-w-[160px] text-[16px] font-medium"
+          className="mt-4 h-[46px] min-w-[160px] text-[16px] font-medium"
           style={{ backgroundColor: colors.blueButton }}
           onPress={handleComecarNovo}
         />

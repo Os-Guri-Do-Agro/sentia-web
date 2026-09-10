@@ -120,7 +120,7 @@ export default function NovoQuestionario() {
 
     function handleSelecionarTipo(tipoId: QuestionnaireNewTipoId) {
         if (formularioBloqueado) return
-        if (tipoId === 'personalizado') {
+        if (tipoId === 'personalizado' || tipoId === 'templates') {
             router.push('/questionnaire/new/personalizado')
             return
         }

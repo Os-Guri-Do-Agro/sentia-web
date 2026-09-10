@@ -12,6 +12,34 @@ export type QuestionnaireNewTipoId = (typeof QUESTIONNAIRE_NEW_TIPOS)[number]['i
 
 export const QUESTIONNAIRE_NEW_TIPO_DEFAULT: QuestionnaireNewTipoId = 'nr1-copsoq'
 
+/** Templates pré-definidos exibidos em `/questionnaire/new/personalizado`. */
+export const QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS = [
+  { id: 'PESQUISA_CLIMA', titulo: 'Pesquisa de Clima' },
+  { id: 'PESQUISA_PULSO', titulo: 'Pesquisa Pulso' },
+  { id: 'ENPS', titulo: 'eNPS' },
+] as const
+
+export type QuestionnaireTemplatePredefinidoId =
+  (typeof QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS)[number]['id']
+
+const TEMPLATE_PREDEFINIDO_IDS = new Set<string>(
+  QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS.map((t) => t.id),
+)
+
+export function isQuestionnaireTemplatePredefinidoId(
+  value: unknown,
+): value is QuestionnaireTemplatePredefinidoId {
+  return typeof value === 'string' && TEMPLATE_PREDEFINIDO_IDS.has(value)
+}
+
+export function tituloTemplatePredefinido(
+  tipo: QuestionnaireTemplatePredefinidoId,
+): string {
+  return (
+    QUESTIONNAIRE_TEMPLATES_PREDEFINIDOS.find((t) => t.id === tipo)?.titulo ?? tipo
+  )
+}
+
 export function isQuestionnaireNewTipoId(value: unknown): value is QuestionnaireNewTipoId {
   return (
     value === 'nr1-copsoq' ||

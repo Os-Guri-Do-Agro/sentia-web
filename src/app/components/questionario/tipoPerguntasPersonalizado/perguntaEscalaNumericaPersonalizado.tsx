@@ -3,7 +3,7 @@ import type { AlternativaPersonalizadoOpcao } from './alternativaPersonalizado'
 
 export type PerguntaEscalaNumericaPersonalizadoProps = {
   className?: string
-  /** Opções da API (1–10). Se omitido, prévia visual 1–10 sem seleção. */
+  /** Opções da API (ex.: 0–10 ou 1–10). Se omitido, usa `min`/`max`. */
   alternativas?: AlternativaPersonalizadoOpcao[]
   value?: string
   onChange?: (alternativaId: string) => void
@@ -22,19 +22,37 @@ export default function PerguntaEscalaNumericaPersonalizado({
   min = 1,
   max = 10,
 }: PerguntaEscalaNumericaPersonalizadoProps) {
-  const interativo = !readOnly && Boolean(onChange) && Boolean(alternativas?.length)
+  const orderedAlternativas = alternativas?.length
+    ? [...alternativas].sort((a, b) => {
+        const na = Number(a.descricao)
+        const nb = Number(b.descricao)
+        if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb
+        return a.descricao.localeCompare(b.descricao)
+      })
+    : null
 
-  if (interativo && alternativas) {
-    const ordered = [...alternativas].sort((a, b) => {
-      const na = Number(a.descricao)
-      const nb = Number(b.descricao)
-      if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb
-      return a.descricao.localeCompare(b.descricao)
-    })
+  if (orderedAlternativas) {
+    const interativo = !readOnly && Boolean(onChange)
     return (
-      <div className={className} role="radiogroup" aria-label="Escala numérica">
-        {ordered.map((alt) => {
+      <div
+        className={className}
+        role={interativo ? 'radiogroup' : 'presentation'}
+        aria-label="Escala numérica"
+        aria-hidden={!interativo}
+      >
+        {orderedAlternativas.map((alt) => {
           const selected = value === alt.id
+          if (!interativo) {
+            return (
+              <span
+                key={alt.id}
+                className="flex size-10 items-center justify-center rounded-[8px] border text-[15px] font-medium"
+                style={{ borderColor: colors.black, color: colors.black, backgroundColor: colors.white }}
+              >
+                {alt.descricao}
+              </span>
+            )
+          }
           return (
             <button
               key={alt.id}

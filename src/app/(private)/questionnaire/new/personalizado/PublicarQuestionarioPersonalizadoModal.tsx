@@ -9,6 +9,8 @@ import DualCalendar from '@/app/components/ui/dualCalendar'
 type PublicarQuestionarioPersonalizadoModalProps = {
   isOpen: boolean
   isPending?: boolean
+  /** Prefill do título ao abrir (ex.: título do template). */
+  defaultTitulo?: string
   onClose: () => void
   onPublicar: (payload: {
     titulo: string
@@ -27,6 +29,7 @@ function dataCalendarioIso(d: DateValue): string {
 export default function PublicarQuestionarioPersonalizadoModal({
   isOpen,
   isPending = false,
+  defaultTitulo = '',
   onClose,
   onPublicar,
 }: PublicarQuestionarioPersonalizadoModalProps) {
@@ -38,12 +41,12 @@ export default function PublicarQuestionarioPersonalizadoModal({
 
   useEffect(() => {
     if (!isOpen) return
-    setTitulo('')
+    setTitulo(defaultTitulo.trim())
     setDuracao('')
     setDataInicio(null)
     setDataFim(null)
     setCalendarOpen(false)
-  }, [isOpen])
+  }, [isOpen, defaultTitulo])
 
   if (!isOpen) return null
 

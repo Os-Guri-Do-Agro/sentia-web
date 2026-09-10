@@ -2,8 +2,8 @@ import type { TipoQuestionario } from '@/types/models/questionario'
 
 const LABELS: Record<TipoQuestionario, string> = {
   NR1_COPSOQ: 'NR-1',
-  PESQUISA_CLIMA: 'Clima',
-  PESQUISA_PULSO: 'Pulso',
+  PESQUISA_CLIMA: 'CLIMA',
+  PESQUISA_PULSO: 'PULSO',
   ENPS: 'eNPS',
   PERSONALIZADO: 'PERS.',
 }
