@@ -14,19 +14,28 @@ export default function Appbar() {
   return (
     <Fragment>
       <header
-        className="flex h-16 shrink-0 items-center justify-end border-b border-neutral-100 px-5"
+        className={
+          showHomeTabs
+            ? 'grid h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-neutral-100 px-4 sm:px-5'
+            : 'flex h-16 shrink-0 items-center justify-end border-b border-neutral-100 px-5'
+        }
         style={{ backgroundColor: colors.white }}
       >
         {showHomeTabs ? (
-          <div className="pointer-events-none absolute inset-x-0 flex justify-center px-28 sm:px-40">
-            <div className="pointer-events-auto">
+          <>
+            <div aria-hidden className="min-w-0" />
+            <div className="min-w-0 justify-self-center">
               <Suspense fallback={null}>
                 <HomeTabs />
               </Suspense>
             </div>
-          </div>
-        ) : null}
-        <UserProfileDropdown />
+            <div className="flex min-w-0 justify-end">
+              <UserProfileDropdown compactName />
+            </div>
+          </>
+        ) : (
+          <UserProfileDropdown />
+        )}
       </header>
     </Fragment>
   )

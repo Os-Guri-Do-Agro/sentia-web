@@ -11,7 +11,7 @@ export default function HomeTabs() {
 
   return (
     <nav
-      className="flex max-w-[min(100%,42rem)] flex-wrap items-center justify-center gap-2"
+      className="flex max-w-[min(100%,42rem)] flex-wrap items-center justify-center gap-1.5 sm:gap-2"
       aria-label="Seções da Home"
     >
       {ABAS_HOME.map(({ id, label }) => {
@@ -22,7 +22,7 @@ export default function HomeTabs() {
             href={homeAbaHref(id)}
             scroll={false}
             aria-current={selecionada ? 'page' : undefined}
-            className="rounded-md px-3 py-1 text-sm font-medium transition-colors hover:opacity-90 sm:px-4 sm:py-2"
+            className="rounded-md px-2.5 py-1 text-xs font-medium transition-colors hover:opacity-90 sm:px-3 sm:py-1.5 sm:text-sm lg:px-4 lg:py-2"
             style={
               selecionada
                 ? {

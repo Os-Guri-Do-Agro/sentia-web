@@ -28,7 +28,12 @@ function MenuIconCircle({ children }: { children: React.ReactNode }) {
   )
 }
 
-export default function UserProfileDropdown() {
+export default function UserProfileDropdown({
+  /** Em headers apertados (ex.: abas da Home), encurta o nome para não colidir. */
+  compactName = false,
+}: {
+  compactName?: boolean
+} = {}) {
   const router = useRouter()
   const [cookies, , removeCookie] = useCookies(['token'])
   const [profileActive, setProfileActive] = useState(false)
@@ -81,7 +86,12 @@ export default function UserProfileDropdown() {
               {initials}
             </Avatar.Fallback>
           </Avatar>
-          <span className="text-base font-bold" style={{ color: colors.black }}>
+          <span
+            className={`text-base font-bold ${
+              compactName ? 'hidden max-w-[9rem] truncate min-[1280px]:inline' : ''
+            }`}
+            style={{ color: colors.black }}
+          >
             {displayName}
           </span>
           <ChevronDown

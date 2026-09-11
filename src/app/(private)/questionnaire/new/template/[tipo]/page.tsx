@@ -443,6 +443,8 @@ export default function PreviaTemplateQuestionarioPage() {
       <PublicarQuestionarioPersonalizadoModal
         isOpen={publicarAberto}
         isPending={publicando}
+        tituloModal="Templates"
+        descricaoModal="Defina nome e duração do novo questionário baseado no template"
         onClose={() => {
           if (!publicando) setPublicarAberto(false)
         }}

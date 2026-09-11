@@ -11,6 +11,8 @@ type PublicarQuestionarioPersonalizadoModalProps = {
   isPending?: boolean
   /** Prefill do título ao abrir (ex.: título do template). */
   defaultTitulo?: string
+  tituloModal?: string
+  descricaoModal?: string
   onClose: () => void
   onPublicar: (payload: {
     titulo: string
@@ -30,6 +32,8 @@ export default function PublicarQuestionarioPersonalizadoModal({
   isOpen,
   isPending = false,
   defaultTitulo = '',
+  tituloModal = 'Questionário personalizado',
+  descricaoModal = 'Defina nome e duração do novo questionário baseado no modelo salvo',
   onClose,
   onPublicar,
 }: PublicarQuestionarioPersonalizadoModalProps) {
@@ -89,13 +93,13 @@ export default function PublicarQuestionarioPersonalizadoModal({
           <div className="mb-6 flex flex-col items-center text-center">
             <img className="mb-3 h-[56px] w-[56px]" src="/betaProfileMan2.png" alt="" />
             <h2 className="text-[24px] font-bold leading-tight" style={{ color: colors.black }}>
-              Questionário personalizado
+              {tituloModal}
             </h2>
             <p
               className="mt-2 max-w-[300px] text-[15px] font-medium leading-snug"
               style={{ color: colors.black }}
             >
-              Defina nome e duração do novo questionário baseado no modelo salvo
+              {descricaoModal}
             </p>
           </div>
 
