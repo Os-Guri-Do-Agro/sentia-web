@@ -1,7 +1,6 @@
 'use client'
 
 import { colors } from '@/app/colors'
-import { formatQuestionarioDataDiaMesAnoPtBR } from '@/app/service/questionarioDataFormat'
 import moment from 'moment'
 
 type QuestionarioMenuInformacoesProps = {
