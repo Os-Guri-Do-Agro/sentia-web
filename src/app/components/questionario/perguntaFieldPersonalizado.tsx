@@ -22,6 +22,8 @@ export type PerguntaFieldPersonalizadoProps = {
   onChange?: (value: string) => void
   onChangeValues?: (values: string[]) => void
   readOnly?: boolean
+  className?: string
+  placeholder?: string
 }
 
 /**
@@ -38,6 +40,8 @@ export default function PerguntaFieldPersonalizado({
   onChange,
   onChangeValues,
   readOnly = true,
+  className,
+  placeholder,
 }: PerguntaFieldPersonalizadoProps) {
   const tipo = tipoProp ?? pergunta?.tipo
   if (!tipo) return null
@@ -57,6 +61,7 @@ export default function PerguntaFieldPersonalizado({
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          className={className}
         />
       )
     case 'checkbox':
@@ -67,6 +72,7 @@ export default function PerguntaFieldPersonalizado({
           value={values}
           onChange={onChangeValues}
           readOnly={readOnly}
+          className={className}
         />
       )
     case 'escala-numerica':
@@ -76,6 +82,7 @@ export default function PerguntaFieldPersonalizado({
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          className={className}
         />
       )
     case 'escala-reacao':
@@ -85,6 +92,7 @@ export default function PerguntaFieldPersonalizado({
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          className={className}
         />
       )
     case 'texto-livre':
@@ -93,6 +101,8 @@ export default function PerguntaFieldPersonalizado({
           value={value}
           onChange={onChange}
           readOnly={readOnly}
+          className={className}
+          placeholder={placeholder}
         />
       )
     default: {

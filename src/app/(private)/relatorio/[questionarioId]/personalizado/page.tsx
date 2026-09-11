@@ -9,15 +9,26 @@ import { nextClient, NextClientError } from '@/app/service/nextClient'
 import { extrairMensagemErro } from '@/app/service/error'
 import { baixarElementoComoPdfA4, sanitizarNomeArquivoPdf } from '@/app/service/pdfExport'
 import { ESCALA_REACAO_LABELS } from '@/app/components/questionario/tipoPerguntasPersonalizado/escalaReacaoPersonalizado'
+import {
+  enpsFaixaFromSecao,
+  type EnpsFaixa,
+} from '@/app/components/questionario/enpsCondicional'
 import type {
   EstatisticasPersonalizadoData,
   EstatisticasPersonalizadoPergunta,
+  EstatisticasPersonalizadoSecao,
 } from '@/types/api/estatisticas-personalizado'
 import { extrairData } from '@/utils/extrairData'
 import { toast } from '@heroui/react'
 
 /** Ordem da escala de reação (esquerda → direita). */
 const EMOJIS_ESCALA_REACAO = ['😩', '😟', '😐', '🙂', '😄'] as const
+
+const ENPS_TITULO_FAIXA: Record<EnpsFaixa, string> = {
+  '0-6': 'Nota 0–6',
+  '7-8': 'Nota 7–8',
+  '9-10': 'Nota 9–10',
+}
 
 function emojiEscalaReacao(descricao: string, ordem: number | null | undefined): string | undefined {
   const byLabel = ESCALA_REACAO_LABELS.findIndex(
@@ -42,25 +53,149 @@ function sortByOrdem<T extends { ordem?: number | null }>(items: T[]): T[] {
 }
 
 function isTextoLivre(tipo: string | null): boolean {
-  return (tipo ?? '').trim().toLowerCase() === 'texto-livre'
+  const t = (tipo ?? '').trim().toLowerCase().replace(/_/g, '-')
+  return t === 'texto-livre' || t === 'textarea' || t === 'text' || t === 'texto' || t === 'sugestao'
 }
 
 function isEscalaReacao(tipo: string | null): boolean {
-  return (tipo ?? '').trim().toLowerCase() === 'escala-reacao'
+  const t = (tipo ?? '').trim().toLowerCase().replace(/_/g, '-')
+  return t === 'escala-reacao' || t === 'sentimentohoje' || t === 'sentimento'
 }
 
-function renderPergunta(p: EstatisticasPersonalizadoPergunta) {
+function isEscalaNumerica(tipo: string | null): boolean {
+  const t = (tipo ?? '').trim().toLowerCase().replace(/_/g, '-')
+  return t === 'escala-numerica' || t === 'enps'
+}
+
+function normalizeTipo(tipo: string | null | undefined): string {
+  const raw = String(tipo ?? '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_')
+  if (raw === 'CLIMA' || raw === 'PESQUISA_DE_CLIMA') return 'PESQUISA_CLIMA'
+  if (raw === 'PULSO' || raw === 'PESQUISA_DE_PULSO') return 'PESQUISA_PULSO'
+  return raw
+}
+
+type SecaoRelatorio = {
+  id: string
+  titulo: string
+  totalRespostas: number
+  perguntas: EstatisticasPersonalizadoPergunta[]
+}
+
+function tituloSecaoFromMeta(nome?: string | null, descricao?: string | null): string {
+  return nome?.trim() || descricao?.trim() || ''
+}
+
+function totalRespostasSecao(perguntas: EstatisticasPersonalizadoPergunta[]): number {
+  if (perguntas.length === 0) return 0
+  return Math.max(...perguntas.map((p) => p.totalRespostas ?? 0))
+}
+
+function metaSecaoPergunta(p: EstatisticasPersonalizadoPergunta): {
+  secaoId?: string | null
+  secaoNome?: string | null
+  secaoDescricao?: string | null
+  secaoOrdem?: number | null
+} {
+  return {
+    secaoId: p.secaoId ?? p.secao?.id,
+    secaoNome: p.secaoNome ?? p.secao?.nome,
+    secaoDescricao: p.secaoDescricao ?? p.secao?.descricao,
+    secaoOrdem: p.secaoOrdem ?? p.secao?.ordem,
+  }
+}
+
+function secaosFromData(data: EstatisticasPersonalizadoData): EstatisticasPersonalizadoSecao[] {
+  if (Array.isArray(data.secaos) && data.secaos.length > 0) return data.secaos
+  if (Array.isArray(data.secoes) && data.secoes.length > 0) return data.secoes
+  return []
+}
+
+/** Monta seções a partir de `secaos`/`secoes` ou agrupando `perguntas` por seção. */
+function buildSecoesRelatorio(data: EstatisticasPersonalizadoData): SecaoRelatorio[] {
+  const secaosApi = secaosFromData(data)
+  if (secaosApi.length > 0) {
+    return sortByOrdem(secaosApi).map((s: EstatisticasPersonalizadoSecao) => {
+      const perguntas = sortByOrdem(s.perguntas ?? [])
+      return {
+        id: s.id,
+        titulo: tituloSecaoFromMeta(s.nome, s.descricao) || 'Seção',
+        totalRespostas:
+          s.totalRespostas != null ? s.totalRespostas : totalRespostasSecao(perguntas),
+        perguntas,
+      }
+    })
+  }
+
+  const perguntas = sortByOrdem(data.perguntas ?? [])
+  const hasSecaoMeta = perguntas.some((p) => {
+    const m = metaSecaoPergunta(p)
+    return Boolean(m.secaoId || m.secaoNome || m.secaoDescricao)
+  })
+  if (!hasSecaoMeta) {
+    return perguntas.map((p) => ({
+      id: p.perguntaId,
+      titulo: p.descricao,
+      totalRespostas: p.totalRespostas ?? 0,
+      perguntas: [p],
+    }))
+  }
+
+  const map = new Map<string, SecaoRelatorio & { ordem: number }>()
+  for (const p of perguntas) {
+    const m = metaSecaoPergunta(p)
+    const key = m.secaoId?.trim() || `nome:${m.secaoNome ?? m.secaoDescricao ?? p.perguntaId}`
+    const existing = map.get(key)
+    if (existing) {
+      existing.perguntas.push(p)
+      existing.totalRespostas = Math.max(existing.totalRespostas, p.totalRespostas ?? 0)
+      continue
+    }
+    map.set(key, {
+      id: key,
+      titulo: tituloSecaoFromMeta(m.secaoNome, m.secaoDescricao) || p.descricao,
+      totalRespostas: p.totalRespostas ?? 0,
+      perguntas: [p],
+      ordem: m.secaoOrdem ?? p.ordem ?? 1e6,
+    })
+  }
+  return [...map.values()]
+    .sort((a, b) => a.ordem - b.ordem)
+    .map(({ ordem: _o, ...rest }) => rest)
+}
+
+function tituloSecaoEnps(secao: SecaoRelatorio): string {
+  const faixa = enpsFaixaFromSecao({ nome: secao.titulo, descricao: secao.titulo })
+  if (faixa) return ENPS_TITULO_FAIXA[faixa]
+  const temEscala = secao.perguntas.some((p) => isEscalaNumerica(p.tipo))
+  if (temEscala) return 'NPS interno'
+  return secao.titulo || 'Seção'
+}
+
+function formatLabelEscalaEnps(descricao: string): string {
+  const n = Number(descricao.trim())
+  if (!Number.isFinite(n)) return descricao
+  if (n >= 0 && n <= 9) return String(n).padStart(2, '0')
+  return String(n)
+}
+
+function renderAlternativas(
+  p: EstatisticasPersonalizadoPergunta,
+  opts?: { enpsEscala?: boolean; clima?: boolean },
+) {
   if (isTextoLivre(p.tipo) || (p.alternativas?.length ?? 0) === 0) {
     const textos = p.respostasTexto ?? []
     if (textos.length === 0) {
       return (
-        <p className="mt-5 text-sm" style={{ color: colors.grayMuted }}>
+        <p className="mt-3 text-sm" style={{ color: colors.grayMuted }}>
           Nenhuma resposta em texto.
         </p>
       )
     }
     return (
-      <ul className="mt-5 space-y-4">
+      <ul className="mt-3 space-y-4">
         {textos.map((texto, i) => (
           <li
             key={`${p.perguntaId}-txt-${i}`}
@@ -76,17 +211,20 @@ function renderPergunta(p: EstatisticasPersonalizadoPergunta) {
 
   const alts = sortByOrdem(p.alternativas ?? [])
   const escalaReacao = isEscalaReacao(p.tipo)
+  const enpsEscala = Boolean(opts?.enpsEscala)
+  const clima = Boolean(opts?.clima)
 
   return (
-    <ul className="mt-5 space-y-4">
+    <ul className={clima ? 'mt-2 space-y-3' : 'mt-3 space-y-4'}>
       {alts.map((alt) => {
         const emoji = escalaReacao
           ? emojiEscalaReacao(alt.descricao, alt.ordem)
           : undefined
+        const label = enpsEscala ? formatLabelEscalaEnps(alt.descricao) : alt.descricao
         return (
           <li key={alt.id}>
             <p
-              className="text-[16px] font-bold"
+              className={clima ? 'text-[15px] font-bold leading-snug' : 'text-[16px] font-bold'}
               style={{ color: colors.black }}
             >
               {emoji ? (
@@ -94,7 +232,7 @@ function renderPergunta(p: EstatisticasPersonalizadoPergunta) {
                   {emoji}
                 </span>
               ) : null}
-              {alt.descricao}
+              {label}
             </p>
             <p className="text-sm" style={{ color: colors.grayMuted }}>
               {labelRespostas(alt.total ?? 0)}
@@ -103,6 +241,33 @@ function renderPergunta(p: EstatisticasPersonalizadoPergunta) {
         )
       })}
     </ul>
+  )
+}
+
+function SecaoCabecalho({
+  titulo,
+  total,
+  contadorMuted = false,
+}: {
+  titulo: string
+  total: number
+  contadorMuted?: boolean
+}) {
+  return (
+    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+      <h2
+        className={contadorMuted ? 'text-[22px] font-bold' : 'text-[25px] font-bold'}
+        style={{ color: colors.black }}
+      >
+        {titulo}
+      </h2>
+      <p
+        className="text-sm"
+        style={{ color: contadorMuted ? colors.grayMuted : colors.black }}
+      >
+        {labelRespostasTitulo(total)}
+      </p>
+    </div>
   )
 }
 
@@ -163,10 +328,15 @@ export default function RelatorioPersonalizadoPage() {
     }
   }, [questionarioId])
 
-  const perguntas = useMemo(
-    () => sortByOrdem(data?.perguntas ?? []),
-    [data?.perguntas],
-  )
+  const tipo = normalizeTipo(data?.tipo)
+  const isEnps = tipo === 'ENPS'
+  const secoes = useMemo(() => (data ? buildSecoesRelatorio(data) : []), [data])
+  const isClima =
+    tipo === 'PESQUISA_CLIMA' ||
+    (!isEnps &&
+      secoes.length > 0 &&
+      secoes.every((s) => s.perguntas.length >= 2) &&
+      secoes.some((s) => s.perguntas.length >= 3))
 
   async function baixarPdf() {
     if (!capturaPdfRef.current || gerandoPdf || !data) return
@@ -209,7 +379,7 @@ export default function RelatorioPersonalizadoPage() {
         ref={capturaPdfRef}
         className="mx-auto w-full max-w-[1300px] px-5 py-8 sm:px-8 md:px-10 md:py-10"
       >
-        <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+        <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
           <div className="min-w-0">
             <p className="text-sm font-medium" style={{ color: colors.black }}>
               Questionário
@@ -234,7 +404,7 @@ export default function RelatorioPersonalizadoPage() {
           </div>
         </div>
 
-        <div className="mb-10 flex flex-wrap gap-3 sm:mb-12">
+        <div className="mb-8 flex flex-wrap gap-3 sm:mb-8">
           <div
             className="min-w-[260px] rounded-[10px] border px-4 py-3"
             style={{ borderColor: colors.grayLight }}
@@ -260,25 +430,84 @@ export default function RelatorioPersonalizadoPage() {
           </div>
         </div>
 
-        {perguntas.length === 0 ? (
+        {secoes.length === 0 ? (
           <p className="text-base" style={{ color: colors.grayMuted }}>
             Nenhuma pergunta neste questionário.
           </p>
-        ) : (
+        ) : isEnps ? (
           <div className="divide-y divide-black">
-            {perguntas.map((p) => (
-              <section key={p.perguntaId} className="py-8 first:pt-0">
-                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                  <h2 className="text-[18px] font-bold" style={{ color: colors.black }}>
-                    {p.descricao}
-                  </h2>
-                  <p className="text-sm" style={{ color: colors.grayMuted }}>
-                    {labelRespostasTitulo(p.totalRespostas ?? 0)}
-                  </p>
+            {secoes.map((secao) => {
+              const titulo = tituloSecaoEnps(secao)
+              const soEscala =
+                secao.perguntas.length === 1 && isEscalaNumerica(secao.perguntas[0]?.tipo)
+              return (
+                <section key={secao.id} className="py-8 first:pt-0">
+                  <SecaoCabecalho titulo={titulo} total={secao.totalRespostas} />
+                  {soEscala
+                    ? renderAlternativas(secao.perguntas[0], { enpsEscala: true })
+                    : secao.perguntas.map((p) => (
+                      <div key={p.perguntaId} className="mt-2">
+                        {renderAlternativas(p)}
+                      </div>
+                    ))}
+                </section>
+              )
+            })}
+          </div>
+        ) : isClima ? (
+          <div className="divide-y divide-black">
+            {secoes.map((secao) => (
+              <section key={secao.id} className="py-8 first:pt-0">
+                <SecaoCabecalho
+                  titulo={secao.titulo}
+                  total={secao.totalRespostas}
+                  contadorMuted
+                />
+                <div className="mt-3 grid grid-cols-1 items-start gap-x-12 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+                  {secao.perguntas.map((p) => (
+                    <div key={p.perguntaId} className="min-w-0">
+                      <h3
+                        className="text-[16px] font-bold leading-snug"
+                        style={{ color: colors.black }}
+                      >
+                        {p.descricao}
+                      </h3>
+                      {renderAlternativas(p, { clima: true })}
+                    </div>
+                  ))}
                 </div>
-                {renderPergunta(p)}
               </section>
             ))}
+          </div>
+        ) : (
+          <div className="divide-y divide-black">
+            {secoes.map((secao) => {
+              const umaPergunta = secao.perguntas.length === 1
+              const titulo =
+                umaPergunta && secao.titulo === secao.perguntas[0]?.descricao
+                  ? secao.perguntas[0].descricao
+                  : secao.titulo || secao.perguntas[0]?.descricao || 'Seção'
+              return (
+                <section key={secao.id} className="py-8 first:pt-0">
+                  <SecaoCabecalho titulo={titulo} total={secao.totalRespostas} />
+                  {umaPergunta
+                    ? renderAlternativas(secao.perguntas[0])
+                    : secao.perguntas.map((p) => (
+                      <div key={p.perguntaId} className="mt-6">
+                        {p.descricao !== titulo ? (
+                          <h3
+                            className="text-[16px] font-bold leading-snug"
+                            style={{ color: colors.black }}
+                          >
+                            {p.descricao}
+                          </h3>
+                        ) : null}
+                        {renderAlternativas(p)}
+                      </div>
+                    ))}
+                </section>
+              )
+            })}
           </div>
         )}
       </div>

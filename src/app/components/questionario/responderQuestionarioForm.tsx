@@ -21,10 +21,24 @@ import {
 } from '@/app/service/decodeJwtPayload'
 import { privateHomePathForToken } from '@/app/service/auth'
 import PerguntaField, { isPerguntaAnswered } from './perguntaField'
+import PerguntaFieldPersonalizado from './perguntaFieldPersonalizado'
+import PerguntaObrigatoriaSuffix from './perguntaObrigatoriaSuffix'
+import {
+  isRespostaTextoLivreTipo,
+  mapTipoParaPersonalizado,
+} from './mapTipoPerguntaPersonalizado'
 import {
   materialIconClassName,
   parseReferenciaIconeMaterial,
 } from '@/app/components/questionario/secaoIconeMaterial'
+import {
+  enpsConditionalSectionIndex,
+  enpsFaixaFromScore,
+  enpsMainSectionIndex,
+  enpsPerguntaIdsForaDaFaixa,
+  enpsScoreFromPerguntas,
+  isEnpsSecaoCondicional,
+} from './enpsCondicional'
 import {
   normalizeSecaoDetalhe,
   normalizeSecoesPayload,
@@ -41,6 +55,12 @@ import Image from 'next/image'
 type ResponderQuestionarioFormProps = {
   urlPersonalizada: string
   userScope?: string | null
+  /**
+   * `template` = Clima / Pulso / eNPS: estilos do preview (componentes personalizados).
+   * Mantém 1 seção por vez + validação obrigatória.
+   */
+  variant?: 'nr1' | 'template'
+  tipoQuestionario?: string | null
 }
 
 function sanitizeSvg(svg: string) {
@@ -61,6 +81,8 @@ function normalizeSvgMarkup(svg: string) {
 export default function ResponderQuestionarioForm({
   urlPersonalizada,
   userScope = null,
+  variant = 'nr1',
+  tipoQuestionario = null,
 }: ResponderQuestionarioFormProps) {
   const router = useRouter()
   const [cookies] = useCookies(['token'])
@@ -97,6 +119,10 @@ export default function ResponderQuestionarioForm({
   const [detailLoading, setDetailLoading] = useState(false)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [perguntaTipoById, setPerguntaTipoById] = useState<Record<string, string | null>>({})
+  /** Ids de perguntas por seção (preenchido ao carregar o detalhe) — usado no eNPS. */
+  const [perguntaIdsBySecaoId, setPerguntaIdsBySecaoId] = useState<Record<string, string[]>>({})
+  /** Nota da escala eNPS escolhida na seção principal (para filtrar condicional no finalize). */
+  const [enpsScoreSalvo, setEnpsScoreSalvo] = useState<number | null>(null)
   const [finalizing, setFinalizing] = useState(false)
   const [questionarioTitulo, setQuestionarioTitulo] = useState('')
   const [completed, setCompleted] = useState(false)
@@ -105,6 +131,8 @@ export default function ResponderQuestionarioForm({
 
   const totalSections = sections.length
   const sectionIndexDisplay = totalSections ? currentSectionIndex + 1 : 0
+  const isTemplateEarly = variant === 'template'
+  const isEnps = (tipoQuestionario ?? '').toUpperCase() === 'ENPS'
 
   const persist = useCallback(() => {
     if (!urlPersonalizada || !sections.length || completed || semRespostasBloqueado) return
@@ -206,6 +234,8 @@ export default function ResponderQuestionarioForm({
         setAnswers(nextAnswers)
         setCurrentSectionIndex(nextIndex)
         setQuestionarioTitulo(titulo)
+        setEnpsScoreSalvo(null)
+        setPerguntaIdsBySecaoId({})
         setBootstrapped(true)
       } catch (e) {
         if (cancelled) return
@@ -250,19 +280,19 @@ export default function ResponderQuestionarioForm({
     }
   }, [bootstrapped, sections, currentSectionIndex, completed])
 
-  function normalizeTipo(tipo: string | null): string {
-    return (tipo ?? '').trim().toLowerCase().replace(/[\s_-]/g, '')
-  }
-
   useEffect(() => {
     const list = sectionDetail?.perguntas
-    if (!list || list.length === 0) return
+    if (!list || list.length === 0 || !sectionDetail?.id) return
 
     setPerguntaTipoById((prev) => {
       const next = { ...prev }
       for (const p of list) next[p.id] = p.tipo
       return next
     })
+    setPerguntaIdsBySecaoId((prev) => ({
+      ...prev,
+      [sectionDetail.id]: list.map((p) => p.id),
+    }))
   }, [sectionDetail])
 
   const perguntasOrdenadas = useMemo(() => {
@@ -277,8 +307,90 @@ export default function ResponderQuestionarioForm({
   }, [sectionDetail, sections, currentSectionIndex])
 
   const setAnswer = (perguntaId: string, value: string) => {
+    // eNPS: ao mudar a nota na seção principal, remove respostas das outras faixas
+    // (estado + localStorage via persist) para não enviar 2 opcionais.
+    if (isEnps && !isEnpsSecaoCondicional(sections[currentSectionIndex])) {
+      const nextAnswers = { ...answers, [perguntaId]: value }
+      const score = enpsScoreFromPerguntas(perguntasOrdenadas, nextAnswers)
+      const faixa = score != null ? enpsFaixaFromScore(score) : null
+      const idsFora = enpsPerguntaIdsForaDaFaixa(
+        sections,
+        faixa,
+        perguntaIdsBySecaoId,
+      )
+      for (const id of idsFora) delete nextAnswers[id]
+      setAnswers(nextAnswers)
+      setEnpsScoreSalvo(score)
+      return
+    }
     setAnswers((prev) => ({ ...prev, [perguntaId]: value }))
   }
+
+  const finalizarEnvio = useCallback(async (scoreOverride?: number | null) => {
+    setFinalizing(true)
+    try {
+      type FinalizarEnvioDto = {
+        respostas: Array<{
+          perguntaId: string
+          valor?: string
+          alternativaId?: string
+        }>
+      }
+
+      const idsIgnorar = new Set<string>()
+      if (isEnps) {
+        const score =
+          scoreOverride ??
+          enpsScoreSalvo ??
+          enpsScoreFromPerguntas(perguntasOrdenadas, answers)
+        const faixa = score != null ? enpsFaixaFromScore(score) : null
+        for (const id of enpsPerguntaIdsForaDaFaixa(sections, faixa, perguntaIdsBySecaoId)) {
+          idsIgnorar.add(id)
+        }
+      }
+
+      const respostas: FinalizarEnvioDto['respostas'] = []
+      for (const [perguntaId, rawValue] of Object.entries(answers)) {
+        if (idsIgnorar.has(perguntaId)) continue
+        const tipo = perguntaTipoById[perguntaId] ?? null
+        if (isRespostaTextoLivreTipo(tipo)) {
+          const texto = rawValue.trim()
+          if (!texto) continue
+          respostas.push({ perguntaId, valor: texto })
+          continue
+        }
+        if (!rawValue.trim()) continue
+        respostas.push({ perguntaId, alternativaId: rawValue })
+      }
+
+      await nextClient(`/api/envio/finalizar/${encodeURIComponent(urlPersonalizada)}`, {
+        method: 'POST',
+        body: JSON.stringify({ respostas }),
+      })
+
+      try {
+        localStorage.removeItem(storageKeyForUrl(urlPersonalizada, userScope))
+      } catch {
+        // ignore
+      }
+
+      setCompleted(true)
+    } catch (e) {
+      toast.danger(e instanceof Error ? e.message : 'Erro ao finalizar envio.')
+    } finally {
+      setFinalizing(false)
+    }
+  }, [
+    answers,
+    enpsScoreSalvo,
+    isEnps,
+    perguntaIdsBySecaoId,
+    perguntaTipoById,
+    perguntasOrdenadas,
+    sections,
+    urlPersonalizada,
+    userScope,
+  ])
 
   const handleNext = () => {
     if (!perguntasOrdenadas.length) {
@@ -295,48 +407,41 @@ export default function ResponderQuestionarioForm({
       return
     }
 
-    if (currentSectionIndex >= totalSections - 1) {
-      void (async () => {
-        setFinalizing(true)
-        try {
-          type FinalizarEnvioDto = {
-            respostas: Array<{
-              perguntaId: string
-              valor?: string
-              alternativaId?: string
-            }>
-          }
+    const secaoAgora = sections[currentSectionIndex]
+    const ehCondicionalEnps = isEnps && isEnpsSecaoCondicional(secaoAgora)
 
-          const respostas: FinalizarEnvioDto['respostas'] = Object.entries(answers).map(
-            ([perguntaId, rawValue]) => {
-              const tipo = perguntaTipoById[perguntaId] ?? null
-              const normalized = normalizeTipo(tipo)
+    // eNPS: após a escala, só a seção da faixa da nota
+    if (isEnps && !ehCondicionalEnps) {
+      const score = enpsScoreFromPerguntas(perguntasOrdenadas, answers)
+      const faixa = score != null ? enpsFaixaFromScore(score) : null
+      if (faixa == null) {
+        toast.warning('Selecione uma nota de 0 a 10 para continuar.')
+        return
+      }
 
-              if (normalized === 'textarea' || normalized === 'text' || normalized === 'sugestao') {
-                return { perguntaId, valor: rawValue }
-              }
+      const nextIdx = enpsConditionalSectionIndex(sections, faixa)
+      const idsFora = enpsPerguntaIdsForaDaFaixa(sections, faixa, perguntaIdsBySecaoId)
+      if (idsFora.length) {
+        setAnswers((prev) => {
+          const next = { ...prev }
+          for (const id of idsFora) delete next[id]
+          return next
+        })
+      }
 
-              return { perguntaId, alternativaId: rawValue }
-            },
-          )
-          await nextClient(`/api/envio/finalizar/${encodeURIComponent(urlPersonalizada)}`, {
-            method: 'POST',
-            body: JSON.stringify({ respostas }),
-          })
+      setEnpsScoreSalvo(score)
 
-          try {
-            localStorage.removeItem(storageKeyForUrl(urlPersonalizada, userScope))
-          } catch {
-            // ignore
-          }
+      if (nextIdx < 0) {
+        void finalizarEnvio(score)
+        return
+      }
 
-          setCompleted(true)
-        } catch (e) {
-          toast.danger(e instanceof Error ? e.message : 'Erro ao finalizar envio.')
-        } finally {
-          setFinalizing(false)
-        }
-      })()
+      setCurrentSectionIndex(nextIdx)
+      return
+    }
+
+    if (ehCondicionalEnps || currentSectionIndex >= totalSections - 1) {
+      void finalizarEnvio()
       return
     }
 
@@ -347,6 +452,10 @@ export default function ResponderQuestionarioForm({
 
   const handlePreviousSection = () => {
     if (!canGoBackSection) return
+    if (isEnps && isEnpsSecaoCondicional(sections[currentSectionIndex])) {
+      setCurrentSectionIndex(enpsMainSectionIndex(sections))
+      return
+    }
     setCurrentSectionIndex((i) => Math.max(0, i - 1))
   }
 
@@ -516,7 +625,19 @@ export default function ResponderQuestionarioForm({
   const secaoIconeMarkup =
     secaoIconeRaw && !secaoMaterialIcon ? normalizeSvgMarkup(secaoIconeRaw) : ''
   const secaoIconeEhSvg = secaoIconeMarkup.toLowerCase().includes('<svg')
+  const temIconeSecao = Boolean(secaoMaterialIcon || secaoIconeEhSvg)
+  const tituloSecaoRaw =
+    (sectionDetail?.nome ?? secaoAtual?.nome)?.trim() ||
+    (sectionDetail?.descricao ?? secaoAtual?.descricao)?.trim() ||
+    ''
+  /** eNPS condicional: descrição técnica ("Condicional à resposta…") não aparece na resposta. */
+  const tituloSecao =
+    isEnps && isEnpsSecaoCondicional(sectionDetail ?? secaoAtual) ? '' : tituloSecaoRaw
   const secaoUmaPergunta = perguntasOrdenadas.length === 1
+  const variasPerguntas = perguntasOrdenadas.length >= 2
+  const isTemplate = isTemplateEarly
+  const isClima = (tipoQuestionario ?? '').toUpperCase() === 'PESQUISA_CLIMA'
+  const gridClima = isTemplate && (isClima || perguntasOrdenadas.length >= 3)
   const secaoDuasOuTresPerguntas =
     perguntasOrdenadas.length === 2 || perguntasOrdenadas.length === 3
   const justifyClass = secaoUmaPergunta
@@ -525,8 +646,19 @@ export default function ResponderQuestionarioForm({
       ? ' justify-content-between'
       : ''
 
+  const ehCondicionalEnpsAtual =
+    isEnps && isEnpsSecaoCondicional(sectionDetail ?? secaoAtual)
+  const progressTotal = isEnps ? 2 : totalSections
+  const progressCurrent = isEnps
+    ? ehCondicionalEnpsAtual
+      ? 2
+      : 1
+    : sectionIndexDisplay
+
   const isButtonLoading = detailLoading || finalizing
-  const isLastSection = currentSectionIndex >= totalSections - 1
+  const isLastSection = isEnps
+    ? ehCondicionalEnpsAtual
+    : currentSectionIndex >= totalSections - 1
   const buttonText = isLastSection
     ? finalizing
       ? 'Finalizando...'
@@ -534,6 +666,70 @@ export default function ResponderQuestionarioForm({
     : detailLoading
       ? 'Carregando...'
       : 'Ir para próximo'
+
+  const maxWUmaPergunta = isEnps ? 'max-w-[600px]' : 'max-w-[450px]'
+
+  function renderPerguntaTemplate(p: (typeof perguntasOrdenadas)[number]) {
+    const alternativas = p.alternativas ?? []
+    const tipoPers = mapTipoParaPersonalizado(p, alternativas, isEnps && secaoUmaPergunta)
+    const opcoes = alternativas.map((a) => ({ id: a.id, descricao: a.descricao }))
+
+    /**
+     * Sentimento e demais (1 pergunta): coluna centralizada + texto à esquerda.
+     * Só os smiles do sentimento ficam `justify-center` na coluna.
+     */
+    const isSentimento = tipoPers === 'escala-reacao'
+    const usarColunaCentral =
+      isSentimento || (secaoUmaPergunta && !gridClima)
+
+    const wrapClass = usarColunaCentral
+      ? `mx-auto flex w-full flex-col items-stretch text-left ${maxWUmaPergunta}`
+      : 'flex min-w-0 w-full flex-col text-left'
+
+    const tituloClass = [
+      'w-full text-left',
+      gridClima && variasPerguntas
+        ? 'text-[15px] font-bold leading-snug'
+        : 'text-[16px] font-bold leading-snug',
+    ].join(' ')
+
+    const fieldClassName = isSentimento
+      ? 'mt-4 flex w-full flex-wrap items-center justify-center gap-4'
+      : undefined
+
+    return (
+      <div key={p.id} className={wrapClass}>
+        <p className={tituloClass} style={{ color: colors.black }}>
+          {p.descricao}
+          <PerguntaObrigatoriaSuffix
+            obrigatorio={p.obrigatorio}
+            exibirAsterisco={!isTemplate}
+          />
+        </p>
+        {p.subTitulo?.trim() ? (
+          <p className="mt-1 w-full text-left text-[14px] leading-snug" style={{ color: '#444444' }}>
+            {p.subTitulo.trim()}
+          </p>
+        ) : null}
+        <div className="w-full">
+          <PerguntaFieldPersonalizado
+            tipo={tipoPers}
+            opcoes={opcoes}
+            perguntaId={p.id}
+            value={answers[p.id] ?? ''}
+            onChange={(v) => setAnswer(p.id, v)}
+            readOnly={false}
+            className={fieldClassName}
+            placeholder={
+              tipoPers === 'texto-livre' && p.obrigatorio === false
+                ? 'Insira sugestão (opcional)'
+                : undefined
+            }
+          />
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -606,39 +802,53 @@ export default function ResponderQuestionarioForm({
               className="rounded-xl border p-4 shadow-sm sm:rounded-2xl sm:p-5"
               style={{ backgroundColor: colors.white, borderColor: colors.grayLight }}
             >
-              <div className="mb-4 flex flex-col gap-2 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between sm:gap-4 md:mb-8">
-                <div className="flex min-w-0 items-start gap-3">
-                  <div
-                    className="flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10"
-                    style={{ backgroundColor: colors.pinkLight }}
-                  >
-                    {secaoMaterialIcon ? (
-                      <i
-                        className={`${materialIconClassName(secaoMaterialIcon.style)} text-[20px] leading-none`}
-                        style={{ color: colors.pink }}
-                        aria-hidden
-                      >
-                        {secaoMaterialIcon.glyphName}
-                      </i>
-                    ) : secaoIconeEhSvg ? (
-                      <div
-                        className="size-5 [&>svg]:w-full [&>svg]:h-full"
-                        aria-hidden
-                        dangerouslySetInnerHTML={{ __html: secaoIconeMarkup }}
-                      />
-                    ) : (
-                      <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
-                    )}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <h2
-                      className="text-base font-semibold leading-snug wrap-break-word sm:text-lg"
-                      style={{ color: colors.black }}
+              <div className="mb-4 flex flex-col gap-2 sm:mb-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4 md:mb-8">
+                <div className="flex min-w-0 items-center gap-3">
+                  {temIconeSecao ? (
+                    <div
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10"
+                      style={{
+                        backgroundColor: isTemplate ? '#F5F5F5' : colors.pinkLight,
+                      }}
                     >
-                      {sectionDetail?.nome}
-                    </h2>
-                    <p className="mt-0.5 text-sm font-medium sm:hidden" style={{ color: colors.grayMuted }}>
-                      {sectionIndexDisplay} de {totalSections}
+                      {secaoMaterialIcon ? (
+                        <i
+                          className={`${materialIconClassName(secaoMaterialIcon.style)} text-[20px] leading-none`}
+                          style={{ color: isTemplate ? colors.gray : colors.pink }}
+                          aria-hidden
+                        >
+                          {secaoMaterialIcon.glyphName}
+                        </i>
+                      ) : (
+                        <div
+                          className="size-5 [&>svg]:h-full [&>svg]:w-full"
+                          aria-hidden
+                          dangerouslySetInnerHTML={{ __html: secaoIconeMarkup }}
+                        />
+                      )}
+                    </div>
+                  ) : !isTemplate ? (
+                    <div
+                      className="flex size-9 shrink-0 items-center justify-center rounded-full sm:size-10"
+                      style={{ backgroundColor: colors.pinkLight }}
+                    >
+                      <Clock className="size-5" style={{ color: colors.pink }} aria-hidden />
+                    </div>
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    {tituloSecao ? (
+                      <h2
+                        className="text-base font-semibold leading-snug wrap-break-word sm:text-lg"
+                        style={{ color: colors.black }}
+                      >
+                        {tituloSecao}
+                      </h2>
+                    ) : null}
+                    <p
+                      className={`mt-0.5 text-sm font-medium sm:hidden ${tituloSecao ? '' : 'mt-0'}`}
+                      style={{ color: colors.grayMuted }}
+                    >
+                      {progressCurrent} de {progressTotal}
                     </p>
                   </div>
                 </div>
@@ -646,7 +856,7 @@ export default function ResponderQuestionarioForm({
                   className="hidden shrink-0 text-sm font-medium sm:block"
                   style={{ color: colors.grayMuted }}
                 >
-                  {sectionIndexDisplay} de {totalSections}
+                  {progressCurrent} de {progressTotal}
                 </p>
               </div>
 
@@ -656,6 +866,16 @@ export default function ResponderQuestionarioForm({
                   className="flex justify-center py-16 gap-2 items-center"
                   iconClassName="size-5 animate-[spin_1.6s_linear_infinite]"
                 />
+              ) : isTemplate ? (
+                gridClima && variasPerguntas ? (
+                  <div className="grid grid-cols-1 items-start gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+                    {perguntasOrdenadas.map((p) => renderPerguntaTemplate(p))}
+                  </div>
+                ) : (
+                  <div className={secaoUmaPergunta ? 'w-full' : 'space-y-8'}>
+                    {perguntasOrdenadas.map((p) => renderPerguntaTemplate(p))}
+                  </div>
+                )
               ) : (
                 <div
                   className={`row gy-3 gx-2 gx-md-4 sm:gy-5 sm:gx-3${justifyClass}`}

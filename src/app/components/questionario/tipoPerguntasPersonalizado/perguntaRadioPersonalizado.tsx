@@ -45,7 +45,7 @@ export default function PerguntaRadioPersonalizado({
           <label
             key={alt.id}
             htmlFor={interativo ? inputId : undefined}
-            className={`flex shrink-0 items-center gap-2.5 text-[15px] leading-5 ${
+            className={`flex w-full shrink-0 items-center justify-start gap-2.5 text-[15px] leading-5 ${
               interativo ? 'cursor-pointer' : ''
             }`}
             style={{ color: colors.black }}

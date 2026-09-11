@@ -99,7 +99,7 @@ function matchOpcaoPorIndice(
 
 /** Escala de reação (5 smiles) no questionário personalizado. */
 export default function PerguntaEscalaReacaoPersonalizado({
-  className = 'mt-4 flex flex-wrap items-center justify-center gap-4',
+  className = 'mt-4 flex flex-wrap items-center justify-start gap-4',
   alternativas,
   value = '',
   onChange,

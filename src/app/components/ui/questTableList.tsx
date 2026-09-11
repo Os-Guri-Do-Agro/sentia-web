@@ -10,6 +10,7 @@ import CombinarRelatorioAvisoModal from '@/app/(private)/questionnaire/list/Comb
 import AppConfirmModal from './appConfirmModal'
 import { useRouter } from 'next/navigation'
 import { buildQuestionarioPublicUrl } from '@/app/service/questionarioPublicUrl'
+import { hrefRelatorioQuestionario } from '@/app/service/relatorioQuestionarioHref'
 import { nextClient } from '@/app/service/nextClient'
 import type { QuestionarioStatusVariant } from '@/app/components/ui/questionarioStatusDisplay'
 import QuestionarioStatusBadge from '@/app/components/ui/questionarioStatusBadge'
@@ -283,11 +284,7 @@ export default function QuestTableList({
       onVerRelatorio(q)
       return
     }
-    if (q.tipoApi === 'PERSONALIZADO') {
-      router.push(`/relatorio/${encodeURIComponent(q.id)}/personalizado`)
-      return
-    }
-    router.push(`/relatorio/${q.id}`)
+    router.push(hrefRelatorioQuestionario(q.id, q.tipoApi))
   }
 
   async function handleCopiarLink(q: Questionario) {
@@ -415,7 +412,7 @@ export default function QuestTableList({
                   <Dropdown.Popover
                     placement="bottom end"
                     shouldFlip
-                    className="max-h-none! overflow-y-visible! min-w-[280px] rounded-xl p-1.5"
+                    className="max-h-none! overflow-y-visible! min-w-[300px] rounded-xl p-3!"
                   >
                     <Dropdown.Menu className="gap-0 p-0">
                       {!q.isFinalizado ? (

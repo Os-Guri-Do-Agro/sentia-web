@@ -24,8 +24,14 @@ export function isPerguntaAnswered(
   }
 
   const v = raw ?? ''
-  const tipo = (pergunta.tipo ?? '').trim().toLowerCase()
-  if (tipo === 'textarea' || tipo === 'text' || tipo === 'sugestao') {
+  const tipo = (pergunta.tipo ?? '').trim().toLowerCase().replace(/_/g, '-')
+  if (
+    tipo === 'textarea' ||
+    tipo === 'text' ||
+    tipo === 'texto' ||
+    tipo === 'texto-livre' ||
+    tipo === 'sugestao'
+  ) {
     return v.trim().length > 0
   }
   return v.length > 0

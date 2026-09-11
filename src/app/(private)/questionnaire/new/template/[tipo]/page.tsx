@@ -8,6 +8,8 @@ import { colors } from '@/app/colors'
 import Button from '@/app/components/ui/appButton'
 import AppLoading from '@/app/components/ui/appLoading'
 import PerguntaFieldPersonalizado from '@/app/components/questionario/perguntaFieldPersonalizado'
+import PerguntaObrigatoriaSuffix from '@/app/components/questionario/perguntaObrigatoriaSuffix'
+import { mapTipoParaPersonalizado } from '@/app/components/questionario/mapTipoPerguntaPersonalizado'
 import {
   materialIconClassName,
   parseReferenciaIconeMaterial,
@@ -16,20 +18,14 @@ import {
   sortAlternativas,
   sortByOrdem,
 } from '@/app/components/questionario/questionarioRespostaUtils'
-import { ESCALA_REACAO_LABELS } from '@/app/components/questionario/tipoPerguntasPersonalizado/escalaReacaoPersonalizado'
 import {
   getUserClaimsFromToken,
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
 import { NextClientError, nextClient } from '@/app/service/nextClient'
-import {
-  isTipoPerguntaPersonalizado,
-  type TipoPerguntaPersonalizadoId,
-} from '@/stores/questionarioPersonalizadoTipos'
-import type { Alternativa } from '@/types/models/alternativa'
-import type { Pergunta } from '@/types/models/pergunta'
 import type { Questionario } from '@/types/models/questionario'
 import type { Secao } from '@/types/models/secao'
+import type { Pergunta } from '@/types/models/pergunta'
 import PublicarQuestionarioPersonalizadoModal from '../../personalizado/PublicarQuestionarioPersonalizadoModal'
 import {
   isQuestionnaireTemplatePredefinidoId,
@@ -64,57 +60,6 @@ function unwrapModelo(resp: unknown): Questionario | null {
     return resp as Questionario
   }
   return null
-}
-
-function isEscalaNumericaAlternativas(alts: Alternativa[]): boolean {
-  if (alts.length < 2) return false
-  return alts.every((a) => /^\d+$/.test(a.descricao.trim()))
-}
-
-function isEscalaReacaoAlternativas(alts: Alternativa[]): boolean {
-  if (alts.length !== ESCALA_REACAO_LABELS.length) return false
-  const labels = new Set(ESCALA_REACAO_LABELS.map((l) => l.toLowerCase()))
-  return alts.every((a) => labels.has(a.descricao.trim().toLowerCase()))
-}
-
-/** Mapeia tipo da API do modelo → tipo dos componentes personalizados. */
-function mapTipoParaPersonalizado(
-  pergunta: Pergunta,
-  alternativas: Alternativa[],
-  layout: 'enps' | 'secao' | 'grid',
-): TipoPerguntaPersonalizadoId {
-  const tipoRaw = (pergunta.tipo ?? '').trim()
-  if (isTipoPerguntaPersonalizado(tipoRaw)) return tipoRaw
-
-  const tipo = tipoRaw.toLowerCase().replace(/_/g, '-')
-  if (
-    layout === 'enps' ||
-    tipo === 'escala-numerica' ||
-    tipo === 'enps' ||
-    isEscalaNumericaAlternativas(alternativas)
-  ) {
-    return 'escala-numerica'
-  }
-  if (
-    tipo === 'sentimentohoje' ||
-    tipo === 'sentimento' ||
-    tipo === 'escala-reacao' ||
-    isEscalaReacaoAlternativas(alternativas)
-  ) {
-    return 'escala-reacao'
-  }
-  if (tipo === 'checkbox' || tipo === 'multipla-escolha') return 'checkbox'
-  if (
-    tipo === 'textarea' ||
-    tipo === 'text' ||
-    tipo === 'texto' ||
-    tipo === 'texto-livre' ||
-    tipo === 'sugestao'
-  ) {
-    return 'texto-livre'
-  }
-  if (alternativas.length > 0) return 'radio'
-  return 'texto-livre'
 }
 
 function buildSecoes(modelo: Questionario): Secao[] {
@@ -193,45 +138,68 @@ function SecaoIcone({ icone }: { icone?: string | null }) {
 function PerguntaTemplatePreview({
   pergunta,
   layout,
-  centered = false,
+  umaPergunta = false,
+  maxWUmaPergunta,
 }: {
   pergunta: Pergunta
   layout: 'enps' | 'secao' | 'grid'
-  /** Centraliza título + campo (seções com 1 pergunta). */
-  centered?: boolean
+  /** Seção com 1 pergunta: bloco no centro da seção. */
+  umaPergunta?: boolean
+  maxWUmaPergunta?: string
 }) {
   const alternativas = sortAlternativas(pergunta.alternativas ?? [])
-  const tipo = mapTipoParaPersonalizado(pergunta, alternativas, layout)
+  const tipo = mapTipoParaPersonalizado(
+    pergunta,
+    alternativas,
+    layout === 'enps',
+  )
   const opcoes = alternativas.map((a) => ({ id: a.id, descricao: a.descricao }))
   const tituloClass =
     layout === 'grid'
       ? 'text-[15px] font-bold leading-snug'
-      : 'text-[18px] font-bold leading-snug'
+      : 'text-[16px] font-bold leading-snug'
+
+  /**
+   * 1 pergunta / sentimento: coluna `mx-auto` + texto à esquerda.
+   * Sentimento: smiles centralizados nessa coluna (não text-align center).
+   */
+  const isSentimento = tipo === 'escala-reacao'
+  const usarColunaCentral = umaPergunta || isSentimento
+
+  const wrapClass = usarColunaCentral
+    ? `mx-auto flex w-full flex-col items-stretch text-left ${maxWUmaPergunta ?? 'max-w-[450px]'}`
+    : 'flex min-w-0 w-full flex-col text-left'
+
+  const fieldClassName = isSentimento
+    ? 'mt-4 flex w-full flex-wrap items-center justify-center gap-4'
+    : undefined
 
   return (
-    <div
-      className={`flex min-w-0 w-full flex-col ${centered ? 'items-center text-center' : ''}`}
-    >
-      <p className={tituloClass} style={{ color: colors.black }}>
+    <div className={wrapClass}>
+      <p className={`${tituloClass} w-full text-left`} style={{ color: colors.black }}>
         {pergunta.descricao}
+        <PerguntaObrigatoriaSuffix
+          obrigatorio={pergunta.obrigatorio}
+          exibirAsterisco={false}
+        />
       </p>
       {pergunta.subTitulo?.trim() ? (
-        <p className="mt-1 text-[14px] leading-snug" style={{ color: '#444444' }}>
+        <p className="mt-1 w-full text-left text-[14px] leading-snug" style={{ color: '#444444' }}>
           {pergunta.subTitulo.trim()}
         </p>
       ) : null}
-      <div
-        className={
-          centered && (tipo === 'radio' || tipo === 'checkbox' || tipo === 'escala-reacao')
-            ? 'w-fit max-w-full text-left'
-            : 'w-full'
-        }
-      >
+      <div className="w-full">
         <PerguntaFieldPersonalizado
           tipo={tipo}
           opcoes={opcoes}
           perguntaId={pergunta.id}
           readOnly
+          className={fieldClassName}
+          placeholder={
+            tipo === 'texto-livre' && pergunta.obrigatorio === false
+              ? 'Insira sugestão (opcional)'
+              : undefined
+          }
         />
       </div>
     </div>
@@ -445,17 +413,14 @@ export default function PreviaTemplateQuestionarioPage() {
                     ))}
                   </div>
                 ) : (
-                  <div
-                    className={
-                      umaPergunta ? `mx-auto w-full ${maxWUmaPergunta}` : 'space-y-8'
-                    }
-                  >
+                  <div className={umaPergunta ? 'w-full' : 'space-y-8'}>
                     {perguntas.map((pergunta) => (
                       <PerguntaTemplatePreview
                         key={pergunta.id}
                         pergunta={pergunta}
                         layout={tipoValido === 'ENPS' ? 'enps' : 'secao'}
-                        centered={umaPergunta}
+                        umaPergunta={umaPergunta}
+                        maxWUmaPergunta={umaPergunta ? maxWUmaPergunta : undefined}
                       />
                     ))}
                   </div>

@@ -473,7 +473,10 @@ export default function ResponderQuestionarioPage() {
               </h1>
 
               <div className="mb-4 space-y-2.5 text-base text-black leading-snug sm:text-[18px] sm:leading-[1.1]">
-                {introTipo === 'PERSONALIZADO' ? (
+                {introTipo === 'PERSONALIZADO' ||
+                introTipo === 'PESQUISA_CLIMA' ||
+                introTipo === 'PESQUISA_PULSO' ||
+                introTipo === 'ENPS' ? (
                   <>
                     <p>
                       Para tomarmos decisões melhores e mais próximas da realidade de quem faz essa
@@ -571,6 +574,17 @@ export default function ResponderQuestionarioPage() {
       userScope={userScope}
     />
   ) : (
-    <ResponderQuestionarioForm urlPersonalizada={urlPersonalizada} userScope={userScope} />
+    <ResponderQuestionarioForm
+      urlPersonalizada={urlPersonalizada}
+      userScope={userScope}
+      variant={
+        introTipo === 'PESQUISA_CLIMA' ||
+        introTipo === 'PESQUISA_PULSO' ||
+        introTipo === 'ENPS'
+          ? 'template'
+          : 'nr1'
+      }
+      tipoQuestionario={introTipo}
+    />
   )
 }

@@ -146,7 +146,7 @@ export default function QuestionariosPersonalizadosPage() {
               key={template.id}
               type="button"
               onClick={() => router.push(`/questionnaire/new/template/${template.id}`)}
-              className="flex min-w-0 cursor-pointer items-center justify-between gap-3 rounded-[4px] px-4 py-4 text-left transition-opacity hover:opacity-90"
+              className="flex min-w-0 cursor-pointer items-center rounded-[4px] px-4 py-4 text-left transition-opacity hover:opacity-90"
               style={{ backgroundColor: '#DDF1FD' }}
             >
               <span
@@ -154,9 +154,6 @@ export default function QuestionariosPersonalizadosPage() {
                 style={{ color: '#1DA1F2' }}
               >
                 {template.titulo}
-              </span>
-              <span className="rounded-full p-1.5" aria-hidden>
-                <MoreVertical size={16} color={colors.black} />
               </span>
             </button>
           ))}
