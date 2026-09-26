@@ -14,11 +14,13 @@ import PrivateRoleGuard from '@/app/components/auth/privateRoleGuard'
 import { isPlanoAcaoDetalhePath } from '@/app/components/plano-acao/planoAcaoPaths'
 import ProfileSetupModals from '@/app/components/auth/profileSetupModals'
 import Sidebar from '@/app/components/layout/sideBar'
+import { ADMIN_HOME_PATH } from '@/app/service/auth'
 
 const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/relatorio',
   '/relatorios',
   '/compliance',
+  '/treinamentos',
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
   '/questionnaire/new/personalizado/criar',
@@ -124,6 +126,15 @@ export default function PrivateAreaShell({
   const insightsDreHeader = isInsightsDrePath(pathname)
   const laudoRelatorioHeader = isLaudoRelatorioTabsPath(pathname)
   const planoAcaoDetalheHeader = isPlanoAcaoDetalhePath(pathname)
+  const treinamentosListHeader = pathname === '/treinamentos'
+  const treinamentosCertificadoPath = Boolean(
+    pathname && /^\/treinamentos\/[^/]+\/certificado\/?$/.test(pathname),
+  )
+  const treinamentosFlowPath = Boolean(
+    pathname?.startsWith('/treinamentos/') &&
+      pathname !== '/treinamentos' &&
+      !treinamentosCertificadoPath,
+  )
 
   const topBar = personalizadoCriarHeader ? (
     <PreviaQuestionarioPersonalizadoHeader />
@@ -146,7 +157,22 @@ export default function PrivateAreaShell({
     <InsightsDreHeader />
   ) : laudoRelatorioHeader ? (
     <LaudoRelatorioHeader />
-  ) : (
+  ) : treinamentosListHeader ? (
+    <BackOnlyHeader showProfile onBack={() => router.push(ADMIN_HOME_PATH)} />
+  ) : treinamentosCertificadoPath ? (
+    <BackOnlyHeader
+      showProfile
+      onBack={() => {
+        const match = pathname?.match(/^\/treinamentos\/([^/]+)\/certificado/)
+        const treinamentoId = match?.[1]
+        if (treinamentoId) {
+          router.push(`/treinamentos/${encodeURIComponent(treinamentoId)}`)
+        } else {
+          router.push('/treinamentos?aba=meus-treinamentos')
+        }
+      }}
+    />
+  ) : treinamentosFlowPath ? null : (
     <Appbar />
   )
 
@@ -160,7 +186,13 @@ export default function PrivateAreaShell({
       </div>
       <div className={`${noSidebar ? '' : 'ml-64 '}flex h-full min-h-0 flex-col`}>
         <div data-pdf-chrome>{topBar}</div>
-        <main className="scrollbar-thin min-h-0 flex-1 overflow-x-hidden overflow-y-auto bg-white">
+        <main
+          className={`scrollbar-thin min-h-0 flex-1 overflow-x-hidden ${
+            treinamentosCertificadoPath
+              ? 'overflow-hidden bg-[#EBEBEB]'
+              : 'overflow-y-auto bg-white'
+          }`}
+        >
           {children}
         </main>
       </div>

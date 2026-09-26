@@ -20,6 +20,7 @@ import {
   IconeHome,
   IconeRelatorios,
   IconeSuporte,
+  IconeTreinamentos,
 } from '@/icons/icons'
 
 type NavIcon = FC<SVGProps<SVGSVGElement>>
@@ -52,6 +53,7 @@ const menu: {
     { name: 'Laudos NR1', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
     { name: 'Compliance', href: '/compliance', Icon: IconeExposicao, adminOnly: true },
     { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
+    { name: 'Treinamentos', href: '/treinamentos', Icon: IconeTreinamentos, adminOnly: true },
     { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
     { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
     { name: 'Suporte', href: '/support', Icon: IconeSuporte },

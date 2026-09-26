@@ -225,5 +225,101 @@ export async function baixarPaginasComoPdfA4(
   pdf.save(`${nome}.pdf`)
 }
 
-/** @deprecated Use `baixarElementoComoPdfA4`. */
-export const imprimirElementoComoPdf = baixarElementoComoPdfA4
+/**
+ * Captura um elemento e baixa como PDF paisagem 16:9 (uma página).
+ * Usa clone em `.pdf-capture-root` — captura direta de nós com left negativo extremo sai em branco.
+ */
+export async function baixarElementoComoPdf16x9(
+  element: HTMLElement,
+  nomeArquivoBase: string,
+  options?: {
+    tituloDocumento?: string
+    jpegQuality?: number
+    pixelRatio?: number
+    backgroundColor?: string
+    larguraPx?: number
+    alturaPx?: number
+  },
+): Promise<void> {
+  const nome = sanitizarNomeArquivoPdf(options?.tituloDocumento ?? nomeArquivoBase)
+  const q = options?.jpegQuality ?? 0.95
+  const bg = options?.backgroundColor ?? '#EBEBEB'
+  const largura = options?.larguraPx ?? 1920
+  const altura = options?.alturaPx ?? 1080
+
+  const root = document.createElement('div')
+  root.className = `${CLASSE_CAPTURE_ROOT} pdf-capture-root--16x9`
+  root.setAttribute(ATRIBUTO_PRINT_ATIVO, '')
+  root.style.setProperty('width', `${largura}px`, 'important')
+  root.style.setProperty('height', `${altura}px`, 'important')
+  root.style.setProperty('background', bg, 'important')
+
+  const clone = element.cloneNode(true) as HTMLElement
+  clone.setAttribute(ATRIBUTO_PRINT_AREA, '')
+  clone.querySelectorAll('[data-pdf-exclude]').forEach((el) => el.remove())
+  clone.style.setProperty('position', 'relative', 'important')
+  clone.style.setProperty('left', '0', 'important')
+  clone.style.setProperty('top', '0', 'important')
+  clone.style.setProperty('width', `${largura}px`, 'important')
+  clone.style.setProperty('height', `${altura}px`, 'important')
+  clone.style.setProperty('margin', '0', 'important')
+  clone.style.setProperty('max-width', 'none', 'important')
+  clone.style.setProperty('transform', 'none', 'important')
+  clone.style.setProperty('opacity', '1', 'important')
+  clone.style.setProperty('visibility', 'visible', 'important')
+  clone.style.setProperty('pointer-events', 'none', 'important')
+
+  root.appendChild(clone)
+  document.body.appendChild(root)
+
+  try {
+    await (document.fonts?.ready ?? Promise.resolve())
+    await aguardarLayout(clone)
+
+    const imgs = [...clone.querySelectorAll('img')]
+    await Promise.all(
+      imgs.map((img) =>
+        img.complete
+          ? Promise.resolve()
+          : new Promise<void>((resolve) => {
+              img.onload = () => resolve()
+              img.onerror = () => resolve()
+            }),
+      ),
+    )
+    await aguardarLayout(clone)
+
+    const canvas = await toCanvas(clone, {
+      pixelRatio: options?.pixelRatio ?? 1,
+      backgroundColor: bg,
+      cacheBust: true,
+      width: largura,
+      height: altura,
+      canvasWidth: largura,
+      canvasHeight: altura,
+      style: {
+        transform: 'none',
+        left: '0',
+        top: '0',
+        margin: '0',
+        opacity: '1',
+        visibility: 'visible',
+      },
+    })
+
+    if (!canvas.width || !canvas.height) {
+      throw new Error('Falha ao renderizar o certificado')
+    }
+
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'in',
+      format: [16, 9],
+      compress: true,
+    })
+    pdf.addImage(canvas.toDataURL('image/jpeg', q), 'JPEG', 0, 0, 16, 9)
+    pdf.save(`${nome}.pdf`)
+  } finally {
+    root.remove()
+  }
+}

@@ -250,12 +250,25 @@ html:has(.private-area-shell) [data-slot="modal-dialog"] {
   background: #fff;
 }
 
+.pdf-capture-root.pdf-capture-root--16x9 {
+  width: 1920px !important;
+  height: 1080px !important;
+  overflow: hidden !important;
+  background: #ebebeb;
+}
+
 /* Na captura off-screen não usar zoom — o jsPDF escala para A4 */
 .pdf-capture-root [data-print-area] {
   zoom: 1 !important;
   width: 1240px !important;
   max-width: 1240px !important;
   margin: 0 !important;
+}
+
+.pdf-capture-root.pdf-capture-root--16x9 [data-print-area] {
+  width: 1920px !important;
+  max-width: none !important;
+  height: 1080px !important;
 }
 
 /* Exportação PDF — layout na captura (clone off-screen) e na impressão */
