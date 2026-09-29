@@ -27,7 +27,7 @@ const MESES_PT = [
   'Dezembro',
 ] as const
 
-const FUNDO_CERTIFICADO = '#EBEBEB'
+const FUNDO_CERTIFICADO = '#E1E1E1'
 const EXPORT_W = 1920
 const EXPORT_H = 1080
 const MARCA_DAGUA_SRC = '/certificado-marca-dagua.png'
@@ -149,51 +149,53 @@ function CertificadoExportInline({ cert }: { cert: TreinamentoCertificado }) {
         </div>
       </div>
 
-      <div>
-        <p style={{ margin: 0, fontSize: 26, color: preto }}>Certificamos que</p>
-        <h1
-          style={{
-            margin: '6px 0 0',
-            fontSize: 72,
-            fontWeight: 800,
-            lineHeight: 1.1,
-            color: preto,
-          }}
-        >
-          {cert.participante.nome}
-        </h1>
-        {cert.organizacao.nome ? (
-          <p style={{ margin: '8px 0 0', fontSize: 24, color: preto }}>{cert.organizacao.nome}</p>
-        ) : null}
-      </div>
-
-      <div style={{ maxWidth: 1050 }}>
-        <p style={{ margin: 0, fontSize: 26, color: preto }}>
-          Concluiu com sucesso o treinamento:
-        </p>
-        <h2
-          style={{
-            margin: '6px 0 0',
-            fontSize: 64,
-            fontWeight: 800,
-            lineHeight: 1.15,
-            color: preto,
-          }}
-        >
-          {cert.treinamento.titulo}
-        </h2>
-        {descricao ? (
-          <p
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 44 }}>
+        <div>
+          <p style={{ margin: 0, fontSize: 26, color: preto }}>Certificamos que</p>
+          <h1
             style={{
-              margin: '12px 0 0',
-              fontSize: 24,
-              lineHeight: 1.4,
+              margin: '6px 0 0',
+              fontSize: 72,
+              fontWeight: 800,
+              lineHeight: 1.1,
               color: preto,
             }}
           >
-            {descricao}
+            {cert.participante.nome}
+          </h1>
+          {cert.organizacao.nome ? (
+            <p style={{ margin: '8px 0 0', fontSize: 24, color: preto }}>{cert.organizacao.nome}</p>
+          ) : null}
+        </div>
+
+        <div style={{ maxWidth: 1050 }}>
+          <p style={{ margin: 0, fontSize: 26, color: preto }}>
+            Concluiu com sucesso o treinamento:
           </p>
-        ) : null}
+          <h2
+            style={{
+              margin: '6px 0 0',
+              fontSize: 64,
+              fontWeight: 800,
+              lineHeight: 1.15,
+              color: preto,
+            }}
+          >
+            {cert.treinamento.titulo}
+          </h2>
+          {descricao ? (
+            <p
+              style={{
+                margin: '12px 0 0',
+                fontSize: 24,
+                lineHeight: 1.4,
+                color: preto,
+              }}
+            >
+              {descricao}
+            </p>
+          ) : null}
+        </div>
       </div>
 
       <div>
@@ -255,26 +257,28 @@ function CertificadoBody({
           {acoes}
         </div>
 
-        <div className="min-h-0 shrink">
-          <p className="text-lg text-black">Certificamos que</p>
-          <h1 className="text-[clamp(2.25rem,5.5vh,4rem)] font-extrabold leading-tight text-black">
-            {cert.participante.nome}
-          </h1>
-          {cert.organizacao.nome ? (
-            <p className="text-base text-black">{cert.organizacao.nome}</p>
-          ) : null}
-        </div>
+        <div className="flex min-h-0 shrink flex-col" style={{ gap: 44 }}>
+          <div>
+            <p className="text-lg text-black">Certificamos que</p>
+            <h1 className="text-[clamp(2.25rem,5.5vh,4rem)] font-extrabold leading-tight text-black">
+              {cert.participante.nome}
+            </h1>
+            {cert.organizacao.nome ? (
+              <p className="text-base text-black">{cert.organizacao.nome}</p>
+            ) : null}
+          </div>
 
-        <div className="min-h-0 shrink">
-          <p className="text-lg text-black">Concluiu com sucesso o treinamento:</p>
-          <h2 className="max-w-[36ch] text-[clamp(2rem,5vh,3.75rem)] font-extrabold leading-tight text-black">
-            {cert.treinamento.titulo}
-          </h2>
-          {descricao ? (
-            <p className="mt-2 line-clamp-3 max-w-[72ch] text-base leading-snug text-black">
-              {descricao}
-            </p>
-          ) : null}
+          <div>
+            <p className="text-lg text-black">Concluiu com sucesso o treinamento:</p>
+            <h2 className="max-w-[36ch] text-[clamp(2rem,5vh,3.75rem)] font-extrabold leading-tight text-black">
+              {cert.treinamento.titulo}
+            </h2>
+            {descricao ? (
+              <p className="mt-2 line-clamp-3 max-w-[72ch] text-base leading-snug text-black">
+                {descricao}
+              </p>
+            ) : null}
+          </div>
         </div>
 
         <div className="shrink-0">
@@ -374,7 +378,7 @@ export default function TreinamentoCertificadoPage() {
 
   if (loading) {
     return (
-      <div className="flex h-full items-center justify-center bg-[#EBEBEB] p-6">
+      <div className="flex h-full items-center justify-center bg-[#E1E1E1] p-6">
         <p className="text-sm" style={{ color: colors.grayMuted }}>
           Carregando certificado…
         </p>
@@ -384,7 +388,7 @@ export default function TreinamentoCertificadoPage() {
 
   if (erro || !cert) {
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-4 bg-[#EBEBEB] p-6">
+      <div className="flex h-full flex-col items-center justify-center gap-4 bg-[#E1E1E1] p-6">
         <p className="text-sm text-red-600">{erro ?? 'Certificado indisponível.'}</p>
         <button
           type="button"
@@ -398,7 +402,7 @@ export default function TreinamentoCertificadoPage() {
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#EBEBEB]">
+    <div className="relative flex h-full w-full flex-col overflow-hidden bg-[#E1E1E1]">
       <MarcaDaguaCertificado />
       <div className="relative z-[1] flex h-full min-h-0 w-full flex-col">
         <CertificadoBody

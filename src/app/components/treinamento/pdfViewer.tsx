@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { Maximize2, X } from 'lucide-react'
 import { colors } from '@/app/colors'
 
 type PdfViewerProps = {
@@ -11,9 +13,42 @@ type PdfViewerProps = {
   onLoad?: (url: string) => void
 }
 
-/** Ignora oscilação de scrollbar e ruído de resize */
-const WIDTH_STABLE_PX = 24
+const ZOOM_HINT_STORAGE_KEY = 'sentia-pdf-zoom-hint-dismissed'
 
+function ZoomHint({
+  className = '',
+  onClose,
+}: {
+  className?: string
+  onClose: () => void
+}) {
+  const kbd =
+    'rounded border border-neutral-200 bg-white px-1.5 py-0.5 font-sans text-[11px] font-semibold text-black'
+  return (
+    <div
+      className={`flex flex-wrap items-center gap-1.5 text-xs ${className}`}
+      style={{ color: colors.grayMuted }}
+    >
+      <kbd className={kbd}>Ctrl</kbd>
+      <kbd className={kbd}>+</kbd>
+      <span>scroll na área do PDF para zoom</span>
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Fechar dica"
+        title="Fechar"
+        className="pointer-events-auto ml-0.5 inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-black"
+      >
+        <X size={12} strokeWidth={2.5} aria-hidden />
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Viewer nativo do browser (vetorial / qualidade original).
+ * Toolbar do Chrome oculta (#toolbar=0) no preview e na modal expandida.
+ */
 export default function PdfViewer({
   url,
   title,
@@ -21,157 +56,199 @@ export default function PdfViewer({
   onLoadStart,
   onLoad,
 }: PdfViewerProps) {
-  const outerRef = useRef<HTMLDivElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
   const onLoadStartRef = useRef(onLoadStart)
   const onLoadRef = useRef(onLoad)
-  const renderedUrlRef = useRef<string | null>(null)
-  const [erro, setErro] = useState<string | null>(null)
+  const loadedUrlRef = useRef<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [containerWidth, setContainerWidth] = useState(0)
-  const [renderWidth, setRenderWidth] = useState(0)
+  const [erro, setErro] = useState<string | null>(null)
+  const [expandido, setExpandido] = useState(false)
+  const [montado, setMontado] = useState(false)
+  const [dicaVisivel, setDicaVisivel] = useState(false)
 
   onLoadStartRef.current = onLoadStart
   onLoadRef.current = onLoad
 
   useEffect(() => {
-    const outer = outerRef.current
-    if (!outer) return
-
-    const updateWidth = () => {
-      const w = Math.floor(outer.clientWidth)
-      if (w <= 0) return
-      setContainerWidth((prev) =>
-        Math.abs(prev - w) < WIDTH_STABLE_PX ? prev : w,
-      )
+    setMontado(true)
+    try {
+      setDicaVisivel(sessionStorage.getItem(ZOOM_HINT_STORAGE_KEY) !== '1')
+    } catch {
+      setDicaVisivel(true)
     }
-
-    updateWidth()
-    const observer = new ResizeObserver(() => {
-      updateWidth()
-    })
-    observer.observe(outer)
-    return () => observer.disconnect()
   }, [])
 
-  // Debounce da rasterização ao redimensionar (ex.: recolher sidebar)
-  useEffect(() => {
-    if (containerWidth < 200) return
-    const t = window.setTimeout(() => {
-      setRenderWidth((prev) =>
-        Math.abs(prev - containerWidth) < WIDTH_STABLE_PX ? prev : containerWidth,
-      )
-    }, 140)
-    return () => window.clearTimeout(t)
-  }, [containerWidth])
+  function fecharDica() {
+    setDicaVisivel(false)
+    try {
+      sessionStorage.setItem(ZOOM_HINT_STORAGE_KEY, '1')
+    } catch {
+      // ignore
+    }
+  }
 
   useEffect(() => {
-    let cancelled = false
-    const container = containerRef.current
-    const outer = outerRef.current
-    if (!container || !url || renderWidth < 200) return
+    loadedUrlRef.current = null
+    setExpandido(false)
+    setLoading(true)
+    setErro(null)
+    onLoadStartRef.current?.(url)
+  }, [url])
 
-    const urlChanged = renderedUrlRef.current !== url
-
-    if (outer && urlChanged) {
-      outer.scrollTop = 0
+  useEffect(() => {
+    if (!expandido) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setExpandido(false)
     }
-
-    if (urlChanged) {
-      setLoading(true)
-      setErro(null)
-      onLoadStartRef.current?.(url)
-    }
-
-    async function render() {
-      try {
-        const pdfjs = await import('pdfjs-dist')
-        pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`
-
-        const pdf = await pdfjs.getDocument({ url, withCredentials: false }).promise
-        if (cancelled || !container) return
-
-        const cssWidth = renderWidth
-        const dpr = window.devicePixelRatio || 1
-        const qualityBoost = cssWidth < 640 ? 1.25 : cssWidth < 1024 ? 1.5 : 1.75
-        const pixelRatio = Math.max(dpr, 2) * qualityBoost
-
-        const fragment = document.createDocumentFragment()
-
-        for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
-          if (cancelled) return
-          const page = await pdf.getPage(pageNum)
-          const unscaled = page.getViewport({ scale: 1 })
-          const displayScale = cssWidth / unscaled.width
-          const viewport = page.getViewport({ scale: displayScale * pixelRatio })
-
-          const canvas = document.createElement('canvas')
-          canvas.width = Math.floor(viewport.width)
-          canvas.height = Math.floor(viewport.height)
-          canvas.style.width = '100%'
-          canvas.style.height = 'auto'
-          canvas.style.backgroundColor = '#ffffff'
-          canvas.className = 'mb-3 block bg-white last:mb-0'
-          canvas.setAttribute('aria-label', `${title ?? 'PDF'} — página ${pageNum}`)
-
-          const context = canvas.getContext('2d', { alpha: false })
-          if (!context) continue
-
-          context.fillStyle = '#ffffff'
-          context.fillRect(0, 0, canvas.width, canvas.height)
-
-          await page.render({
-            canvasContext: context,
-            viewport,
-            canvas,
-            background: '#ffffff',
-            intent: 'print',
-          }).promise
-
-          fragment.appendChild(canvas)
-        }
-
-        if (cancelled || !container) return
-        container.replaceChildren(fragment)
-        if (outer && urlChanged) outer.scrollTop = 0
-        renderedUrlRef.current = url
-        setLoading(false)
-        if (urlChanged) onLoadRef.current?.(url)
-      } catch {
-        if (!cancelled) {
-          setErro('Não foi possível exibir o PDF.')
-          setLoading(false)
-        }
-      }
-    }
-
-    void render()
-
+    window.addEventListener('keydown', onKeyDown)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
     return () => {
-      cancelled = true
+      window.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = prevOverflow
     }
-  }, [url, title, renderWidth])
+  }, [expandido])
 
-  const showLoadingOverlay = loading && renderedUrlRef.current !== url
+  function handleLoad() {
+    setLoading(false)
+    setErro(null)
+    if (loadedUrlRef.current !== url) {
+      loadedUrlRef.current = url
+      onLoadRef.current?.(url)
+    }
+  }
+
+  function handleError() {
+    setLoading(false)
+    setErro('Não foi possível exibir o PDF no navegador.')
+  }
+
+  const showLoading = loading && loadedUrlRef.current !== url
+  // Inline e modal: sem toolbar nativa do Chrome
+  const viewerSrc = `${url}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`
+
+  const iframeClass =
+    'absolute -inset-px h-[calc(100%+2px)] w-[calc(100%+2px)] max-w-none border-0 bg-white outline-none'
+
+  const modal =
+    montado && expandido
+      ? createPortal(
+          <div
+            className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-3 sm:p-5"
+            role="dialog"
+            aria-modal="true"
+            aria-label={title ?? 'PDF em tela cheia'}
+            onClick={() => setExpandido(false)}
+          >
+            <div
+              className="flex h-[min(94vh,100%)] w-[min(96vw,1280px)] max-w-none flex-col overflow-hidden rounded-[12px] bg-white shadow-[0_8px_40px_rgba(0,0,0,0.25)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div
+                className="flex shrink-0 items-center justify-between gap-3 border-b border-neutral-100 px-3 py-2"
+                style={{ backgroundColor: '#FAFAFA' }}
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-black">
+                    {title ?? 'Conteúdo'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setExpandido(false)}
+                  aria-label="Fechar"
+                  title="Fechar"
+                  className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-[6px] text-black transition-colors hover:bg-neutral-200"
+                >
+                  <X size={18} strokeWidth={2.25} aria-hidden />
+                </button>
+              </div>
+              <div className="relative min-h-0 flex-1 overflow-hidden bg-white">
+                <iframe
+                  key={`modal-${url}`}
+                  src={viewerSrc}
+                  title={title ?? 'Conteúdo do treinamento'}
+                  className={iframeClass}
+                  style={{ border: 'none', outline: 'none' }}
+                />
+                {dicaVisivel ? (
+                  <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/95 px-3 py-1.5 shadow-sm">
+                    <ZoomHint onClose={fecharDica} />
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </div>,
+          document.body,
+        )
+      : null
 
   return (
     <div
-      ref={outerRef}
-      className={`relative min-h-0 w-full flex-1 overflow-auto bg-white ${className}`}
-      style={{ backgroundColor: '#ffffff', scrollbarGutter: 'stable' }}
+      className={`relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-white ${className}`}
+      style={{ backgroundColor: '#ffffff' }}
     >
-      {showLoadingOverlay ? (
-        <div
-          className="absolute inset-0 z-10 flex items-start bg-white p-6"
-          style={{ backgroundColor: '#ffffff' }}
+      <div
+        className="flex shrink-0 items-center justify-end gap-1 border-b border-neutral-100 px-2 py-1.5 sm:px-3"
+        style={{ backgroundColor: '#FAFAFA' }}
+      >
+        <button
+          type="button"
+          onClick={() => setExpandido(true)}
+          aria-label="Expandir PDF"
+          title="Expandir"
+          className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[6px] px-2.5 text-xs font-semibold text-black transition-colors hover:bg-neutral-200"
         >
-          <p className="text-sm" style={{ color: colors.grayMuted }}>
-            Carregando conteúdo…
-          </p>
-        </div>
-      ) : null}
-      {erro ? <p className="p-6 text-sm text-red-600">{erro}</p> : null}
-      <div ref={containerRef} className="w-full bg-white" style={{ backgroundColor: '#ffffff' }} />
+          <Maximize2 size={15} strokeWidth={2.25} aria-hidden />
+          Expandir
+        </button>
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-white">
+        {showLoading ? (
+          <div
+            className="absolute inset-0 z-10 flex items-start bg-white p-6"
+            style={{ backgroundColor: '#ffffff' }}
+          >
+            <p className="text-sm" style={{ color: colors.grayMuted }}>
+              Carregando conteúdo…
+            </p>
+          </div>
+        ) : null}
+
+        {erro ? (
+          <div className="flex h-full flex-col items-start justify-center gap-3 p-6">
+            <p className="text-sm text-red-600">{erro}</p>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold underline"
+              style={{ color: colors.black }}
+            >
+              Abrir PDF em nova aba
+            </a>
+          </div>
+        ) : (
+          <>
+            <iframe
+              key={url}
+              src={viewerSrc}
+              title={title ?? 'Conteúdo do treinamento'}
+              className={iframeClass}
+              style={{ border: 'none', outline: 'none' }}
+              onLoad={handleLoad}
+              onError={handleError}
+            />
+            {dicaVisivel ? (
+              <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-neutral-200 bg-white/95 px-3 py-1.5 shadow-sm">
+                <ZoomHint onClose={fecharDica} />
+              </div>
+            ) : null}
+          </>
+        )}
+      </div>
+
+      {modal}
     </div>
   )
 }
