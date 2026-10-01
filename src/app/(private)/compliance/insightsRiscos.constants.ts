@@ -54,7 +54,7 @@ export const DADOS_INSIGHTS_RISCOS_VAZIO: Pick<
       categoriaVazia('genero', 'Gênero', ['Masculino', 'Feminino', 'Não binário', 'Outro']),
       categoriaVazia('orientacaoSexual', 'Orientação sexual', [
         'Heterossexual',
-        'Gay / Lésbica',
+        'Homossexual',
         'Outro',
       ]),
       categoriaVazia('raca', 'Raça', ['Branca', 'Preta', 'Parda', 'Indígena', 'Outra']),
