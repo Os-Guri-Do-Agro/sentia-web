@@ -392,16 +392,17 @@ export default function LoginPage() {
 
   return (
     <div className="relative min-h-screen bg-white">
-      <button
-        onClick={() => router.push('/')}
-        className="absolute left-6 top-6 z-10 flex items-center gap-2 text-sm font-medium sm:left-10 sm:top-8"
+      <Link
+        href="/"
+        aria-label="Voltar"
+        className="absolute left-4 top-4 z-20 flex cursor-pointer items-center gap-2 rounded-md p-2 text-sm font-medium sm:left-8 sm:top-6"
         style={{ color: colors.black }}
       >
-        <ArrowLeft className="size-4 shrink-0" strokeWidth={2} />
+        <ArrowLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
         Voltar
-      </button>
+      </Link>
 
-      <div className="flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
+      <div className="relative z-0 flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
         <div className="flex w-full max-w-[350px] flex-col items-center">
           <div className="mb-6 text-start w-full flex size-14 rounded-full text-xs font-semibold leading-tight text-white sm:text-sm">
             <img src="/betaProfileMan2.png" alt="Sentia" width={56} height={56} />
