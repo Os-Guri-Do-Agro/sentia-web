@@ -395,11 +395,11 @@ export default function LoginPage() {
       <Link
         href="/"
         aria-label="Voltar"
-        className="absolute left-4 top-4 z-20 flex cursor-pointer items-center gap-2 rounded-md p-2 text-sm font-medium sm:left-8 sm:top-6"
+        className="absolute left-4 top-4 z-20 inline-flex cursor-pointer items-center rounded-md p-2 text-sm font-medium before:absolute before:inset-0 before:content-[''] sm:left-8 sm:top-6"
         style={{ color: colors.black }}
       >
-        <ArrowLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
-        Voltar
+        <ArrowLeft className="relative size-4 shrink-0" strokeWidth={2} aria-hidden />
+        <span className="relative pl-2">Voltar</span>
       </Link>
 
       <div className="relative z-0 flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
