@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, Eye, EyeOff, Loader2 } from 'lucide-react'
 import { FormEvent, useEffect, useState } from 'react'
@@ -391,18 +390,20 @@ export default function LoginPage() {
   const inputStyleEnabled = { borderColor: inputBorder, color: colors.black }
 
   return (
-    <div className="relative min-h-screen bg-white">
-      <Link
-        href="/"
-        aria-label="Voltar"
-        className="absolute left-4 top-4 z-20 inline-flex cursor-pointer items-center rounded-md p-2 text-sm font-medium before:absolute before:inset-0 before:content-[''] sm:left-8 sm:top-6"
-        style={{ color: colors.black }}
-      >
-        <ArrowLeft className="relative size-4 shrink-0" strokeWidth={2} aria-hidden />
-        <span className="relative pl-2">Voltar</span>
-      </Link>
+    <div className="flex min-h-screen flex-col bg-white">
+      <div className="shrink-0 px-4 pt-4 sm:px-8 sm:pt-6">
+        <a
+          href="/"
+          aria-label="Voltar"
+          className="inline-flex cursor-pointer items-center gap-2 rounded-md p-2 text-sm font-medium"
+          style={{ color: colors.black }}
+        >
+          <ArrowLeft className="size-4 shrink-0" strokeWidth={2} aria-hidden />
+          Voltar
+        </a>
+      </div>
 
-      <div className="relative z-0 flex min-h-screen flex-col items-center justify-center px-6 py-28 sm:py-24">
+      <div className="flex flex-1 flex-col items-center justify-center px-6 py-12 sm:py-16">
         <div className="flex w-full max-w-[350px] flex-col items-center">
           <div className="mb-6 text-start w-full flex size-14 rounded-full text-xs font-semibold leading-tight text-white sm:text-sm">
             <img src="/betaProfileMan2.png" alt="Sentia" width={56} height={56} />
