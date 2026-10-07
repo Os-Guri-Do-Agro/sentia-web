@@ -56,14 +56,14 @@ export default function DualCalendar({ isOpen, onClose, onSelect }: DualCalendar
                     <RangeCalendar.Heading className="sr-only" />
                     <div className="flex w-max gap-8">
                         <div className="w-64">
-                            <RangeCalendar.Header className='font-bold' style={{ color: colors.gray}}>
+                            <RangeCalendar.Header className='font-bold' style={{ color: colors.gray }}>
                                 <RangeCalendar.NavButton className="text-black" slot="previous" />
-                                <CalendarMonthHeading offset={0}  />
+                                <CalendarMonthHeading offset={0} />
                                 <div className="size-6" />
                             </RangeCalendar.Header>
                             <RangeCalendar.Grid>
                                 <RangeCalendar.GridHeader className='bg-black'>
-                                    {(day) => <RangeCalendar.HeaderCell className='font-bold' style={{ color: colors.gray}}>{day}</RangeCalendar.HeaderCell>}
+                                    {(day) => <RangeCalendar.HeaderCell className='font-bold' style={{ color: colors.gray }}>{day}</RangeCalendar.HeaderCell>}
                                 </RangeCalendar.GridHeader>
                                 <RangeCalendar.GridBody>
                                     {(date) => <RangeCalendar.Cell date={date} />}
@@ -71,17 +71,17 @@ export default function DualCalendar({ isOpen, onClose, onSelect }: DualCalendar
                             </RangeCalendar.Grid>
                         </div>
                         <div className="w-64">
-                            <RangeCalendar.Header className='font-bold' style={{ color: colors.gray}}>
+                            <RangeCalendar.Header className='font-bold' style={{ color: colors.gray }}>
                                 <div className="size-6" />
                                 <CalendarMonthHeading offset={1} />
                                 <RangeCalendar.NavButton className="text-black" slot="next" />
                             </RangeCalendar.Header>
-                            <RangeCalendar.Grid  offset={{ months: 1 }}>
+                            <RangeCalendar.Grid offset={{ months: 1 }}>
                                 <RangeCalendar.GridHeader >
-                                    {(day) => <RangeCalendar.HeaderCell className='font-bold' style={{ color: colors.gray}}>{day}</RangeCalendar.HeaderCell>}
+                                    {(day) => <RangeCalendar.HeaderCell className='font-bold' style={{ color: colors.gray }}>{day}</RangeCalendar.HeaderCell>}
                                 </RangeCalendar.GridHeader>
                                 <RangeCalendar.GridBody >
-                                    {(date) => <RangeCalendar.Cell className='text-black' style={{ color: colors.black }}  date={date} />}
+                                    {(date) => <RangeCalendar.Cell className='text-black' style={{ color: colors.black }} date={date} />}
                                 </RangeCalendar.GridBody>
                             </RangeCalendar.Grid>
                         </div>
