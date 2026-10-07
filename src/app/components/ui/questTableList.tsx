@@ -414,10 +414,19 @@ export default function QuestTableList({
                     shouldFlip
                     className="max-h-none! overflow-y-visible! min-w-[300px] rounded-xl p-3!"
                   >
-                    <Dropdown.Menu className="gap-0 p-0">
+                    <Dropdown.Menu
+                      className="gap-0 p-0"
+                      onAction={(key) => {
+                        const k = String(key)
+                        if (k === 'ver') handleVerRelatorio(q)
+                        if (k === 'copiar') void handleCopiarLink(q)
+                        if (k === 'finalizar') void handleFinalizar(q)
+                        if (k === 'apagar') setConfirmTarget(q)
+                      }}
+                    >
                       {!q.isFinalizado ? (
                         <Dropdown.Item id="copiar" textValue="Copiar link do questionário" className="cursor-pointer rounded-lg px-2 py-1.5">
-                          <div className="flex min-w-0 items-center gap-2.5 py-0.5" onClick={() => void handleCopiarLink(q)}>
+                          <div className="flex w-full min-w-0 items-center gap-2.5 py-0.5">
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}>
                               <Copy className="size-4 shrink-0" />
                             </div>
@@ -427,7 +436,7 @@ export default function QuestTableList({
                       ) : null}
                       {q.isFinalizado ? (
                         <Dropdown.Item id="ver" textValue="Ver relatório" className="cursor-pointer rounded-lg px-2 py-1.5">
-                          <div className="flex min-w-0 items-center gap-2.5 py-0.5" onClick={() => handleVerRelatorio(q)}>
+                          <div className="flex w-full min-w-0 items-center gap-2.5 py-0.5">
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}>
                               <Eye className="size-4 shrink-0" />
                             </div>
@@ -437,7 +446,7 @@ export default function QuestTableList({
                       ) : null}
                       {!q.isFinalizado ? (
                         <Dropdown.Item id="finalizar" textValue="Finalizar questionário" className="cursor-pointer rounded-lg px-2 py-1.5">
-                          <div className="flex min-w-0 items-start gap-2.5 py-0.5" onClick={() => void handleFinalizar(q)}>
+                          <div className="flex w-full min-w-0 items-start gap-2.5 py-0.5">
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}>
                               <CheckCircle className="size-4 shrink-0" />
                             </div>
@@ -452,7 +461,7 @@ export default function QuestTableList({
                       ) : null}
                       {q.ativo ? (
                         <Dropdown.Item id="apagar" textValue="Arquivar questionário" variant="danger" className="cursor-pointer rounded-lg px-2 py-1.5">
-                          <div className="flex min-w-0 items-center gap-2.5 py-0.5" onClick={() => setConfirmTarget(q)}>
+                          <div className="flex w-full min-w-0 items-center gap-2.5 py-0.5">
                             <div className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: '#F5F5F5', color: colors.grayText }}>
                               <EyeOff className="size-4 shrink-0" />
                             </div>
@@ -465,8 +474,6 @@ export default function QuestTableList({
                           </div>
                         </Dropdown.Item>
                       ) : null}
-
-
                     </Dropdown.Menu>
                     <QuestionarioMenuInformacoes
                       createdBy={q.createdBy}
