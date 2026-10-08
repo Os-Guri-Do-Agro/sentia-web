@@ -8,6 +8,8 @@ export type TemplateDepartamentoOpcao = Omit<
 > & {
   createdAt: string;
   updatedAt: string | null;
+  /** Check inicial. A opção continua na lista mesmo com `false`. */
+  marcada?: boolean;
 };
 
 export type SubTemplateDepartamento = Omit<
@@ -25,6 +27,10 @@ export type TemplateDepartamento = Omit<
 > & {
   createdAt: string;
   updatedAt: string | null;
+  /** Preenchido no personalizado do escopo. Global vem `null`. */
+  empresaId: string | null;
+  /** Preenchido no personalizado do centro. Global vem `null`. */
+  centroCustoId: string | null;
   opcoes: TemplateDepartamentoOpcao[];
   subTemplates: SubTemplateDepartamento[];
 };
