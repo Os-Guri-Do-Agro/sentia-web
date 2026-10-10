@@ -499,6 +499,46 @@ export function IconeCheckCertificadoAzul(props: SVGProps<SVGSVGElement>) {
     )
 }
 
+export function IconePrazoGarantido(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg {...defaultSvg} {...props}>
+            <path d="M8.93946 5.61069C13.021 3.92009 17.7003 5.85835 19.3909 9.93991C21.0815 14.0215 19.1432 18.7007 15.0617 20.3913C10.9801 22.0819 6.30085 20.1437 4.61024 16.0621C2.91964 11.9806 4.8579 7.3013 8.93946 5.61069" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3.44995 5.81004L6.44995 3.29004" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M20.5601 5.8198L17.5601 3.2998" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.75 9.43213V13.5671L15 15.5491" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    )
+}
+
+export function IconeInvestigacaoIndependente(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="19" height="19" viewBox="0 0 19 19" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M12.281 6.59177C12.281 6.38477 12.113 6.21777 11.906 6.21777C11.699 6.21877 11.531 6.38677 11.531 6.59377C11.531 6.80077 11.699 6.96877 11.906 6.96777C12.113 6.96777 12.281 6.79977 12.281 6.59277" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M9.749 12.0347L8.719 13.0668H6.887V14.5358H5.422V16.3717L4.048 17.7498H0.75V14.4447L6.473 8.70875C5.667 6.61475 6.099 4.15275 7.784 2.46375C10.064 0.17875 13.761 0.17875 16.041 2.46375C18.321 4.74875 18.321 8.45375 16.041 10.7397C14.339 12.4437 11.851 12.8737 9.749 12.0347Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    )
+}
+
+export function IconeCadeado(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="25" height="25" viewBox="0 0 25 25" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path fillRule="evenodd" clipRule="evenodd" d="M17.007 21.009H7.00279C5.89776 21.009 5.00195 20.1132 5.00195 19.0081V12.0052C5.00195 10.9002 5.89776 10.0044 7.00279 10.0044H17.007C18.112 10.0044 19.0078 10.9002 19.0078 12.0052V19.0081C19.0078 20.1132 18.112 21.009 17.007 21.009Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M14.0057 14.417L11.6948 16.727L10.3042 15.3414" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M8.00342 10.0044V7.00313V7.00313C8.00342 4.79307 9.79503 3.00146 12.0051 3.00146V3.00146C14.2151 3.00146 16.0068 4.79307 16.0068 7.00313V7.00313V10.0044" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    )
+}
+
+export function IconeEmail(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>
+            <path d="M17 12.9476V11C17 10.4477 16.5523 10 16 10H8C7.44772 10 7 10.4477 7 11V12.9497" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 10L10.2 15.4C11.2667 16.2 12.7333 16.2 13.8 15.4L21 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M20.216 8.513L13.824 3.61815C12.7477 2.79395 11.2524 2.79395 10.1761 3.61815L3.784 8.513C3.2898 8.89146 2.99999 9.47844 3 10.1009V18C3 19.6569 4.34315 21 6 21H18C19.6569 21 21 19.6569 21 18V10.1009C21 9.47841 20.7102 8.89145 20.216 8.513Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    )
+}
+
 export function IconeCheckCertificadoCinza(props: SVGProps<SVGSVGElement>) {
     return (
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" {...props}>

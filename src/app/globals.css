@@ -199,6 +199,17 @@ html:has(.private-area-shell) [data-slot="modal-dialog"] {
   border-radius: 9999px !important;
 }
 
+.calendario-data [data-slot="calendar-cell"]:not([data-disabled]):not([data-outside-month="true"]) {
+  color: #171717;
+}
+
+.calendario-data [data-slot="calendar-cell"][data-selected] {
+  background-color: #306ed0 !important;
+  color: #ffffff !important;
+  border-radius: 9999px !important;
+  font-weight: 600 !important;
+}
+
 /* Divisor vertical entre colunas (tela sm+ e impressão) */
 @media (min-width: 640px) {
   .insights-col-divider::before {

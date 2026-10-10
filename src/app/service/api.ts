@@ -97,9 +97,17 @@ export function normalizeApiError(error: unknown): {
 }
 
 
-export async function api(path: string, options: RequestInit = {}) {
-  const cookieStore = await cookies()
-  const token = cookieStore.get('token')?.value ?? ''
+export async function api(
+  path: string,
+  options: RequestInit = {},
+  opts?: { auth?: boolean },
+) {
+  const useAuth = opts?.auth !== false
+  let token = ''
+  if (useAuth) {
+    const cookieStore = await cookies()
+    token = cookieStore.get('token')?.value ?? ''
+  }
 
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
 
@@ -107,7 +115,7 @@ export async function api(path: string, options: RequestInit = {}) {
     ...options,
     headers: {
       ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-      ...(token && { Authorization: `Bearer ${token}` }),
+      ...(useAuth && token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
     cache: 'no-store',

@@ -1,5 +1,16 @@
 import { limparRegistroUsoPlataformaSessao } from '@/app/service/usoPlataformaSessaoCache'
 
+function mensagemDoCorpo(parsed: { message?: unknown; error?: unknown }): string {
+  const message = parsed.message
+  if (typeof message === 'string' && message.trim()) return message.trim()
+  if (Array.isArray(message)) {
+    const partes = message.filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    if (partes.length) return partes.join(' ')
+  }
+  if (typeof parsed.error === 'string' && parsed.error.trim()) return parsed.error.trim()
+  return ''
+}
+
 export class NextClientError extends Error {
   status: number
 
@@ -38,12 +49,7 @@ export async function nextClient<T>(
     let message = text
     try {
       const parsed = JSON.parse(text) as { message?: unknown; error?: unknown }
-      const fromApi =
-        typeof parsed.message === 'string' && parsed.message.trim()
-          ? parsed.message.trim()
-          : typeof parsed.error === 'string' && parsed.error.trim()
-            ? parsed.error.trim()
-            : ''
+      const fromApi = mensagemDoCorpo(parsed)
       message = fromApi || (text.trim() ? text.trim() : `Erro ${res.status}`)
     } catch {
       message = text.trim() ? text.trim() : `Erro ${res.status}`
