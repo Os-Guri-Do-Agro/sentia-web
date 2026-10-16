@@ -454,9 +454,8 @@ export default function LoginPage() {
               <label
                 htmlFor="login-password"
                 className="text-sm font-medium"
-                style={{ color: credenciaisBloqueadas ? colors.grayMuted : colors.black }}
-              >
-                Senha
+                style={{ color: credenciaisBloqueadas ? colors.grayMuted : colors.black }}>
+                  Senha
               </label>
               <div className="relative">
                 <input
