@@ -114,15 +114,16 @@ export default function DetalheDenuncia() {
     }
   }
 
+  const arquivada = detalhe?.situacao === 'ARQUIVADA' || detalhe?.statusExibicao === 'ARQUIVADA'
   const botaoArquivar = (
     <button
       type="button"
       disabled={somenteLeitura || !detalhe}
       onClick={() => setArquivarAberto(true)}
-      className="rounded-[4px] px-4 py-2 text-xs font-bold tracking-wide text-white uppercase disabled:cursor-not-allowed disabled:bg-neutral-300"
+      className="cursor-pointer rounded-[4px] px-4 py-2 text-xs font-bold tracking-wide text-white uppercase disabled:cursor-not-allowed disabled:bg-neutral-300"
       style={somenteLeitura ? undefined : { backgroundColor: colors.blueButton }}
     >
-      Arquivar denúncia
+      {arquivada ? 'Denúncia arquivada' : 'Arquivar denúncia'}
     </button>
   )
 

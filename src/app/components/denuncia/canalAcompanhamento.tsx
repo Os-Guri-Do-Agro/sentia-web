@@ -126,8 +126,15 @@ export default function CanalAcompanhamento({
 
           <ol className="mt-4 w-[65%] rounded-[10px] bg-[#F5F5F5] p-[30px]">
             {PASSOS_ACOMPANHAMENTO.map((passo, indice) => {
+              const arquivada = resultado.status === 'ARQUIVADA'
+              const quandoArquivada = historico.get('ARQUIVADA')
+              const indiceParada = arquivada
+                ? PASSOS_ACOMPANHAMENTO.findIndex((item) => !historico.get(item.status))
+                : -1
+              const parada = indiceParada === -1 ? PASSOS_ACOMPANHAMENTO.length - 1 : indiceParada
               const ocorridoEm = historico.get(passo.status)
-              const concluido = Boolean(ocorridoEm)
+              const concluido = Boolean(ocorridoEm) && !(arquivada && indice >= parada)
+              const momentoArquivada = arquivada && indice === parada
               const ultimo = indice === PASSOS_ACOMPANHAMENTO.length - 1
               return (
                 <li key={passo.status} className="relative flex gap-3 pb-6 last:pb-0">
@@ -139,16 +146,24 @@ export default function CanalAcompanhamento({
                     <p className="font-semibold text-black">{passo.titulo}</p>
                     {concluido && ocorridoEm ? (
                       <p className="mt-0.5 text-xs text-black">{formatarDataTimeline(ocorridoEm)}</p>
+                    ) : momentoArquivada && quandoArquivada ? (
+                      <p className="mt-0.5 text-xs text-black">{formatarDataTimeline(quandoArquivada)}</p>
                     ) : (
                       <p className={`mt-1 ${ultimo && resultado.prazoResposta ? 'text-xs text-neutral-400' : 'text-sm text-black'}`}>
                         {ultimo && resultado.prazoResposta
-                          ? `Prazo até ${formatarPrazoCurto(resultado.prazoResposta)}`
+                          ? `Prazo: até ${formatarPrazoCurto(resultado.prazoResposta)}`
                           : 'Aguardando'}
                       </p>
                     )}
-                    <p className="mt-2 rounded-[4px] bg-white px-3 py-2 text-sm text-black">
-                      {mensagemAcompanhamento(passo.status, resultado.anonima)}
-                    </p>
+                    {momentoArquivada ? (
+                      <p className="mt-2 rounded-[4px] bg-[#BEBEBE] px-3 py-2 text-sm text-white">
+                        Atenção: Esta denúncia foi arquivada.
+                      </p>
+                    ) : concluido ? (
+                      <p className="mt-2 rounded-[4px] bg-white px-3 py-2 text-sm text-black">
+                        {mensagemAcompanhamento(passo.status, resultado.anonima)}
+                      </p>
+                    ) : null}
                   </div>
                 </li>
               )
