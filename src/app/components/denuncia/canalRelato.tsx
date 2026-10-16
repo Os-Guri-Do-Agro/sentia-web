@@ -765,7 +765,9 @@ function Bloco({
         </button>
       </header>
       <div className="mx-4 mt-3 border-t border-neutral-100" />
-      <div>{children}</div>
+      <div>
+        {children}
+      </div>
     </section>
   )
 }
