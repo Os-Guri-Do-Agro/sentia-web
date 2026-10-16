@@ -21,6 +21,7 @@ const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/relatorios',
   '/compliance',
   '/treinamentos',
+  '/denuncias',
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
   '/questionnaire/new/personalizado/criar',
@@ -107,12 +108,31 @@ function shouldHideSidebar(pathname: string | null): boolean {
   return false
 }
 
+function voltarDenuncias(pathname: string | null, router: ReturnType<typeof useRouter>) {
+  if (pathname && /^\/denuncias\/[^/]+\/?$/.test(pathname)) {
+    router.push('/denuncias?aba=denuncias')
+    return
+  }
+  if (pathname === '/denuncias' && typeof window !== 'undefined') {
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('emissao') === '1') {
+      params.delete('emissao')
+      params.set('aba', 'relatorios')
+      router.push(`/denuncias?${params.toString()}`)
+      return
+    }
+  }
+  router.push(ADMIN_HOME_PATH)
+}
+
 export default function PrivateAreaShell({
   children,
   isAdmin,
+  acessoCanalDenuncias = false,
 }: {
   children: React.ReactNode
   isAdmin: boolean
+  acessoCanalDenuncias?: boolean
 }) {
   const pathname = usePathname()
   const router = useRouter()
@@ -130,6 +150,8 @@ export default function PrivateAreaShell({
   const treinamentosCertificadoPath = Boolean(
     pathname && /^\/treinamentos\/[^/]+\/certificado\/?$/.test(pathname),
   )
+  const denunciaDetalhe = Boolean(pathname && /^\/denuncias\/[^/]+\/?$/.test(pathname))
+  const denunciaPainel = pathname === '/denuncias'
   const treinamentosFlowPath = Boolean(
     pathname?.startsWith('/treinamentos/') &&
       pathname !== '/treinamentos' &&
@@ -157,6 +179,10 @@ export default function PrivateAreaShell({
     <InsightsDreHeader />
   ) : laudoRelatorioHeader ? (
     <LaudoRelatorioHeader />
+  ) : denunciaDetalhe ? (
+    <BackOnlyHeader trailingSlot onBack={() => voltarDenuncias(pathname, router)} />
+  ) : denunciaPainel ? (
+    <BackOnlyHeader showProfile onBack={() => voltarDenuncias(pathname, router)} />
   ) : treinamentosListHeader ? (
     <BackOnlyHeader showProfile onBack={() => router.push(ADMIN_HOME_PATH)} />
   ) : treinamentosCertificadoPath ? (
@@ -182,7 +208,7 @@ export default function PrivateAreaShell({
       <ProfileSetupModals />
       {/* Mantém o Sidebar montado (só oculta) para não perder logo/estado ao ir a rotas sem menu. */}
       <div data-pdf-chrome className={noSidebar ? 'hidden' : undefined}>
-        <Sidebar isAdmin={isAdmin} />
+        <Sidebar isAdmin={isAdmin} acessoCanalDenuncias={acessoCanalDenuncias} />
       </div>
       <div className={`${noSidebar ? '' : 'ml-64 '}flex h-full min-h-0 flex-col`}>
         <div data-pdf-chrome>{topBar}</div>

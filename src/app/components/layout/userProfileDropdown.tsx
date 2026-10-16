@@ -11,6 +11,7 @@ import {
   getUserClaimsFromToken,
   initialsFromName,
 } from '@/app/service/decodeJwtPayload'
+import { COOKIE_ACESSO_CANAL_DENUNCIAS } from '@/app/service/acessoCanalDenuncias'
 import { ADMIN_HOME_PATH, USER_HOME_PATH, isAdminToken } from '@/app/service/auth'
 import { clearPostAuthRedirectClient } from '@/app/service/postLoginRedirect'
 import { limparRascunhosQuestionario } from '@/app/service/limparRascunhosQuestionario'
@@ -36,7 +37,7 @@ export default function UserProfileDropdown({
   compactName?: boolean
 } = {}) {
   const router = useRouter()
-  const [cookies, , removeCookie] = useCookies(['token'])
+  const [cookies, , removeCookie] = useCookies(['token', COOKIE_ACESSO_CANAL_DENUNCIAS])
   const [profileActive, setProfileActive] = useState(false)
   const [logoutModalOpen, setLogoutModalOpen] = useState(false)
   const [hydrated, setHydrated] = useState(false)
@@ -62,6 +63,7 @@ export default function UserProfileDropdown({
     limparRascunhosQuestionario()
     limparRegistroUsoPlataformaSessao()
     removeCookie('token', { path: '/', sameSite: 'lax' })
+    removeCookie(COOKIE_ACESSO_CANAL_DENUNCIAS, { path: '/', sameSite: 'lax' })
     clearPostAuthRedirectClient()
     window.location.assign('/')
   }

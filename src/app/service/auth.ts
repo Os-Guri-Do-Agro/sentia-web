@@ -8,6 +8,7 @@ export const ADMIN_ONLY_PATH_PREFIXES = [
   '/docs-externos',
   '/guias-produto',
   '/treinamentos',
+  '/denuncias',
 ] as const
 export const ADMIN_HOME_PATH = '/home'
 export const USER_HOME_PATH = '/home/usuario'

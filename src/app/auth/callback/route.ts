@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { COOKIE_ACESSO_CANAL_DENUNCIAS, valorCookieAcessoNoLogin } from '@/app/service/acessoCanalDenuncias'
 import { privateHomePathForToken, tokenNeedsProfileSetup } from '@/app/service/auth'
 import {
   OAUTH_NEXT_COOKIE_NAME,
@@ -140,7 +141,12 @@ export async function GET(request: Request) {
       if (typeof userId === 'string' && userId.trim()) {
         loginUrl.searchParams.set('userId', userId.trim())
       }
-      return applySupabaseCookies(NextResponse.redirect(loginUrl))
+      const loginResponse = applySupabaseCookies(NextResponse.redirect(loginUrl))
+      loginResponse.cookies.set(COOKIE_ACESSO_CANAL_DENUNCIAS, '', {
+        path: '/',
+        maxAge: 0,
+      })
+      return loginResponse
     }
 
     if (!accessToken) {
@@ -155,6 +161,11 @@ export async function GET(request: Request) {
 
     const response = NextResponse.redirect(new URL(redirectPath, requestUrl.origin))
     response.cookies.set('token', accessToken, {
+      path: '/',
+      maxAge: COOKIE_MAX_AGE_SEG,
+      sameSite: 'lax',
+    })
+    response.cookies.set(COOKIE_ACESSO_CANAL_DENUNCIAS, valorCookieAcessoNoLogin(accessToken), {
       path: '/',
       maxAge: COOKIE_MAX_AGE_SEG,
       sameSite: 'lax',

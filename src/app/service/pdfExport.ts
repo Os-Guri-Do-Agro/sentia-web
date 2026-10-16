@@ -14,6 +14,8 @@ export type PdfExportOptions = {
   margemPaginaMm?: number
   jpegQuality?: number
   pixelRatio?: number
+  /** Captura o elemento na largura da tela, sem o layout fixo de 1240px. */
+  igualATela?: boolean
 }
 
 export function sanitizarNomeArquivoPdf(nome: string, maxLength = 80): string {
@@ -60,16 +62,21 @@ function sincronizarCanvasNoClone(origem: HTMLElement, clone: HTMLElement): void
   })
 }
 
-function prepararCloneParaCaptura(container: HTMLElement): {
+function prepararCloneParaCaptura(container: HTMLElement, igualATela = false): {
   clone: HTMLElement
   remover: () => void
 } {
   const root = document.createElement('div')
   root.className = CLASSE_CAPTURE_ROOT
-  root.setAttribute(ATRIBUTO_PRINT_ATIVO, '')
+  if (!igualATela) root.setAttribute(ATRIBUTO_PRINT_ATIVO, '')
 
   const clone = container.cloneNode(true) as HTMLElement
-  clone.setAttribute(ATRIBUTO_PRINT_AREA, '')
+  if (igualATela) {
+    clone.style.width = `${container.offsetWidth}px`
+    clone.style.maxWidth = 'none'
+  } else {
+    clone.setAttribute(ATRIBUTO_PRINT_AREA, '')
+  }
   clone.querySelectorAll('[data-pdf-exclude]').forEach((el) => el.remove())
   sincronizarCanvasNoClone(container, clone)
 
@@ -143,15 +150,16 @@ export async function baixarElementoComoPdfA4(
   nomeArquivoBase: string,
   options?: PdfExportOptions,
 ): Promise<void> {
-  const { tituloDocumento, margemPaginaMm, jpegQuality, pixelRatio } = options ?? {}
+  const { tituloDocumento, margemPaginaMm, jpegQuality, pixelRatio, igualATela } = options ?? {}
   const nome = sanitizarNomeArquivoPdf(tituloDocumento ?? nomeArquivoBase)
-  const container = encontrarContainerImpressao(element)
-  const larguraCaptura =
-    element.hasAttribute('data-relatorio-compliance-pdf') ||
-    container.hasAttribute('data-relatorio-compliance-pdf')
+  const container = igualATela ? element : encontrarContainerImpressao(element)
+  const larguraCaptura = igualATela
+    ? element.offsetWidth
+    : element.hasAttribute('data-relatorio-compliance-pdf') ||
+        container.hasAttribute('data-relatorio-compliance-pdf')
       ? LARGURA_CONTEUDO_PDF_PX
       : container.scrollWidth
-  const { clone, remover } = prepararCloneParaCaptura(container)
+  const { clone, remover } = prepararCloneParaCaptura(container, igualATela === true)
 
   try {
     await (document.fonts?.ready ?? Promise.resolve())

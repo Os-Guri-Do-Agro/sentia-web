@@ -124,30 +124,32 @@ export default function CanalAcompanhamento({
             <Chip rotulo="Prazo de resposta" valor={formatarDataCurta(resultado.prazoResposta) || '—'} />
           </div>
 
-          <ol className="mt-4 max-w-[800px] rounded-2xl bg-[#F5F5F5] px-4 pt-6 pb-[16px]">
+          <ol className="mt-4 w-[65%] rounded-[10px] bg-[#F5F5F5] p-[30px]">
             {PASSOS_ACOMPANHAMENTO.map((passo, indice) => {
               const ocorridoEm = historico.get(passo.status)
               const concluido = Boolean(ocorridoEm)
               const ultimo = indice === PASSOS_ACOMPANHAMENTO.length - 1
               return (
-                <li key={passo.status} className="relative pb-5 pl-9 last:pb-0">
+                <li key={passo.status} className="relative flex gap-3 pb-6 last:pb-0">
                   {indice < PASSOS_ACOMPANHAMENTO.length - 1 ? (
-                    <span className="absolute top-5 bottom-0 left-[8px] w-px bg-black" aria-hidden />
+                    <span className="absolute top-5 bottom-0 left-[8px] w-px bg-[#D4D4D4]" aria-hidden />
                   ) : null}
-                  <AppCheckbox checked={concluido} readOnly size="sm" className="absolute top-0.5 left-0" />
-                  <p className="text-sm font-bold text-black">{passo.titulo}</p>
-                  {concluido && ocorridoEm ? (
-                    <p className="mt-0.5 text-xs text-black">{formatarDataTimeline(ocorridoEm)}</p>
-                  ) : (
-                    <p className="mt-0.5 text-xs text-neutral-500">
-                      {ultimo && resultado.prazoResposta
-                        ? `Prazo: até ${formatarPrazoCurto(resultado.prazoResposta)}`
-                        : 'Aguardando'}
+                  <AppCheckbox checked={concluido} readOnly size="sm" className="relative z-10 mt-0.5" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-black">{passo.titulo}</p>
+                    {concluido && ocorridoEm ? (
+                      <p className="mt-0.5 text-xs text-black">{formatarDataTimeline(ocorridoEm)}</p>
+                    ) : (
+                      <p className={`mt-1 ${ultimo && resultado.prazoResposta ? 'text-xs text-neutral-400' : 'text-sm text-black'}`}>
+                        {ultimo && resultado.prazoResposta
+                          ? `Prazo até ${formatarPrazoCurto(resultado.prazoResposta)}`
+                          : 'Aguardando'}
+                      </p>
+                    )}
+                    <p className="mt-2 rounded-[4px] bg-white px-3 py-2 text-sm text-black">
+                      {mensagemAcompanhamento(passo.status, resultado.anonima)}
                     </p>
-                  )}
-                  <p className="mt-2 rounded-lg border border-neutral-200/80 bg-white px-3 py-3 text-sm leading-[1.2] text-black">
-                    {mensagemAcompanhamento(passo.status, resultado.anonima)}
-                  </p>
+                  </div>
                 </li>
               )
             })}

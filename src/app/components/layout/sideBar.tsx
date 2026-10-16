@@ -14,6 +14,7 @@ import type { CentroCusto } from '@/types/models/centro-custo'
 import type { Empresa } from '@/types/models/empresa'
 import {
   IconeConfiguracoes,
+  IconeDenuncias,
   IconeDocsExternos,
   IconeExposicao,
   IconeGuiasProduto,
@@ -47,19 +48,27 @@ const menu: {
   Icon: NavIcon
   adminOnly?: boolean
   userOnly?: boolean
+  canalDenuncias?: boolean
 }[] = [
     { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
     { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
     { name: 'Laudos NR1', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
     { name: 'Compliance', href: '/compliance', Icon: IconeExposicao, adminOnly: true },
     { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
+    { name: 'Denúncias', href: '/denuncias', Icon: IconeDenuncias, adminOnly: true, canalDenuncias: true },
     { name: 'Treinamentos', href: '/treinamentos', Icon: IconeTreinamentos, adminOnly: true },
     { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
     { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
     { name: 'Suporte', href: '/support', Icon: IconeSuporte },
   ]
 
-export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
+export default function Sidebar({
+  isAdmin,
+  acessoCanalDenuncias = false,
+}: {
+  isAdmin: boolean
+  acessoCanalDenuncias?: boolean
+}) {
   const pathname = usePathname()
   const [cookies] = useCookies(['token'])
   const { empresaId, centroCustoId } = useMemo(
@@ -159,6 +168,7 @@ export default function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   const visibleMenu = menu.filter((item) => {
     if (item.adminOnly && !isAdmin) return false
     if (item.userOnly && isAdmin) return false
+    if (item.canalDenuncias && !acessoCanalDenuncias) return false
     return true
   })
 

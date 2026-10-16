@@ -8,10 +8,13 @@ import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
 export default function BackOnlyHeader({
   title,
   showProfile = false,
+  trailingSlot = false,
   onBack,
 }: {
   title?: string
   showProfile?: boolean
+  /** Alvo de portal para ações da página (ex.: arquivar denúncia). */
+  trailingSlot?: boolean
   /** Se informado, substitui o `router.back()` padrão. */
   onBack?: () => void
 }) {
@@ -42,7 +45,9 @@ export default function BackOnlyHeader({
           {title}
         </h1>
       ) : null}
-      {showProfile ? (
+      {trailingSlot ? (
+        <div id="app-header-trailing" className="ml-auto flex items-center" />
+      ) : showProfile ? (
         <div className="ml-auto">
           <UserProfileDropdown />
         </div>

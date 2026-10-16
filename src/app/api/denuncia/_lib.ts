@@ -42,3 +42,22 @@ export function protocoloInvalido() {
     { status: 400 },
   )
 }
+
+export const ID_PAINEL_RE = /^[A-Za-z0-9-]{8,80}$/
+
+export function idPainelInvalido() {
+  return NextResponse.json(
+    { statusCode: 400, message: 'Denúncia inválida', error: 'Bad Request' },
+    { status: 400 },
+  )
+}
+
+export async function proxyPainel(path: string, init: RequestInit = { method: 'GET' }) {
+  try {
+    const data = await api(path, { cache: 'no-store', ...init })
+    return NextResponse.json(data)
+  } catch (error) {
+    const { status, body } = normalizeApiError(error)
+    return NextResponse.json(achatarMensagem(body), { status })
+  }
+}

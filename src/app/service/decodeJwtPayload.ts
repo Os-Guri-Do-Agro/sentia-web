@@ -10,6 +10,8 @@ export type JwtUserClaims = {
   empresaId: string | null
   /** Presente no JWT após select-perfil (escopo centro de custo). */
   centroCustoId: string | null
+  /** `null` quando o token não traz a claim. */
+  acessoCanalDenuncias: boolean | null
 }
 
 const EMPTY_CLAIMS: JwtUserClaims = {
@@ -21,6 +23,7 @@ const EMPTY_CLAIMS: JwtUserClaims = {
   role: null,
   empresaId: null,
   centroCustoId: null,
+  acessoCanalDenuncias: null,
 }
 
 function nestedUser(payload: Record<string, unknown>): Record<string, unknown> | null {
@@ -67,6 +70,23 @@ function readStringClaim(value: unknown): string | null {
   return typeof value === 'string' && value.trim() ? value.trim() : null
 }
 
+function readOptionalBooleanClaim(
+  payload: Record<string, unknown>,
+  user: Record<string, unknown> | null,
+  ...keys: string[]
+): boolean | null {
+  for (const source of [payload, user]) {
+    if (!source) continue
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(source, key)) continue
+      const value = source[key]
+      if (value === true || value === 1 || value === 'true' || value === 'True') return true
+      if (value === false || value === 0 || value === 'false' || value === 'False') return false
+    }
+  }
+  return null
+}
+
 export function getUserClaimsFromToken(token: string | undefined | null): JwtUserClaims {
   if (!token?.trim()) return EMPTY_CLAIMS
   try {
@@ -95,6 +115,12 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
     const role = normalizeRole(payload.role)
     const empresaId = readStringClaim(payload.empresaId)
     const centroCustoId = readStringClaim(payload.centroCustoId)
+    const acessoCanalDenuncias = readOptionalBooleanClaim(
+      payload,
+      user,
+      'acessoCanalDenuncias',
+      'AcessoCanalDenuncias',
+    )
 
     return {
       userId,
@@ -105,6 +131,7 @@ export function getUserClaimsFromToken(token: string | undefined | null): JwtUse
       role,
       empresaId,
       centroCustoId,
+      acessoCanalDenuncias,
     }
   } catch {
     return EMPTY_CLAIMS

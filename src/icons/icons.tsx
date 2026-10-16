@@ -103,6 +103,17 @@ export const IconeDocsExternos = (props: SVGProps<SVGSVGElement>) => {
     )
 }
 
+export function IconeDenuncias(props: SVGProps<SVGSVGElement>) {
+    return (
+        <svg {...defaultSvg} {...props}>
+            <path d="M17.5 11H19C20.1046 11 21 11.8954 21 13V19C21 20.1046 20.1046 21 19 21H5C3.89543 21 3 20.1046 3 19V13C3 11.8954 3.89543 11 5 11H6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path fillRule="evenodd" clipRule="evenodd" d="M17.5 7.82843V14C17.5 14.5523 17.0523 15 16.5 15H7.5C6.94772 15 6.5 14.5523 6.5 14V6C6.5 4.89543 7.39543 4 8.5 4H13.6716C14.202 4 14.7107 4.21071 15.0858 4.58579L16.9142 6.41421C17.2893 6.78928 17.5 7.29799 17.5 7.82843V7.82843Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M14 11.5H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M14 8.5H10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+    )
+}
+
 export const IconeGuiasProduto = (props: SVGProps<SVGSVGElement>) => {
     return (
         <svg {...defaultSvg} {...props}>

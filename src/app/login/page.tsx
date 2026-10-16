@@ -6,6 +6,7 @@ import { FormEvent, useEffect, useState } from 'react'
 import { useCookies } from 'react-cookie'
 import { Label, ListBox, Select, toast } from '@heroui/react'
 import type { Key } from '@heroui/react'
+import { COOKIE_ACESSO_CANAL_DENUNCIAS, valorCookieAcessoNoLogin } from '@/app/service/acessoCanalDenuncias'
 import { colors } from '@/app/colors'
 import { SocialAuthButtons } from '@/app/components/auth/socialAuthButtons'
 import { nextClient } from '@/app/service/nextClient'
@@ -85,7 +86,7 @@ function bodyGoogleLoginComPerfil(
 
 export default function LoginPage() {
   const router = useRouter()
-  const [, setCookie] = useCookies(['token'])
+  const [, setCookie] = useCookies(['token', COOKIE_ACESSO_CANAL_DENUNCIAS])
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -182,6 +183,11 @@ export default function LoginPage() {
         }
 
         setCookie('token', accessToken, {
+          path: '/',
+          maxAge: COOKIE_MAX_AGE_SEG,
+          sameSite: 'lax',
+        })
+        setCookie(COOKIE_ACESSO_CANAL_DENUNCIAS, valorCookieAcessoNoLogin(accessToken), {
           path: '/',
           maxAge: COOKIE_MAX_AGE_SEG,
           sameSite: 'lax',
@@ -312,6 +318,11 @@ export default function LoginPage() {
         }
 
         setCookie('token', accessToken, {
+          path: '/',
+          maxAge: COOKIE_MAX_AGE_SEG,
+          sameSite: 'lax',
+        })
+        setCookie(COOKIE_ACESSO_CANAL_DENUNCIAS, valorCookieAcessoNoLogin(accessToken, item), {
           path: '/',
           maxAge: COOKIE_MAX_AGE_SEG,
           sameSite: 'lax',
