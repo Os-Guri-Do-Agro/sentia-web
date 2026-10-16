@@ -7,12 +7,12 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/',
-        has: [{ type: 'host', value: 'denuncia\\..*' }],
+        has: [{ type: 'host', value: 'ouvidoria\\..*' }],
         destination: '/denuncia',
       },
       {
         source: '/:slug([a-z0-9-]+)',
-        has: [{ type: 'host', value: 'denuncia\\..*' }],
+        has: [{ type: 'host', value: 'ouvidoria\\..*' }],
         destination: '/denuncia/:slug',
       },
     ]
