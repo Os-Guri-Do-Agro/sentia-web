@@ -4,18 +4,20 @@ const nextConfig: NextConfig = {
   /* config options here */
   reactCompiler: true,
   async rewrites() {
-    return [
-      {
-        source: '/',
-        has: [{ type: 'host', value: 'ouvidoria\\..*' }],
-        destination: '/denuncia',
-      },
-      {
-        source: '/:slug([a-z0-9-]+)',
-        has: [{ type: 'host', value: 'ouvidoria\\..*' }],
-        destination: '/denuncia/:slug',
-      },
-    ]
+    return {
+      beforeFiles: [
+        {
+          source: '/:slug([a-z0-9-]+)',
+          has: [{ type: 'host', value: 'ouvidoria\\..*' }],
+          destination: '/denuncia/:slug',
+        },
+        {
+          source: '/',
+          has: [{ type: 'host', value: 'ouvidoria\\..*' }],
+          destination: '/denuncia',
+        },
+      ],
+    }
   },
   // Expõe USER_ID ao client para o gate de personalização do questionário.
   env: {
