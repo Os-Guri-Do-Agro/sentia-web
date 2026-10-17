@@ -8,12 +8,12 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         {
           source: '/:slug([a-z0-9-]+)',
-          has: [{ type: 'host', value: 'ouvidoria\\..*' }],
+          has: [{ type: 'host', value: 'denuncia\\..*' }],
           destination: '/denuncia/:slug',
         },
         {
           source: '/',
-          has: [{ type: 'host', value: 'ouvidoria\\..*' }],
+          has: [{ type: 'host', value: 'denuncia\\..*' }],
           destination: '/denuncia',
         },
       ],
