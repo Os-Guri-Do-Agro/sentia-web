@@ -96,6 +96,8 @@ export const config = {
     '/settings/:path*',
     '/docs-externos',
     '/docs-externos/:path*',
+    '/atualizacoes-trabalhistas',
+    '/atualizacoes-trabalhistas/:path*',
     '/support',
     '/support/:path*',
   ],

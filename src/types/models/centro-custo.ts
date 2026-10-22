@@ -37,4 +37,6 @@ export interface CentroCusto {
   profissionalHabilitado?: ProfissionalHabilitado | null;
   questionarios?: Questionario[];
   usuariosCentroCusto?: UsuarioCentroCusto[];
+  /** Categorias de atualização trabalhista vinculadas ao centro. O centro não herda as da empresa. */
+  categoriasAtualizacao?: { id: string; codigo: string; nome: string }[] | null;
 }

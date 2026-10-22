@@ -30,4 +30,6 @@ export interface Empresa {
   questionarios?: Questionario[];
   representanteLegal?: RepresentanteLegal | null;
   profissionalHabilitado?: ProfissionalHabilitado | null;
+  /** Categorias de atualização trabalhista vinculadas à empresa. */
+  categoriasAtualizacao?: { id: string; codigo: string; nome: string }[] | null;
 }

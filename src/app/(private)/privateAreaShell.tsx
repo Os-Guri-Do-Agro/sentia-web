@@ -22,6 +22,7 @@ const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/compliance',
   '/treinamentos',
   '/denuncias',
+  '/atualizacoes-trabalhistas',
   '/questionnaire/new/modelo',
   '/questionnaire/new/preview',
   '/questionnaire/new/personalizado/criar',
@@ -152,6 +153,10 @@ export default function PrivateAreaShell({
   )
   const denunciaDetalhe = Boolean(pathname && /^\/denuncias\/[^/]+\/?$/.test(pathname))
   const denunciaPainel = pathname === '/denuncias'
+  const atualizacoesTrabalhistasPath = Boolean(
+    pathname === '/atualizacoes-trabalhistas' ||
+      pathname?.startsWith('/atualizacoes-trabalhistas/'),
+  )
   const treinamentosFlowPath = Boolean(
     pathname?.startsWith('/treinamentos/') &&
       pathname !== '/treinamentos' &&
@@ -184,6 +189,8 @@ export default function PrivateAreaShell({
   ) : denunciaPainel ? (
     <BackOnlyHeader showProfile onBack={() => voltarDenuncias(pathname, router)} />
   ) : treinamentosListHeader ? (
+    <BackOnlyHeader showProfile onBack={() => router.push(ADMIN_HOME_PATH)} />
+  ) : atualizacoesTrabalhistasPath ? (
     <BackOnlyHeader showProfile onBack={() => router.push(ADMIN_HOME_PATH)} />
   ) : treinamentosCertificadoPath ? (
     <BackOnlyHeader
