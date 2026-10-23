@@ -53,8 +53,8 @@ Valores concretos não devem ser commitados; configure no `.env` local e no prov
 
 | Variável                        | Obrigatória              | Descrição                                                                            |
 | ------------------------------- | ------------------------ | ------------------------------------------------------------------------------------ |
-| `SUPABASE_URL`                  | Sim (client + callback)  | URL base do projeto Supabase (ex.: `https://xxx.supabase.co` ou domínio customizado) |
-| `SUPABASE_ANON_KEY`             | Sim                      | Chave anônima (pública) do Supabase                                                  |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Sim (client + callback)  | URL base do projeto Supabase (ex.: `https://xxx.supabase.co` ou domínio customizado) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Sim                      | Chave anônima (pública) do Supabase                                                  |
 | `API_URL`                       | Conforme uso no servidor | Base URL da API backend consumida pelas rotas server-side (`src/app/service/api.ts`) |
 
 

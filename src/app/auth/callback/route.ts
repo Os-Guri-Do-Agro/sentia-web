@@ -27,8 +27,8 @@ export async function GET(request: Request) {
   }
   const next = sanitizePostLoginRedirect(nextRaw)
   const cookiesToSet: Array<{ name: string; value: string; options: CookieOptions }> = []
-  const supabaseUrl = process.env.SUPABASE_URL
-  const supabaseAnonKey = process.env.SUPABASE_ANON_KEY
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
   const applySupabaseCookies = (
     response: NextResponse,
