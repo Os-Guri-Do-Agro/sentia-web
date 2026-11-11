@@ -64,7 +64,10 @@ export default function RadioPopoverSelect({
   const comErro = Boolean(erro)
   const erroId = `${id}-erro`
 
-  const rotuloSelecionado = options.find((o) => o.value === value)?.label ?? ''
+  /** Valor vazio usa o placeholder no trigger (ex.: "Tipo"), mesmo com opção "Todos". */
+  const rotuloSelecionado = value
+    ? (options.find((o) => o.value === value)?.label ?? '')
+    : ''
 
   const atualizarAberto = (open: boolean) => {
     if (disabled) return
@@ -193,11 +196,7 @@ export default function RadioPopoverSelect({
             : `cursor-pointer ${comErro ? 'border-red-300 focus:border-red-400 focus:ring-red-100' : ''}`
         }`}
         style={{
-          color: disabled
-            ? undefined
-            : rotuloSelecionado
-              ? colors.black
-              : colors.grayMuted,
+          color: disabled ? undefined : colors.black,
         }}
       >
         <span className="truncate">{rotuloSelecionado || placeholder}</span>
@@ -262,7 +261,7 @@ export default function RadioPopoverSelect({
                       role="option"
                       aria-selected={selected}
                       className="flex w-full cursor-pointer items-center gap-2.5 rounded-md border-0 bg-transparent p-0 text-left text-sm leading-snug outline-none hover:bg-black/[0.03]"
-                      style={{ color: selected ? colors.blue : colors.grayText }}
+                      style={{ color: selected ? colors.blue : colors.black }}
                       onMouseDown={(e) => e.preventDefault()}
                       onClick={(e) => {
                         e.preventDefault()

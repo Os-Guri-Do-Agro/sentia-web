@@ -53,7 +53,7 @@ const menu: {
 }[] = [
     { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
     { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
-    { name: 'Laudos NR1', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
+    { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
     { name: 'Compliance', href: '/compliance', Icon: IconeExposicao, adminOnly: true },
     { name: 'Denúncias', href: '/denuncias', Icon: IconeDenuncias, adminOnly: true, canalDenuncias: true },
     { name: 'Atualizações Trabalhistas', href: '/atualizacoes-trabalhistas', Icon: IconeAtualizacoesTrabalhistas, adminOnly: true },

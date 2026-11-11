@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import { useRouter } from 'next/navigation'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { colors } from '../../../colors'
 import Button from '../../../components/ui/appButton'
 import QuestTableList, {
@@ -16,16 +16,24 @@ import { registrarCtaNovoQuestionario, useRegistrarUsoPlataformaMount } from '@/
 import PaginationControls from './PaginationControls'
 import QuestionarioRelatorioFilterBar, {
   type RelatorioFiltro,
+  type RelatorioTipoFiltro,
 } from './QuestionarioRelatorioFilterBar'
 import CombinarRelatoriosSucessoBanner from './CombinarRelatoriosSucessoBanner'
 import { PaginatedResponse } from '@/app/service/paginetedResponse'
 import { mapQuestionarioToQuestTableRow } from '@/app/service/questionarioListMap'
 import AppLoading from '@/app/components/ui/appLoading'
+import type { RadioPopoverSelectOption } from '@/app/components/ui/radioPopoverSelect'
+import type { AcessoVinculo } from '@/types/api/acesso-vinculos'
+import { extrairData } from '@/utils/extrairData'
 
 const PAGE_SIZE = 10
 const PAGE_CONTENT_CLASS = 'w-full max-w-6xl px-4'
 
-function buildPaginadoUrl(filtro: RelatorioFiltro, page: number): string {
+function buildPaginadoUrl(
+  filtro: RelatorioFiltro,
+  page: number,
+  extras?: { tipo?: RelatorioTipoFiltro; createdBy?: string },
+): string {
   const qs = new URLSearchParams({
     page: String(page),
     pageSize: String(PAGE_SIZE),
@@ -46,6 +54,9 @@ function buildPaginadoUrl(filtro: RelatorioFiltro, page: number): string {
       break
   }
 
+  if (extras?.tipo) qs.set('tipo', extras.tipo)
+  if (extras?.createdBy) qs.set('createdBy', extras.createdBy)
+
   return `/api/questionario/paginado?${qs.toString()}`
 }
 
@@ -54,6 +65,9 @@ export default function ListQuestionsClient() {
   const router = useRouter()
   const [page, setPage] = useState(1)
   const [filtro, setFiltro] = useState<RelatorioFiltro>('todos')
+  const [tipo, setTipo] = useState<RelatorioTipoFiltro>('')
+  /** ID do vínculo (`/api/acesso/vinculos`). */
+  const [responsavelId, setResponsavelId] = useState('')
 
   const [quests, setQuests] = useState<QuestTableRow[]>([])
   const [totalPages, setTotalPages] = useState(1)
@@ -64,10 +78,54 @@ export default function ListQuestionsClient() {
   const [combinarSucessoVisivel, setCombinarSucessoVisivel] = useState(false)
   /** Existe ao menos um questionário finalizado (ativo ou inativo); evita abas quando o total é zero nos dois */
   const [hasAnyQuestionarioFinalizado, setHasAnyQuestionarioFinalizado] = useState<boolean | null>(null)
+  const [vinculos, setVinculos] = useState<AcessoVinculo[]>([])
+
+  const nomeResponsavelSelecionado = useMemo(() => {
+    if (!responsavelId) return ''
+    return vinculos.find((v) => v.id === responsavelId)?.nome?.trim() || ''
+  }, [responsavelId, vinculos])
+
+  const temFiltroExtra = Boolean(tipo || responsavelId)
 
   const setFiltroTab = useCallback((nextFiltro: RelatorioFiltro) => {
     setFiltro(nextFiltro)
     setPage(1)
+  }, [])
+
+  const setTipoFiltro = useCallback((next: RelatorioTipoFiltro) => {
+    setTipo(next)
+    setPage(1)
+  }, [])
+
+  const setResponsavelFiltro = useCallback((next: string) => {
+    setResponsavelId(next)
+    setPage(1)
+  }, [])
+
+  const limparFiltrosExtra = useCallback(() => {
+    setTipo('')
+    setResponsavelId('')
+    setPage(1)
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    async function carregarVinculos() {
+      try {
+        const raw = await nextClient<AcessoVinculo[] | { data: AcessoVinculo[] }>(
+          '/api/acesso/vinculos',
+        )
+        if (cancelled) return
+        const lista = extrairData(raw)
+        setVinculos(Array.isArray(lista) ? lista : [])
+      } catch {
+        if (!cancelled) setVinculos([])
+      }
+    }
+    void carregarVinculos()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const load = useCallback(async () => {
@@ -75,7 +133,10 @@ export default function ListQuestionsClient() {
     setError(null)
     try {
       const res = await nextClient<PaginatedResponse<QuestionarioApi>>(
-        buildPaginadoUrl(filtro, page),
+        buildPaginadoUrl(filtro, page, {
+          tipo: tipo || undefined,
+          createdBy: nomeResponsavelSelecionado || undefined,
+        }),
       )
       const itens = res.data.itens ?? []
       const total = typeof res.data.total === 'number' ? res.data.total : itens.length
@@ -102,15 +163,27 @@ export default function ListQuestionsClient() {
     } finally {
       setLoading(false)
     }
-  }, [page, filtro])
+  }, [page, filtro, tipo, nomeResponsavelSelecionado])
 
   useEffect(() => {
     load()
   }, [load])
 
+  const opcoesResponsavel = useMemo<RadioPopoverSelectOption[]>(
+    () => [
+      { value: '', label: 'Todos' },
+      ...vinculos.map((v) => ({
+        value: v.id,
+        label: v.nome?.trim() || 'Sem nome',
+      })),
+    ],
+    [vinculos],
+  )
+
   const listaVaziaReal = !loading && !error && totalCount === 0
   const mostrarTituloENovo = hasAnyQuestionarioFinalizado === true
   const mostrarAbasFiltro = hasAnyQuestionarioFinalizado === true
+  const listaVaziaPorFiltro = listaVaziaReal && mostrarAbasFiltro && temFiltroExtra
 
   async function handleDelete(q: QuestTableRow) {
     setDeleting(true)
@@ -149,6 +222,12 @@ export default function ListQuestionsClient() {
         <QuestionarioRelatorioFilterBar
           filtro={filtro}
           onChange={setFiltroTab}
+          tipo={tipo}
+          onTipoChange={setTipoFiltro}
+          responsavel={responsavelId}
+          onResponsavelChange={setResponsavelFiltro}
+          opcoesResponsavel={opcoesResponsavel}
+          onLimparFiltros={limparFiltrosExtra}
           className={`mb-4 ${PAGE_CONTENT_CLASS}`}
         />
       ) : null}
@@ -169,7 +248,23 @@ export default function ListQuestionsClient() {
           />
         ) : listaVaziaReal ? (
           mostrarAbasFiltro ? (
-            <QuestTableEmptyState />
+            listaVaziaPorFiltro ? (
+              <div className="flex flex-col items-center py-16 text-center">
+                <p className="text-base font-medium" style={{ color: colors.black }}>
+                  Nenhum relatório encontrado com esses filtros.
+                </p>
+                <button
+                  type="button"
+                  onClick={limparFiltrosExtra}
+                  className="mt-3 cursor-pointer text-sm font-medium underline-offset-2 hover:underline"
+                  style={{ color: colors.blue }}
+                >
+                  Limpar filtros
+                </button>
+              </div>
+            ) : (
+              <QuestTableEmptyState />
+            )
           ) : (
             <div className="flex flex-col items-center py-12">
               <div className="flex flex-col items-center text-center">

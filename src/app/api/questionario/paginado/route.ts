@@ -26,6 +26,14 @@ export async function GET(request: Request) {
     if (situacao) {
       qs.set('situacao', situacao)
     }
+    const tipo = searchParams.get('tipo')?.trim()
+    if (tipo) {
+      qs.set('tipo', tipo)
+    }
+    const createdBy = searchParams.get('createdBy')?.trim()
+    if (createdBy) {
+      qs.set('createdBy', createdBy)
+    }
     const data = await api(`/questionario/paginado?${qs.toString()}`, { method: 'GET' })
     return NextResponse.json(data)
   } catch (error) {
