@@ -16,6 +16,7 @@ import { mapQuestionarioToQuestListItem } from '@/app/service/questionarioListMa
 import { resolveHomeAba } from './constants'
 import MeusPlanosAcaoTab from './MeusPlanosAcaoTab'
 import PainelGeralTab from './PainelGeralTab'
+import ResumoGeralCards from './ResumoGeralCards'
 
 const HOME_LIST_SIZE = 5
 
@@ -61,62 +62,60 @@ function MeusQuestionariosTab() {
 
   return (
     <div
-      className={`flex w-full justify-center overflow-x-hidden p-15 ${
-        estadoVazioHome
-          ? 'min-h-[calc(100vh-4rem)] items-center py-8'
-          : 'min-h-[calc(100vh-4rem)] items-center py-10'
-      }`}
+      className="flex w-full justify-center overflow-x-hidden px-4 py-8 sm:px-6 lg:px-8 xl:px-10"
       style={{ backgroundColor: colors.white }}
     >
-      <HeroCard className="w-full max-w-5xl rounded-[8px] p-7 font-bold shadow-none">
-        {fetchError && (
-          <p className="mb-4 text-center text-sm font-medium" style={{ color: '#b91c1c' }}>
-            {fetchError}
-          </p>
-        )}
+      <div className="flex w-full max-w-7xl flex-col">
+        <ResumoGeralCards semQuestionario={estadoVazioHome} />
 
-        {loading ? (
-          <AppLoading text="Carregando questionários..." />
-        ) : (
-          <>
-            {mostrarTopoHome ? (
-              <div className="mb-6 flex flex-col items-center">
-                <img className="mb-4 h-[64px] w-[64px]" src="/betaProfileMan2.png" alt="" />
+        <HeroCard className="w-full rounded-[8px] p-7 font-bold shadow-none">
+          {fetchError && (
+            <p className="mb-4 text-center text-sm font-medium" style={{ color: '#b91c1c' }}>
+              {fetchError}
+            </p>
+          )}
 
-                <h3 className="text-center text-3xl font-bold text-black">
-                  Acompanhe
-                  <br />
-                  seus questionários
-                </h3>
-                <p className="mt-1 text-sm font-medium text-[#888888]">
-                  Ou crie um novo questionário abaixo
-                </p>
-                <Button
-                  text="Novo questionário"
-                  className="mt-4"
-                  onPress={() => {
-                    registrarCtaNovoQuestionario()
-                    router.push('/questionnaire/new')
+          {loading ? (
+            <AppLoading text="Carregando questionários..." />
+          ) : (
+            <>
+              {mostrarTopoHome ? (
+                <div className="mb-6 flex flex-col items-center">
+                  <img className="mb-4 h-[64px] w-[64px]" src="/betaProfileMan2.png" alt="" />
+
+                  <h3 className="text-center text-3xl font-bold text-black">
+                    Seus questionários
+                  </h3>
+                  <p className="mt-1 text-sm font-medium text-[#888888]">
+                    Acompanhe ou crie novos questionários
+                  </p>
+                  <Button
+                    text="Novo questionário"
+                    className="mt-4"
+                    onPress={() => {
+                      registrarCtaNovoQuestionario()
+                      router.push('/questionnaire/new')
+                    }}
+                    style={{ backgroundColor: colors.blueButton }}
+                    icon={Plus}
+                  />
+                </div>
+              ) : null}
+
+              <div className={estadoVazioHome ? '' : 'pb-[72px]'}>
+                <QuestList
+                  quests={quests}
+                  showVerTodosLink
+                  onApagarRelatorio={handleDelete}
+                  onFinalizar={() => {
+                    load()
                   }}
-                  style={{ backgroundColor: colors.blueButton }}
-                  icon={Plus}
                 />
               </div>
-            ) : null}
-
-            <div className={estadoVazioHome ? '' : 'pb-[72px]'}>
-              <QuestList
-                quests={quests}
-                showVerTodosLink
-                onApagarRelatorio={handleDelete}
-                onFinalizar={() => {
-                  load()
-                }}
-              />
-            </div>
-          </>
-        )}
-      </HeroCard>
+            </>
+          )}
+        </HeroCard>
+      </div>
     </div>
   )
 }

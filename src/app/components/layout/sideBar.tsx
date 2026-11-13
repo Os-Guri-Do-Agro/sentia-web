@@ -53,13 +53,13 @@ const menu: {
 }[] = [
     { name: 'Home', href: '/home', Icon: IconeHome, adminOnly: true },
     { name: 'Home', href: USER_HOME_PATH, Icon: IconeHome, userOnly: true },
-    { name: 'Relatórios', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
+    { name: 'Questionários', href: '/questionnaire/list', Icon: IconeRelatorios, adminOnly: true },
     { name: 'Compliance', href: '/compliance', Icon: IconeExposicao, adminOnly: true },
     { name: 'Denúncias', href: '/denuncias', Icon: IconeDenuncias, adminOnly: true, canalDenuncias: true },
     { name: 'Atualizações Trabalhistas', href: '/atualizacoes-trabalhistas', Icon: IconeAtualizacoesTrabalhistas, adminOnly: true },
     { name: 'Treinamentos', href: '/treinamentos', Icon: IconeTreinamentos, adminOnly: true },
-    { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
-    { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
+    // { name: 'Guias produto', href: '/guias-produto', Icon: IconeGuiasProduto, adminOnly: true },
+    // { name: 'Docs externos', href: '/docs-externos', Icon: IconeDocsExternos, adminOnly: true },
     { name: 'Configurações', href: '/settings', Icon: IconeConfiguracoes },
     { name: 'Suporte', href: '/support', Icon: IconeSuporte },
   ]

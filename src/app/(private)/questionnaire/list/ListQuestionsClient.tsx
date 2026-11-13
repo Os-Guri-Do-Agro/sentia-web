@@ -206,10 +206,10 @@ export default function ListQuestionsClient() {
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="text-3xl font-bold" style={{ color: colors.black }}>
-                Seus relatórios
+                Seus questionários
               </h2>
               <span className=" block text-sm font-medium" style={{ color: colors.gray }}>
-                Lista completa dos seus relatórios
+                Lista completa de status e respostas de seus questionários
               </span>
             </div>
             <Link href="/questionnaire/new" className="shrink-0" onClick={registrarCtaNovoQuestionario}>

@@ -1,8 +1,8 @@
 export type HomeAbaId = 'questionarios' | 'painel' | 'planos-acao'
 
 export const ABAS_HOME: { id: HomeAbaId; label: string }[] = [
-  { id: 'questionarios', label: 'Meus Questionários' },
-  { id: 'painel', label: 'Painel Geral de controle' },
+  { id: 'questionarios', label: 'Resumo Geral' },
+  { id: 'painel', label: 'Painel de controle' },
   { id: 'planos-acao', label: 'Meus Planos de Ação' },
 ]
 

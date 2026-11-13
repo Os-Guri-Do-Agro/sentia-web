@@ -30,7 +30,7 @@ export default function CombinarRelatorioAvisoModal({
             </Modal.Header>
             <Modal.Body>
               <p className="text-start text-[15px] leading-[1.35]" style={{ color: colors.black }}>
-                Só é possível combinar relatórios NR-1 já finalizados. Outros tipos de questionário
+                Só é possível combinar questionários NR-1 já finalizados. Outros tipos de questionário
                 e relatórios em aberto não entram na combinação.
                 <br />
                 Em alternativa pode esperar finalizar ou fazer esse passo manualmente.

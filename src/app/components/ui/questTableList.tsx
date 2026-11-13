@@ -110,8 +110,8 @@ function QuestTableCreatedBySlot({
         <span
           className={`inline-flex ${CREATED_BY_BADGE_SLOT_CLASS} items-center justify-center rounded-full border-[#3C70ED] border-1`}
           style={{ backgroundColor: '#F5F5F5', color: colors.black }}
-          title="Relatório combinado"
-          aria-label="Relatório combinado"
+          title="Questionário combinado"
+          aria-label="Questionário combinado"
         >
           <IconeCombinarRelatorio className="size-6 shrink-0 text-[#3C70ED]" aria-hidden />
         </span>
@@ -146,7 +146,7 @@ function QuestTableHeader() {
     >
       <span aria-hidden />
       <span aria-hidden />
-      <span className="text-xs font-medium uppercase tracking-wide">Nome relatório</span>
+      <span className="text-xs font-medium uppercase tracking-wide">Nome questionário</span>
       <span className="text-xs font-medium uppercase tracking-wide">Tipo</span>
       <span className="text-xs font-medium uppercase tracking-wide">Lançamento</span>
       <span className="text-xs font-medium uppercase tracking-wide">Respostas</span>
@@ -201,8 +201,8 @@ function QuestTableSelectionBar({
 }) {
   const label =
     selectedCount === 1
-      ? '1 Relatório selecionado'
-      : `${selectedCount} Relatórios selecionados`
+      ? '1 Questionário selecionado'
+      : `${selectedCount} Questionários selecionados`
   const podeCombinar = selectedCount > 1
 
   return (
@@ -323,7 +323,7 @@ export default function QuestTableList({
   async function handleCombinar(titulo: string) {
     const questionarioIds = Array.from(selectedIds)
     if (questionarioIds.length < 2) {
-      toast.danger('Selecione ao menos dois relatórios para combinar.')
+      toast.danger('Selecione ao menos dois questionários para combinar.')
       throw new Error('Seleção insuficiente')
     }
 
@@ -335,7 +335,7 @@ export default function QuestTableList({
       setSelectedIds(new Set())
       await onCombinarSuccess?.()
     } catch (e) {
-      toast.danger(e instanceof Error ? e.message : 'Falha ao combinar os relatórios.')
+      toast.danger(e instanceof Error ? e.message : 'Falha ao combinar os questionários.')
       throw e
     }
   }

@@ -5,7 +5,6 @@ import { ArrowLeft } from 'lucide-react'
 import { colors } from '@/app/colors'
 import UserProfileDropdown from '@/app/components/layout/userProfileDropdown'
 import { ADMIN_HOME_PATH } from '@/app/service/auth'
-import { homeAbaHref } from '@/app/(private)/home/constants'
 import {
   HREF_DOCUMENTOS_TRABALHISTAS,
   HREF_INSIGHTS_RISCOS,
@@ -45,7 +44,7 @@ export default function InsightsDreHeader() {
       return
     }
     if (relatorioCompliance) {
-      router.push(homeAbaHref('painel'))
+      router.back()
       return
     }
     router.push(ADMIN_HOME_PATH)

@@ -25,6 +25,7 @@ import {
 } from './constants'
 import MenuInsightsDre from './MenuInsightsDre'
 import { extrairData } from '@/utils/extrairData'
+import { corBarraCobertura } from '@/utils/corBarraProgresso'
 import { IconeExposicao } from '@/icons/icons'
 import { useEscopoExposicao } from './useEscopoExposicao'
 import { useRegistrarUsoPlataformaMount } from '@/app/service/registrarUsoPlataforma'
@@ -63,11 +64,6 @@ function recalcularCobertura(categorias: DocumentosTrabalhistasResponse['categor
   }
 }
 
-function corBarraCobertura(percentual: number): string {
-  if (percentual <= 39) return '#E21571'
-  if (percentual <= 60) return '#EA580C'
-  return APP_CHECKBOX_GREEN
-}
 
 function BlocoSkeleton({ className = '' }: { className?: string }) {
   return <div className={`animate-pulse rounded bg-slate-200 ${className}`} aria-hidden />
