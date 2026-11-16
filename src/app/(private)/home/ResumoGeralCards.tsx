@@ -15,9 +15,8 @@ import { registrarCtaNovoQuestionario } from '@/app/service/registrarUsoPlatafor
 import type { DocumentosTrabalhistasResponse } from '@/types/api/documento-trabalhista'
 import type { ImpactoFinanceiroData } from '@/types/api/impacto-financeiro'
 import type { InsightsRiscosData } from '@/types/api/insights-riscos'
-import type { VisaoGeralDenuncias } from '@/types/denunciaPainel'
+import type { DenunciaCardHome } from '@/types/denunciaPainel'
 import type { RelatorioComplianceTipo } from '@/app/(private)/relatorios/constants'
-import { normalizarVisao } from '@/app/(private)/denuncias/normalizar'
 import { extrairData } from '@/utils/extrairData'
 import { formatarMoedaCompacta } from '@/utils/formatarMoedaCompacta'
 import { corBarraCobertura } from '@/utils/corBarraProgresso'
@@ -37,7 +36,7 @@ type MetricasResumo = {
   pctNr1: number
   pctDocumentos: number
   scoreInsights: number
-  denunciasNaoIniciadas: number
+  denunciasNaoResolvidas: number
   denunciasTempoMedioRespostaDias: number
 }
 
@@ -494,7 +493,7 @@ export default function ResumoGeralCards({
     pctNr1: 0,
     pctDocumentos: 0,
     scoreInsights: 0,
-    denunciasNaoIniciadas: 0,
+    denunciasNaoResolvidas: 0,
     denunciasTempoMedioRespostaDias: 0,
   })
   const [semQuestionarioApi, setSemQuestionarioApi] = useState(false)
@@ -520,7 +519,7 @@ export default function ResumoGeralCards({
           `/api/questionario/insights-riscos?dataReferencia=${dataRef}`,
         ),
         acessoDenuncias
-          ? nextClient<unknown>('/api/denuncia/painel/visao-geral')
+          ? nextClient<DenunciaCardHome | { data: DenunciaCardHome }>('/api/denuncia/card')
           : Promise.resolve(null),
       ])
 
@@ -528,7 +527,7 @@ export default function ResumoGeralCards({
       let pctNr1 = 0
       let pctDocumentos = 0
       let scoreInsights = 0
-      let denunciasNaoIniciadas = 0
+      let denunciasNaoResolvidas = 0
       let denunciasTempoMedioRespostaDias = 0
       let semQuestApi = false
 
@@ -558,9 +557,9 @@ export default function ResumoGeralCards({
       }
 
       if (acessoDenuncias && denuncias.status === 'fulfilled' && denuncias.value != null) {
-        const visao: VisaoGeralDenuncias = normalizarVisao(denuncias.value)
-        denunciasNaoIniciadas = visao.naoIniciadas
-        denunciasTempoMedioRespostaDias = visao.tempoMedioRespostaDias
+        const card = extrairData(denuncias.value)
+        denunciasNaoResolvidas = card.naoResolvidas ?? 0
+        denunciasTempoMedioRespostaDias = card.tempoMedioRespostaDias ?? 0
       }
 
       setSemQuestionarioApi(semQuestApi)
@@ -569,7 +568,7 @@ export default function ResumoGeralCards({
         pctNr1,
         pctDocumentos,
         scoreInsights,
-        denunciasNaoIniciadas,
+        denunciasNaoResolvidas,
         denunciasTempoMedioRespostaDias,
       })
     } finally {
@@ -637,7 +636,7 @@ export default function ResumoGeralCards({
             valorNode={
               <div className="flex items-end justify-between gap-1">
                 <p className="text-2xl font-bold leading-none tracking-tight text-black 2xl:text-[2rem]">
-                  {metricas.denunciasNaoIniciadas}
+                  {metricas.denunciasNaoResolvidas}
                 </p>
                 <span className="shrink-0 pb-0.5 text-[10px] font-semibold text-black 2xl:text-xs">
                   não resolvidas

@@ -64,6 +64,12 @@ export type VisaoGeralDenuncias = {
   requeremAtencao: DenunciaListaItem[]
 }
 
+/** Card Denúncias do Resumo Geral (home). */
+export type DenunciaCardHome = {
+  naoResolvidas: number
+  tempoMedioRespostaDias: number
+}
+
 export type EtapaPainel = {
   etapa: EtapaPainelId | string
   titulo: string
