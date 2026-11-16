@@ -60,6 +60,7 @@ export type VisaoGeralDenuncias = {
   concluidas: number
   arquivadas: number
   taxaResolucao: number
+  tempoMedioRespostaDias: number
   requeremAtencao: DenunciaListaItem[]
 }
 

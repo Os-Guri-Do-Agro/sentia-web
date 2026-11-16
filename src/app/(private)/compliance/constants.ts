@@ -23,6 +23,7 @@ export function insightsDreAbaHref(aba: InsightsDreAbaId): string {
   return `/compliance?aba=${aba}`
 }
 
+export const HREF_VISAO_GERAL = insightsDreAbaHref('visao-geral')
 export const HREF_DOCUMENTOS_TRABALHISTAS = insightsDreAbaHref('documentos-trabalhistas')
 export const HREF_TRANSPARENCIA_SALARIAL = insightsDreAbaHref('transparencia-salarial')
 export const HREF_INSIGHTS_RISCOS = insightsDreAbaHref('insights-riscos')

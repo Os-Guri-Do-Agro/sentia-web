@@ -109,6 +109,7 @@ export function normalizarVisao(payload: unknown): VisaoGeralDenuncias {
     concluidas: numero(bruto.concluidas) ?? 0,
     arquivadas: numero(bruto.arquivadas) ?? 0,
     taxaResolucao: numero(bruto.taxaResolucao) ?? 0,
+    tempoMedioRespostaDias: numero(bruto.tempoMedioRespostaDias) ?? 0,
     requeremAtencao,
   }
 }

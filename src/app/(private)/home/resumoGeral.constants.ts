@@ -5,17 +5,25 @@ import {
 import {
   HREF_DOCUMENTOS_TRABALHISTAS,
   HREF_INSIGHTS_RISCOS,
+  HREF_VISAO_GERAL,
 } from '@/app/(private)/compliance/constants'
 
-export type ResumoGeralModalId = 'nr1' | 'documentos' | 'insights' | 'relatorios'
+export type ResumoGeralModalId =
+  | 'exposicao'
+  | 'nr1'
+  | 'documentos'
+  | 'insights'
+  | 'denuncias'
+  | 'relatorios'
 
-export const RESUMO_CARD_CORES = {
-  nr1Bg: '#FEE8EF',
-  documentosBg: '#E9E0FC',
-  insightsBg: '#DDF1FD',
-  /** Fundo dos cards no empty state (sem questionário). */
-  emptyBg: '#EBEBEB',
-} as const
+/** Fundo dos cards no empty state (sem questionário). Exposição e Relatórios não usam. */
+export const RESUMO_CARD_EMPTY_BG = '#EBEBEB'
+
+/** Trilha da barra no empty state (branco sobre o card #EBEBEB). */
+export const RESUMO_BARRA_EMPTY_TRACK = '#FFFFFF'
+
+/** Trilha da barra em cards brancos. */
+export const RESUMO_BARRA_TRACK = '#E5E7EB'
 
 export type ResumoGeralModalConteudo = {
   id: ResumoGeralModalId
@@ -30,6 +38,16 @@ export const RESUMO_GERAL_MODAIS: Record<
   Exclude<ResumoGeralModalId, 'relatorios'>,
   ResumoGeralModalConteudo
 > = {
+  exposicao: {
+    id: 'exposicao',
+    titulo: 'Exposição estimada',
+    sobre: [
+      'Quanto os riscos trabalhistas evitáveis ainda podem estar custando à margem da sua empresa por ano.',
+    ],
+    itensModulo: ['Autuações', 'Impacto trabalhista', 'Já protegido pela Sentia'],
+    hrefPagina: HREF_VISAO_GERAL,
+    labelAcao: 'Ver exposição completa',
+  },
   nr1: {
     id: 'nr1',
     titulo: 'Adequação à NR1',
@@ -72,17 +90,36 @@ export const RESUMO_GERAL_MODAIS: Record<
     hrefPagina: HREF_INSIGHTS_RISCOS,
     labelAcao: 'Ir para página',
   },
+  denuncias: {
+    id: 'denuncias',
+    titulo: 'Denúncias',
+    sobre: [
+      'Acompanhe as denúncias recebidas pelo canal e responda dentro do prazo.',
+      'O canal é obrigatório pela Lei 14.457/2022.',
+    ],
+    itensModulo: [
+      'Em análise',
+      'Respondidas',
+      'Sem resposta',
+      'Tempo médio de resposta',
+    ],
+    hrefPagina: '/denuncias',
+    labelAcao: 'Ver denúncias',
+  },
 }
 
 export const RELATORIOS_MODAL_OPCOES: {
   tipo: RelatorioComplianceTipo
   label: string
   href: string
+  /** Sem questionário NR1, a opção fica desabilitada no empty state. */
+  requerQuestionarioNr1?: boolean
 }[] = [
   {
     tipo: 'insights-riscos',
     label: RELATORIOS_COMPLIANCE['insights-riscos'].nomeTitulo,
     href: RELATORIOS_COMPLIANCE['insights-riscos'].href,
+    requerQuestionarioNr1: true,
   },
   {
     tipo: 'exposicao-financeira',
@@ -93,11 +130,13 @@ export const RELATORIOS_MODAL_OPCOES: {
     tipo: 'transparencia-salarial',
     label: 'Transparência Salarial',
     href: RELATORIOS_COMPLIANCE['transparencia-salarial'].href,
+    requerQuestionarioNr1: true,
   },
   {
     tipo: 'documentos-trabalhistas',
     label: RELATORIOS_COMPLIANCE['documentos-trabalhistas'].nomeTitulo,
     href: RELATORIOS_COMPLIANCE['documentos-trabalhistas'].href,
+    requerQuestionarioNr1: true,
   },
 ]
 

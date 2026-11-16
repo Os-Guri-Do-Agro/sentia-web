@@ -15,6 +15,7 @@ import { isPlanoAcaoDetalhePath } from '@/app/components/plano-acao/planoAcaoPat
 import ProfileSetupModals from '@/app/components/auth/profileSetupModals'
 import Sidebar from '@/app/components/layout/sideBar'
 import { ADMIN_HOME_PATH } from '@/app/service/auth'
+import { PrivateAreaProvider } from './privateAreaContext'
 
 const PATHS_WITHOUT_SIDEBAR: readonly string[] = [
   '/relatorio',
@@ -210,25 +211,27 @@ export default function PrivateAreaShell({
   )
 
   return (
-    <div className="private-area-shell h-screen overflow-hidden">
-      <PrivateRoleGuard />
-      <ProfileSetupModals />
-      {/* Mantém o Sidebar montado (só oculta) para não perder logo/estado ao ir a rotas sem menu. */}
-      <div data-pdf-chrome className={noSidebar ? 'hidden' : undefined}>
-        <Sidebar isAdmin={isAdmin} acessoCanalDenuncias={acessoCanalDenuncias} />
+    <PrivateAreaProvider isAdmin={isAdmin} acessoCanalDenuncias={acessoCanalDenuncias}>
+      <div className="private-area-shell h-screen overflow-hidden">
+        <PrivateRoleGuard />
+        <ProfileSetupModals />
+        {/* Mantém o Sidebar montado (só oculta) para não perder logo/estado ao ir a rotas sem menu. */}
+        <div data-pdf-chrome className={noSidebar ? 'hidden' : undefined}>
+          <Sidebar isAdmin={isAdmin} acessoCanalDenuncias={acessoCanalDenuncias} />
+        </div>
+        <div className={`${noSidebar ? '' : 'ml-64 '}flex h-full min-h-0 flex-col`}>
+          <div data-pdf-chrome>{topBar}</div>
+          <main
+            className={`scrollbar-thin min-h-0 flex-1 overflow-x-hidden ${
+              treinamentosCertificadoPath
+                ? 'overflow-hidden bg-[#EBEBEB]'
+                : 'overflow-y-auto bg-white'
+            }`}
+          >
+            {children}
+          </main>
+        </div>
       </div>
-      <div className={`${noSidebar ? '' : 'ml-64 '}flex h-full min-h-0 flex-col`}>
-        <div data-pdf-chrome>{topBar}</div>
-        <main
-          className={`scrollbar-thin min-h-0 flex-1 overflow-x-hidden ${
-            treinamentosCertificadoPath
-              ? 'overflow-hidden bg-[#EBEBEB]'
-              : 'overflow-y-auto bg-white'
-          }`}
-        >
-          {children}
-        </main>
-      </div>
-    </div>
+    </PrivateAreaProvider>
   )
 }
