@@ -17,12 +17,16 @@ export async function GET(request: Request) {
 
   if (tipo === 'MENSAL') {
     const ano = Number(searchParams.get('ano'))
-    const mes = Number(searchParams.get('mes'))
     if (!Number.isInteger(ano) || ano < 2000 || ano > 2100) return periodoInvalido()
-    if (!Number.isInteger(mes) || mes < 1 || mes > 12) return periodoInvalido()
     qs.set('tipo', 'MENSAL')
     qs.set('ano', String(ano))
-    qs.set('mes', String(mes))
+    // Sem mes (ou mes=todos) = ano inteiro.
+    const mesRaw = searchParams.get('mes')?.trim()
+    if (mesRaw && mesRaw !== 'todos') {
+      const mes = Number(mesRaw)
+      if (!Number.isInteger(mes) || mes < 1 || mes > 12) return periodoInvalido()
+      qs.set('mes', String(mes))
+    }
   } else if (tipo === 'CUSTOMIZADO') {
     const dataInicio = searchParams.get('dataInicio')?.trim() ?? ''
     const dataFim = searchParams.get('dataFim')?.trim() ?? ''

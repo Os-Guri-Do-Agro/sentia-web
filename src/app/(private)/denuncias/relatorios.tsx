@@ -33,7 +33,12 @@ export default function RelatoriosDenuncia() {
   const hoje = useMemo(() => hojeSaoPaulo(), [])
   const tipo: TipoRelatorio = searchParams.get('tipo') === 'CUSTOMIZADO' ? 'CUSTOMIZADO' : 'MENSAL'
   const ano = numeroOu(searchParams.get('ano'), hoje.ano)
-  const mes = Math.min(12, Math.max(1, numeroOu(searchParams.get('mes'), hoje.mes)))
+  const mesParam = searchParams.get('mes')
+  /** Default do mensal: ano inteiro (Todos). Só usa mês se vier 1–12 na URL. */
+  const mes =
+    tipo === 'MENSAL' && mesParam != null && mesParam !== '' && mesParam !== 'todos'
+      ? Math.min(12, Math.max(1, numeroOu(mesParam, hoje.mes)))
+      : null
   const dataInicio = searchParams.get('dataInicio')
   const dataFim = searchParams.get('dataFim')
   const [dados, setDados] = useState<RelatorioDenuncias | null>(null)
@@ -63,7 +68,7 @@ export default function RelatoriosDenuncia() {
     (parcial: {
       tipo?: TipoRelatorio
       ano?: number
-      mes?: number
+      mes?: number | null
       dataInicio?: string | null
       dataFim?: string | null
       emissao?: boolean
@@ -76,12 +81,12 @@ export default function RelatoriosDenuncia() {
         qs.set('emissao', '1')
       }
       const proximoAno = parcial.ano ?? ano
-      const proximoMes = parcial.mes ?? mes
+      const proximoMes = parcial.mes === undefined ? mes : parcial.mes
       const inicio = parcial.dataInicio === undefined ? dataInicio : parcial.dataInicio
       const fim = parcial.dataFim === undefined ? dataFim : parcial.dataFim
       if (proximoTipo === 'MENSAL') {
         qs.set('ano', String(proximoAno))
-        qs.set('mes', String(proximoMes))
+        qs.set('mes', proximoMes == null ? 'todos' : String(proximoMes))
       } else {
         if (inicio) qs.set('dataInicio', inicio)
         if (fim) qs.set('dataFim', fim)
@@ -108,7 +113,8 @@ export default function RelatoriosDenuncia() {
       const qs = new URLSearchParams({ tipo })
       if (tipo === 'MENSAL') {
         qs.set('ano', String(ano))
-        qs.set('mes', String(mes))
+        if (mes != null) qs.set('mes', String(mes))
+        else qs.set('mes', 'todos')
       } else if (dataInicio && dataFim) {
         qs.set('dataInicio', paraApi(dataInicio))
         qs.set('dataFim', paraApi(dataFim))
@@ -130,9 +136,11 @@ export default function RelatoriosDenuncia() {
     if (!relatorioRef.current) return
     setBaixando(true)
     try {
-      await baixarElementoComoPdfA4(relatorioRef.current, `relatorio-canal-denuncias-${ano}-${mes}`, {
-        igualATela: true,
-      })
+      await baixarElementoComoPdfA4(
+        relatorioRef.current,
+        `relatorio-canal-denuncias-${ano}-${mes ?? 'todos'}`,
+        { igualATela: true },
+      )
     } catch (error) {
       toast.danger(extrairMensagemErro(error, 'Não foi possível baixar o relatório'))
     } finally {
@@ -142,7 +150,9 @@ export default function RelatoriosDenuncia() {
 
   const rotuloPeriodo =
     tipo === 'MENSAL'
-      ? `${nomeMes(mes)} ${ano}`
+      ? mes == null
+        ? `Todos ${ano}`
+        : `${nomeMes(mes)} ${ano}`
       : dataInicio && dataFim
         ? `${formatarExibicao(dataInicio)} — ${formatarExibicao(dataFim)}`
         : 'Selecione o período'
@@ -246,7 +256,11 @@ export default function RelatoriosDenuncia() {
                         key={id}
                         type="button"
                         onClick={() => {
-                          navegar({ tipo: id, emissao: false })
+                          navegar({
+                            tipo: id,
+                            mes: id === 'MENSAL' ? null : undefined,
+                            emissao: false,
+                          })
                           setPopover(null)
                         }}
                         className="flex w-full cursor-pointer items-center gap-2.5 bg-transparent p-0 text-left text-sm"
@@ -477,13 +491,14 @@ function SeletorMes({
   onSelecionar,
 }: {
   ano: number
-  mes: number
-  onSelecionar: (ano: number, mes: number) => void
+  mes: number | null
+  onSelecionar: (ano: number, mes: number | null) => void
 }) {
   const [anoVisivel, setAnoVisivel] = useState(ano)
+  const todosSelecionado = mes == null && anoVisivel === ano
   return (
     <div className="absolute right-0 bottom-full z-20 w-72 translate-y-42 rounded-2xl border border-gray-200 bg-white p-4 shadow-xl">
-      <div className="mb-2 flex items-center justify-center gap-4">
+      <div className="mb-3 flex items-center justify-center gap-4">
         <button type="button" onClick={() => setAnoVisivel((atual) => atual - 1)} className="cursor-pointer p-1 text-black" aria-label="Ano anterior">
           <ChevronLeft size={16} />
         </button>
@@ -492,10 +507,22 @@ function SeletorMes({
           <ChevronRight size={16} />
         </button>
       </div>
+      <button
+        type="button"
+        onClick={() => onSelecionar(anoVisivel, null)}
+        className={`mb-2 w-full cursor-pointer rounded-lg border px-2.5 py-2.5 text-sm ${
+          todosSelecionado
+            ? 'border-transparent font-semibold text-white'
+            : 'border-neutral-200 text-black hover:bg-neutral-100'
+        }`}
+        style={todosSelecionado ? { backgroundColor: colors.blueButton } : undefined}
+      >
+        Todos
+      </button>
       <div className="grid grid-cols-3 gap-2">
         {MESES_CURTOS.map((nome, indice) => {
           const numero = indice + 1
-          const selecionado = anoVisivel === ano && numero === mes
+          const selecionado = anoVisivel === ano && mes != null && numero === mes
           return (
             <button
               key={nome}
