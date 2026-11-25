@@ -9,7 +9,9 @@ import { colors } from '@/app/colors'
 import { useLandingSession } from '@/app/components/landing/useLandingSession'
 import { IconeHome } from '@/icons/icons'
 
-type NavItem = { id: string; label: string }
+type NavItem =
+  | { kind?: 'section'; id: string; label: string }
+  | { kind: 'link'; href: string; label: string }
 
 type LandingMobileMenuProps = {
   open: boolean
@@ -17,7 +19,9 @@ type LandingMobileMenuProps = {
   onClose: () => void
   navItems: NavItem[]
   activeView: string
+  blogPending?: boolean
   onNavigate: (id: string) => void
+  onBlogNavigate?: () => void
 }
 
 export default function LandingMobileMenu({
@@ -26,7 +30,9 @@ export default function LandingMobileMenu({
   onClose,
   navItems,
   activeView,
+  blogPending = false,
   onNavigate,
+  onBlogNavigate,
 }: LandingMobileMenuProps) {
   const { isLoggedIn, homePath, displayName, initials } = useLandingSession()
 
@@ -146,21 +152,40 @@ export default function LandingMobileMenu({
             )}
 
             <nav className="flex flex-col gap-6" aria-label="Principal">
-              {navItems.map(({ id, label }) => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={activeView === id}
-                  className="cursor-pointer border-0 bg-transparent p-0 text-left text-xl font-bold"
-                  style={{ color: colors.black }}
-                  onClick={() => {
-                    onNavigate(id)
-                    onClose()
-                  }}
-                >
-                  {label}
-                </button>
-              ))}
+              {navItems.map((item) =>
+                item.kind === 'link' ? (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className="text-left text-xl font-bold"
+                    style={{
+                      color: colors.black,
+                      textDecoration: blogPending ? 'underline' : undefined,
+                      textUnderlineOffset: blogPending ? '6px' : undefined,
+                    }}
+                    onClick={() => {
+                      onBlogNavigate?.()
+                      onClose()
+                    }}
+                  >
+                    {item.label}
+                  </Link>
+                ) : (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={activeView === item.id}
+                    className="cursor-pointer border-0 bg-transparent p-0 text-left text-xl font-bold"
+                    style={{ color: colors.black }}
+                    onClick={() => {
+                      onNavigate(item.id)
+                      onClose()
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ),
+              )}
             </nav>
           </div>
         </div>

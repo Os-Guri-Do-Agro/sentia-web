@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
 import { colors } from '@/app/colors'
+import { BlogNavLoading } from '@/app/components/blog/blogNavLoading'
 import SectionHero from '@/app/components/landing/sectionHero'
 import SectionPricing from '@/app/components/landing/sectionPricing'
 import SectionSobre from '@/app/components/landing/sectionSobre'
@@ -23,6 +24,14 @@ const NAV_SECTIONS: { id: NavSectionId; label: string }[] = [
   { id: 'solucoes', label: 'Soluções' },
   { id: 'pricing', label: 'Pricing' },
   { id: 'contato', label: 'Contato' },
+]
+
+const NAV_ITEMS: Array<
+  | { kind: 'section'; id: NavSectionId; label: string }
+  | { kind: 'link'; href: string; label: string }
+> = [
+  ...NAV_SECTIONS.map((s) => ({ kind: 'section' as const, ...s })),
+  { kind: 'link', href: '/blog', label: 'Blog' },
 ]
 
 const VIEW_BY_NAV = {
@@ -48,8 +57,10 @@ function BetaInner() {
   const searchParams = useSearchParams()
   const activeView = resolveLandingView(searchParams.get('aba'))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [blogPending, setBlogPending] = useState(false)
 
   const goToView = (view: LandingViewId) => {
+    if (blogPending) return
     if (view === activeView) return
     router.push(landingHref(view))
   }
@@ -66,7 +77,8 @@ function BetaInner() {
   const navActiveUnderline =
     "relative inline-block pb-1 after:pointer-events-none after:absolute after:bottom-0 after:left-1/2 after:h-0.5 after:w-[calc(100%+1.3rem)] after:-translate-x-1/2 after:bg-black after:content-['']"
 
-  const pageBackground = activeView === 'contato' ? colors.white : colors.grayBackground
+  const pageBackground =
+    blogPending || activeView === 'contato' ? colors.white : colors.grayBackground
 
   return (
     <div
@@ -106,17 +118,33 @@ function BetaInner() {
             className="mx-auto hidden max-w-none flex-wrap items-center justify-center gap-8 md:flex"
             aria-label="Principal"
           >
-            {NAV_SECTIONS.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={activeView === id}
-                className={`inline-block shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black sm:text-base ${activeView === id ? navActiveUnderline : 'pb-1'}`}
-                onClick={() => goToView(id)}
-              >
-                {label}
-              </button>
-            ))}
+            {NAV_ITEMS.map((item) =>
+              item.kind === 'link' ? (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  prefetch
+                  onClick={() => setBlogPending(true)}
+                  className={`inline-block shrink-0 text-sm font-semibold text-black sm:text-base ${
+                    blogPending ? navActiveUnderline : 'pb-1'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              ) : (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={!blogPending && activeView === item.id}
+                  className={`inline-block shrink-0 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-black sm:text-base ${
+                    !blogPending && activeView === item.id ? navActiveUnderline : 'pb-1'
+                  }`}
+                  onClick={() => goToView(item.id)}
+                >
+                  {item.label}
+                </button>
+              ),
+            )}
           </nav>
 
           <div className="flex min-w-0 shrink-0 items-center justify-end justify-self-end">
@@ -127,45 +155,58 @@ function BetaInner() {
               open={mobileMenuOpen}
               onOpen={() => setMobileMenuOpen(true)}
               onClose={() => setMobileMenuOpen(false)}
-              navItems={NAV_SECTIONS}
+              navItems={NAV_ITEMS}
               activeView={activeView}
+              blogPending={blogPending}
               onNavigate={(id) => goToView(id as LandingViewId)}
+              onBlogNavigate={() => setBlogPending(true)}
             />
           </div>
         </div>
       </header>
 
-      <img
-        src="/smile.png"
-        alt=""
-        width={280}
-        height={280}
-        className="pointer-events-none fixed bottom-0 right-0 z-8 h-auto w-[min(68vw,32rem)] max-w-none translate-x-[18%] translate-y-[18%] select-none sm:w-[min(88vw,46rem)]"
-      />
+      {!blogPending ? (
+        <img
+          src="/smile.png"
+          alt=""
+          width={280}
+          height={280}
+          className="pointer-events-none fixed bottom-0 right-0 z-8 h-auto w-[min(68vw,32rem)] max-w-none translate-x-[18%] translate-y-[18%] select-none sm:w-[min(88vw,46rem)]"
+        />
+      ) : null}
 
       <div
         id={activeView === 'hero' ? 'inicio' : activeView}
         className={`relative z-10 flex min-h-0 flex-1 flex-col items-stretch gap-5 scroll-mt-[72px] px-5 pb-3 pt-0 sm:items-center sm:px-8 ${
-          activeView === 'hero'
-            ? 'justify-center overflow-y-auto py-4 sm:overflow-visible sm:py-0 md:pb-28'
-            : activeView === 'contato'
-              ? 'justify-center'
-              : activeView === 'pricing'
-                ? 'justify-start overflow-y-auto pt-2 pb-6 sm:justify-center sm:overflow-visible sm:py-0'
-                : 'justify-start'
+          blogPending
+            ? 'justify-center'
+            : activeView === 'hero'
+              ? 'justify-center overflow-y-auto py-4 sm:overflow-visible sm:py-0 md:pb-28'
+              : activeView === 'contato'
+                ? 'justify-center'
+                : activeView === 'pricing'
+                  ? 'justify-start overflow-y-auto pt-2 pb-6 sm:justify-center sm:overflow-visible sm:py-0'
+                  : 'justify-start'
         }`}
+        style={blogPending ? { backgroundColor: colors.white } : undefined}
       >
-        {activeView === 'hero' && <SectionHero />}
-        {activeView !== 'hero' && activeView !== 'contato' && (() => {
-          const ActiveSectionView = VIEW_BY_NAV[activeView]
-          return <ActiveSectionView />
-        })()}
-        {activeView === 'contato' && (
-          <SectionSuporte onModalClose={() => goToView('hero')} />
+        {blogPending ? (
+          <BlogNavLoading />
+        ) : (
+          <>
+            {activeView === 'hero' && <SectionHero />}
+            {activeView !== 'hero' && activeView !== 'contato' && (() => {
+              const ActiveSectionView = VIEW_BY_NAV[activeView]
+              return <ActiveSectionView />
+            })()}
+            {activeView === 'contato' && (
+              <SectionSuporte onModalClose={() => goToView('hero')} />
+            )}
+          </>
         )}
       </div>
 
-      {activeView === 'hero' && (
+      {activeView === 'hero' && !blogPending && (
         <footer className="relative z-20 w-full shrink-0 bg-transparent px-4 pb-3 pt-1 md:fixed md:bottom-2 md:px-0 md:pb-0">
           <div className="relative z-20 mx-auto flex w-full max-w-screen-2xl flex-col items-center">
             <div className="flex items-center gap-5 text-white sm:gap-6">
