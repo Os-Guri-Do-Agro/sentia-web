@@ -13,6 +13,7 @@ import SectionSolucoes from '@/app/components/landing/sectionSolucoes'
 import SectionSuporte from '@/app/components/landing/sectionSuporte'
 import LandingHeaderAuth from '@/app/components/landing/landingHeaderAuth'
 import LandingMobileMenu from '@/app/components/landing/landingMobileMenu'
+import DevBadge from '@/app/components/ui/devBadge'
 import { IconInstagram, IconLinkedIn } from '@/icons/icons'
 
 type LandingViewId = 'hero' | 'sobre' | 'solucoes' | 'pricing' | 'contato'
@@ -95,7 +96,7 @@ function BetaInner() {
             gridTemplateColumns: 'minmax(0,1fr) auto minmax(0,1fr)',
           }}
         >
-          <div className="min-w-0 justify-self-start">
+          <div className="flex min-w-0 items-center gap-2 justify-self-start">
             <button
               type="button"
               className="cursor-pointer border-0 bg-transparent p-0 text-left text-2xl font-bold sm:text-3xl"
@@ -112,6 +113,7 @@ function BetaInner() {
                 priority
               />
             </button>
+            <DevBadge />
           </div>
 
           <nav

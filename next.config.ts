@@ -22,6 +22,8 @@ const nextConfig: NextConfig = {
   // Expõe USER_ID ao client para o gate de personalização do questionário.
   env: {
     USER_ID: process.env.USER_ID,
+    // production | preview | development. Usado pelo selo "dev" ao lado da logo.
+    APP_ENV: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
   },
 };
 
