@@ -584,6 +584,10 @@ export default function ResumoGeralCards({
     ? '0/0'
     : `${metricas.scoreInsights}/100`
 
+  // Sem questionário finalizado não há blindagem NR1 — o percentual da API
+  // mede proteção já conquistada (laudo/plano/comunicação), então fica zerado.
+  const pctNr1Exibido = emptyState ? 0 : metricas.pctNr1
+
   const gridCols = acessoDenuncias ? 'grid-cols-6' : 'grid-cols-5'
 
   return (
@@ -599,9 +603,9 @@ export default function ResumoGeralCards({
         />
         <CardMetrica
           titulo="Adequação à NR1"
-          valor={`${metricas.pctNr1}%`}
+          valor={`${pctNr1Exibido}%`}
           labelBarra="Blindagem"
-          percentual={metricas.pctNr1}
+          percentual={pctNr1Exibido}
           fundo={fundoEmpty}
           loading={loadingMetricas}
           onClick={() => setModalAberto('nr1')}

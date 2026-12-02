@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:dev": "node ./scripts/dev-with-env.mjs .env.dev",
     "build": "next build",
     "start": "next start"
   },
