@@ -35,6 +35,7 @@ type MetricasResumo = {
   totalAnualExposicao: number
   pctNr1: number
   pctDocumentos: number
+  totalDocumentos: number
   scoreInsights: number
   denunciasNaoResolvidas: number
   denunciasTempoMedioRespostaDias: number
@@ -492,6 +493,7 @@ export default function ResumoGeralCards({
     totalAnualExposicao: 0,
     pctNr1: 0,
     pctDocumentos: 0,
+    totalDocumentos: 0,
     scoreInsights: 0,
     denunciasNaoResolvidas: 0,
     denunciasTempoMedioRespostaDias: 0,
@@ -526,6 +528,7 @@ export default function ResumoGeralCards({
       let totalAnualExposicao = 0
       let pctNr1 = 0
       let pctDocumentos = 0
+      let totalDocumentos = 0
       let scoreInsights = 0
       let denunciasNaoResolvidas = 0
       let denunciasTempoMedioRespostaDias = 0
@@ -542,6 +545,7 @@ export default function ResumoGeralCards({
       if (documentos.status === 'fulfilled') {
         const data = extrairData(documentos.value)
         pctDocumentos = data.cobertura?.percentual ?? 0
+        totalDocumentos = data.cobertura?.total ?? 0
       }
 
       if (insights.status === 'fulfilled') {
@@ -567,6 +571,7 @@ export default function ResumoGeralCards({
         totalAnualExposicao,
         pctNr1,
         pctDocumentos,
+        totalDocumentos,
         scoreInsights,
         denunciasNaoResolvidas,
         denunciasTempoMedioRespostaDias,
@@ -587,6 +592,11 @@ export default function ResumoGeralCards({
   // Sem questionário finalizado não há blindagem NR1 — o percentual da API
   // mede proteção já conquistada (laudo/plano/comunicação), então fica zerado.
   const pctNr1Exibido = emptyState ? 0 : metricas.pctNr1
+
+  // Documentos é checklist independente do questionário: só fica cinza
+  // (empty state) quando não há nenhum documento retornado.
+  const documentosEmpty = !loadingMetricas && metricas.totalDocumentos === 0
+  const fundoDocumentos = documentosEmpty ? RESUMO_CARD_EMPTY_BG : colors.white
 
   const gridCols = acessoDenuncias ? 'grid-cols-6' : 'grid-cols-5'
 
@@ -615,7 +625,7 @@ export default function ResumoGeralCards({
           valor={`${metricas.pctDocumentos}%`}
           labelBarra="Cobertura"
           percentual={metricas.pctDocumentos}
-          fundo={fundoEmpty}
+          fundo={fundoDocumentos}
           loading={loadingMetricas}
           onClick={() => setModalAberto('documentos')}
         />
