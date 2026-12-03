@@ -34,6 +34,12 @@ Crie um arquivo `.env` ou `.env.local` na raiz do projeto com as variáveis nece
 npm run dev
 ```
 
+Para apontar para o ambiente de desenvolvimento (arquivo `.env.dev`):
+
+```bash
+npm run dev:dev
+```
+
 Abra [http://localhost:3000](http://localhost:3000).
 
 ## Scripts
@@ -41,9 +47,10 @@ Abra [http://localhost:3000](http://localhost:3000).
 
 | Comando         | Descrição                   |
 | --------------- | --------------------------- |
-| `npm run dev`   | Servidor de desenvolvimento |
-| `npm run build` | Build de produção           |
-| `npm run start` | Sobe o app após `build`     |
+| `npm run dev`     | Servidor de desenvolvimento (usa `.env`) |
+| `npm run dev:dev` | Servidor de desenvolvimento usando `.env.dev` |
+| `npm run build`   | Build de produção           |
+| `npm run start`   | Sobe o app após `build`     |
 
 
 ## Variáveis de ambiente

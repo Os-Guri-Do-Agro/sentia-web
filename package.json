@@ -1,9 +1,10 @@
 {
   "name": "sentia",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:dev": "node ./scripts/dev-with-env.mjs .env.dev",
     "build": "next build",
     "start": "next start"
   },
@@ -27,6 +28,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@tailwindcss/typography": "^0.5.20",
     "@types/canvas-confetti": "^1.9.0",
     "@types/node": "^20",
     "@types/react": "^19",
